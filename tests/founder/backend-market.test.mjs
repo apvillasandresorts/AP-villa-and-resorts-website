@@ -146,3 +146,13 @@ test('portal to AP Apeiron: founders only; the hotel and account come from the s
   replies = { link: { code: 200, body: JSON.stringify({ hashed_token: 'short' }) } }; assert.match(sso().error, /did not answer/);
   replies = {}; const n = calls.length; env.setUserRole('manager'); assert.match(sso().error, /role/); env.setUserRole('viewer'); assert.match(sso().error, /role/); assert.equal(calls.length, n, 'nothing is asked for a non-founder');
 });
+
+test('cancel dates for the pace model: the first History entry that cancelled a booking, else its last update; only cancelled bookings', async () => {
+  const env = makeEnv(); env.fo.foSetup(); const token = await env.login();
+  const b = env.api({ action: 'f.booking.save', token, booking: { property_id: 'ap-suite', guest_name: 'A Guest', checkin: '2026-12-10', checkout: '2026-12-12', status: 'confirmed', gross_amount: 9000, channel: 'Direct' } }).booking;
+  assert.deepEqual(env.fo.foCloudCancelDates_(), [], 'nothing while confirmed');
+  env.clock.advance(60e3); const r = env.api({ action: "f.booking.save", token, booking: Object.assign({}, b, { status: "cancelled" }) });
+  assert.equal(r.ok, true, r.error); const hist = env.tab('History').filter(h => h.booking_id === b.booking_id && /cancelled/.test(h.detail));
+  const out = env.fo.foCloudCancelDates_(); assert.equal(out.length, 1); assert.equal(out[0].booking_id, b.booking_id); assert.equal(out[0].cancelled_at, String(hist[0].ts));
+  assert.doesNotMatch(JSON.stringify(out), /A Guest/);
+});

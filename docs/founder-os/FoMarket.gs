@@ -305,13 +305,20 @@ function foCloudMetrics_() {
   });
   return o;
 }
+/** When each cancelled booking was cancelled, for AP Apeiron's booking-pace model: the first History entry that made it cancelled
+ *  (an edit or a channel change), else its last update. No guest detail leaves. */
+function foCloudCancelDates_() {
+  const first = {};
+  foRows_('History').forEach(h => { const d = String(h.detail || ''); if (!first[h.booking_id] && (/"status":\[[^\]]*,"cancelled"\]/.test(d) || /"after":\{"status":"cancelled"/.test(d))) first[h.booking_id] = String(h.ts); });
+  return foRows_('Bookings').filter(b => b.status === 'cancelled').map(b => ({ booking_id: b.booking_id, cancelled_at: first[b.booking_id] || String(b.updated_at || '') })).filter(r => r.cancelled_at && !isNaN(Date.parse(r.cancelled_at)));
+}
 function foCloudSyncIfDue_(force) {
   const p = PropertiesService.getScriptProperties(), today = foToday_();
   if (!p.getProperty('FO_CLOUD_KEY') || !p.getProperty('FO_CLOUD_URL') || !p.getProperty('FO_CLOUD_ORG')) return 'off';
   if (!force && (p.getProperty('FO_CLOUD_DAY') === today || Number(Utilities.formatDate(new Date(), FO.TZ, 'H')) < 3)) return 'not due';
   p.setProperty('FO_CLOUD_DAY', today);
   let detail = '', ok = false;
-  try { const r = foCloudCall_(p, 'import_ledger', { payload: foCloudPayload_(p) }); ok = !!r.matched; detail = (ok ? 'matched: ' : 'MISMATCH: ') + JSON.stringify(r.db).slice(0, 300); if (ok) { const m = foCloudCall_(p, 'check_months', { org_slug: p.getProperty('FO_CLOUD_ORG'), source: foCloudMonths_() }); ok = !!m.matched; detail += ' · months ' + (ok ? 'matched' : 'MISMATCH ' + m.mismatches + ': ' + JSON.stringify(m.lines).slice(0, 400)); const x = foCloudCall_(p, 'check_metrics', { org_slug: p.getProperty('FO_CLOUD_ORG'), source: foCloudMetrics_() }); ok = ok && !!x.matched; detail += ' · metrics ' + (x.matched ? 'matched' : 'MISMATCH ' + x.mismatches + ': ' + JSON.stringify(x.lines).slice(0, 400)); foCloudCall_(p, 'refresh_learning', {}); } }
+  try { const r = foCloudCall_(p, 'import_ledger', { payload: foCloudPayload_(p) }); ok = !!r.matched; detail = (ok ? 'matched: ' : 'MISMATCH: ') + JSON.stringify(r.db).slice(0, 300); if (ok) { const m = foCloudCall_(p, 'check_months', { org_slug: p.getProperty('FO_CLOUD_ORG'), source: foCloudMonths_() }); ok = !!m.matched; detail += ' · months ' + (ok ? 'matched' : 'MISMATCH ' + m.mismatches + ': ' + JSON.stringify(m.lines).slice(0, 400)); const x = foCloudCall_(p, 'check_metrics', { org_slug: p.getProperty('FO_CLOUD_ORG'), source: foCloudMetrics_() }); ok = ok && !!x.matched; detail += ' · metrics ' + (x.matched ? 'matched' : 'MISMATCH ' + x.mismatches + ': ' + JSON.stringify(x.lines).slice(0, 400)); foCloudCall_(p, 'refresh_learning', {}); try { foCloudCall_(p, 'set_cancel_dates', { org_slug: p.getProperty('FO_CLOUD_ORG'), rows: foCloudCancelDates_() }); } catch (e) { detail += ' · cancel dates not sent'; } } }
   catch (e) { detail = String(e.message || e).slice(0, 300); }
   foAppend_('Jobs', { job: 'cloud_copy', started: foNow_(), finished: foNow_(), status: ok ? 'ok' : 'failed', detail });
   if (!ok) { try { MailApp.sendEmail({ to: foDeskRecipient_(), subject: 'AP Apeiron · nightly copy needs a look', body: detail }); } catch (e) {} }
