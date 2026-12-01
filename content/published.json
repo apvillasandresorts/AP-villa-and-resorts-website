@@ -619,6 +619,22 @@
         "https://hindutone.com/temples/omkareshwar-jyotirlinga-guide",
         "https://www.shriomkareshwar.org/LiveDarshan.aspx"
       ]
+    },
+    {
+      "slug": "mangalnath-temple-bhat-pooja",
+      "title": "Mangalnath Temple and Bhat Pooja: Timings, Cost, Booking",
+      "url": "blog/mangalnath-temple-bhat-pooja.html",
+      "date": "2026-12-01",
+      "cluster": "omkareshwar-nearby",
+      "keyword": "mangalnath bhat pooja",
+      "source": "ai-pipeline",
+      "hero": "images/blog/mangalnath-temple-bhat-pooja/mangalnath-temple-ujjain.jpg",
+      "sources": [
+        "https://traveltriangle.com/blog/mangalnath-temple/",
+        "https://www.ujjaindarshan.com/mangalnath-temple-ujjain/",
+        "https://temple.yatradham.org/puja/ujjain-manglnath-mangal-bhat-puja",
+        "https://www.trawell.in/madhya-pradesh/ujjain/mangalnath-temple"
+      ]
     }
   ]
 }
