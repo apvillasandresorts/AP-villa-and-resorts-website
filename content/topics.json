@@ -464,6 +464,14 @@
       "intent": "informational",
       "cluster": "mahakal-darshan",
       "status": "queued"
+    },
+    {
+      "slug": "what-to-carry-mahakal-darshan",
+      "title": "Mahakal Darshan Rules: What to Carry and Leave Behind",
+      "keyword": "mahakal darshan rules",
+      "intent": "informational",
+      "cluster": "mahakal-darshan",
+      "status": "published"
     }
   ]
 }

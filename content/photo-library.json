@@ -1890,6 +1890,61 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/what-to-carry-mahakal-darshan/mahakal-lok-ujjain-1.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakal lok",
+        "ujjain",
+        "corridor"
+      ],
+      "alt": "Gold and white chariot sculpture of Shiva with a bow, lit against the night sky at Mahakal Lok, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mahakal_Lok_ujjain_1.jpg",
+      "author": "Krishnakant",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Krishnakant / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/what-to-carry-mahakal-darshan/mahakal-lok-ujjain-2.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakal lok",
+        "ujjain",
+        "corridor"
+      ],
+      "alt": "Sculpture of a chariot with white horses and flowing figures, lit at night at Mahakal Lok, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mahakal_Lok_ujjain_2.jpg",
+      "author": "Krishnakant",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Krishnakant / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/what-to-carry-mahakal-darshan/shri-ganesh-sculpture.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakal lok",
+        "ganesh",
+        "sculpture",
+        "ujjain"
+      ],
+      "alt": "Large bronze-coloured Shri Ganesh sculpture in a garden circle near a sandstone colonnade at Mahakal Lok, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shri_ganesh_sculpture.jpg",
+      "author": "Theshiningsoul",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Theshiningsoul / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
