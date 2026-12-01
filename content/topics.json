@@ -183,7 +183,7 @@
       "keyword": "ujjain to omkareshwar",
       "intent": "informational",
       "cluster": "omkareshwar-nearby",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "maheshwar-and-omkareshwar-combo",
@@ -424,6 +424,46 @@
       "intent": "informational",
       "cluster": "festivals",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-couple-first-darshan-2-days",
+      "title": "Ujjain Trip for Newly Married Couples: A Calm 2-Day Plan",
+      "keyword": "ujjain trip for couples",
+      "intent": "informational",
+      "cluster": "itineraries",
+      "status": "queued"
+    },
+    {
+      "slug": "ujjain-to-indore-distance-taxi",
+      "title": "Ujjain to Indore: Distance, Taxi, Bus and Train",
+      "keyword": "ujjain to indore",
+      "intent": "informational",
+      "cluster": "getting-there",
+      "status": "queued"
+    },
+    {
+      "slug": "bhopal-to-ujjain",
+      "title": "Bhopal to Ujjain: Train, Bus and Road Options",
+      "keyword": "bhopal to ujjain",
+      "intent": "informational",
+      "cluster": "getting-there",
+      "status": "queued"
+    },
+    {
+      "slug": "ujjain-budget-trip-cost",
+      "title": "Ujjain Trip Cost for a Family: A Realistic Budget",
+      "keyword": "ujjain trip cost",
+      "intent": "informational",
+      "cluster": "planning",
+      "status": "queued"
+    },
+    {
+      "slug": "mahakal-darshan-with-children",
+      "title": "Mahakal Darshan with Small Children: Practical Tips",
+      "keyword": "mahakal darshan with kids",
+      "intent": "informational",
+      "cluster": "mahakal-darshan",
+      "status": "queued"
     }
   ]
 }
