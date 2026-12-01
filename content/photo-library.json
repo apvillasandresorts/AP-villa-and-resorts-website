@@ -1799,6 +1799,97 @@
       "license": "CC BY 4.0",
       "license_url": "https://creativecommons.org/licenses/by/4.0",
       "credit": "Photo: Sannjuu / Wikimedia Commons, CC BY 4.0"
+    },
+    {
+      "path": "images/blog/mangalnath-temple-bhat-pooja/mangalnath-temple-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mangalnath",
+        "temple",
+        "ujjain"
+      ],
+      "alt": "Inside the premises of Mangalnath temple, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mangalnath_Temple,_Ujjain.jpg",
+      "author": "Hpsatapathy",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "credit": "Photo: Hpsatapathy / Wikimedia Commons, CC0"
+    },
+    {
+      "path": "images/blog/mangalnath-temple-bhat-pooja/shri-ram-ghat-04.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ram ghat",
+        "kshipra",
+        "ujjain",
+        "river"
+      ],
+      "alt": "Women bathing in the Shipra (Kshipra) river at Shri Ram Ghat, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shri_Ram_Ghat_04.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/mangalnath-temple-bhat-pooja/shri-ram-ghat-06.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ram ghat",
+        "kshipra",
+        "ujjain"
+      ],
+      "alt": "Shri Ram Ghat on the Shipra river, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shri_Ram_Ghat_06.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/mangalnath-temple-bhat-pooja/shri-ram-ghat-01.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "shipra",
+        "ghat"
+      ],
+      "alt": "Shri Ram Ghat on the Shipra river, Ujjain, with steps and temples along the bank",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shri_Ram_Ghat_01.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/mangalnath-temple-bhat-pooja/shri-ram-ghat-02.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "shipra",
+        "ghat"
+      ],
+      "alt": "Shri Ram Ghat on the Shipra river, Ujjain, with steps and temples along the bank",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shri_Ram_Ghat_02.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }
