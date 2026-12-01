@@ -332,12 +332,92 @@ jobs:
             --allowedTools "Read,Grep,Glob"
             --json-schema '{"type":"object","properties":{"pass":{"type":"boolean"},"issues":{"type":"array","items":{"type":"string"}}},"required":["pass","issues"]}'
 
+      - name: Second auto-fix with Claude (only if the first left issues)
+        id: fix2
+        if: (steps.fix.outcome == 'success' || steps.fix.outcome == 'failure') && (steps.validate2.outcome != 'success' || !fromJSON(steps.review2.outputs.structured_output || '{"pass":false}').pass)
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: "github-actions" # the blog queue starts this workflow as a bot
+          github_token: ${{ github.token }}
+          prompt: |
+            The new post blog/${{ needs.write.outputs.slug }}.html failed review. Fix every problem below with the
+            smallest possible edits, following content/blog-writer-instructions.md and content/brand-brief.md.
+            For an unsourced timing/price/date/rule: find a reliable source (official temple, MP Tourism, ujjain.nic.in,
+            major Indian news) and link it inline and in the Sources list, or soften/remove the detail.
+            For a villa claim not in content/business-facts.json: remove it or reword it to what the file supports.
+            For a REPEAT photo in validate.txt: replace it with one no other post shows (see `node scripts/photo-unique.mjs --used`; new Commons photos via node scripts/commons-photo.mjs), keep captions true and credited.
+            Keep the FAQ JSON-LD identical to the visible FAQ. Keep the post 1,400-2,200 words.
+            If you change the post text, update blog/narration/${{ needs.write.outputs.slug }}.hi.json to match (same block count).
+            Only edit blog/${{ needs.write.outputs.slug }}.html, its narration file (and content/published.json "sources" if you add sources;
+            new photos only via node scripts/commons-photo.mjs).
+            Do not run git. Finish only when `node scripts/validate-post.mjs ${{ needs.write.outputs.slug }}` and `node scripts/photo-unique.mjs ${{ needs.write.outputs.slug }}` pass.
+
+            Fact review result (after the first fix): ${{ steps.review2.outputs.structured_output }}
+            Validator and photo check: run `node scripts/validate-post.mjs ${{ needs.write.outputs.slug }}` and `node scripts/photo-unique.mjs ${{ needs.write.outputs.slug }}` yourself.
+          claude_args: >-
+            --model ${{ env.BLOG_MODEL }}
+            --max-turns 90
+            --allowedTools "Read,Edit,Glob,Grep,WebSearch,WebFetch,Bash(node:*)"
+
+      - name: Push second fixes
+        id: pushfix2
+        if: steps.fix2.outcome == 'success' || steps.fix2.outcome == 'failure'   # a fix that ran out of turns may still be good; the checks below decide
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "blog/${{ needs.write.outputs.slug }}.html" content/published.json content/photo-library.json
+          [ -f "blog/narration/${{ needs.write.outputs.slug }}.hi.json" ] && git add "blog/narration/${{ needs.write.outputs.slug }}.hi.json"
+          [ -d "images/blog/${{ needs.write.outputs.slug }}" ] && { node scripts/responsive-images.mjs >/dev/null; git add "images/blog/${{ needs.write.outputs.slug }}" "blog/${{ needs.write.outputs.slug }}.html"; }
+          git diff --cached --quiet && { echo "No changes from auto-fix"; exit 0; }
+          git commit -m "Second auto-fix: ${{ needs.write.outputs.slug }}"
+          git remote set-url origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"   # the Claude action clears git credentials when it finishes
+          git push origin HEAD:${{ needs.write.outputs.branch }}
+
+      - name: Validate a third time
+        id: validate3
+        if: steps.fix2.outcome == 'success' || steps.fix2.outcome == 'failure'   # a fix that ran out of turns may still be good; the checks below decide
+        continue-on-error: true
+        run: |
+          set +e
+          node scripts/validate-post.mjs "${{ needs.write.outputs.slug }}" --summary summary.json; v=$?
+          node scripts/photo-unique.mjs "${{ needs.write.outputs.slug }}"; u=$?
+          exit $(( v || u ))
+
+      - name: Fact review a third time
+        id: review3
+        if: steps.fix2.outcome == 'success' || steps.fix2.outcome == 'failure'   # a fix that ran out of turns may still be good; the checks below decide
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: "github-actions" # the blog queue starts this workflow as a bot
+          github_token: ${{ github.token }}
+          prompt: |
+            You are a strict fact checker. Read blog/${{ needs.write.outputs.slug }}.html and content/business-facts.json.
+            Report a problem for:
+            1. Any claim about AP Villas or its villas (distances, amenities, capacity, prices, services, policies,
+               check-in, reviews, awards) that is not supported by content/business-facts.json, or that uses a field marked TODO.
+            2. Any specific timing, price, date, fee, or rule about temples, festivals, transport or government services
+               that has no matching link in the post's "Sources" section or inline.
+            3. Any image whose alt text or caption does not match what content/photo-library.json says the photo is
+               (e.g. a villa photo called a temple, a Harsiddhi photo called Mahakaleshwar, an old photo called "this year").
+            4. A Wikimedia Commons photo without its credit (author, Wikimedia Commons, licence) in the caption.
+            Ignore style. Be precise; quote the exact sentence for each issue. pass=true only if there are no issues.
+          claude_args: >-
+            --model ${{ env.BLOG_MODEL }}
+            --max-turns 15
+            --allowedTools "Read,Grep,Glob"
+            --json-schema '{"type":"object","properties":{"pass":{"type":"boolean"},"issues":{"type":"array","items":{"type":"string"}}},"required":["pass","issues"]}'
+
       - name: Verdict
         id: verdict
         env:
-          REVIEW: ${{ steps.review2.outputs.structured_output || steps.review.outputs.structured_output }}
+          REVIEW: ${{ steps.review3.outputs.structured_output || steps.review2.outputs.structured_output || steps.review.outputs.structured_output }}
           VALIDATE1: ${{ steps.validate.outcome }}
           VALIDATE2: ${{ steps.validate2.outcome }}
+          VALIDATE3: ${{ steps.validate3.outcome }}
         run: |
           echo "$REVIEW" > review.json
           node -e '
@@ -350,6 +430,7 @@ jobs:
           review_pass=$(node -p 'require("./review.json").pass')
           # the re-validation only runs after an auto-fix; otherwise use the first result
           if [ "$VALIDATE2" = "success" ] || [ "$VALIDATE2" = "failure" ]; then VALIDATE="$VALIDATE2"; else VALIDATE="$VALIDATE1"; fi
+          if [ "$VALIDATE3" = "success" ] || [ "$VALIDATE3" = "failure" ]; then VALIDATE="$VALIDATE3"; fi
           passed=false
           if [ "$VALIDATE" = "success" ] && [ "$review_pass" = "true" ]; then passed=true; fi
           echo "passed=$passed" >> "$GITHUB_OUTPUT"

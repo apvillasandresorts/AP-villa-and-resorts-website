@@ -43,6 +43,10 @@ for (const b of BANNED) if (lowerAll.includes(b)) fail(`Banned phrase: "${b}"`);
 // --- structure
 const h1 = (html.match(/<h1[\s>]/g) || []).length;
 if (h1 !== 1) fail(`Expected exactly 1 <h1>, found ${h1}`);
+// Owner request 11 Nov 2026: a "Watch before you go" list with at least 2 YouTube videos (checked with YouTube's oEmbed by the writer)
+const watch = (html.match(/<ul class="watch-list">[\s\S]*?<\/ul>/) || [''])[0];
+const vids = new Set([...watch.matchAll(/youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})/g)].map(m => m[1]));
+if (vids.size < 2) fail(`"Watch before you go" needs at least 2 YouTube videos in <ul class="watch-list"> (found ${vids.size})`);
 const h2s = [...body.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map(m => m[1].replace(/<[^>]+>/g, '').trim());
 if (h2s.length < 4) fail(`Only ${h2s.length} <h2> sections (need ≥4)`);
 if (!h2s.some(h => /where to stay/i.test(h))) fail('Missing "Where to stay" H2 section');
