@@ -185,7 +185,8 @@ jobs:
           git remote set-url origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"   # the Claude action clears git credentials when it finishes
           # Put the post on top of the newest main: another post or a pipeline change may have landed during this run
           # (GitHub refuses a bot push whose branch carries an older workflow file). On a conflict, keep the post as written.
-          git fetch -q origin main && { git rebase -q origin/main || git rebase --abort; }
+          git checkout -q -- .   # drop the image script's edits to other posts (they are never part of a post)
+          git fetch -q origin main && { git rebase -q origin/main || { git rebase --abort || true; }; }
           git push origin "$branch"
           echo "slug=$slug" >> "$GITHUB_OUTPUT"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
