@@ -175,6 +175,8 @@ jobs:
           node scripts/responsive-images.mjs
           node scripts/build-sitemap.mjs
           branch="blog/$slug"
+          # a closed draft may have left a branch with this name: use a fresh one (never force-push)
+          if git ls-remote --exit-code --heads "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$branch" >/dev/null 2>&1; then branch="blog/$slug-$(TZ=Asia/Kolkata date +%Y%m%d%H%M)"; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
