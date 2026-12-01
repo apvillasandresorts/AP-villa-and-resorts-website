@@ -1,25 +1,47 @@
-// Turns the single Rudrangan Suites photo in a post's "Where to stay" section into a three-photo collage
-// (the original photo large, two more real Rudrangan photos beside it). Photos already used in the post are skipped.
-// Usage: node scripts/photo-trio.mjs [blog/<slug>.html …]   (no arguments = every post)
+// Turns the single Rudrangan Suites photo in a new post's "Where to stay" section into a three-photo collage
+// that no other post shows (owner rule 22 Nov 2026: no repeated photos):
+//   large: the least-shown good room photo from one of our other villas,
+//   small: the least-shown photo from a third villa, and the least-shown Rudrangan Suites photo.
+// The caption is rebuilt from the photos' library descriptions, so it always matches what is shown.
+// Run responsive-images.mjs afterwards (it adds the WebP srcset).
+// Usage: node scripts/photo-trio.mjs blog/<slug>.html
 import fs from 'fs';
 
-const lib = JSON.parse(fs.readFileSync('content/photo-library.json', 'utf8'));
-const photos = Array.isArray(lib) ? lib : (lib.photos || Object.values(lib).find(Array.isArray));
-const altOf = p => (photos.find(x => x.path === p) || {}).alt || 'A room at Rudrangan Suites, AP Villas Ujjain';
-const PREFER = ['IMG_4013', 'IMG_3997', 'IMG_4015', 'IMG_4027', 'IMG_4011', 'IMG_4024', 'IMG_4016', 'IMG_4021', 'IMG_4022'];
+const lib = JSON.parse(fs.readFileSync('content/photo-library.json', 'utf8')).photos;
+const files = process.argv.slice(2);
+if (!files.length) { console.error('Usage: node scripts/photo-trio.mjs blog/<slug>.html'); process.exit(2); }
 
-const files = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync('blog').filter(f => f.endsWith('.html')).map(f => 'blog/' + f);
+const base = p => p.replace(/^(\.\.\/)+/, '').replace(/-(480|960|1200|1600)\.webp$/, '').replace(/\.(jpe?g|png|webp)$/i, '');
+const shownIn = f => [...fs.readFileSync(f, 'utf8').matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)].map(m => base(m[1]));
+const GOOD = /bedroom|living-room|lounge|pool|outdoor|dining|kitchen|garden|balcony|facade|terrace/;
+const WEAK = /bathroom|wardrobe|decor|hallway|ceiling|wall-art/;
+const score = p => (GOOD.test(p.tags.join(' ')) ? 0 : 2) + (WEAK.test(p.tags.join(' ')) ? 1 : 0);
+const plain = p => p.alt.replace(/ at [^,]+, AP Villas Ujjain$/, '');
+const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
+
 for (const file of files) {
   let html = fs.readFileSync(file, 'utf8');
-  const re = /<figure class="post-figure">\s*(<img[^>]*src="\.\.\/villas\/rudrangan\/(IMG_\d+)-960\.webp"[^>]*>)\s*(<figcaption>[\s\S]*?<\/figcaption>)\s*<\/figure>/;
+  const re = /<figure class="post-figure">\s*<img[^>]*src="[^"]*villas\/rudrangan\/[^"]+"[^>]*>\s*<figcaption>[\s\S]*?<\/figcaption>\s*<\/figure>/;
   const m = html.match(re);
-  if (!m) continue;
-  const used = new Set([...html.matchAll(/<img[^>]*src="[^"]*villas\/rudrangan\/(IMG_\d+)/g)].map(x => x[1]));   // photos shown in the post (not the gallery data)
-  const extra = PREFER.filter(n => !used.has(n)).slice(0, 2);
-  if (extra.length < 2) continue;
-  const img = n => `<img width="960" height="1707" sizes="(max-width: 900px) 40vw, 300px" srcset="../villas/rudrangan/${n}-480.webp 480w, ../villas/rudrangan/${n}-960.webp 960w" src="../villas/rudrangan/${n}-960.webp" alt="${altOf('villas/rudrangan/' + n + '.jpg')}" loading="lazy">`;
-  const trio = `<figure class="post-figure post-figure--trio"><div class="trio">${m[1]}${extra.map(img).join('')}</div>${m[3]}</figure>`;
+  if (!m) { console.log(file, ': no single Rudrangan photo to turn into a collage'); continue; }
+  const uses = new Map();
+  for (const f of fs.readdirSync('blog').filter(f => f.endsWith('.html') && 'blog/' + f !== file))
+    for (const b of new Set(shownIn('blog/' + f))) uses.set(b, (uses.get(b) || 0) + 1);
+  const mine = new Set(shownIn(file));
+  const rank = list => list.filter(p => !mine.has(base(p.path)))
+    .map(p => ({ p, n: uses.get(base(p.path)) || 0 }))
+    .sort((a, b) => a.n - b.n || score(a.p) - score(b.p) || a.p.path.localeCompare(b.p.path));
+  const villaPhotos = lib.filter(p => /^villas\/[^/]+\//.test(p.path) && p.villa && p.villa !== 'none');
+  const rud = rank(villaPhotos.filter(p => p.path.startsWith('villas/rudrangan/')))[0];
+  const others = rank(villaPhotos.filter(p => !p.path.startsWith('villas/rudrangan/') && !p.path.startsWith('villas/Rudrangan')));
+  const big = others.find(o => o.n === 0 && score(o.p) === 0) || others[0];
+  const second = others.find(o => o.p.villa !== big.p.villa && o.n <= big.n) || others.find(o => o.p !== big.p);
+  if (!rud || !big || !second) { console.log(file, ': not enough villa photos'); continue; }
+  const SZ = ' sizes="(max-width: 900px) 40vw, 300px"';
+  const img = (p, small) => `<img${small ? SZ : ''} src="../${p.path}" alt="${p.alt}" loading="lazy">`;
+  const caption = `${plain(big.p)} at ${big.p.villa_name}; ${lower(plain(second.p))} at ${second.p.villa_name}; and ${lower(plain(rud.p))} at Rudrangan Suites, our newest villa.`;
+  const trio = `<figure class="post-figure post-figure--trio"><div class="trio">${img(big.p)}${img(second.p, true)}${img(rud.p, true)}</div><figcaption>${caption}</figcaption></figure>`;
   html = html.replace(m[0], trio);
   fs.writeFileSync(file, html);
-  console.log(file, '→', m[2], '+', extra.join(', '));
+  console.log(file, '→', [big, second, rud].map(o => `${o.p.path} (shown in ${o.n} other posts)`).join(', '));
 }

@@ -2,7 +2,10 @@
 # Writes one SEO post with Claude Code (runs on the owner's Claude subscription via
 # CLAUDE_CODE_OAUTH_TOKEN, never a paid API key), checks it, and opens a PR.
 # Button: GitHub → Actions → "Blog post" → Run workflow (or /new-post in Claude Code).
-# Daily: 06:00 IST. Repo variables: AUTO_PUBLISH (true/false), MAX_POSTS_PER_MONTH (default 30),
+# Autopilot (owner request 1 Dec 2026): up to 3 posts a day, at 06:00, 11:00 and 17:00 IST, each on a
+# different topic, published automatically when every check passes (validator, fact review, unique photos).
+# A post that fails its checks stays as a PR labelled needs-fixes and does not block the next run.
+# Repo variables: AUTO_PUBLISH (true/false), DAILY_POSTS (default 3), MAX_POSTS_PER_MONTH (default 93),
 # BLOG_MODEL (default sonnet).
 name: Blog post
 
@@ -18,7 +21,9 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: "30 0 * * 1,3,5" # 06:00 IST Mon, Wed, Fri (fewer, deeper posts)
+    - cron: "30 0 * * *" # 06:00 IST
+    - cron: "30 5 * * *" # 11:00 IST
+    - cron: "30 11 * * *" # 17:00 IST
 
 concurrency:
   group: blog-pipeline
@@ -29,7 +34,8 @@ permissions:
   pull-requests: write
 
 env:
-  MAX_POSTS_PER_MONTH: ${{ vars.MAX_POSTS_PER_MONTH || '30' }}
+  MAX_POSTS_PER_MONTH: ${{ vars.MAX_POSTS_PER_MONTH || '93' }}
+  DAILY_POSTS: ${{ vars.DAILY_POSTS || '3' }}
   BLOG_MODEL: ${{ vars.BLOG_MODEL || 'sonnet' }}
 
 jobs:
@@ -52,7 +58,7 @@ jobs:
         with:
           node-version: 20
 
-      - name: Guard (monthly cap, pending PRs)
+      - name: Guard (daily and monthly caps, pending PRs)
         id: guard
         env:
           GH_TOKEN: ${{ github.token }}
@@ -67,12 +73,21 @@ jobs:
           echo "pending_slugs=$pending_slugs" >> "$GITHUB_OUTPUT"
           pending_titles=$(gh pr list --state open --search "head:blog/" --json title --jq '[.[].title | sub("^New post: ";"")] | join(" | ")' | tr -d '"')
           echo "pending_titles=$pending_titles" >> "$GITHUB_OUTPUT"
+          today=$(TZ=Asia/Kolkata date +%Y-%m-%d)
+          done_today=$(node -e "const p=require('./content/published.json').posts;console.log(p.filter(x=>x.source==='ai-pipeline'&&x.date==='$today').length)")
+          # topics already covered today, so the next post of the day picks a different subject and search intent
+          today_titles=$(node -e "const p=require('./content/published.json').posts;console.log(p.filter(x=>x.date==='$today').map(x=>x.title+' ['+x.cluster+']').join(' | '))" | tr -d '"')
+          echo "today_titles=$today_titles" >> "$GITHUB_OUTPUT"
+          echo "Published by pipeline today: $done_today (daily target $DAILY_POSTS)"
           skip=false
           if [ $((published + pending)) -ge "$MAX_POSTS_PER_MONTH" ]; then
             echo "::notice::Monthly cap of $MAX_POSTS_PER_MONTH posts reached. Skipping."
             skip=true
-          elif [ "$EVENT" = "schedule" ] && [ "$pending" -ge 1 ]; then
-            echo "::notice::A blog PR is still waiting for approval ($pending_slugs). Daily run skipped so posts don't pile up."
+          elif [ "$EVENT" = "schedule" ] && [ "$done_today" -ge "$DAILY_POSTS" ]; then
+            echo "::notice::Already $done_today posts today. Skipping."
+            skip=true
+          elif [ "$EVENT" = "schedule" ] && [ "$pending" -ge 3 ]; then
+            echo "::notice::$pending blog PRs failed their checks and wait for fixes ($pending_slugs). Skipping so they don't pile up."
             skip=true
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
@@ -102,6 +117,8 @@ jobs:
             Topic override from the owner (empty means pick one yourself): "${{ github.event.inputs.topic || steps.req.outputs.topic }}"
             Slugs already waiting in open pull requests (do not reuse or duplicate these): "${{ steps.guard.outputs.pending_slugs }}"
             Titles of posts already drafted and waiting (never write the same topic or search intent again, even under another title): "${{ steps.guard.outputs.pending_titles }}"
+            Posts already published today (pick a different cluster and search intent from these): "${{ steps.guard.outputs.today_titles }}"
+            Photos: never use a photo or Commons page listed by `node scripts/photo-unique.mjs --used` (every post shows photos no other post shows).
 
             Hard rules: property claims only from content/business-facts.json; only photos from
             content/photo-library.json; every timing/price/date sourced; no git commands; edit only
@@ -113,8 +130,12 @@ jobs:
           claude_args: >-
             --model ${{ env.BLOG_MODEL }}
             --max-turns 80
-            --allowedTools "Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash(node:*)"
+            --allowedTools "Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash(node:*),Bash(curl:*)"
             --permission-mode acceptEdits
+
+      - name: Install image tools
+        if: steps.guard.outputs.skip != 'true'
+        run: npm --prefix scripts ci --silent || npm --prefix scripts install --silent
 
       - name: Photo agent
         if: steps.guard.outputs.skip != 'true'
@@ -127,8 +148,10 @@ jobs:
             You choose the photos for the one new post in blog/ (the new, uncommitted .html file). For every section that shows a place, festival or ritual, pick the most relevant real photo.
             Look first in content/photo-library.json. If nothing there really shows the subject, search with `node scripts/commons-photo.mjs` (free, commercially licensed Wikimedia Commons photos; it records the credit and licence).
             Rules: only real photos, never AI images of the temple, Ujjain or the villas. Alt text must say what the photo really shows, and a villa photo must never be called a temple photo. Commons photos need a visible credit caption.
-            The "Where to stay" section keeps a real Rudrangan Suites photo. Replace a weak or generic photo; leave a good one alone. Do not change the wording of the post except alt text and captions. No git commands.
-            Finish only when `node scripts/validate-post.mjs <slug>` passes.
+            The "Where to stay" section keeps one real Rudrangan Suites photo in a single <figure class="post-figure"> (a script turns it into a collage of villa photos no other post shows; leave it as one photo). Replace a weak or generic photo; leave a good one alone. Do not change the wording of the post except alt text and captions. No git commands.
+            No repeats (owner rule): `node scripts/photo-unique.mjs --used` lists every photo and Commons page other posts already show; never use one of them, not even under another file name. The post needs a hero plus at least 3 different topic photos.
+            HD only: prefer Commons originals at least 2000 px wide (the search prints the size), sharp and well lit, showing people, lamps, the river or the event rather than empty buildings. Look at each candidate's description before downloading.
+            Finish only when `node scripts/validate-post.mjs <slug>` and `node scripts/photo-unique.mjs <slug> --topic-only` both pass.
           claude_args: >-
             --model ${{ env.BLOG_MODEL }}
             --max-turns 30
@@ -147,10 +170,9 @@ jobs:
           # Only the allowed files may change.
           bad=$(git status --porcelain --untracked-files=all | awk '{print $2}' | grep -vE "^(blog/$slug\.html|blog/narration/$slug\.hi\.json|blog\.html|sitemap\.xml|content/published\.json|content/topics\.json|content/photo-library\.json|images/blog/$slug/[^/]+\.(jpg|jpeg|png|webp)|scripts/node_modules/.*)$" || true)
           if [ -n "$bad" ]; then echo "::warning::Reverting unexpected changes: $bad"; for f in $bad; do git checkout -- "$f" 2>/dev/null || rm -f "$f"; done; fi
-          # Responsive WebP copies + srcset for the new post's photos (free, open-source sharp)
-          npm --prefix scripts ci --silent || npm --prefix scripts install --silent
+          # Where to stay: a collage of villa photos no other post shows, then responsive WebP copies + srcset (free, open-source sharp)
+          node scripts/photo-trio.mjs "blog/$slug.html"
           node scripts/responsive-images.mjs
-          node scripts/photo-trio.mjs
           node scripts/build-sitemap.mjs
           branch="blog/$slug"
           git config user.name "github-actions[bot]"
@@ -197,7 +219,13 @@ jobs:
       - name: Validate (no AI)
         id: validate
         continue-on-error: true
-        run: node scripts/validate-post.mjs "${{ needs.write.outputs.slug }}" --summary summary.json | tee validate.txt; exit ${PIPESTATUS[0]}
+        run: |
+          npm --prefix scripts ci --silent || npm --prefix scripts install --silent
+          set +e   # run both checks and report both, then fail if either failed
+          node scripts/validate-post.mjs "${{ needs.write.outputs.slug }}" --summary summary.json | tee validate.txt; v=${PIPESTATUS[0]}
+          echo "--- Photos no other post shows (owner rule) ---" | tee -a validate.txt
+          node scripts/photo-unique.mjs "${{ needs.write.outputs.slug }}" | tee -a validate.txt; u=${PIPESTATUS[0]}
+          exit $(( v || u ))
         shell: bash
 
       - name: Fact review with Claude
@@ -240,11 +268,12 @@ jobs:
             For an unsourced timing/price/date/rule: find a reliable source (official temple, MP Tourism, ujjain.nic.in,
             major Indian news) and link it inline and in the Sources list, or soften/remove the detail.
             For a villa claim not in content/business-facts.json: remove it or reword it to what the file supports.
+            For a REPEAT photo in validate.txt: replace it with one no other post shows (see `node scripts/photo-unique.mjs --used`; new Commons photos via node scripts/commons-photo.mjs), keep captions true and credited.
             Keep the FAQ JSON-LD identical to the visible FAQ. Keep the post 1,400-2,200 words.
             If you change the post text, update blog/narration/${{ needs.write.outputs.slug }}.hi.json to match (same block count).
             Only edit blog/${{ needs.write.outputs.slug }}.html, its narration file (and content/published.json "sources" if you add sources;
             new photos only via node scripts/commons-photo.mjs).
-            Do not run git. Finish only when `node scripts/validate-post.mjs ${{ needs.write.outputs.slug }}` passes.
+            Do not run git. Finish only when `node scripts/validate-post.mjs ${{ needs.write.outputs.slug }}` and `node scripts/photo-unique.mjs ${{ needs.write.outputs.slug }}` pass.
 
             Fact review result: ${{ steps.review.outputs.structured_output }}
             Validator output: see validate.txt in the repo root.
@@ -261,7 +290,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "blog/${{ needs.write.outputs.slug }}.html" content/published.json content/photo-library.json
           [ -f "blog/narration/${{ needs.write.outputs.slug }}.hi.json" ] && git add "blog/narration/${{ needs.write.outputs.slug }}.hi.json"
-          [ -d "images/blog/${{ needs.write.outputs.slug }}" ] && git add "images/blog/${{ needs.write.outputs.slug }}"
+          [ -d "images/blog/${{ needs.write.outputs.slug }}" ] && { node scripts/responsive-images.mjs >/dev/null; git add "images/blog/${{ needs.write.outputs.slug }}" "blog/${{ needs.write.outputs.slug }}.html"; }
           git diff --cached --quiet && { echo "No changes from auto-fix"; exit 0; }
           git commit -m "Auto-fix review issues: ${{ needs.write.outputs.slug }}"
           git remote set-url origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"   # the Claude action clears git credentials when it finishes
@@ -271,7 +300,11 @@ jobs:
         id: validate2
         if: steps.fix.outcome == 'success' || steps.fix.outcome == 'failure'   # a fix that ran out of turns may still be good; the checks below decide
         continue-on-error: true
-        run: node scripts/validate-post.mjs "${{ needs.write.outputs.slug }}" --summary summary.json
+        run: |
+          set +e
+          node scripts/validate-post.mjs "${{ needs.write.outputs.slug }}" --summary summary.json; v=$?
+          node scripts/photo-unique.mjs "${{ needs.write.outputs.slug }}"; u=$?
+          exit $(( v || u ))
 
       - name: Fact review again
         id: review2
@@ -385,7 +418,7 @@ jobs:
           if (s.errors?.length) lines.push('### Validator errors', ...s.errors.map(e => `- ${e}`), '');
           if (s.warnings?.length) lines.push('### Warnings', ...s.warnings.map(e => `- ${e}`), '');
           if (r.issues?.length) lines.push('### Fact review', ...r.issues.map(e => `- ${e}`), '');
-          lines.push('Vercel posts the preview link on this PR. Approve by merging (squash). To reject, close the PR and delete the branch.');
+          lines.push(passed ? 'All checks passed: the autopilot publishes this post now (when AUTO_PUBLISH is on).' : 'Vercel posts the preview link on this PR. Fix the items above, then merge (squash). To reject, close the PR and delete the branch.');
           console.log(lines.join('\n'));
           EOF
           title=$(node -p "(require('./content/published.json').posts.find(p=>p.slug===process.env.SLUG)||{}).title||process.env.SLUG")

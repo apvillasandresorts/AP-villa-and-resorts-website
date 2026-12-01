@@ -77,7 +77,8 @@ const imgs = [...html.matchAll(/<img[^>]*src="([^"]+)"[^>]*>/g)];
 const baseOf = p => {
   if (!/-(480|960|1200|1600)\.webp$/.test(p)) return p;
   const stem = p.replace(/-(480|960|1200|1600)\.webp$/, '');
-  return ['.jpg', '.JPG', '.jpeg', '.png'].map(e => stem + e).find(c => libPaths.has(c) || existsSync(c)) || p;
+  const exts = ['.jpg', '.JPG', '.jpeg', '.png'].map(e => stem + e);
+  return exts.find(c => libPaths.has(c)) || exts.find(c => existsSync(c)) || p;   // library first: macOS disks ignore case
 };
 for (const [tag, rawSrc] of imgs) {
   if (rawSrc.includes('assets/brand/')) continue;
