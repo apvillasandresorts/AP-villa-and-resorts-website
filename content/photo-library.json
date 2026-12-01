@@ -1727,6 +1727,78 @@
       "license": "CC BY 2.0",
       "license_url": "https://creativecommons.org/licenses/by/2.0",
       "credit": "Photo: Arian Zwegers / Wikimedia Commons, CC BY 2.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-omkareshwar-day-trip/18-omkareshwar-0010011-shreeomkarmandhata.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "omkareshwar",
+        "narmada",
+        "temple"
+      ],
+      "alt": "Shree Omkar Mandhata temple on the island and the Narmada river at Omkareshwar",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:18-Omkareshwar-0010011-ShreeOmkarMandhata.jpg",
+      "author": "YashiWong",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: YashiWong / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-omkareshwar-day-trip/18-omkareshwar-0009816.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "omkareshwar",
+        "narmada",
+        "dam"
+      ],
+      "alt": "The Narmada river and dam seen at Omkareshwar",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:18-Omkareshwar-0009816.jpg",
+      "author": "YashiWong",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: YashiWong / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-omkareshwar-day-trip/45-omkareshwar-p1270675-largeshivastatue.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "omkareshwar",
+        "shiva",
+        "statue"
+      ],
+      "alt": "Large Shiva statue at Omkareshwar",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:45-Omkareshwar-P1270675-LargeShivaStatue.jpg",
+      "author": "YashiWong",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: YashiWong / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-omkareshwar-day-trip/shaam-vali-aarti.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "omkareshwar",
+        "aarti",
+        "narmada"
+      ],
+      "alt": "Evening aarti on the Narmada river at Omkareshwar",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shaam_vali_aarti.jpg",
+      "author": "Sannjuu",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "credit": "Photo: Sannjuu / Wikimedia Commons, CC BY 4.0"
     }
   ]
 }

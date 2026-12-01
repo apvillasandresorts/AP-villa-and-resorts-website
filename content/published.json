@@ -604,6 +604,21 @@
         "https://mptourism.com/mahakal-lok-corridor-ujjain-madhya-pradesh.html",
         "https://shrimahakaleshwar.com/"
       ]
+    },
+    {
+      "slug": "ujjain-to-omkareshwar-day-trip",
+      "title": "Ujjain to Omkareshwar: Distance, Route, Bus, Train and Taxi",
+      "url": "blog/ujjain-to-omkareshwar-day-trip.html",
+      "date": "2026-12-01",
+      "cluster": "day-trips",
+      "keyword": "ujjain to omkareshwar",
+      "source": "ai-pipeline",
+      "hero": "images/blog/ujjain-to-omkareshwar-day-trip/18-omkareshwar-0010011-shreeomkarmandhata.jpg",
+      "sources": [
+        "https://www.thomascook.in/blog/india-holidays/omkareshwar-jyotirlinga-temple-guide/",
+        "https://hindutone.com/temples/omkareshwar-jyotirlinga-guide",
+        "https://www.shriomkareshwar.org/LiveDarshan.aspx"
+      ]
     }
   ]
 }
