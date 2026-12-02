@@ -1945,6 +1945,82 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Theshiningsoul / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-indore-distance-taxi/rajwada-palace-indore.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "indore",
+        "rajwada",
+        "palace",
+        "holkar"
+      ],
+      "alt": "Rajwada Palace, the Holkar palace in the old quarter of Indore, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Rajwada_Palace,_Indore.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-indore-distance-taxi/indore-junction-entrance.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "indore",
+        "railway",
+        "station",
+        "junction"
+      ],
+      "alt": "Entrance of Indore Junction railway station, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Indore_Junction_entrance.jpg",
+      "author": "Superfast1111",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Superfast1111 / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-indore-distance-taxi/indore-city-bus.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "indore",
+        "bus",
+        "city bus",
+        "transport"
+      ],
+      "alt": "A colour-coded city transport bus passing Krishnapura Chhatri in Indore",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Indore_City_Bus.JPG",
+      "author": "Abhishek727 Abhishek Mishra",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Abhishek727 Abhishek Mishra / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-indore-distance-taxi/rajwada-indore-diwali.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "indore",
+        "rajwada",
+        "diwali",
+        "lights"
+      ],
+      "alt": "Rajwada Palace in Indore lit up during Diwali in 2014",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Rajwada_Indore_Diwali.jpg",
+      "author": "Anupams123",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Anupams123 / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }

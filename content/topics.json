@@ -439,7 +439,7 @@
       "keyword": "ujjain to indore",
       "intent": "informational",
       "cluster": "getting-there",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "bhopal-to-ujjain",
