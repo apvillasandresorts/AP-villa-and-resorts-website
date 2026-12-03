@@ -2021,6 +2021,61 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "credit": "Photo: Anupams123 / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/mahashivratri-2027-ujjain-date-crowd-stay/mahakaleshwar-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakaleshwar",
+        "ujjain",
+        "temple",
+        "mahashivratri"
+      ],
+      "alt": "The Mahakaleshwar Temple in Ujjain, photographed in March 2024",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mahakaleshwar_ujjain.jpg",
+      "author": "Snay015",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Snay015 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/mahashivratri-2027-ujjain-date-crowd-stay/mahakal-temple-ujjain-india.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakal",
+        "ujjain",
+        "temple"
+      ],
+      "alt": "Mahakal Temple, a Jyotirlinga temple in Ujjain, photographed in April 2016",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mahakal_Temple,_Ujjain,_India.jpg",
+      "author": "Hardanddeeps",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Hardanddeeps / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/mahashivratri-2027-ujjain-date-crowd-stay/shivaratri-lights.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahashivratri",
+        "festival",
+        "lights"
+      ],
+      "alt": "Lights and decorations for the Mahashivratri festival, photographed in February 2015 (not in Ujjain)",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:ShivaRatri_Lights.jpg",
+      "author": "Mycoolclicks",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Mycoolclicks / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
