@@ -21,9 +21,14 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: "30 0 * * *" # 06:00 IST
-    - cron: "30 5 * * *" # 11:00 IST
-    - cron: "30 11 * * *" # 17:00 IST
+    # GitHub delays or drops scheduled runs at busy times (on 2 Dec only 2 of 3 slots ran, 4-10 h late), so there are
+    # six slots on quiet minutes; the guard stops at DAILY_POSTS, so the extra slots cost nothing once 3 are out.
+    - cron: "17 0 * * *" # 05:47 IST
+    - cron: "47 3 * * *" # 09:17 IST
+    - cron: "17 6 * * *" # 11:47 IST
+    - cron: "47 8 * * *" # 14:17 IST
+    - cron: "17 11 * * *" # 16:47 IST
+    - cron: "47 13 * * *" # 19:17 IST
 
 concurrency:
   group: blog-pipeline
@@ -66,7 +71,7 @@ jobs:
         run: |
           month=$(TZ=Asia/Kolkata date +%Y-%m)
           echo "today=$(TZ=Asia/Kolkata date +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
-          published=$(node -e "const p=require('./content/published.json').posts;console.log(p.filter(x=>x.source==='ai-pipeline'&&String(x.date).startsWith('$month')).length)")
+          published=$(node -e "const p=require('./content/published.json').posts;console.log(p.filter(x=>String(x.source).startsWith('ai-pipeline')&&String(x.date).startsWith('$month')).length)")
           pending_slugs=$(gh pr list --state open --search "head:blog/" --json headRefName --jq '[.[].headRefName | sub("^blog/";"")] | join(",")')
           pending=$(gh pr list --state open --search "head:blog/" --json number --jq 'length')
           echo "Published by pipeline this month: $published, open blog PRs: $pending, cap: $MAX_POSTS_PER_MONTH"
@@ -74,6 +79,7 @@ jobs:
           pending_titles=$(gh pr list --state open --search "head:blog/" --json title --jq '[.[].title | sub("^New post: ";"")] | join(" | ")' | tr -d '"')
           echo "pending_titles=$pending_titles" >> "$GITHUB_OUTPUT"
           today=$(TZ=Asia/Kolkata date +%Y-%m-%d)
+          # posts the owner starts by hand are tagged ai-pipeline-manual and do not use up the daily autopilot posts
           done_today=$(node -e "const p=require('./content/published.json').posts;console.log(p.filter(x=>x.source==='ai-pipeline'&&x.date==='$today').length)")
           # topics already covered today, so the next post of the day picks a different subject and search intent
           today_titles=$(node -e "const p=require('./content/published.json').posts;console.log(p.filter(x=>x.date==='$today').map(x=>x.title+' ['+x.cluster+']').join(' | '))" | tr -d '"')
@@ -133,6 +139,50 @@ jobs:
             --allowedTools "Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash(node:*),Bash(curl:*)"
             --permission-mode acceptEdits
 
+      - name: Did the writer make a post?
+        id: made
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          WRITER_LOG: ${{ steps.writer.outputs.execution_file }}
+        run: |
+          n=$(git status --porcelain --untracked-files=all -- blog/ | awk '$1=="??"{print $2}' | grep -cE '^blog/[a-z0-9-]+\.html$' || true)
+          echo "posts=$n" >> "$GITHUB_OUTPUT"
+          # the writer's own last message (the post text is public anyway; the full transcript stays hidden)
+          node -e "try { const l = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8')); const r = [].concat(l).reverse().find(x => x && x.type === 'result'); console.log('Writer said: ' + String((r && r.result) || '(nothing)').slice(0, 1500)); } catch (e) { console.log('No writer log'); }" "$WRITER_LOG"
+          [ "$n" = "1" ] || echo "::warning::The writer made $n new posts; trying once more."
+
+      - name: Write the post with Claude (second try)
+        id: writer2
+        if: steps.guard.outputs.skip != 'true' && steps.made.outputs.posts == '0'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: "github-actions" # the blog queue starts this workflow as a bot
+          github_token: ${{ github.token }}
+          prompt: |
+            Follow content/blog-writer-instructions.md exactly and write ONE new blog post.
+            A first attempt stopped without writing any file. Do not stop early: if a command is refused, use another allowed tool (Read, Grep, WebSearch, WebFetch, node, plain curl without pipes) and carry on until the post file exists and validates.
+
+            Today's date (IST): ${{ steps.guard.outputs.today }}
+            Topic override from the owner (empty means pick one yourself): "${{ github.event.inputs.topic || steps.req.outputs.topic }}"
+            Slugs already waiting in open pull requests (do not reuse or duplicate these): "${{ steps.guard.outputs.pending_slugs }}"
+            Titles of posts already drafted and waiting (never write the same topic or search intent again, even under another title): "${{ steps.guard.outputs.pending_titles }}"
+            Posts already published today (pick a different cluster and search intent from these): "${{ steps.guard.outputs.today_titles }}"
+            Photos: never use a photo or Commons page listed by `node scripts/photo-unique.mjs --used` (every post shows photos no other post shows).
+
+            Hard rules: property claims only from content/business-facts.json; only photos from
+            content/photo-library.json; every timing/price/date sourced; no git commands; edit only
+            blog/<slug>.html, blog/narration/<slug>.hi.json, blog.html, sitemap.xml, content/published.json, content/topics.json.
+            After the post is final, write blog/narration/<slug>.hi.json for the Hindi "Listen" button: {"lang":"hi","blocks":[...]}
+            with one natural spoken-Hindi (Devanagari) translation per block printed by `node scripts/narration-blocks.mjs <slug>`,
+            same order and same count (check with `node scripts/narration-blocks.mjs <slug> --check`). Keep names, numbers and prices exact.
+            Before finishing, `node scripts/validate-post.mjs <slug>` must pass.
+          claude_args: >-
+            --model ${{ env.BLOG_MODEL }}
+            --max-turns 80
+            --allowedTools "Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash(node:*),Bash(curl:*)"
+            --permission-mode acceptEdits
+
       - name: Install image tools
         if: steps.guard.outputs.skip != 'true'
         run: npm --prefix scripts ci --silent || npm --prefix scripts install --silent
@@ -161,12 +211,15 @@ jobs:
       - name: Detect new post and push branch
         id: detect
         if: steps.guard.outputs.skip != 'true'
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
           git status --porcelain
           new=$(git status --porcelain --untracked-files=all -- blog/ | awk '$1=="??"{print $2}' | grep -E '^blog/[a-z0-9-]+\.html$' || true)
           count=$(printf "%s" "$new" | grep -c . || true)
           if [ "$count" != "1" ]; then echo "::error::Expected exactly one new file in blog/, found: '$new'"; exit 1; fi
           slug=$(basename "$new" .html)
+          if [ "$EVENT" = "workflow_dispatch" ]; then node -e "const f='content/published.json',fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));for(const p of j.posts)if(p.slug===process.argv[1])p.source='ai-pipeline-manual';fs.writeFileSync(f,JSON.stringify(j,null,2)+'\\n')" "$slug"; fi
           # Only the allowed files may change.
           bad=$(git status --porcelain --untracked-files=all | awk '{print $2}' | grep -vE "^(blog/$slug\.html|blog/narration/$slug\.hi\.json|blog\.html|sitemap\.xml|content/published\.json|content/topics\.json|content/photo-library\.json|images/blog/$slug/[^/]+\.(jpg|jpeg|png|webp)|scripts/node_modules/.*)$" || true)
           if [ -n "$bad" ]; then echo "::warning::Reverting unexpected changes: $bad"; for f in $bad; do git checkout -- "$f" 2>/dev/null || rm -f "$f"; done; fi
