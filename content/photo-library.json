@@ -2076,6 +2076,58 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Mycoolclicks / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/bhopal-to-ujjain/sunset-in-upper-lake-bhopal.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "bhopal",
+        "upper lake",
+        "sunset"
+      ],
+      "alt": "Sunset over the Upper Lake (Bada Talab) in Bhopal, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sunset_in_Upper_lake,_Bhopal.jpg",
+      "author": "SUBHASH E",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: SUBHASH E / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/bhopal-to-ujjain/bhopal-junction-railway-station-bhopal.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "bhopal",
+        "railway station"
+      ],
+      "alt": "Bhopal Junction railway station building and platforms, Bhopal",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bhopal_Junction_Railway_Station,_Bhopal.jpg",
+      "author": "Numis Zuhair",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Numis Zuhair / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/bhopal-to-ujjain/ujjain-junction-2.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "railway station"
+      ],
+      "alt": "Ujjain Junction railway station name board on the platform",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_Junction_(2).jpg",
+      "author": "Superfast1111",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Superfast1111 / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }
