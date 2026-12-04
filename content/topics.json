@@ -455,7 +455,7 @@
       "keyword": "ujjain trip cost",
       "intent": "informational",
       "cluster": "planning",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "mahakal-darshan-with-children",
