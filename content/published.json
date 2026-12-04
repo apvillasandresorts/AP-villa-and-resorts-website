@@ -705,6 +705,22 @@
         "https://www.abhibus.com/buses/38516/Ujjain-Bhopal",
         "https://www.makemytrip.com/routeplanner/bhopal-ujjain.html"
       ]
+    },
+    {
+      "slug": "ujjain-one-day-trip",
+      "title": "Ujjain One Day Trip: A Realistic Plan, Hour by Hour",
+      "url": "blog/ujjain-one-day-trip.html",
+      "date": "2026-12-04",
+      "cluster": "itineraries",
+      "keyword": "ujjain one day trip",
+      "source": "ai-pipeline",
+      "hero": "images/blog/ujjain-one-day-trip/corridor-of-ujjain.jpg",
+      "sources": [
+        "https://www.ujjaindarshan.com/ultimate-ujjain-tour-plan-2026-perfect-1-day-2-day-itineraries-with-timings/",
+        "https://mptourism.com/mahakal-lok-corridor-ujjain-madhya-pradesh.html",
+        "https://www.bhaskar.com/local/mp/ujjain/news/mahakaleshwar-temple-ujjain-aarti-timing-change-update-139472566.html",
+        "https://www.bhaskarenglish.in/local/mp/ujjain/news/ujjain-kalbhairav-temple-500-vip-direct-darshan-ticket-137983605.html"
+      ]
     }
   ]
 }

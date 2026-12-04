@@ -130,12 +130,12 @@
       "status": "published"
     },
     {
-      "slug": "ujjain-1-day-itinerary",
-      "title": "One Day in Ujjain: What Is Realistic, Hour by Hour",
+      "slug": "ujjain-one-day-trip",
+      "title": "Ujjain One Day Trip: A Realistic Plan, Hour by Hour",
       "keyword": "ujjain one day trip",
       "intent": "informational",
       "cluster": "itineraries",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "ujjain-omkareshwar-3-day-itinerary",
