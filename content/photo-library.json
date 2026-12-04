@@ -2200,6 +2200,59 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Utcursch / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/mahakal-quick-darshan-sheeghra-ticket/ujjain-mandir.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakal",
+        "temple",
+        "ujjain"
+      ],
+      "alt": "Shikhar of the Mahakaleshwar Jyotirlinga temple in Ujjain under a cloudy sky, with devotees queuing behind yellow barricades in the foreground",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_Mandir.jpg",
+      "author": "Damnshell",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Damnshell / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/mahakal-quick-darshan-sheeghra-ticket/mahakaleshwar-mandir-in-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakal",
+        "temple",
+        "ujjain"
+      ],
+      "alt": "Mahakaleshwar Mandir in Ujjain after renovation, with its golden spires",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mahakaleshwar_Mandir_in_Ujjain.jpg",
+      "author": "Sandeepkr04",
+      "license": "Public domain",
+      "license_url": "",
+      "credit": "Photo: Sandeepkr04 / Wikimedia Commons, Public domain"
+    },
+    {
+      "path": "images/blog/mahakal-quick-darshan-sheeghra-ticket/ujjain-temple-007.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "temple"
+      ],
+      "alt": "Two tall towers of lit lamps glowing in the dark at a temple in Ujjain, photographed at night",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_temple_007.jpg",
+      "author": "deendyalpatil",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: deendyalpatil / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
