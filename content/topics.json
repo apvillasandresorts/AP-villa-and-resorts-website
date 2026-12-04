@@ -447,7 +447,7 @@
       "keyword": "bhopal to ujjain",
       "intent": "informational",
       "cluster": "getting-there",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "ujjain-budget-trip-cost",
