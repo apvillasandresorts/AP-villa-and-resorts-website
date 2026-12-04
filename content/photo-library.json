@@ -2307,6 +2307,80 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-maheshwar/maheshwar-ghat.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "maheshwar",
+        "ghat",
+        "narmada",
+        "fort"
+      ],
+      "alt": "Maheshwar Ghat on the Narmada river with the Ahilya fort above, Madhya Pradesh",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Maheshwar_Ghat.jpg",
+      "author": "Vinitmaha",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Vinitmaha / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-maheshwar/beautiful-bathing-ghat-at-narmada-river-maheshwar-fort.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "maheshwar",
+        "ghat",
+        "narmada",
+        "shrines"
+      ],
+      "alt": "A bathing ghat with small shrines on the Narmada at Maheshwar Fort, Madhya Pradesh",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Beautiful_bathing_ghat_at_Narmada_river,_Maheshwar_Fort.jpg",
+      "author": "Eskay001",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Eskay001 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-maheshwar/sunset-over-narmada-river-maheshwar.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "maheshwar",
+        "narmada",
+        "sunset"
+      ],
+      "alt": "Sunset over the Narmada river at Maheshwar, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sunset_over_Narmada_river,_Maheshwar.jpg",
+      "author": "Rashi Kalra from India",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "credit": "Photo: Rashi Kalra from India / Wikimedia Commons, CC BY-SA 2.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-maheshwar/ghats-of-maheshwar-01.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "maheshwar",
+        "ghat",
+        "temple"
+      ],
+      "alt": "A small temple and sacred cows on the ghats of Maheshwar beside the Narmada",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ghats_of_Maheshwar_01.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }

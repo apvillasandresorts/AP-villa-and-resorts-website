@@ -472,6 +472,14 @@
       "intent": "informational",
       "cluster": "mahakal-darshan",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-to-maheshwar",
+      "title": "Ujjain to Maheshwar: Distance, Route, Taxi, Bus and Day Trip",
+      "keyword": "ujjain to maheshwar",
+      "intent": "informational",
+      "cluster": "day-trips",
+      "status": "published"
     }
   ]
 }
