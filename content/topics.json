@@ -106,12 +106,12 @@
       "status": "published"
     },
     {
-      "slug": "mahakal-quick-darshan-options",
-      "title": "Quick Darshan at Mahakaleshwar: Options, Queues and Honest Expectations",
-      "keyword": "mahakal quick darshan",
+      "slug": "mahakal-quick-darshan-sheeghra-ticket",
+      "title": "Mahakal Quick (Sheeghra) Darshan: ₹250 Ticket, Booking, Rules",
+      "keyword": "mahakal vip darshan",
       "intent": "transactional",
       "cluster": "mahakal-darshan",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "what-to-carry-for-mahakal-darshan",
