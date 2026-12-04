@@ -757,6 +757,21 @@
         "https://traveltriangle.com/blog/mangalnath-temple/",
         "https://www.incredibleindia.gov.in/en/madhya-pradesh/ujjain/mahakal-lok-corridor-and-its-enchanting-attractions"
       ]
+    },
+    {
+      "slug": "ujjain-to-maheshwar",
+      "title": "Ujjain to Maheshwar: Distance, Route, Taxi, Bus and Day Trip",
+      "url": "blog/ujjain-to-maheshwar.html",
+      "date": "2026-12-05",
+      "cluster": "day-trips",
+      "keyword": "ujjain to maheshwar",
+      "source": "ai-pipeline",
+      "hero": "images/blog/ujjain-to-maheshwar/maheshwar-ghat.jpg",
+      "sources": [
+        "https://www.mptourism.com/destination-maheshwar.php",
+        "https://site.outlookindia.com/traveller/ot-getaway-guides/maheshwar-mystic-river/",
+        "https://wanderlog.com/drive/between/1999/1025/maheshwar-to-ujjain-drive"
+      ]
     }
   ]
 }
