@@ -2253,6 +2253,60 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: deendyalpatil / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-trip-cost-per-person/iskcon-temple-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "iskcon",
+        "ujjain",
+        "temple"
+      ],
+      "alt": "ISKCON Radha Madhana Mohan temple in Ujjain, a free-entry temple on the city's pilgrim circuit",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:ISKCON_Temple_Ujjain.jpg",
+      "author": "Shekhark20",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Shekhark20 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-trip-cost-per-person/32-vikramaditya-memorial-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "vikramaditya",
+        "ujjain",
+        "memorial"
+      ],
+      "alt": "Vikramaditya Memorial in Ujjain, a stop on local sightseeing routes",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:32._Vikramaditya_Memorial,_Ujjain.jpg",
+      "author": "DilipSpatel",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: DilipSpatel / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-trip-cost-per-person/vedh-shala-ujjain-01.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "vedh-shala",
+        "observatory",
+        "ujjain"
+      ],
+      "alt": "The Samrat Yantra sundial of the Vedh Shala observatory in Ujjain, a low-cost sightseeing stop",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Vedh_Shala,_Ujjain_01.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }
