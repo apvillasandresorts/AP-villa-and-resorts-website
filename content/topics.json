@@ -480,6 +480,14 @@
       "intent": "informational",
       "cluster": "day-trips",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-sightseeing-by-car",
+      "title": "Ujjain Sightseeing by Car: Route, Time and Cab Price",
+      "keyword": "ujjain sightseeing by car",
+      "intent": "informational",
+      "cluster": "itineraries",
+      "status": "published"
     }
   ]
 }

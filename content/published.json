@@ -803,6 +803,20 @@
         "https://en.wikivoyage.org/wiki/Mandav",
         "https://www.thrillophilia.com/attractions/hoshang-shah-s-tomb"
       ]
+    },
+    {
+      "slug": "ujjain-sightseeing-by-car",
+      "title": "Ujjain Sightseeing by Car: Route, Time and Cab Price",
+      "url": "blog/ujjain-sightseeing-by-car.html",
+      "date": "2026-12-06",
+      "cluster": "itineraries",
+      "keyword": "ujjain sightseeing by car",
+      "source": "ai-pipeline",
+      "hero": "images/blog/ujjain-sightseeing-by-car/shri-mahakaleshwar-temple-ujjain-panoramio-4.jpg",
+      "sources": [
+        "https://www.ujjaindarshan.com/ultimate-ujjain-tour-plan-2026-perfect-1-day-2-day-itineraries-with-timings/",
+        "https://en.wikivoyage.org/wiki/Ujjain"
+      ]
     }
   ]
 }

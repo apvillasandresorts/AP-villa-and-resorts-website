@@ -2508,6 +2508,60 @@
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0",
       "credit": "Photo: Abutorsam007 / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-sightseeing-by-car/shri-mahakaleshwar-temple-ujjain-panoramio-4.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "mahakaleshwar",
+        "temple"
+      ],
+      "alt": "Shri Mahakaleshwar temple complex in Ujjain, photographed in 2010",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shri_Mahakaleshwar_Temple_Ujjain_-_panoramio_(4).jpg",
+      "author": "Gyanendra_Singh_Chau…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-sightseeing-by-car/kund-at-maharshi-sandipani-ashram-ujjain-panoramio.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "sandipani",
+        "ashram"
+      ],
+      "alt": "The kund (tank) at Maharshi Sandipani Ashram, Ujjain",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Kund_at_Maharshi_Sandipani_Ashram_Ujjain_-_panoramio.jpg",
+      "author": "Gyanendrasinghchauha…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendrasinghchauha… / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-sightseeing-by-car/kshipra-aarti.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "shipra",
+        "aarti"
+      ],
+      "alt": "Devotees and lamps at the evening Shipra (Kshipra) aarti on the river bank in Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Kshipra_aarti.jpg",
+      "author": "Shubhanshri01",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Shubhanshri01 / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
