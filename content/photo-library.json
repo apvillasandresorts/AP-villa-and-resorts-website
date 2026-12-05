@@ -2381,6 +2381,63 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-couple-first-darshan-2-days/shipra-river-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "shipra",
+        "river",
+        "ghat",
+        "couples"
+      ],
+      "alt": "The calm Shipra River at Ujjain seen from a ghat, with green banks, farmland and a bridge in the distance",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shipra_River,_Ujjain.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-couple-first-darshan-2-days/harsiddhi-temple-ujjain-02.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "harsiddhi",
+        "temple",
+        "shaktipeeth"
+      ],
+      "alt": "Harsiddhi Mata Temple, Ujjain, with its red-orange spire and devotees on the steps in daylight",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Harsiddhi_Temple,_Ujjain_02.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-couple-first-darshan-2-days/iskon-temple-ujjain-panoramio.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "iskcon",
+        "temple"
+      ],
+      "alt": "The white marble entrance of the ISKCON temple in Ujjain, with carved arches and wide steps",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Iskon_Temple_Ujjain_-_panoramio.jpg",
+      "author": "Gyanendrasinghchauha…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendrasinghchauha… / Wikimedia Commons, CC BY 3.0"
     }
   ]
 }
