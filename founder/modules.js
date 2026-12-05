@@ -280,11 +280,12 @@
 
   // ============================================================ Website analytics + GA4 reconciliation (phases 6–7) ============================================================
   function viewWebsite(page) {
-    var r = range(), T = U.tabs('website', [['overview', 'Traffic'], ['funnel', 'Booking funnel'], ['recon', 'GA4 vs bookings']]);
+    var r = range(), T = U.tabs('website', [['overview', 'Traffic'], ['visits', 'Visit log'], ['funnel', 'Booking funnel'], ['recon', 'GA4 vs bookings']]);
     page.innerHTML = U.hello('Website analytics', 'Google Analytics 4, read on the server for ' + esc(dmy(r.from)) + ' – ' + esc(dmy(r.to)) + '. Only www.apvillasandresorts.in traffic is counted (no local tests).') + T.html + '<div id="wb"><div class="fo-loading"><div class="fo-spin"></div><div>Asking Google Analytics…</div></div></div>';
     U.wireTabs(page, 'website');
     var to = r.to > today() ? today() : r.to, from = r.from > to ? to : r.from, key = from + to;   // GA4 has no future data
     if (r.from > today()) { $('#wb').innerHTML = '<div class="fo-empty">Website analytics only covers past dates. Choose a range up to today.</div>'; return; }
+    if (T.cur === 'visits') { visitLog(from, to); return; }
     var go = S.gaKey === key && S.ga ? Promise.resolve({ ok: true, ga: S.ga }) : U.api('f.ga4', { from: from, to: to });
     go.then(function (j) {
       var body = $('#wb'); if (!body) return;
@@ -319,6 +320,38 @@
         $$('[data-open]', body).forEach(function (b) { b.onclick = function () { U.openBooking(b.dataset.open); }; });
       }
       wireExports(body, 'website');
+    }).catch(function (e) { var b = $('#wb'); if (b && e.message !== 'signed out') b.innerHTML = '<div class="fo-empty">Could not reach the server: ' + esc(e.message) + '</div>'; });
+  }
+  // Visit log: one row per visit (time, place, device, source, journey, actions). GA4 estimates the city from the network; no IP or identity.
+  function visitLog(from, to) {
+    var span = M.days(from, to);
+    if (span > 31) from = M.addDays(to, -30);
+    U.api('f.ga4.visits', { from: from, to: to }).then(function (j) {
+      var body = $('#wb'); if (!body) return;
+      if (!j.ok) { body.innerHTML = '<div class="fo-empty">' + esc(j.error) + '</div>'; return; }
+      var L = j.log; if (!L.connected) { body.innerHTML = gaNotConnected(L.reason); return; }
+      var st = { q: '', act: false }, V = L.visits;
+      var place = function (v) { return [v.city, v.region, v.country].filter(function (x) { return x && x !== '(not set)'; }).join(', ') || 'Unknown place'; };
+      var short = function (p) { return p === '/' ? 'Home' : String(p || '').replace(/^\/(blog|villas)\//, '').replace(/\.html$/, '').replace(/-/g, ' '); };
+      var draw = function () {
+        var q = st.q.toLowerCase(), list = V.filter(function (v) { return (!st.act || v.actions.length) && (!q || (place(v) + ' ' + v.source + ' ' + v.landing + ' ' + v.pages.map(function (p) { return p.page; }).join(' ')).toLowerCase().indexOf(q) >= 0); });
+        $('#vl-rows').innerHTML = list.length ? list.slice(0, 400).map(function (v) {
+          var path = v.pages.map(function (p) { return '<span class="fo-hint">' + esc(p.at) + '</span> ' + esc(short(p.page)); }).join(' → ');
+          var acts = v.actions.map(function (a) { return '<span class="fo-badge fo-badge--warn">' + esc(a.at) + ' ' + esc(a.action.replace(/_/g, ' ')) + '</span>'; }).join(' ');
+          return '<tr><td style="white-space:nowrap">' + esc(dmy(v.start.slice(0, 10))) + '<br><b>' + esc(v.start.slice(11)) + '</b></td><td>' + esc(place(v)) + '<br><span class="fo-hint">' + esc(v.device) + '</span></td><td>' + esc(v.source) + '</td>' +
+            '<td>' + path + (acts ? '<div style="margin-top:4px">' + acts + '</div>' : '') + '</td><td class="num">' + v.page_views + '</td><td class="num">' + (v.minutes ? v.minutes + ' min' : '&lt;1 min') + '</td></tr>';
+        }).join('') : '<tr><td colspan="6" class="fo-hint">No visits match.</td></tr>';
+        $('#vl-count').textContent = list.length + ' of ' + V.length + ' visits' + (list.length > 400 ? ' (first 400 shown; CSV has all)' : '');
+      };
+      body.innerHTML = '<div class="fo-grid fo-grid--kpi">' + kpi('Visits', String(L.total_visits)) + kpi('Visits with a booking action', String(L.with_actions), 'WhatsApp, call, enquiry, e-check-in') + kpi('Period', esc(dm(L.from)) + ' – ' + esc(dm(L.to)), span > 31 ? 'last 31 days of your range' : '') + '</div>' +
+        '<div class="fo-card" style="margin-top:14px"><h3>Every visit, newest first <small id="vl-count"></small><span class="fo-card__tools"><button class="btn btn--sm" id="vl-csv">CSV</button></span></h3>' +
+        '<div class="fo-filters" style="margin-bottom:10px"><input class="fo-input" id="vl-q" placeholder="Filter by city, source or page"> <label class="fo-hint"><input type="checkbox" id="vl-act"> only visits with a booking action</label></div>' +
+        '<div class="fo-tablewrap"><table class="fo-table"><thead><tr><th>When (IST)</th><th>Where · device</th><th>Came from</th><th>Journey</th><th class="num">Pages</th><th class="num">Time on site</th></tr></thead><tbody id="vl-rows"></tbody></table></div>' +
+        '<p class="fo-hint">Times are to the minute. The place is Google\'s estimate from the visitor\'s network (city level, sometimes the nearest large city). GA4 has no visitor ID in these reports, so page views from the same place, device and source less than 30 minutes apart are joined into one visit; two people in one city on the same kind of phone at the same time can appear as one. Google may hide very small groups for privacy. No IP address, name or contact detail is collected. ' + (L.truncated ? '<b>Very busy period: some rows were cut; choose fewer days.</b> ' : '') + 'Fetched ' + when(L.fetched_at) + ' (cached 15 minutes).</p></div>';
+      $('#vl-q').oninput = function () { st.q = this.value; draw(); };
+      $('#vl-act').onchange = function () { st.act = this.checked; draw(); };
+      $('#vl-csv').onclick = function () { U.csvDownload('visit-log-' + L.from + '-' + L.to, ['start', 'city', 'region', 'country', 'device', 'source', 'landing', 'page_views', 'minutes', 'journey', 'actions'], V.map(function (v) { return [v.start, v.city, v.region, v.country, v.device, v.source, v.landing, v.page_views, v.minutes, v.pages.map(function (p) { return p.at + ' ' + p.page; }).join(' > '), v.actions.map(function (a) { return a.at + ' ' + a.action; }).join('; ')]; })); };
+      draw();
     }).catch(function (e) { var b = $('#wb'); if (b && e.message !== 'signed out') b.innerHTML = '<div class="fo-empty">Could not reach the server: ' + esc(e.message) + '</div>'; });
   }
   function websiteBookings(r) {

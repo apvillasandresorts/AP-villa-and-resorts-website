@@ -57,7 +57,7 @@
 
   // ------------------------------------------------------------ API ------------------------------------------------------------
   // Every call: a time limit (so nothing can hang forever), one automatic retry for read-only calls, and a progress bar.
-  var READS = { 'f.data': 1, 'f.health': 1, 'f.ga4': 1, 'f.gsc': 1, 'f.campaign.report': 1, 'f.report.get': 1, 'f.booking.history': 1, 'f.sessions': 1, 'f.audit': 1 }, inFlight = 0;
+  var READS = { 'f.data': 1, 'f.health': 1, 'f.ga4': 1, 'f.ga4.visits': 1, 'f.gsc': 1, 'f.campaign.report': 1, 'f.report.get': 1, 'f.booking.history': 1, 'f.sessions': 1, 'f.audit': 1 }, inFlight = 0;
   function busyBar(d) {
     inFlight = Math.max(0, inFlight + d);
     var b = document.getElementById('fo-busy');

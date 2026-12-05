@@ -136,6 +136,32 @@ test('GA4: server-side report with the live hostname filter; funnel and purchase
   assert.ok(env2.tab('Audit').some(a => a.action === 'ga4_error'));
 });
 
+test('GA4 visit log: page views grouped into visits by place, device and source with a 30-minute gap; actions attached; range capped', async () => {
+  const calls = [];
+  const mk = (dims, vals) => ({ rows: vals.map(v => ({ dimensionValues: v.slice(0, dims.length).map(x => ({ value: String(x) })), metricValues: [{ value: String(v[dims.length] || 1) }] })) });
+  const P = (m, city, dev, src, page) => ['202611101' + m, city, 'Madhya Pradesh', 'India', dev, src, page];
+  const analytics = { Properties: { batchRunReports(b) { calls.push(b);
+    const [views, acts] = b.requests;
+    return { reports: [
+      mk(views.dimensions.map(d => d.name), [P('005', 'Indore', 'mobile', 'google / organic', '/blog/kal-bhairav-temple-guide.html'), P('007', 'Indore', 'mobile', 'google / organic', '/villas/divinestay.html'),
+        P('009', 'Indore', 'mobile', 'google / organic', '/villas/divinestay.html'), P('100', 'Indore', 'mobile', 'google / organic', '/'), P('006', 'Delhi', 'desktop', '(direct) / (none)', '/')]),
+      mk(acts.dimensions.map(d => d.name), [['202611101008', 'Indore', 'Madhya Pradesh', 'India', 'mobile', 'google / organic', 'whatsapp_click']])] }; } } };
+  const { env, token } = await ready({ analytics });
+  const r = env.api({ action: 'f.ga4.visits', token, from: '2026-11-10', to: '2026-11-10' });
+  const L = r.log;
+  assert.equal(L.connected, true);
+  assert.equal(L.total_visits, 3, 'Indore 10:05-10:09, Delhi 10:06, Indore again at 11:00 (more than 30 min later)');
+  const first = L.visits.find(v => v.city === 'Indore' && v.start.endsWith('10:05'));
+  assert.deepEqual(first.pages.map(p => p.page), ['/blog/kal-bhairav-temple-guide.html', '/villas/divinestay.html'], 'repeat views of one page collapse; order kept');
+  assert.equal(first.page_views, 3); assert.equal(first.minutes, 4); assert.equal(first.landing, '/blog/kal-bhairav-temple-guide.html');
+  assert.deepEqual(first.actions, [{ at: '10:08', action: 'whatsapp_click' }]);
+  assert.equal(L.visits[0].start, '2026-11-10 11:00', 'newest first'); assert.equal(L.with_actions, 1);
+  assert.ok(JSON.stringify(calls[0].requests[0].dimensionFilter).includes('www.apvillasandresorts.in'), 'live site only');
+  assert.ok(!JSON.stringify(L).match(/ip|email|phone_number/i), 'no personal fields');
+  env.api({ action: 'f.ga4.visits', token, from: '2026-11-10', to: '2026-11-10' }); assert.equal(calls.length, 1, 'cached');
+  assert.match(env.api({ action: 'f.ga4.visits', token, from: '2026-09-01', to: '2026-11-10' }).error, /31 days/);
+});
+
 test('a failed scheduled step is logged and retried on the next hourly run', async () => {
   const { env } = await ready();
   env.clock.advance(-2 * 3600000);   // 10:00 IST

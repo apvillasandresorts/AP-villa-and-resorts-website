@@ -273,3 +273,59 @@ function foGa4Api_(b) {
   if (!from || !to || to < from) return { ok: false, error: 'Check the dates.' };
   return { ga: foGa4_(from, to) };
 }
+
+/**
+ * Visit log: every page view on the live site, minute by minute, with the city GA4 estimates, device, source and page,
+ * grouped into visits (same place + device + source, views less than 30 minutes apart). GA4 has no visitor id in its
+ * standard reports, so two people from one city on the same kind of phone in the same half hour can merge into one visit:
+ * the log says so. No IP address, name or other personal data exists in GA4 or here.
+ */
+const FO_VISIT_ACTIONS = ['whatsapp_click', 'phone_click', 'enquiry_sheet_open', 'enquiry_form_submit', 'echeckin_submit', 'post_listen', 'game_start'];
+function foGa4Visits_(from, to) {
+  if (typeof AnalyticsData === 'undefined') return { connected: false, reason: 'The Google Analytics Data API service is not enabled in the Apps Script project yet.' };
+  const s = foSettings_(), prop = 'properties/' + s.ga4_property, cacheKey = 'FO_GAV_' + s.ga4_property + '_' + from + '_' + to;
+  const hit = foCacheGet_(cacheKey); if (hit) return hit;
+  const host = { filter: { fieldName: 'hostName', stringFilter: { matchType: 'EXACT', value: s.ga4_host } } };
+  const ev = names => ({ filter: { fieldName: 'eventName', inListFilter: { values: names } } });
+  const place = ['dateHourMinute', 'city', 'region', 'country', 'deviceCategory', 'sessionSourceMedium'];
+  const req = (dims, f2) => ({ dateRanges: [{ startDate: from, endDate: to }], dimensions: dims.map(n => ({ name: n })), metrics: [{ name: 'eventCount' }],
+    dimensionFilter: { andGroup: { expressions: [host, f2] } }, orderBys: [{ dimension: { dimensionName: 'dateHourMinute' } }], limit: 5000 });
+  try {
+    const out = AnalyticsData.Properties.batchRunReports({ requests: [req(place.concat(['pagePath']), ev(['page_view'])), req(place.concat(['eventName']), ev(FO_VISIT_ACTIONS))] }, prop);
+    const rowsOf = (rep, dims) => (rep && rep.rows || []).map(r => { const o = {}; dims.forEach((d, i) => { o[d] = r.dimensionValues[i].value; }); o.n = Number(r.metricValues[0].value) || 1; return o; });
+    const views = rowsOf((out.reports || [])[0], place.concat(['pagePath'])), acts = rowsOf((out.reports || [])[1], place.concat(['eventName']));
+    const t = x => x.slice(0, 4) + '-' + x.slice(4, 6) + '-' + x.slice(6, 8) + ' ' + x.slice(8, 10) + ':' + x.slice(10, 12);
+    const mins = x => Date.UTC(+x.slice(0, 4), +x.slice(4, 6) - 1, +x.slice(6, 8), +x.slice(8, 10), +x.slice(10, 12)) / 60000;
+    const who = r => [r.city, r.region, r.country, r.deviceCategory, r.sessionSourceMedium].join('|');
+    const steps = views.map(r => ({ k: who(r), m: mins(r.dateHourMinute), r, page: r.pagePath, n: r.n }))
+      .concat(acts.map(r => ({ k: who(r), m: mins(r.dateHourMinute), r, action: r.eventName, n: r.n })))
+      .sort((a, b) => a.m - b.m || (a.page ? -1 : 1));
+    const open = {}, visits = [];
+    steps.forEach(x => {
+      let v = open[x.k];
+      if (!v || x.m - v.last > 30) {
+        v = open[x.k] = { start: t(x.r.dateHourMinute), city: x.r.city, region: x.r.region, country: x.r.country, device: x.r.deviceCategory, source: x.r.sessionSourceMedium, landing: x.page || '', pages: [], actions: [], page_views: 0, first: x.m, last: x.m };
+        visits.push(v);
+      }
+      v.last = x.m;
+      if (x.page) { v.page_views += x.n; if (!v.landing) v.landing = x.page; const p = v.pages[v.pages.length - 1]; if (!p || p.page !== x.page) v.pages.push({ at: t(x.r.dateHourMinute).slice(11), page: x.page }); }
+      else v.actions.push({ at: t(x.r.dateHourMinute).slice(11), action: x.action });
+    });
+    const list = visits.map(v => ({ start: v.start, minutes: v.last - v.first, city: v.city, region: v.region, country: v.country, device: v.device, source: v.source, landing: v.landing,
+      page_views: v.page_views, pages: v.pages.slice(0, 40), actions: v.actions.slice(0, 20) })).reverse();
+    const res = { connected: true, from, to, fetched_at: foNow_(), visits: list.slice(0, 1500), total_visits: list.length, page_view_rows: views.length,
+      truncated: views.length >= 5000 || list.length > 1500, with_actions: list.filter(v => v.actions.length).length };
+    foCachePut_(cacheKey, res, 900);   // 15 minutes
+    return res;
+  } catch (e) {
+    const msg = String(e && e.message || e);
+    foAudit_('system', 'ga4_error', ('visits: ' + msg).slice(0, 300), 'error');
+    return { connected: false, reason: /permission|PERMISSION|403/.test(msg) ? 'Google refused access: the Apps Script account needs read access to the GA4 property.' : 'GA4 request failed: ' + msg.slice(0, 160) };
+  }
+}
+function foGa4VisitsApi_(b) {
+  const from = foDate_(b.from), to = foDate_(b.to);
+  if (!from || !to || to < from) return { ok: false, error: 'Check the dates.' };
+  if ((new Date(to) - new Date(from)) / 86400000 > 31) return { ok: false, error: 'The visit log covers up to 31 days at a time. Choose a shorter range.' };
+  return { log: foGa4Visits_(from, to) };
+}

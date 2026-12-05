@@ -427,7 +427,7 @@ function foRoutes_() {
     'f.budget.save': [foBudgetSave_, 'founder'], 'f.budget.delete': [(b, u) => foDelete_('Budgets', 'budget_id', b.budget_id, u), 'founder'],
     'f.event.save': [foEventSave_, 'manager'], 'f.event.delete': [(b, u) => foDelete_('Events', 'event_id', b.event_id, u), 'manager'],
     'f.decision.save': [foDecisionSave_, 'founder'], 'f.settings.save': [foSettingsSave_, 'founder'],
-    'f.report.run': [foReportRun_, 'manager'], 'f.report.get': [foReportGet_, 'viewer'], 'f.ga4': [foGa4Api_, 'viewer'],
+    'f.report.run': [foReportRun_, 'manager'], 'f.report.get': [foReportGet_, 'viewer'], 'f.ga4': [foGa4Api_, 'viewer'], 'f.ga4.visits': [foGa4VisitsApi_, 'viewer'],
     // market intelligence + pricing
     'f.market.save': [foMarketSave_, 'manager'], 'f.market.delete': [foMarketDelete_, 'manager'], 'f.market.import': [(b, u) => foMarketImport_(b, u.email), 'manager'],
     'f.pricing.settings': [foPricingSettingsSave_, 'founder'],
