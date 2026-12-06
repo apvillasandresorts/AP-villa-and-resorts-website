@@ -3101,6 +3101,79 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "credit": "Photo: Superfast1111 / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-famous-food/daal-bafla.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "food",
+        "dal-bafla",
+        "malwa"
+      ],
+      "alt": "Daal bafla, the baked wheat dough balls of the Malwa region of Madhya Pradesh, served with dal",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Daal_Bafla.jpg",
+      "author": "Sumit Surai",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Sumit Surai / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-famous-food/poha-the-staple-breakfast-of-india-with-jalebi.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "food",
+        "poha",
+        "jalebi"
+      ],
+      "alt": "A plate of poha served with jalebi, a classic Madhya Pradesh breakfast pairing",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Poha_the_staple_breakfast_of_India,_with_Jalebi.jpg",
+      "author": "Rhundet",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Rhundet / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-famous-food/sarafa-bajar-street-food.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "food",
+        "street-food",
+        "indore"
+      ],
+      "alt": "Street food stalls at Sarafa Bazaar night market in Indore, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sarafa_Bajar_street_food.jpg",
+      "author": "आर्या जोशी",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: आर्या जोशी / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-famous-food/rabdi-jalebi.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "food",
+        "rabri",
+        "jalebi",
+        "sweets"
+      ],
+      "alt": "Rabri with jalebi, a sweet dish popular across India",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Rabdi_Jalebi.jpg",
+      "author": "Arzina Hossain",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Arzina Hossain / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
