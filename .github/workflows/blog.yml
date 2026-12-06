@@ -20,6 +20,14 @@ on:
         description: "Merge and publish automatically if all checks pass"
         type: boolean
         default: false
+      parallel:
+        description: "Run alongside other manual posts (a planned batch) instead of waiting in line"
+        type: boolean
+        default: false
+      no_email:
+        description: "Do not email journal subscribers about this post (its blog.html card gets data-mail=skip)"
+        type: boolean
+        default: false
   schedule:
     # GitHub delays or drops scheduled runs at busy times (on 2 Dec only 2 of 3 slots ran, 4-10 h late), so there are
     # six slots on quiet minutes; the guard stops at DAILY_POSTS, so the extra slots cost nothing once 3 are out.
@@ -31,7 +39,8 @@ on:
     - cron: "47 13 * * *" # 19:17 IST
 
 concurrency:
-  group: blog-pipeline
+  # a planned batch (parallel=true, manual only) runs side by side; schedule, queue and normal manual runs stay one at a time
+  group: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.parallel == 'true' && format('blog-batch-{0}', github.run_id) || 'blog-pipeline' }}
   cancel-in-progress: false
 
 permissions:
@@ -213,6 +222,7 @@ jobs:
         if: steps.guard.outputs.skip != 'true'
         env:
           EVENT: ${{ github.event_name }}
+          NO_EMAIL: ${{ github.event.inputs.no_email }}
         run: |
           git status --porcelain
           new=$(git status --porcelain --untracked-files=all -- blog/ | awk '$1=="??"{print $2}' | grep -E '^blog/[a-z0-9-]+\.html$' || true)
@@ -220,6 +230,8 @@ jobs:
           if [ "$count" != "1" ]; then echo "::error::Expected exactly one new file in blog/, found: '$new'"; exit 1; fi
           slug=$(basename "$new" .html)
           if [ "$EVENT" = "workflow_dispatch" ]; then node -e "const f='content/published.json',fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));for(const p of j.posts)if(p.slug===process.argv[1])p.source='ai-pipeline-manual';fs.writeFileSync(f,JSON.stringify(j,null,2)+'\\n')" "$slug"; fi
+          # no subscriber email for this post: mark its card; docs/blog-mailer.gs skips cards with data-mail="skip"
+          if [ "$NO_EMAIL" = "true" ]; then node -e "const fs=require('fs'),f='blog.html',s=fs.readFileSync(f,'utf8'),h='href=\"blog/'+process.argv[1]+'.html\"',i=s.indexOf(h),a=s.lastIndexOf('<article',i);if(i<0||a<0)process.exit(1);const e=s.indexOf('>',a);if(!s.slice(a,e).includes('data-mail'))fs.writeFileSync(f,s.slice(0,e)+' data-mail=\"skip\"'+s.slice(e))" "$slug" || echo "::warning::Could not mark the card as no-email"; fi
           # Only the allowed files may change.
           bad=$(git status --porcelain --untracked-files=all | awk '{print $2}' | grep -vE "^(blog/$slug\.html|blog/narration/$slug\.hi\.json|blog\.html|sitemap\.xml|content/published\.json|content/topics\.json|content/photo-library\.json|images/blog/$slug/[^/]+\.(jpg|jpeg|png|webp)|scripts/node_modules/.*)$" || true)
           if [ -n "$bad" ]; then echo "::warning::Reverting unexpected changes: $bad"; for f in $bad; do git checkout -- "$f" 2>/dev/null || rm -f "$f"; done; fi

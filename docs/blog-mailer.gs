@@ -92,9 +92,11 @@ function checkNewBlogPost() {
     if (!last) { p.setProperty('LAST_MAILED_POST', posts[0].url); return; }
     if (posts[0].url === last) return;
     p.setProperty('LAST_MAILED_POST', posts[0].url);   // set first: a post is never emailed twice
+    // owner (6 Dec 2026): posts whose card carries data-mail="skip" (a planned batch) are never emailed or listed as "more"
+    if (posts[0].skip) { mailerSheet_().appendRow([new Date(), 'New post, no email (marked skip)', '', '', posts[0].title]); return; }
     const to = subscribers_();
     mailerSheet_().appendRow([new Date(), 'New post found', '', to.length + ' subscriber(s)', posts[0].title]);
-    if (to.length) sendQueue_({ post: postDetails_(posts[0]), more: posts.slice(1, 3), to, sent: 0 });
+    if (to.length) sendQueue_({ post: postDetails_(posts[0]), more: posts.slice(1).filter(x => !x.skip).slice(0, 2), to, sent: 0 });
   } finally { lock.releaseLock(); }
 }
 
@@ -233,7 +235,7 @@ function journalPosts_() {
   return html.slice(a, b).split(/<article\b/).slice(1).map(c => {
     const href = (c.match(/href="(blog\/[^"]+\.html)"/) || [])[1], title = strip_((c.match(/<h3>([\s\S]*?)<\/h3>/) || [])[1]);
     if (!href || !title) return null;
-    return { url: SITE + '/' + href, slug: href.replace(/^blog\/|\.html$/g, ''), title, excerpt: strip_((c.match(/<p>([\s\S]*?)<\/p>/) || [])[1]), tag: strip_((c.match(/blog-card__tag">([\s\S]*?)</) || [])[1]) };
+    return { url: SITE + '/' + href, slug: href.replace(/^blog\/|\.html$/g, ''), title, excerpt: strip_((c.match(/<p>([\s\S]*?)<\/p>/) || [])[1]), tag: strip_((c.match(/blog-card__tag">([\s\S]*?)</) || [])[1]), skip: /^[^>]*data-mail="skip"/.test(c) };
   }).filter(Boolean);
 }
 function postDetails_(post) {   // the post's cover photo and its caption/credit, read from the post itself
