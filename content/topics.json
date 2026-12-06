@@ -488,6 +488,14 @@
       "intent": "informational",
       "cluster": "itineraries",
       "status": "published"
+    },
+    {
+      "slug": "mahakal-darshan-with-baby-infant",
+      "title": "Mahakal Darshan with a Baby or Infant: A Calm Family Plan",
+      "keyword": "mahakal darshan with infant",
+      "intent": "informational",
+      "cluster": "mahakal-darshan",
+      "status": "published"
     }
   ]
 }
