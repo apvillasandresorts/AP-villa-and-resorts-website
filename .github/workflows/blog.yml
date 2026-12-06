@@ -584,7 +584,8 @@ jobs:
 
       - name: Auto-publish
         id: merge
-        if: needs.check.outputs.passed == 'true' && (github.event.inputs.auto_publish == 'true' || vars.AUTO_PUBLISH == 'true' || needs.write.outputs.approved == 'true')
+        # a planned batch (parallel) is merged one by one by the operator, so posts land in order without blog.html conflicts
+        if: needs.check.outputs.passed == 'true' && github.event.inputs.parallel != 'true' && (github.event.inputs.auto_publish == 'true' || vars.AUTO_PUBLISH == 'true' || needs.write.outputs.approved == 'true')
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
