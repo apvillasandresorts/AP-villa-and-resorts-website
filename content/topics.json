@@ -512,6 +512,14 @@
       "intent": "informational",
       "cluster": "festivals",
       "status": "published"
+    },
+    {
+      "slug": "bangalore-to-ujjain-flight",
+      "title": "Bangalore to Ujjain Flight: Via Indore, Trains and Route",
+      "keyword": "bangalore to ujjain flight",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "published"
     }
   ]
 }
