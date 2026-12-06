@@ -506,6 +506,38 @@
       "status": "published"
     },
     {
+      "slug": "ujjain-in-january-makar-sankranti-republic-day",
+      "title": "Ujjain in January 2027: Makar Sankranti, Republic Day and Crowds",
+      "keyword": "ujjain in january",
+      "intent": "informational",
+      "cluster": "festivals",
+      "status": "published"
+    },
+    {
+      "slug": "mumbai-to-ujjain",
+      "title": "Mumbai to Ujjain Train, Flight, Bus and Road: Times and Fares",
+      "keyword": "mumbai to ujjain train",
+      "intent": "travel",
+      "cluster": "getting-there",
+      "status": "published"
+    },
+    {
+      "slug": "ahmedabad-to-ujjain",
+      "title": "Ahmedabad to Ujjain: Train, Bus and Road Route, Distance and Time",
+      "keyword": "ahmedabad to ujjain",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "ujjain-tour-package-for-family",
+      "title": "Ujjain Tour Package for Family: Inclusions, Costs, DIY Option",
+      "keyword": "ujjain tour package for family",
+      "intent": "commercial",
+      "cluster": "itineraries",
+      "status": "published"
+    },
+    {
       "slug": "jaipur-to-ujjain",
       "title": "Jaipur to Ujjain Distance: Train, Bus and Road Route",
       "keyword": "jaipur to ujjain distance",
