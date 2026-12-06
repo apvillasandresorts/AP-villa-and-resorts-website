@@ -2650,6 +2650,60 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-in-december/mahakal-madir-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "mahakaleshwar",
+        "temple"
+      ],
+      "alt": "Temples and buildings on an Ujjain ghat lit orange at night, reflected in the river water, with the word UJJAIN in the corner",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mahakal_madir_ujjain.jpg",
+      "author": "Chirag sisodiya",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Chirag sisodiya / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-in-december/bhoonki-mata-temple-deep-jyoti-near-kshipra-river-ujjain-pan.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "deep-stambh",
+        "kshipra"
+      ],
+      "alt": "Two lilac-painted Deep Jyoti lamp towers beside the Kshipra River near the Bhoonki Mata temple, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bhoonki_Mata_Temple_Deep_Jyoti_Near_Kshipra_River_Ujjain_-_panoramio.jpg",
+      "author": "Gyanendra_Singh_Chau…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-in-december/maharshi-sandipani-ashram-ujjain-panoramio.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "sandipani",
+        "ashram"
+      ],
+      "alt": "White entrance arch of Maharshi Sandipani Ashram on Mangalnath Road, Ujjain, framed by green trees",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Maharshi_Sandipani_Ashram_Ujjain_-_panoramio.jpg",
+      "author": "Gyanendrasinghchauha…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendrasinghchauha… / Wikimedia Commons, CC BY 3.0"
     }
   ]
 }
