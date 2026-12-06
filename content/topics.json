@@ -552,6 +552,14 @@
       "intent": "travel",
       "cluster": "how-to-reach",
       "status": "published"
+    },
+    {
+      "slug": "nagpur-to-ujjain",
+      "title": "Nagpur to Ujjain: Vande Bharat, Train, Flight and Road",
+      "keyword": "nagpur to ujjain",
+      "intent": "informational",
+      "cluster": "how-to-reach",
+      "status": "published"
     }
   ]
 }
