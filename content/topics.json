@@ -496,6 +496,14 @@
       "intent": "informational",
       "cluster": "mahakal-darshan",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-tour-package-for-family",
+      "title": "Ujjain Tour Package for Family: Inclusions, Costs, DIY Option",
+      "keyword": "ujjain tour package for family",
+      "intent": "commercial",
+      "cluster": "itineraries",
+      "status": "published"
     }
   ]
 }
