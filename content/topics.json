@@ -496,6 +496,14 @@
       "intent": "informational",
       "cluster": "mahakal-darshan",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-in-december",
+      "title": "Ujjain in December: Weather, Crowds, Packing and Day Plan",
+      "keyword": "ujjain in december",
+      "intent": "informational",
+      "cluster": "festivals",
+      "status": "published"
     }
   ]
 }
