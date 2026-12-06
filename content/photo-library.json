@@ -2650,6 +2650,60 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/long-weekends-2027-india-ujjain/mahakal-madir-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakal",
+        "temple",
+        "ujjain"
+      ],
+      "alt": "Mahakaleshwar temple complex in Ujjain, Madhya Pradesh, photographed from outside",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mahakal_madir_ujjain.jpg",
+      "author": "Chirag sisodiya",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Chirag sisodiya / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/long-weekends-2027-india-ujjain/ram-ghat-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ghat",
+        "ujjain",
+        "shipra"
+      ],
+      "alt": "Ram Ghat on the Shipra river in Ujjain, the main bathing ghat of the Kumbh Mela",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ram_ghat_ujjain.jpg",
+      "author": "Snay015",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Snay015 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/long-weekends-2027-india-ujjain/pandit-doing-shipra-aarti.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "aarti",
+        "shipra",
+        "ujjain"
+      ],
+      "alt": "A priest performing the evening Shipra river aarti at the ghat in Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Pandit_doing_shipra_aarti.jpg",
+      "author": "Snay015",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Snay015 / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
