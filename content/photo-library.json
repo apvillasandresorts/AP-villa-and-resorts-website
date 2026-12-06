@@ -2704,6 +2704,62 @@
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0",
       "credit": "Photo: Gyanendrasinghchauha… / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/jaipur-to-ujjain/hawa-mahal-the-palace-of-winds-in-jaipur-20191218-1137-9136.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "jaipur",
+        "hawa mahal",
+        "rajasthan",
+        "travel"
+      ],
+      "alt": "The Hawa Mahal, the Palace of Winds, a pink sandstone facade in Jaipur, Rajasthan",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Hawa_Mahal_(The_Palace_of_Winds)_in_Jaipur,_20191218_1137_9136.jpg",
+      "author": "Jakub Hałun",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Jakub Hałun / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/jaipur-to-ujjain/jaipur-railway-station.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "jaipur",
+        "railway station",
+        "train",
+        "travel"
+      ],
+      "alt": "Jaipur Junction railway station seen at dusk, Rajasthan",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Jaipur_railway_station.JPG",
+      "author": "Arjuncm3",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Arjuncm3 / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/jaipur-to-ujjain/vedh-shala-ujjain-03.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "vedh shala",
+        "observatory"
+      ],
+      "alt": "The Samrat Yantra sundial at the Vedh Shala observatory, Ujjain",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Vedh_Shala,_Ujjain_03.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }

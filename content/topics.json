@@ -504,6 +504,14 @@
       "intent": "informational",
       "cluster": "festivals",
       "status": "published"
+    },
+    {
+      "slug": "jaipur-to-ujjain",
+      "title": "Jaipur to Ujjain Distance: Train, Bus and Road Route",
+      "keyword": "jaipur to ujjain distance",
+      "intent": "travel",
+      "cluster": "getting-there",
+      "status": "published"
     }
   ]
 }
