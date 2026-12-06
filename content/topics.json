@@ -504,6 +504,14 @@
       "intent": "informational",
       "cluster": "festivals",
       "status": "published"
+    },
+    {
+      "slug": "pune-to-ujjain-train",
+      "title": "Pune to Ujjain Train, Flight, Bus and Road: Times and Dates",
+      "keyword": "pune to ujjain train",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "published"
     }
   ]
 }

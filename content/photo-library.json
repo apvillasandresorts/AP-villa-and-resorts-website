@@ -2704,6 +2704,60 @@
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0",
       "credit": "Photo: Gyanendrasinghchauha… / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/pune-to-ujjain-train/pune-station-3.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "pune",
+        "railway",
+        "station"
+      ],
+      "alt": "Pune railway station building seen from outside, Maharashtra",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Pune_station_(3).JPG",
+      "author": "Aminsayyed",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Aminsayyed / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/pune-to-ujjain-train/pune-patna-super-fast-express-hauled-by-wdm2-at-pune-station.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "pune",
+        "train",
+        "railway"
+      ],
+      "alt": "An express train standing at a platform of Pune railway station",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Pune-Patna_Super_Fast_Express_Hauled_By_WDM2_At_Pune_Station.jpg",
+      "author": "Shrikar Galgali",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Shrikar Galgali / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/pune-to-ujjain-train/ujjain-statioin.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "railway",
+        "station"
+      ],
+      "alt": "The station building at Ujjain railway station",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_statioin.jpg",
+      "author": "The original uploader was Eggi at German Wikipedia.",
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "credit": "Photo: The original uploader was Eggi at German Wikipedia. / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }
