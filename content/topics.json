@@ -504,6 +504,14 @@
       "intent": "informational",
       "cluster": "festivals",
       "status": "published"
+    },
+    {
+      "slug": "ahmedabad-to-ujjain",
+      "title": "Ahmedabad to Ujjain: Train, Bus and Road Route, Distance and Time",
+      "keyword": "ahmedabad to ujjain",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "published"
     }
   ]
 }
