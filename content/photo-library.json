@@ -3050,6 +3050,57 @@
       "license": "CC BY-SA 3.0",
       "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
       "credit": "Photo: The original uploader was Eggi at German Wikipedia. / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/nagpur-to-ujjain/nagpur-railway-station-stitch.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "nagpur",
+        "railway"
+      ],
+      "alt": "Sandstone building of Nagpur Junction railway station, Maharashtra, built in 1925",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Nagpur_Railway_Station_Stitch.jpg",
+      "author": "Ganesh Dhamodkar",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Ganesh Dhamodkar / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/nagpur-to-ujjain/nagpur-bilaspur-vb-express-train-20230512-171733.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "vande-bharat",
+        "train"
+      ],
+      "alt": "A Vande Bharat Express train on the tracks near Nagpur",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Nagpur_Bilaspur_VB_Express_train_20230512_171733.jpg",
+      "author": "Santosh4118",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Santosh4118 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/nagpur-to-ujjain/nagpur-station-eastern-entrance.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "nagpur",
+        "railway"
+      ],
+      "alt": "Eastern entrance of Nagpur railway station, Maharashtra",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Nagpur_Station_Eastern_entrance.jpg",
+      "author": "Superfast1111",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Superfast1111 / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }
