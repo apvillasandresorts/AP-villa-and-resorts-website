@@ -504,6 +504,14 @@
       "intent": "informational",
       "cluster": "festivals",
       "status": "published"
+    },
+    {
+      "slug": "hyderabad-to-ujjain",
+      "title": "Hyderabad to Ujjain: Flights to Indore, Trains and Road",
+      "keyword": "hyderabad to ujjain",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "published"
     }
   ]
 }
