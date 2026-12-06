@@ -504,6 +504,14 @@
       "intent": "informational",
       "cluster": "festivals",
       "status": "published"
+    },
+    {
+      "slug": "mumbai-to-ujjain",
+      "title": "Mumbai to Ujjain Train, Flight, Bus and Road: Times and Fares",
+      "keyword": "mumbai to ujjain train",
+      "intent": "travel",
+      "cluster": "getting-there",
+      "status": "published"
     }
   ]
 }
