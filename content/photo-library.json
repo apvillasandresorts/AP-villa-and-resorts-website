@@ -2831,6 +2831,61 @@
       "license": "Public domain",
       "license_url": "",
       "credit": "Photo: User:Ipsingh / Wikimedia Commons, Public domain"
+    },
+    {
+      "path": "images/blog/ahmedabad-to-ujjain/ahmedabad-railway-station-main-entrance.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ahmedabad",
+        "railway",
+        "station",
+        "train"
+      ],
+      "alt": "Main entrance of Ahmedabad Junction railway station, Gujarat",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ahmedabad_Railway_Station_main_entrance.jpg",
+      "author": "Superfast1111",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Superfast1111 / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ahmedabad-to-ujjain/railway-station-ahmedabad.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ahmedabad",
+        "railway",
+        "station"
+      ],
+      "alt": "Ahmedabad railway station seen from the road outside, Gujarat",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Railway_station_Ahmedabad.JPG",
+      "author": "Arjuncm3",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Arjuncm3 / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ahmedabad-to-ujjain/sabarmati-riverfront-in-ahmedabad.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ahmedabad",
+        "sabarmati",
+        "riverfront"
+      ],
+      "alt": "The Sabarmati Riverfront in Ahmedabad lit at night",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sabarmati_Riverfront_in_Ahmedabad.jpg",
+      "author": "Shashirupapara",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Shashirupapara / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
