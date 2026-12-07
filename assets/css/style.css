@@ -1545,6 +1545,12 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .policy h2 { font-size: 28px; margin: 40px 0 10px; }
 .policy p, .policy li { line-height: 1.75; }
 .policy ul { padding-left: 22px; }
+.policy h3 { font-size: 20px; margin: 26px 0 4px; }
+.facts-table { overflow-x: auto; margin: 12px 0; }
+.facts-table table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.facts-table th { text-align: left; font-size: 13px; color: var(--muted); border-bottom: 2px solid var(--gold, #B88A2C); padding: 8px 10px 8px 0; }
+.facts-table td { border-bottom: 1px solid rgba(0,0,0,.08); padding: 10px 10px 10px 0; vertical-align: top; }
+.facts-table td:nth-child(2), .facts-table td:nth-child(3), .facts-table td:nth-child(4) { white-space: nowrap; }
 .policy .policy__note { background: var(--cream); border-left: 3px solid var(--gold); padding: 14px 18px; border-radius: 0 12px 12px 0; }
 
 @media (max-width: 900px) {

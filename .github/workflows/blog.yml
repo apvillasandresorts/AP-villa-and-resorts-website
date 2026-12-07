@@ -239,13 +239,14 @@ jobs:
           node scripts/photo-trio.mjs "blog/$slug.html"
           node scripts/responsive-images.mjs
           node scripts/build-sitemap.mjs
+          node scripts/build-ai-facts.mjs   # llms.txt lists the newest guides for AI assistants (facts.html/index.html only change when business-facts.json does)
           branch="blog/$slug"
           # a closed draft may have left a branch with this name: use a fresh one (never force-push)
           if git ls-remote --exit-code --heads "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$branch" >/dev/null 2>&1; then branch="blog/$slug-$(TZ=Asia/Kolkata date +%Y%m%d%H%M)"; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git add "blog/$slug.html" blog.html sitemap.xml content/published.json content/topics.json content/photo-library.json
+          git add "blog/$slug.html" blog.html sitemap.xml llms.txt content/published.json content/topics.json content/photo-library.json
           [ -f "blog/narration/$slug.hi.json" ] && git add "blog/narration/$slug.hi.json"   # the Hindi "Listen" text (was left out before, so posts arrived without it)
           [ -d "images/blog/$slug" ] && git add "images/blog/$slug"
           git commit -m "New post: $slug"
@@ -590,6 +591,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh pr merge "${{ steps.pr.outputs.url }}" --squash --delete-branch
+
+      - name: Tell Bing and other IndexNow engines (ChatGPT search and Copilot read Bing)
+        if: steps.merge.outcome == 'success'
+        continue-on-error: true
+        env:
+          SLUG: ${{ needs.write.outputs.slug }}
+        run: |
+          sleep 90   # let the Vercel production deploy finish first
+          S=https://www.apvillasandresorts.in
+          curl -s -o /dev/null -w "IndexNow %{http_code}\n" -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' \
+            -d "{\"host\":\"www.apvillasandresorts.in\",\"key\":\"8ec2841ad1012edbda085157f6f610f4\",\"keyLocation\":\"$S/8ec2841ad1012edbda085157f6f610f4.txt\",\"urlList\":[\"$S/blog/$SLUG.html\",\"$S/blog.html\",\"$S/llms.txt\",\"$S/sitemap.xml\"]}"
 
       - uses: actions/checkout@v4
         if: always() && needs.write.outputs.topic_id != ''
