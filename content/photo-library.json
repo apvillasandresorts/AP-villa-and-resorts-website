@@ -3174,6 +3174,61 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Arzina Hossain / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/hyderabad-to-ujjain/secunderabad-stn-platform.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "railway",
+        "secunderabad",
+        "hyderabad",
+        "train"
+      ],
+      "alt": "Passengers and a train at a platform of Secunderabad railway station, Hyderabad, where trains for Ujjain leave",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Secunderabad_Stn_Platform.jpg",
+      "author": "Nico Crisafulli",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "credit": "Photo: Nico Crisafulli / Wikimedia Commons, CC BY 2.0"
+    },
+    {
+      "path": "images/blog/hyderabad-to-ujjain/rajiv-gandhi-international-airport.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "airport",
+        "hyderabad",
+        "flight"
+      ],
+      "alt": "Terminal building of Rajiv Gandhi International Airport, Hyderabad, from where flights to Indore leave",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Rajiv_Gandhi_International_Airport.jpg",
+      "author": "Premnath Kudva",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Premnath Kudva / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/hyderabad-to-ujjain/secunderabad-railway-station-outside.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "railway",
+        "secunderabad",
+        "hyderabad"
+      ],
+      "alt": "Outside view of Secunderabad railway station, Hyderabad",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Secunderabad_Railway_Station_outside.JPG",
+      "author": "C.Chandra Kanth Rao at Telugu Wikipedia",
+      "license": "CC BY 2.5",
+      "license_url": "https://creativecommons.org/licenses/by/2.5",
+      "credit": "Photo: C.Chandra Kanth Rao at Telugu Wikipedia / Wikimedia Commons, CC BY 2.5"
     }
   ]
 }
