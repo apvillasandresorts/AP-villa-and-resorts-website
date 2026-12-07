@@ -1747,3 +1747,6 @@ body:has(.hero) .nav:not(.scrolled) .nav__menu a.nav__checkin { border-color: #E
 .watch-list li { padding: 12px 14px; border: 1px solid var(--line, #e6dccb); border-radius: 12px; background: rgba(255,255,255,.6); }
 .watch-list a { font-weight: 600; text-decoration: none; }
 .watch-list small { display: block; margin-top: 2px; color: var(--muted, #6b6258); }
+
+/* Devanagari breaks apart with letter-spacing (Hindi pages such as facts-hi.html) */
+[lang="hi"] .eyebrow, [lang="hi"] h1, [lang="hi"] h2, [lang="hi"] h3, [lang="hi"] th { letter-spacing: 0; text-transform: none; }
