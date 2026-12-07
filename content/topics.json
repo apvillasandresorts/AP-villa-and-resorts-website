@@ -642,6 +642,22 @@
       "status": "published"
     },
     {
+      "slug": "panipat-to-ujjain-train",
+      "title": "Panipat to Ujjain Train: Karnal, Kurukshetra, Ambala, Road, Flight",
+      "keyword": "panipat to ujjain train",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "kaal-sarp-dosh-puja-ujjain",
+      "title": "Kaal Sarp Dosh Puja in Ujjain: Cost, Venues, Plan the Day",
+      "keyword": "kaal sarp dosh puja ujjain",
+      "intent": "informational",
+      "cluster": "mahakal-darshan",
+      "status": "published"
+    },
+    {
       "slug": "mahakaleshwar-rudrabhishek-booking",
       "title": "Mahakaleshwar Rudrabhishek Booking: Cost, Timings, Steps",
       "keyword": "mahakaleshwar rudrabhishek booking",
