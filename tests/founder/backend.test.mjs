@@ -62,6 +62,35 @@ test('sign-in needs the passphrase AND a fresh email code; wrong passphrase reve
   assert.equal(ok.purpose, 'login'); assert.equal(env.mails.length, sent + 1);
 });
 
+test('forgot passphrase: email code + new passphrase; old passphrase and old sessions stop working; the account is told', async () => {
+  const env = ready(); const oldToken = await env.login();
+  const r = env.api({ action: 'f.login.reset', email: 'Founder@Example.com' });
+  assert.equal(r.ok, true); assert.equal(r.purpose, 'reset');
+  const otp = env.lastOtp();
+  assert.ok(env.mails.at(-1).subject.includes('passphrase reset'));
+  assert.equal(env.api({ action: 'f.login.verify', challenge: r.challenge, otp, newPassphrase: 'short' }).needPassphrase, true, 'a new passphrase is required');
+  const v = env.api({ action: 'f.login.verify', challenge: r.challenge, otp, newPassphrase: 'a brand new sentence' });
+  assert.equal(v.ok, true);
+  assert.equal(env.api({ action: 'f.sessions', token: oldToken }).auth, false, 'devices signed in before the reset are signed out');
+  assert.equal(env.api({ action: 'f.sessions', token: v.token }).sessions.length, 1, 'the new session works');
+  assert.ok(env.mails.some(m => /passphrase was changed/.test(m.subject || '')), 'the account is told by email');
+  assert.equal(env.api({ action: 'f.login.start', email: 'founder@example.com', passphrase: 'correct horse battery' }).ok, false, 'old passphrase no longer works');
+  assert.equal(env.api({ action: 'f.login.start', email: 'founder@example.com', passphrase: 'a brand new sentence' }).ok, true);
+  assert.ok(env.tab('Audit').some(a => a.action === 'passphrase_reset'));
+});
+
+test('forgot passphrase: unknown email gets the same reply and no email; requests are capped per hour; a reset code alone never signs in without choosing a passphrase', async () => {
+  const env = ready(); await env.login();
+  const sent = env.mails.length;
+  const u = env.api({ action: 'f.login.reset', email: 'stranger@example.com' });
+  assert.equal(u.ok, true); assert.equal(u.purpose, 'reset'); assert.equal(env.mails.length, sent, 'no email to an unknown address');
+  assert.equal(env.api({ action: 'f.login.verify', challenge: u.challenge, otp: '123456', newPassphrase: 'whatever whatever' }).ok, false);
+  const r = env.api({ action: 'f.login.reset', email: 'founder@example.com' });
+  assert.equal(env.api({ action: 'f.login.verify', challenge: r.challenge, otp: env.lastOtp() }).ok, false, 'code without a new passphrase does not sign in');
+  env.api({ action: 'f.login.reset', email: 'founder@example.com' });
+  assert.match(env.api({ action: 'f.login.reset', email: 'founder@example.com' }).error, /Too many reset requests/);
+});
+
 test('OTP: expires after 5 minutes', async () => {
   const env = ready(); await env.login();
   const s = env.api({ action: 'f.login.start', email: 'founder@example.com', passphrase: 'correct horse battery' });
