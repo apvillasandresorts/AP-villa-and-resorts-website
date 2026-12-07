@@ -640,6 +640,14 @@
       "intent": "travel",
       "cluster": "day-trips",
       "status": "published"
+    },
+    {
+      "slug": "mahakaleshwar-rudrabhishek-booking",
+      "title": "Mahakaleshwar Rudrabhishek Booking: Cost, Timings, Steps",
+      "keyword": "mahakaleshwar rudrabhishek booking",
+      "intent": "transactional-informational",
+      "cluster": "mahakal-darshan",
+      "status": "published"
     }
   ]
 }

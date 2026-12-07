@@ -3393,6 +3393,79 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Snehrashmi / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/mahakaleshwar-rudrabhishek-booking/mahakaleshwar-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakaleshwar",
+        "ujjain",
+        "temple",
+        "shikhara"
+      ],
+      "alt": "Two devotees holding steel pots and offerings in the Mahakaleshwar temple courtyard, Ujjain, with the golden shikhara behind them",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mahakaleshwar_Ujjain.jpeg",
+      "author": "Unknown",
+      "license": "Public domain",
+      "license_url": "",
+      "credit": "Photo: Unknown / Wikimedia Commons, Public domain"
+    },
+    {
+      "path": "images/blog/mahakaleshwar-rudrabhishek-booking/shri-mahakaleshwar-temple-ujjain-panoramio.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakaleshwar",
+        "ujjain",
+        "temple"
+      ],
+      "alt": "Shri Mahakaleshwar temple complex, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shri_Mahakaleshwar_Temple_Ujjain_-_panoramio.jpg",
+      "author": "Gyanendra_Singh_Chau…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/mahakaleshwar-rudrabhishek-booking/shri-mahakaleshwar-temple-ujjain-panoramio-3.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakaleshwar",
+        "ujjain",
+        "temple"
+      ],
+      "alt": "Shri Mahakaleshwar temple, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shri_Mahakaleshwar_Temple_Ujjain_-_panoramio_(3).jpg",
+      "author": "Gyanendra_Singh_Chau…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/mahakaleshwar-rudrabhishek-booking/living-heritage-of-ujjain-chaubis-khamba-mata-temple.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "temple",
+        "chaubis-khamba"
+      ],
+      "alt": "Chaubis Khamba Mata Temple, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Living_heritage_of_Ujjain_-_Chaubis_Khamba_Mata_Temple.jpg",
+      "author": "Shuchita Singh",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Shuchita Singh / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
