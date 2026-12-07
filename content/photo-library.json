@@ -3752,6 +3752,60 @@
       "license": "Public domain",
       "license_url": "",
       "credit": "Photo: Unknown authorUnknown author / Wikimedia Commons, Public domain"
+    },
+    {
+      "path": "images/blog/gadkalika-temple-ujjain/garh-kalika-overview.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "gadkalika",
+        "temple"
+      ],
+      "alt": "Looking down on the Garh Kalika temple in Ujjain: the striped orange and white spire, the pillared hall, two lamp towers and devotees in the courtyard",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:GARH_KALIKA_OVERVIEW.jpg",
+      "author": "Sunil Ujjain",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Sunil Ujjain / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/gadkalika-temple-ujjain/garh-kalika-inset.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "gadkalika",
+        "temple"
+      ],
+      "alt": "The red-faced goddess image inside the Garh Kalika sanctum in Ujjain, with a silver crown, marigold garlands and brass lamps",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:GARH_KALIKA_INSET.jpg",
+      "author": "Sunil Ujjain",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Sunil Ujjain / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/gadkalika-temple-ujjain/gadhkalika-maa-at-bujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "gadkalika",
+        "deity"
+      ],
+      "alt": "The goddess Gadhkalika (Garh Kalika Mata) image at the temple in Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Gadhkalika_maa_at_bujjain.jpg",
+      "author": "K.vishnupranay",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: K.vishnupranay / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
