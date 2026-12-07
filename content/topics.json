@@ -632,6 +632,14 @@
       "intent": "informational",
       "cluster": "day-trips",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-to-somnath-distance",
+      "title": "Ujjain to Somnath Distance, Trains and a Two-Jyotirlinga Plan",
+      "keyword": "ujjain to somnath distance",
+      "intent": "travel",
+      "cluster": "day-trips",
+      "status": "published"
     }
   ]
 }
