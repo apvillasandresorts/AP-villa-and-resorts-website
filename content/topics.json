@@ -624,6 +624,14 @@
       "intent": "travel",
       "cluster": "how-to-reach",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-to-grishneshwar-trimbakeshwar-distance",
+      "title": "Ujjain to Grishneshwar Distance and Jyotirlinga Circuit Plan",
+      "keyword": "ujjain to grishneshwar distance",
+      "intent": "informational",
+      "cluster": "day-trips",
+      "status": "published"
     }
   ]
 }
