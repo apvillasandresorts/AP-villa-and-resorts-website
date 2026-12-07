@@ -3692,6 +3692,66 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/sandipani-ashram-ujjain/sandipani-asram.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "sandipani",
+        "ashram",
+        "ujjain"
+      ],
+      "alt": "Sandipani Ashram, Ujjain, photographed in 2015",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sandipani_Asram.jpg",
+      "author": "Laxmilalkumawat",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Laxmilalkumawat / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/sandipani-ashram-ujjain/krishna-receives-the-sacred-thread-and-returns-his-preceptor.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [],
+      "alt": "Malwa painting, about 1640, showing Krishna returning his teacher Sandipani's son",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Krishna_Receives_the_Sacred_Thread_and_Returns_his_Preceptor_Sandipani%27s_Son,_Folio_from_a_Bhagavata_Purana_(Ancient_Stories_of_the_Lord)_LACMA_AC1995.220.2.jpg",
+      "author": "Unknown",
+      "license": "Public domain",
+      "license_url": "",
+      "credit": "Photo: Unknown / Wikimedia Commons, Public domain"
+    },
+    {
+      "path": "images/blog/sandipani-ashram-ujjain/krishna-and-balarama-studying-with-the-brahman-sandipani-152.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [],
+      "alt": "Painting of Krishna and Balarama studying with the Brahmin teacher Sandipani, 16th century",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Krishna_and_Balarama_Studying_with_the_Brahman_Sandipani_(1525-1550_CE).jpg",
+      "author": "Michigan University",
+      "license": "Public domain",
+      "license_url": "",
+      "credit": "Photo: Michigan University / Wikimedia Commons, Public domain"
+    },
+    {
+      "path": "images/blog/sandipani-ashram-ujjain/krishna-welcoming-sudama-from-a-bhagavata-purna-google-art-p.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [],
+      "alt": "17th-century painting of Krishna welcoming his friend Sudama",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Krishna_welcoming_Sudama,_from_a_Bhagavata_Purna_-_Google_Art_Project.jpg",
+      "author": "Unknown authorUnknown author",
+      "license": "Public domain",
+      "license_url": "",
+      "credit": "Photo: Unknown authorUnknown author / Wikimedia Commons, Public domain"
     }
   ]
 }

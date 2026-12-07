@@ -672,6 +672,14 @@
       "intent": "informational",
       "cluster": "city-guide",
       "status": "published"
+    },
+    {
+      "slug": "sandipani-ashram-ujjain",
+      "title": "Sandipani Ashram Ujjain: History, Timings and How to Visit",
+      "keyword": "sandipani ashram ujjain",
+      "intent": "informational",
+      "cluster": "city-guide",
+      "status": "published"
     }
   ]
 }
