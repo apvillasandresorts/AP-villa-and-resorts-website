@@ -562,6 +562,14 @@
       "status": "published"
     },
     {
+      "slug": "panipat-to-ujjain-train",
+      "title": "Panipat to Ujjain Train: Karnal, Kurukshetra, Ambala, Road, Flight",
+      "keyword": "panipat to ujjain train",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
       "slug": "ujjain-famous-food",
       "title": "Ujjain Famous Food: Dal Bafla, Poha Jalebi and Where to Eat",
       "keyword": "ujjain famous food",
