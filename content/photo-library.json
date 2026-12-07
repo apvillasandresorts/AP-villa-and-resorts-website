@@ -3229,6 +3229,61 @@
       "license": "CC BY 2.5",
       "license_url": "https://creativecommons.org/licenses/by/2.5",
       "credit": "Photo: C.Chandra Kanth Rao at Telugu Wikipedia / Wikimedia Commons, CC BY 2.5"
+    },
+    {
+      "path": "images/blog/bangalore-to-ujjain-flight/bial-front-of-terminal-building.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "bangalore",
+        "airport",
+        "travel"
+      ],
+      "alt": "Front of the passenger terminal building at Bengaluru International Airport, with vehicles at the kerb",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:BIAL_front_of_terminal_building.jpg",
+      "author": "Kprateek88",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Kprateek88 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/bangalore-to-ujjain-flight/yeswanthpur-railway-station-01.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "bangalore",
+        "railway",
+        "station",
+        "train"
+      ],
+      "alt": "Platform 1 at Yeswanthpur railway station in Bengaluru with a diesel locomotive standing at the platform",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Yeswanthpur_Railway_Station_01.JPG",
+      "author": "Adityamadhav83",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Adityamadhav83 / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/bangalore-to-ujjain-flight/indoreairportarrivals.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "indore",
+        "airport",
+        "arrivals"
+      ],
+      "alt": "Arrivals side of Devi Ahilyabai Holkar International Airport, Indore",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:IndoreAirportArrivals.JPG",
+      "author": "Cpbaherwani (talk)",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Cpbaherwani (talk) / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }
