@@ -648,6 +648,14 @@
       "intent": "travel",
       "cluster": "how-to-reach",
       "status": "published"
+    },
+    {
+      "slug": "kaal-sarp-dosh-puja-ujjain",
+      "title": "Kaal Sarp Dosh Puja in Ujjain: Cost, Venues, Plan the Day",
+      "keyword": "kaal sarp dosh puja ujjain",
+      "intent": "informational",
+      "cluster": "mahakal-darshan",
+      "status": "published"
     }
   ]
 }
