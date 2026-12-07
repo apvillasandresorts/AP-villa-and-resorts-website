@@ -664,6 +664,14 @@
       "intent": "transactional-informational",
       "cluster": "mahakal-darshan",
       "status": "published"
+    },
+    {
+      "slug": "ram-ghat-ujjain-aarti-time",
+      "title": "Ram Ghat Ujjain Aarti Time, Distance from Mahakal and Visit Plan",
+      "keyword": "ram ghat ujjain aarti time",
+      "intent": "informational",
+      "cluster": "city-guide",
+      "status": "published"
     }
   ]
 }
