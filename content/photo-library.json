@@ -3752,6 +3752,64 @@
       "license": "Public domain",
       "license_url": "",
       "credit": "Photo: Unknown authorUnknown author / Wikimedia Commons, Public domain"
+    },
+    {
+      "path": "images/blog/chintaman-ganesh-ujjain/sculpture-of-ganesha-circa-11th-century-ce-ujjain-triveni-mu.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ganesha",
+        "ujjain",
+        "sculpture",
+        "museum"
+      ],
+      "alt": "An 11th-century stone sculpture of Lord Ganesha displayed in the Triveni Museum, Ujjain (a museum piece, not the Chintaman Ganesh idol)",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sculpture_of_Ganesha,_circa_11th_century_CE,_Ujjain_Triveni_Museum,_Ujjain,_Madhya_Pradesh.jpg",
+      "author": "SpeakingArch",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: SpeakingArch / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/chintaman-ganesh-ujjain/thekshiprariver-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "kshipra",
+        "shipra",
+        "ujjain",
+        "river",
+        "devotees"
+      ],
+      "alt": "Devotees queueing on the opposite bank of the Kshipra (Shipra) river at Ujjain after the 2016 Simhastha Kumbh Mela",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:TheKshipraRiver_Ujjain.jpg",
+      "author": "Rashmi.r1",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Rashmi.r1 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/chintaman-ganesh-ujjain/shipra-river.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "shipra",
+        "ujjain",
+        "river",
+        "temples"
+      ],
+      "alt": "Temples and ghats along the holy Shipra river in Ujjain, Madhya Pradesh",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shipra_river.jpg",
+      "author": "Shruti Lata",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Shruti Lata / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }

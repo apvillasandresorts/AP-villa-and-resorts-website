@@ -680,6 +680,14 @@
       "intent": "informational",
       "cluster": "city-guide",
       "status": "published"
+    },
+    {
+      "slug": "chintaman-ganesh-temple-ujjain",
+      "title": "Chintaman Ganesh Temple Ujjain: History, Timings, Wednesday Crowd",
+      "keyword": "chintaman ganesh ujjain",
+      "intent": "informational",
+      "cluster": "city-guide",
+      "status": "published"
     }
   ]
 }
