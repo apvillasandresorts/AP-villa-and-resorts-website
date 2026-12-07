@@ -3752,6 +3752,82 @@
       "license": "Public domain",
       "license_url": "",
       "credit": "Photo: Unknown authorUnknown author / Wikimedia Commons, Public domain"
+    },
+    {
+      "path": "images/blog/ujjain-jantar-mantar-vedh-shala/vedh-shala-ujjain-04.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "vedh shala",
+        "jantar mantar",
+        "ujjain",
+        "nadi valaya"
+      ],
+      "alt": "The Nadi Valaya Yantra, an equatorial sundial, at the Vedh Shala observatory in Ujjain",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Vedh_Shala,_Ujjain_04.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-jantar-mantar-vedh-shala/vedh-shala-ujjain-05.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "vedh shala",
+        "jantar mantar",
+        "ujjain",
+        "bhitti yantra"
+      ],
+      "alt": "The Bhitti Yantra, a wall-mounted instrument, at the Vedh Shala observatory in Ujjain",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Vedh_Shala,_Ujjain_05.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-jantar-mantar-vedh-shala/samrat-yantra-jantar-mantar-ujjain-panoramio.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "vedh shala",
+        "jantar mantar",
+        "ujjain",
+        "samrat yantra"
+      ],
+      "alt": "The Samrat Yantra sundial at the Jantar Mantar (Vedh Shala) observatory, Ujjain",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Samrat_Yantra_Jantar_Mantar_,Ujjain_-_panoramio.jpg",
+      "author": "Gyanendra_Singh_Chau…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-jantar-mantar-vedh-shala/world-globe-at-jantar-mantar-observatories-ujjain-panoramio.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "vedh shala",
+        "jantar mantar",
+        "ujjain",
+        "globe"
+      ],
+      "alt": "A globe model on display at the Jantar Mantar observatory, Ujjain",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:World_Globe_at_Jantar_Mantar_observatories_ujjain_-_panoramio.jpg",
+      "author": "Gyanendra_Singh_Chau…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
     }
   ]
 }
