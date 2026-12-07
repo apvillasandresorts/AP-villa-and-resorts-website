@@ -3284,6 +3284,59 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "credit": "Photo: Cpbaherwani (talk) / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-grishneshwar-trimbakeshwar-distance/grishneshwar-shiva-temple-maharashtra.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "grishneshwar",
+        "verul",
+        "jyotirlinga"
+      ],
+      "alt": "Grishneshwar Jyotirlinga temple at Verul near Ellora, Maharashtra, with its red stone tower",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Grishneshwar_Shiva_temple_Maharashtra.jpg",
+      "author": "Ms Sarah Welch",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Ms Sarah Welch / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-grishneshwar-trimbakeshwar-distance/trimbakeshwar-nj.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "trimbakeshwar",
+        "nashik",
+        "jyotirlinga"
+      ],
+      "alt": "Trimbakeshwar Shiva temple at Trimbak near Nashik, Maharashtra",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Trimbakeshwar_nj.jpg",
+      "author": "Niraj Suryawanshi",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Niraj Suryawanshi / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-grishneshwar-trimbakeshwar-distance/kailasa-temple-overview-ellora.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ellora",
+        "kailasa"
+      ],
+      "alt": "Overview of the Kailasa temple, Cave 16 at the Ellora Caves, Maharashtra",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Kailasa_temple_overview,_Ellora.jpg",
+      "author": "Ms Sarah Welch",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Ms Sarah Welch / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
