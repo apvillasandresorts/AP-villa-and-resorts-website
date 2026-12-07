@@ -113,7 +113,7 @@
   var L = { step: 'cred', email: '', challenge: '', purpose: '', to: '', resendAt: 0 };
   function renderLogin(msg) {
     document.title = 'Sign in · Founder OS';
-    var otp = L.step === 'otp';
+    var otp = L.step === 'otp', newPass = L.purpose === 'setup' || L.purpose === 'reset';
     var FX = window.FoFX;
     root.innerHTML = '<div class="fo-login">' + (FX ? FX.wires({ seed: 23, lanes: 14 }) +
         '<div class="fo-login__art"><div class="fo-login__brain">' + FX.brain('d') + '</div><h2>Your business, thinking in real time.</h2>' +
@@ -122,9 +122,9 @@
       '<form class="fo-login__card" novalidate autocomplete="on">' + (FX ? '<div class="fo-login__mobile-brain">' + FX.brain('m') + '</div>' : '') +
       '<div class="fo-login__brand"><img src="/assets/brand/logo-emblem-512.webp" alt=""><div><b>AP Villas &amp; Resorts</b><span>FOUNDER OS</span></div></div>' +
       (otp
-        ? '<h1>Check your email</h1><p class="sub">We sent a 6-digit code to <b>' + esc(L.to) + '</b>. It expires in 5 minutes.</p>' +
+        ? '<h1>' + (L.purpose === 'reset' ? 'Reset your passphrase' : 'Check your email') + '</h1><p class="sub">' + (L.purpose === 'reset' ? 'If <b>' + esc(L.to) + '</b> has an account, we sent it a 6-digit code.' : 'We sent a 6-digit code to <b>' + esc(L.to) + '</b>.') + ' It expires in 5 minutes.</p>' +
           '<label class="fo-field">One-time code<input class="fo-otp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required autofocus></label>' +
-          (L.purpose === 'setup' ? '<p class="fo-hint">First sign-in: choose a passphrase you will use from now on (12+ characters; a short sentence is easiest to remember).</p>' +
+          (newPass ? '<p class="fo-hint">' + (L.purpose === 'reset' ? 'Choose a new passphrase. Every other device signed in to Founder OS will be signed out.' : 'First sign-in: choose a passphrase you will use from now on.') + ' 12+ characters; a short sentence is easiest to remember.</p>' +
             '<label class="fo-field">New passphrase<input type="password" name="np" autocomplete="new-password" minlength="12" required></label>' +
             '<label class="fo-field">Repeat passphrase<input type="password" name="np2" autocomplete="new-password" minlength="12" required></label>' : '') +
           '<div class="fo-msg" role="alert">' + esc(msg || '') + '</div>' +
@@ -134,28 +134,27 @@
           '<label class="fo-field">Email<input type="email" name="email" autocomplete="username" required value="' + esc(L.email) + '"></label>' +
           '<label class="fo-field">Passphrase<input type="password" name="pass" autocomplete="current-password"></label>' +
           '<p class="fo-hint">First time here? Leave the passphrase empty: we will email you a code and you will choose one.</p>' +
+          '<p class="fo-hint"><button type="button" class="fo-linkbtn" id="fo-forgot">Forgot your passphrase?</button></p>' +
           '<div class="fo-msg" role="alert">' + esc(msg || '') + '</div>' +
           '<button class="btn btn--primary btn--block" type="submit">Continue</button>' +
           '<p class="fo-hint" style="margin-top:14px">Every sign-in needs your passphrase and a fresh code sent to your email. <a href="/">← Back to the website</a></p>') +
       '</form></div>';
     var f = $('form', root), m = $('.fo-msg', root);
     function busy(on) { var b = $('button[type=submit]', f); b.disabled = on; b.textContent = on ? 'Please wait…' : (otp ? 'Verify and sign in' : 'Continue'); }
+    function begin(j) { if (f.pass) f.pass.value = ''; if (!j.ok) { busy(false); m.textContent = j.error; return; } L.step = 'otp'; L.challenge = j.challenge; L.purpose = j.purpose; L.to = j.to; L.resendAt = Date.now() + 60000; renderLogin(); }
+    function offline(err) { busy(false); m.textContent = 'Could not reach the server. Check your connection. (' + err.message + ')'; }
     f.onsubmit = function (e) {
       e.preventDefault(); m.className = 'fo-msg'; m.textContent = '';
       if (!otp) {
         L.email = f.email.value.trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(L.email)) { m.textContent = 'Enter your email address.'; return; }
         busy(true);
-        api('f.login.start', { email: L.email, passphrase: f.pass.value }).then(function (j) {
-          f.pass.value = '';
-          if (!j.ok) { busy(false); m.textContent = j.error; return; }
-          L.step = 'otp'; L.challenge = j.challenge; L.purpose = j.purpose; L.to = j.to; L.resendAt = Date.now() + 60000; renderLogin();
-        }).catch(function (err) { busy(false); m.textContent = 'Could not reach the server. Check your connection. (' + err.message + ')'; });
+        api('f.login.start', { email: L.email, passphrase: f.pass.value }).then(begin).catch(offline);
       } else {
         var code = f.otp.value.replace(/\D/g, '');
         if (code.length !== 6) { m.textContent = 'Enter the 6-digit code.'; return; }
         var body = { challenge: L.challenge, otp: code };
-        if (L.purpose === 'setup') {
+        if (newPass) {
           if (f.np.value.length < 12) { m.textContent = 'Choose a passphrase of at least 12 characters.'; return; }
           if (f.np.value !== f.np2.value) { m.textContent = 'The two passphrases do not match.'; return; }
           body.newPassphrase = f.np.value;
@@ -172,6 +171,12 @@
       var rs = $('#fo-resend'); var tick = function () { var s = Math.ceil((L.resendAt - Date.now()) / 1000); if (!document.body.contains(rs)) return; rs.disabled = s > 0; rs.textContent = s > 0 ? 'New code in ' + s + 's' : 'Send a new code'; if (s > 0) setTimeout(tick, 1000); }; tick();
       rs.onclick = function () { rs.disabled = true; api('f.login.resend', { challenge: L.challenge }).then(function (j) { if (!j.ok) { m.textContent = j.error; if (!j.wait) { L.step = 'cred'; renderLogin(j.error); } return; } L.challenge = j.challenge; L.resendAt = Date.now() + 60000; m.className = 'fo-msg ok'; m.textContent = 'A new code is on its way. The old one no longer works.'; tick(); }); };
       $('#fo-back').onclick = function () { L.step = 'cred'; renderLogin(); };
+    } else {
+      $('#fo-forgot').onclick = function () {
+        m.className = 'fo-msg'; L.email = f.email.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(L.email)) { m.textContent = 'Enter your email address first, then tap “Forgot your passphrase?”.'; f.email.focus(); return; }
+        busy(true); api('f.login.reset', { email: L.email }).then(begin).catch(offline);
+      };
     }
   }
 
