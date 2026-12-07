@@ -19,6 +19,7 @@ const FO = {
   OTP_SENDS_PER_HOUR: 6,     // emails per hour, all challenges together
   PASS_FAILS_PER_HOUR: 8,    // wrong passphrases per hour before sign-in pauses (and the founder is told)
   PASS_MIN: 12,
+  RESETS_PER_HOUR: 3,        // "Forgot passphrase" requests per hour, all emails together
   PASS_ROUNDS: 1500,         // PBKDF2-HMAC-SHA256 iterations (plus a server-side pepper)
   SESSION_IDLE_MIN: 30,      // sign out after 30 minutes without activity
   SESSION_MAX_H: 12,         // and always after 12 hours
@@ -279,6 +280,15 @@ function foLoginStart_(b) {
   else if (!foSafeEqual_(foPbkdf2_(pass, u.pass_salt, FO.PASS_ROUNDS), u.pass_hash)) { foFail_(email, 'wrong passphrase'); return generic; }
   return foSendChallenge_(u, purpose);
 }
+/** Forgot passphrase: a code goes to the account's own email; after it, a new passphrase is chosen and every other session ends.
+ *  The reply looks the same whether or not the email has an account, so the form cannot be used to find out who has one. */
+function foLoginReset_(b) {
+  if (foCounter_('FO_RESETS', 3600) > FO.RESETS_PER_HOUR) return { ok: false, error: 'Too many reset requests. Please wait an hour.' };
+  const email = String(b.email || '').trim().toLowerCase().slice(0, 120), u = foUser_(email);
+  if (!u) { foAudit_(email || '(blank)', 'reset_requested', 'unknown email', 'denied'); return { ok: true, challenge: foRandom_(), purpose: 'reset', to: foMask_(email.indexOf('@') > 0 ? email : 'x@x'), expiresIn: FO.OTP_TTL_S }; }
+  foAudit_(u.email, 'reset_requested', '', 'ok');
+  return foSendChallenge_(u, 'reset');
+}
 function foFail_(email, why) {
   const n = foCounter_('FO_PASSFAIL', 3600);
   foAudit_(email || '(blank)', 'login_failed', why, 'denied');
@@ -307,13 +317,13 @@ function foSendChallenge_(u, purpose) {
 function foMailOtp_(to, otp, purpose) {
   const when = Utilities.formatDate(new Date(), FO.TZ, 'd MMM yyyy, h:mm a') + ' IST';
   MailApp.sendEmail({
-    to, name: 'AP Villas Founder OS', subject: 'Your AP Villas sign-in code',
-    body: 'Your one-time sign-in code is ' + otp + '\n\nIt expires in 5 minutes and works once. Requested ' + when + (purpose === 'setup' ? ' (first sign-in: you will choose a passphrase next).' : '.') + '\nIf you did not try to sign in, ignore this email and nobody can get in without the code.',
+    to, name: 'AP Villas Founder OS', subject: 'Your AP Villas sign-in code' + (purpose === 'reset' ? ' (passphrase reset)' : ''),
+    body: 'Your one-time sign-in code is ' + otp + '\n\nIt expires in 5 minutes and works once. Requested ' + when + (purpose === 'setup' ? ' (first sign-in: you will choose a passphrase next).' : purpose === 'reset' ? ' to reset your passphrase: you will choose a new one next.' : '.') + '\nIf you did not ask for this, ignore this email: nothing changes and nobody can get in without the code.',
     htmlBody: '<div style="font-family:Arial,sans-serif;max-width:440px;margin:auto;padding:24px;border:1px solid #DDE6E0;border-radius:14px">' +
       '<div style="font:700 12px Arial;letter-spacing:2px;color:#9A7A2E">AP VILLAS FOUNDER OS</div>' +
       '<p style="color:#1C2421;font-size:15px">Your one-time sign-in code:</p>' +
       '<div style="font:700 34px/1 monospace;letter-spacing:8px;color:#0F3D2E;background:#F3F7F4;border-radius:10px;padding:16px;text-align:center">' + otp + '</div>' +
-      '<p style="color:#55605B;font-size:13px">Expires in 5 minutes and works once. Requested ' + when + '.' + (purpose === 'setup' ? ' First sign-in: you will choose a passphrase next.' : '') + '</p>' +
+      '<p style="color:#55605B;font-size:13px">Expires in 5 minutes and works once. Requested ' + when + '.' + (purpose === 'setup' ? ' First sign-in: you will choose a passphrase next.' : purpose === 'reset' ? ' Passphrase reset: you will choose a new passphrase next.' : '') + '</p>' +
       '<p style="color:#55605B;font-size:12px">Did not try to sign in? Ignore this email; nobody can get in without this code.</p></div>',
   });
 }
@@ -342,16 +352,24 @@ function foLoginVerify_(b) {
       return { ok: false, error: 'That code is not right. ' + (FO.OTP_MAX_TRIES - ch.tries) + ' tries left.' };
     }
     const u = foUser_(ch.email); if (!u) { cache.remove(key); return { ok: false, error: 'Account is not active.', restart: true }; }
-    if (ch.purpose === 'setup') {
+    if (ch.purpose === 'setup' || ch.purpose === 'reset') {
       const np = String(b.newPassphrase || '');
       if (np.length < FO.PASS_MIN) return { ok: false, error: 'Choose a passphrase of at least ' + FO.PASS_MIN + ' characters.', needPassphrase: true };
       foSetPass_(u, np);
+      if (ch.purpose === 'reset') foAfterReset_(u);
     }
     cache.remove(key);   // one-time use: the same code can never be replayed
     const s = foNewSession_(u);
-    foAudit_(u.email, 'login', ch.purpose === 'setup' ? 'first sign-in, passphrase set' : 'passphrase + email code', 'ok');
+    foAudit_(u.email, 'login', ch.purpose === 'setup' ? 'first sign-in, passphrase set' : ch.purpose === 'reset' ? 'passphrase reset with email code' : 'passphrase + email code', 'ok');
     return { ok: true, token: s.token, user: { email: u.email, name: u.name, role: u.role }, idleMin: FO.SESSION_IDLE_MIN };
   } finally { lock.releaseLock(); }
+}
+/** After a reset: sign out every device that was signed in with the old passphrase, and tell the account by email. */
+function foAfterReset_(u) {
+  const p = PropertiesService.getScriptProperties(); let n = 0;
+  foSessionKeys_().forEach(k => { const s = JSON.parse(p.getProperty(k) || '{}'); if (s.email === u.email) { p.deleteProperty(k); n++; } });
+  foAudit_(u.email, 'passphrase_reset', n + ' old sessions ended', 'ok');
+  MailApp.sendEmail(u.email, 'AP Villas Founder OS: your passphrase was changed', 'Your Founder OS passphrase was reset with an email code on ' + Utilities.formatDate(new Date(), FO.TZ, 'd MMM yyyy, h:mm a') + ' IST, and every other signed-in device was signed out.\n\nIf this was not you, someone can read this mailbox: change your email password first, then reset the passphrase again.');
 }
 function foSetPass_(u, pass) {
   const salt = foRandom_();
@@ -473,6 +491,7 @@ function foApi_(b) {
     if (a === 'f.login.start') return foLoginStart_(b);
     if (a === 'f.login.verify') return foLoginVerify_(b);
     if (a === 'f.login.resend') return foLoginResend_(b);
+    if (a === 'f.login.reset') return foLoginReset_(b);
     if (b.agent_key && !b.token) return foAgentApi_(b);   // channel agent (FoChannels.gs): jobs and channel reads only, never guests
     if ((b.markets_key || b.gh_oidc) && !b.token && typeof foMarketsApi_ === 'function') return foMarketsApi_(b);   // markets engine (FoInvest.gs): paper orders + snapshot only, never real holdings
     if (b.key && !b.token) return foMachineApi_(b);   // automation key (FoMarket.gs): a few machine-only actions, no guest data

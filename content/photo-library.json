@@ -2778,6 +2778,459 @@
       "credit": "Photo: Europäische Kommission - Audiovisueller Dienst, CE - Service audiovisuel, EC - Audiovisual Service, Dati Bendo / Wikimedia Commons, CC BY 4.0"
     },
     {
+      "path": "images/blog/mumbai-to-ujjain/mumbai-central-platform-scene-2009.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mumbai central",
+        "railway station",
+        "train",
+        "platform"
+      ],
+      "alt": "A platform at Mumbai Central railway station with a long-distance express that has just arrived",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mumbai_Central_platform_scene,_2009.JPG",
+      "author": "Bahnfrend",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bahnfrend / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/mumbai-to-ujjain/12961-avantika-express.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "avantika express",
+        "train",
+        "mumbai",
+        "indore"
+      ],
+      "alt": "The 12961 Avantika Express, the Mumbai Central to Indore overnight train that stops at Ujjain",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:12961_Avantika_Express.jpg",
+      "author": "Superfast1111",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Superfast1111 / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/mumbai-to-ujjain/holker-airport-indore-jan-2010.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "indore airport",
+        "terminal"
+      ],
+      "alt": "Terminal building of Devi Ahilyabai Holkar Airport, Indore",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Holker_Airport_Indore_Jan_2010.JPG",
+      "author": "User:Ipsingh",
+      "license": "Public domain",
+      "license_url": "",
+      "credit": "Photo: User:Ipsingh / Wikimedia Commons, Public domain"
+    },
+    {
+      "path": "images/blog/ahmedabad-to-ujjain/ahmedabad-railway-station-main-entrance.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ahmedabad",
+        "railway",
+        "station",
+        "train"
+      ],
+      "alt": "Main entrance of Ahmedabad Junction railway station, Gujarat",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ahmedabad_Railway_Station_main_entrance.jpg",
+      "author": "Superfast1111",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Superfast1111 / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ahmedabad-to-ujjain/railway-station-ahmedabad.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ahmedabad",
+        "railway",
+        "station"
+      ],
+      "alt": "Ahmedabad railway station seen from the road outside, Gujarat",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Railway_station_Ahmedabad.JPG",
+      "author": "Arjuncm3",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Arjuncm3 / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ahmedabad-to-ujjain/sabarmati-riverfront-in-ahmedabad.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ahmedabad",
+        "sabarmati",
+        "riverfront"
+      ],
+      "alt": "The Sabarmati Riverfront in Ahmedabad lit at night",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sabarmati_Riverfront_in_Ahmedabad.jpg",
+      "author": "Shashirupapara",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Shashirupapara / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-tour-package-for-family/kalabhairava-temple-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "kal bhairav",
+        "temple"
+      ],
+      "alt": "Kal Bhairav Temple in Ujjain, Madhya Pradesh",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Kalabhairava_Temple_Ujjain.JPG",
+      "author": "LRBurdak",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: LRBurdak / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-tour-package-for-family/mahakal-lok.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "mahakal lok",
+        "corridor"
+      ],
+      "alt": "Sculpted figures along the Mahakal Lok corridor, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mahakal_lok.jpg",
+      "author": "Nilimajhapate",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Nilimajhapate / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-tour-package-for-family/ram-ghat-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ghat",
+        "river",
+        "ujjain"
+      ],
+      "alt": "Crowd of pilgrims at Ram Ghat on the Kshipra river, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ram_ghat_ujjain.jpg",
+      "author": "Snay015",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Snay015 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/jaipur-to-ujjain/hawa-mahal-the-palace-of-winds-in-jaipur-20191218-1137-9136.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "jaipur",
+        "hawa mahal",
+        "rajasthan",
+        "travel"
+      ],
+      "alt": "The Hawa Mahal, the Palace of Winds, a pink sandstone facade in Jaipur, Rajasthan",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Hawa_Mahal_(The_Palace_of_Winds)_in_Jaipur,_20191218_1137_9136.jpg",
+      "author": "Jakub Hałun",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Jakub Hałun / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/jaipur-to-ujjain/jaipur-railway-station.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "jaipur",
+        "railway station",
+        "train",
+        "travel"
+      ],
+      "alt": "Jaipur Junction railway station seen at dusk, Rajasthan",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Jaipur_railway_station.JPG",
+      "author": "Arjuncm3",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Arjuncm3 / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/jaipur-to-ujjain/vedh-shala-ujjain-03.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "vedh shala",
+        "observatory"
+      ],
+      "alt": "The Samrat Yantra sundial at the Vedh Shala observatory, Ujjain",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Vedh_Shala,_Ujjain_03.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/pune-to-ujjain-train/pune-station-3.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "pune",
+        "railway",
+        "station"
+      ],
+      "alt": "Pune railway station building seen from outside, Maharashtra",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Pune_station_(3).JPG",
+      "author": "Aminsayyed",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Aminsayyed / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/pune-to-ujjain-train/pune-patna-super-fast-express-hauled-by-wdm2-at-pune-station.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "pune",
+        "train",
+        "railway"
+      ],
+      "alt": "An express train standing at a platform of Pune railway station",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Pune-Patna_Super_Fast_Express_Hauled_By_WDM2_At_Pune_Station.jpg",
+      "author": "Shrikar Galgali",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Shrikar Galgali / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/pune-to-ujjain-train/ujjain-statioin.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "railway",
+        "station"
+      ],
+      "alt": "The station building at Ujjain railway station",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_statioin.jpg",
+      "author": "The original uploader was Eggi at German Wikipedia.",
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "credit": "Photo: The original uploader was Eggi at German Wikipedia. / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/nagpur-to-ujjain/nagpur-railway-station-stitch.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "nagpur",
+        "railway"
+      ],
+      "alt": "Sandstone building of Nagpur Junction railway station, Maharashtra, built in 1925",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Nagpur_Railway_Station_Stitch.jpg",
+      "author": "Ganesh Dhamodkar",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Ganesh Dhamodkar / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/nagpur-to-ujjain/nagpur-bilaspur-vb-express-train-20230512-171733.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "vande-bharat",
+        "train"
+      ],
+      "alt": "A Vande Bharat Express train on the tracks near Nagpur",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Nagpur_Bilaspur_VB_Express_train_20230512_171733.jpg",
+      "author": "Santosh4118",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Santosh4118 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/nagpur-to-ujjain/nagpur-station-eastern-entrance.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "nagpur",
+        "railway"
+      ],
+      "alt": "Eastern entrance of Nagpur railway station, Maharashtra",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Nagpur_Station_Eastern_entrance.jpg",
+      "author": "Superfast1111",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Superfast1111 / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-famous-food/daal-bafla.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "food",
+        "dal-bafla",
+        "malwa"
+      ],
+      "alt": "Daal bafla, the baked wheat dough balls of the Malwa region of Madhya Pradesh, served with dal",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Daal_Bafla.jpg",
+      "author": "Sumit Surai",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Sumit Surai / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-famous-food/poha-the-staple-breakfast-of-india-with-jalebi.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "food",
+        "poha",
+        "jalebi"
+      ],
+      "alt": "A plate of poha served with jalebi, a classic Madhya Pradesh breakfast pairing",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Poha_the_staple_breakfast_of_India,_with_Jalebi.jpg",
+      "author": "Rhundet",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Rhundet / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-famous-food/sarafa-bajar-street-food.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "food",
+        "street-food",
+        "indore"
+      ],
+      "alt": "Street food stalls at Sarafa Bazaar night market in Indore, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sarafa_Bajar_street_food.jpg",
+      "author": "आर्या जोशी",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: आर्या जोशी / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-famous-food/rabdi-jalebi.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "food",
+        "rabri",
+        "jalebi",
+        "sweets"
+      ],
+      "alt": "Rabri with jalebi, a sweet dish popular across India",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Rabdi_Jalebi.jpg",
+      "author": "Arzina Hossain",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Arzina Hossain / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/hyderabad-to-ujjain/secunderabad-stn-platform.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "railway",
+        "secunderabad",
+        "hyderabad",
+        "train"
+      ],
+      "alt": "Passengers and a train at a platform of Secunderabad railway station, Hyderabad, where trains for Ujjain leave",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Secunderabad_Stn_Platform.jpg",
+      "author": "Nico Crisafulli",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "credit": "Photo: Nico Crisafulli / Wikimedia Commons, CC BY 2.0"
+    },
+    {
+      "path": "images/blog/hyderabad-to-ujjain/rajiv-gandhi-international-airport.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "airport",
+        "hyderabad",
+        "flight"
+      ],
+      "alt": "Terminal building of Rajiv Gandhi International Airport, Hyderabad, from where flights to Indore leave",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Rajiv_Gandhi_International_Airport.jpg",
+      "author": "Premnath Kudva",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Premnath Kudva / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/hyderabad-to-ujjain/secunderabad-railway-station-outside.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "railway",
+        "secunderabad",
+        "hyderabad"
+      ],
+      "alt": "Outside view of Secunderabad railway station, Hyderabad",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Secunderabad_Railway_Station_outside.JPG",
+      "author": "C.Chandra Kanth Rao at Telugu Wikipedia",
+      "license": "CC BY 2.5",
+      "license_url": "https://creativecommons.org/licenses/by/2.5",
+      "credit": "Photo: C.Chandra Kanth Rao at Telugu Wikipedia / Wikimedia Commons, CC BY 2.5"
+    },
+    {
       "path": "images/blog/bangalore-to-ujjain-flight/bial-front-of-terminal-building.jpg",
       "villa": "none",
       "villa_name": "Not an AP Villas property",

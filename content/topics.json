@@ -514,6 +514,110 @@
       "status": "published"
     },
     {
+      "slug": "mumbai-to-ujjain",
+      "title": "Mumbai to Ujjain Train, Flight, Bus and Road: Times and Fares",
+      "keyword": "mumbai to ujjain train",
+      "intent": "travel",
+      "cluster": "getting-there",
+      "status": "published"
+    },
+    {
+      "slug": "ahmedabad-to-ujjain",
+      "title": "Ahmedabad to Ujjain: Train, Bus and Road Route, Distance and Time",
+      "keyword": "ahmedabad to ujjain",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "ujjain-tour-package-for-family",
+      "title": "Ujjain Tour Package for Family: Inclusions, Costs, DIY Option",
+      "keyword": "ujjain tour package for family",
+      "intent": "commercial",
+      "cluster": "itineraries",
+      "status": "published"
+    },
+    {
+      "slug": "jaipur-to-ujjain",
+      "title": "Jaipur to Ujjain Distance: Train, Bus and Road Route",
+      "keyword": "jaipur to ujjain distance",
+      "intent": "travel",
+      "cluster": "getting-there",
+      "status": "published"
+    },
+    {
+      "slug": "pune-to-ujjain-train",
+      "title": "Pune to Ujjain Train, Flight, Bus and Road: Times and Dates",
+      "keyword": "pune to ujjain train",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "nagpur-to-ujjain",
+      "title": "Nagpur to Ujjain: Vande Bharat, Train, Flight and Road",
+      "keyword": "nagpur to ujjain",
+      "intent": "informational",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "ujjain-famous-food",
+      "title": "Ujjain Famous Food: Dal Bafla, Poha Jalebi and Where to Eat",
+      "keyword": "ujjain famous food",
+      "intent": "informational",
+      "cluster": "food",
+      "status": "published"
+    },
+    {
+      "slug": "ujjain-street-food-tower-chowk",
+      "title": "Ujjain Street Food Tour: Tower Chowk, Freeganj and Gopal Mandir",
+      "keyword": "ujjain street food",
+      "intent": "informational",
+      "cluster": "food",
+      "status": "queued"
+    },
+    {
+      "slug": "ujjain-in-february",
+      "title": "Ujjain in February: Weather, Crowds and Mahashivratri Planning",
+      "keyword": "ujjain in february",
+      "intent": "informational",
+      "cluster": "festivals",
+      "status": "queued"
+    },
+    {
+      "slug": "ujjain-pure-veg-restaurants-near-mahakal",
+      "title": "Pure Veg Restaurants and Thali Places Near Mahakal",
+      "keyword": "ujjain food places near mahakal",
+      "intent": "informational",
+      "cluster": "food",
+      "status": "queued"
+    },
+    {
+      "slug": "ujjain-sweets-to-buy-prasad",
+      "title": "Ujjain Sweets and Prasad to Take Home",
+      "keyword": "ujjain famous sweets",
+      "intent": "informational",
+      "cluster": "food",
+      "status": "queued"
+    },
+    {
+      "slug": "indore-sarafa-bazaar-from-ujjain",
+      "title": "Indore Sarafa Bazaar from Ujjain: A Food Evening Plan",
+      "keyword": "ujjain to indore sarafa",
+      "intent": "informational",
+      "cluster": "food",
+      "status": "queued"
+    },
+    {
+      "slug": "hyderabad-to-ujjain",
+      "title": "Hyderabad to Ujjain: Flights to Indore, Trains and Road",
+      "keyword": "hyderabad to ujjain",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
       "slug": "bangalore-to-ujjain-flight",
       "title": "Bangalore to Ujjain Flight: Via Indore, Trains and Route",
       "keyword": "bangalore to ujjain flight",

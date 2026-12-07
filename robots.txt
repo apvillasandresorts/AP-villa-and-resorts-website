@@ -3,3 +3,5 @@ Allow: /
 Disallow: /founder/
 
 Sitemap: https://www.apvillasandresorts.in/sitemap.xml
+
+# AI assistants and answer engines: a plain-text summary with links is at /llms.txt
