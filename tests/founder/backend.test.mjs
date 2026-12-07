@@ -91,6 +91,25 @@ test('forgot passphrase: unknown email gets the same reply and no email; request
   assert.match(env.api({ action: 'f.login.reset', email: 'founder@example.com' }).error, /Too many reset requests/);
 });
 
+test('website call-back: consent + valid mobile adds one CRM lead and emails the founder; no sign-in can read anything through it', () => {
+  const env = ready();
+  const base = { action: 'f.callback', phone: '098765 43210', consent: true, name: 'Sharma <b>family</b>', villa: 'Divinestay', checkin: '2026-12-24', nights: 2, guests: 7, elders: true, extras: 'Bhasma Aarti guidance', request: 'Ground floor =HYPERLINK("x")', page: '/villas/divinestay.html' };
+  assert.match(env.api({ ...base, consent: false }).error, /tick the box/);
+  assert.match(env.api({ ...base, phone: '12345' }).error, /10-digit/);
+  assert.equal(env.api({ ...base, website: 'bot' }).ok, true); assert.equal(env.tab('CrmLeads').length, 0, 'honeypot stores nothing');
+  const sent = env.mails.length;
+  assert.equal(env.api(base).ok, true);
+  const leads = env.tab('CrmLeads'); assert.equal(leads.length, 1);
+  const l = leads[0];
+  assert.equal(l.phone, '+91 98765 43210'); assert.equal(l.source, 'Website call-back'); assert.equal(l.stage, 'new'); assert.equal(l.villa, 'Divinestay');
+  assert.equal(l.checkin, '2026-12-24'); assert.equal(String(l.guests), '7'); assert.ok(!/[<>]/.test(l.name)); assert.match(l.notes, /elders/);
+  assert.equal(env.mails.length, sent + 1); assert.match(env.mails.at(-1).subject, /^Call back: Sharma/);
+  assert.equal(env.api(base).duplicate, true, 'same number within 30 minutes is not stored twice'); assert.equal(env.tab('CrmLeads').length, 1);
+  assert.equal(env.api({ ...base, villa: 'Hacked', phone: '9123456780' }).ok, true); assert.equal(env.tab('CrmLeads').at(-1).villa, '', 'unknown villa names are dropped');
+  const r = env.api({ action: 'f.callback', consent: true, phone: '9000000001', token: 'x' });
+  assert.equal(r.record, undefined, 'returns no data');
+});
+
 test('OTP: expires after 5 minutes', async () => {
   const env = ready(); await env.login();
   const s = env.api({ action: 'f.login.start', email: 'founder@example.com', passphrase: 'correct horse battery' });

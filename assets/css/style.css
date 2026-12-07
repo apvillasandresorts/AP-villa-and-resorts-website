@@ -1400,11 +1400,11 @@ body:has(.hero) .nav:not(.scrolled) .nav__brand {
 .enq-label small { font-weight: 400; color: var(--muted); }
 .enq-wide { grid-column: span 2; }
 .enq-full { grid-column: 1 / -1; }
-.enquiry select, .enquiry input[type="date"], .enquiry input[type="text"], .enquiry textarea {
+.enquiry select, .enquiry input[type="date"], .enquiry input[type="text"], .enquiry input[type="tel"], .enquiry textarea {
   font: 15px 'Inter', sans-serif; color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 10px;
   padding: 0 12px; min-height: 48px; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box;
 }
-.enquiry select, .enquiry input[type="text"], .enquiry textarea { -webkit-appearance: none; appearance: none; }
+.enquiry select, .enquiry input[type="text"], .enquiry input[type="tel"], .enquiry textarea { -webkit-appearance: none; appearance: none; }
 .enquiry input[type="date"] { display: flex; align-items: center; line-height: 46px; }
 [data-enquiry] { scroll-margin-top: 90px; }
 .enquiry select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231F4D3A' stroke-width='2' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
@@ -1750,3 +1750,15 @@ body:has(.hero) .nav:not(.scrolled) .nav__menu a.nav__checkin { border-color: #E
 
 /* Devanagari breaks apart with letter-spacing (Hindi pages such as facts-hi.html) */
 [lang="hi"] .eyebrow, [lang="hi"] h1, [lang="hi"] h2, [lang="hi"] h3, [lang="hi"] th { letter-spacing: 0; text-transform: none; }
+
+/* "Call me back" in the Check dates form (main.js) */
+.enq-cb { border: 1px dashed var(--line, #e3d9c6); border-radius: 12px; padding: 12px 14px; margin: 0; display: grid; gap: 10px; }
+.enq-cb legend { padding: 0 6px; font-size: 13px; font-weight: 600; color: var(--navy); }
+.enq-cb .enquiry__check { align-items: flex-start; font-size: 13.5px; line-height: 1.45; }
+.enq-cb .enquiry__check input { flex: none; margin-top: 1px; }
+.enq-cb__go { justify-self: start; }
+.enq-cb__msg { margin: 0; font-size: 13.5px; min-height: 0; }
+.enq-cb__msg.is-ok { color: #1F6B45; font-weight: 600; }
+.enq-cb__msg.is-warn { color: #A4452C; }
+.enq-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.enq-cb .enquiry__check a { color: var(--saffron, #B8562B); text-decoration: underline; }
