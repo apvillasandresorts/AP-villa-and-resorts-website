@@ -3393,6 +3393,79 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Snehrashmi / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/panipat-to-ujjain-train/panipat-junction-railway-station-2.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "panipat",
+        "railway station",
+        "haryana",
+        "train"
+      ],
+      "alt": "Entrance side of Panipat Junction railway station in Haryana, the starting point for the Malwa Express to Ujjain",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Panipat_Junction_railway_station_(2).jpg",
+      "author": "Anup Sadi",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Anup Sadi / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/panipat-to-ujjain-train/12920-jat-indb-malwa-express-at-ambala-cantonment-station.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "malwa express",
+        "ambala",
+        "train",
+        "12920"
+      ],
+      "alt": "The 12920 Malwa Express, with an electric locomotive, standing at Ambala Cantonment station",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:12920_(JAT-INDB)_Malwa_Express_at_Ambala_Cantonment_station.jpg",
+      "author": "Smeet Chowdhury",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "credit": "Photo: Smeet Chowdhury / Wikimedia Commons, CC BY 2.0"
+    },
+    {
+      "path": "images/blog/panipat-to-ujjain-train/brahma-sarovar-kurukshetra.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "kurukshetra",
+        "brahma sarovar",
+        "haryana"
+      ],
+      "alt": "Brahma Sarovar, the large sacred tank at Kurukshetra, Haryana",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Brahma_Sarovar,_Kurukshetra.jpg",
+      "author": "आशीष_भटनागर",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: आशीष_भटनागर / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/panipat-to-ujjain-train/agra-fort-view-of-rear-side-of-khas-mahal-and-musamman-burj.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "agra",
+        "road"
+      ],
+      "alt": "Khas Mahal and Musamman Burj inside the Red Fort at Agra, seen from the rear side, a stop on the road route from Panipat towards Ujjain",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Agra_Fort_-_View_of_rear_side_of_Khas_Mahal_and_Musamman_Burj.jpg",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Diego Delso / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }

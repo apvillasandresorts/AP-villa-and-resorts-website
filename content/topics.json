@@ -640,6 +640,14 @@
       "intent": "travel",
       "cluster": "day-trips",
       "status": "published"
+    },
+    {
+      "slug": "panipat-to-ujjain-train",
+      "title": "Panipat to Ujjain Train: Karnal, Kurukshetra, Ambala, Road, Flight",
+      "keyword": "panipat to ujjain train",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "published"
     }
   ]
 }
