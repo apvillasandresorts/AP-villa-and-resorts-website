@@ -413,6 +413,9 @@ const inr = n => '₹' + n.toLocaleString('en-IN');
 const ENQ_EXTRAS = ['Airport / railway pickup', 'Bhasma Aarti guidance', 'Meals in the villa', 'Early check-in', 'Omkareshwar trip'];
 function isoDate(d) { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 10); }
 function niceDate(v) { return v ? new Date(v + 'T00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+// "Call me back": the same Apps Script web app as e-check-in; action f.callback only ADDS a lead to the owner's Founder OS CRM (docs/founder-os/FoCore.gs)
+const LEAD_URL = 'https://script.google.com/macros/s/AKfycbzmtIwOzGohnjEOfp7RZ1cU8JtwkCb6mEZiHEa8j_gknh-zkVbHz4oEV1Mu5xTaNpo7/exec';
+const mobileOk = v => /^(?:\+?91|0)?[6-9]\d{9}$/.test(String(v).replace(/[\s-]/g, '')) || /^\+[1-9]\d{10,14}$/.test(String(v).replace(/[\s-]/g, ''));
 let enqCount = 0;
 function mountEnquiry(host) {
   const id = 'enq' + (enqCount++);
@@ -447,6 +450,14 @@ function mountEnquiry(host) {
       ${stepper('children', 'Children', 0, 0, 20)}
       <label class="enq-wide" for="${id}-name"><span class="enq-label">Your name <small>(optional)</small></span>
         <input id="${id}-name" name="name" type="text" autocomplete="name" maxlength="60" placeholder="e.g. Sharma family"></label>
+      <fieldset class="enq-full enq-cb"><legend class="enq-label">Prefer a phone call? <small>(optional)</small></legend>
+        <label for="${id}-phone"><span class="enq-label">Mobile number</span>
+          <input id="${id}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="10-digit mobile"></label>
+        <label class="enquiry__check" for="${id}-cbok"><input id="${id}-cbok" name="cbconsent" type="checkbox"> <span>Please call me about this enquiry. AP Villas may keep my number for it (<a href="/policies.html#privacy" target="_blank" rel="noopener">privacy</a>).</span></label>
+        <input type="text" name="website" class="enq-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="button" class="btn btn--ghost enq-cb__go">Call me back</button>
+        <p class="enq-cb__msg" aria-live="polite"></p>
+      </fieldset>
       <label class="enquiry__check enq-full" for="${id}-elders"><input id="${id}-elders" name="elders" type="checkbox"> Travelling with elders (need lift / easy access)</label>
       <fieldset class="enq-full enq-extras"><legend class="enq-label">Also need (optional)</legend>
         ${ENQ_EXTRAS.map((x, j) => `<label class="enq-chip"><input type="checkbox" name="extra" value="${x}"><span>${x}</span></label>`).join('')}
@@ -504,11 +515,31 @@ function mountEnquiry(host) {
   });
   f.addEventListener('input', refresh);
   f.addEventListener('change', refresh);
+  // Call me back: needs a valid mobile and the consent tick; sent once per form; WhatsApp stays the main way
+  let cbSent = false;
+  const cbMsg = f.querySelector('.enq-cb__msg');
+  function callBack(fromSubmit) {
+    const phone = q('phone').value.trim(), ok = q('cbconsent').checked;
+    if (cbSent || (fromSubmit && (!phone || !ok))) return Promise.resolve(cbSent);
+    if (!mobileOk(phone)) { cbMsg.textContent = 'Please enter a 10-digit mobile number.'; cbMsg.className = 'enq-cb__msg is-warn'; q('phone').focus(); return Promise.resolve(false); }
+    if (!ok) { cbMsg.textContent = 'Please tick the box so we may call you.'; cbMsg.className = 'enq-cb__msg is-warn'; return Promise.resolve(false); }
+    const d = data(), body = { action: 'f.callback', consent: true, phone, website: q('website').value, name: d.name, villa: d.villa, checkin: cin.value,
+      nights: d.nights || '', guests: (+d.adults) + (+d.children || 0), elders: d.elders, extras: d.extras.join(', '), request: d.request, page: location.pathname };
+    cbSent = true; track('callback_request', { page_path: location.pathname, villa: d.villa });
+    cbMsg.textContent = 'Sending…'; cbMsg.className = 'enq-cb__msg';
+    return fetch(LEAD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), keepalive: true })
+      .then(r => r.json()).then(j => {
+        if (j && j.ok) { cbMsg.textContent = 'Thank you. We will call you on ' + phone + ' as soon as we can.'; cbMsg.className = 'enq-cb__msg is-ok'; return true; }
+        cbSent = false; cbMsg.textContent = (j && j.error) || 'Could not send. Please WhatsApp us.'; cbMsg.className = 'enq-cb__msg is-warn'; return false;
+      }).catch(() => { cbSent = false; cbMsg.textContent = 'Could not send. Please WhatsApp us or call +91 89990 61598.'; cbMsg.className = 'enq-cb__msg is-warn'; return false; });
+  }
+  f.querySelector('.enq-cb__go').addEventListener('click', () => callBack(false));
   f.addEventListener('submit', e => {
     e.preventDefault();
     refresh();
     const d = data();
     track('enquiry_form_submit', { page_path: location.pathname, villa: d.villa, nights: d.nights, adults: d.adults, extras: d.extras.length, has_request: !!d.request });
+    callBack(true);   // also ask for a call if they gave a number and ticked the box (keepalive survives the switch to WhatsApp)
     openWhatsApp(waLink(d));
   });
   refresh();

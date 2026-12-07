@@ -20,6 +20,7 @@ const FO = {
   PASS_FAILS_PER_HOUR: 8,    // wrong passphrases per hour before sign-in pauses (and the founder is told)
   PASS_MIN: 12,
   RESETS_PER_HOUR: 3,        // "Forgot passphrase" requests per hour, all emails together
+  CALLBACKS_PER_HOUR: 30,    // website "Call me back" requests per hour, all numbers together
   PASS_ROUNDS: 1500,         // PBKDF2-HMAC-SHA256 iterations (plus a server-side pepper)
   SESSION_IDLE_MIN: 30,      // sign out after 30 minutes without activity
   SESSION_MAX_H: 12,         // and always after 12 hours
@@ -289,6 +290,40 @@ function foLoginReset_(b) {
   foAudit_(u.email, 'reset_requested', '', 'ok');
   return foSendChallenge_(u, 'reset');
 }
+/** Website "Call me back" (the enquiry form in assets/js/main.js). No sign-in, so it only ever ADDS a new CRM lead (stage "new",
+ *  follow-up today) and emails the founder; it can read nothing. Needs the visitor's consent tick; honeypot; one request per number
+ *  per 30 minutes; CALLBACKS_PER_HOUR overall. The website's privacy notice (policies.html#privacy) describes this. */
+const FO_CB_VILLAS = ['Divinestay', 'AP Suite', 'Om Shanti Stay', 'Villa Aranya', 'Rudrangan Suites'];
+function foCallback_(b) {
+  if (b.website) return { ok: true };   // spam trap
+  if (b.consent !== true) return { ok: false, error: 'Please tick the box so we may call you.' };
+  const d = String(b.phone || '').replace(/\D/g, '').replace(/^0+/, '');
+  const phone = /^[6-9]\d{9}$/.test(d) ? '+91 ' + d.slice(0, 5) + ' ' + d.slice(5) : /^91[6-9]\d{9}$/.test(d) ? '+91 ' + d.slice(2, 7) + ' ' + d.slice(7) : /^[1-9]\d{10,14}$/.test(d) ? '+' + d : '';
+  if (!phone) return { ok: false, error: 'Please enter a 10-digit mobile number.' };
+  const c = CacheService.getScriptCache(), key = 'cb:' + d.slice(-10);
+  if (c.get(key)) return { ok: true, duplicate: true };
+  if (foCounter_('FO_CALLBACKS', 3600) > FO.CALLBACKS_PER_HOUR) return { ok: false, error: 'We are getting many requests right now. Please WhatsApp us instead.' };
+  c.put(key, '1', 1800);
+  const txt = (v, n) => foClean_(v, n).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+  const villa = FO_CB_VILLAS.indexOf(b.villa) >= 0 ? b.villa : '';
+  const nights = Math.min(60, Math.max(0, Math.floor(Number(b.nights) || 0))), guests = Math.min(80, Math.max(0, Math.floor(Number(b.guests) || 0)));
+  const name = txt(b.name, 60), page = txt(b.page, 80).replace(/[^\w\/.-]/g, '');
+  const notes = ['Call-back requested on the website' + (page ? ' (' + page + ')' : '') + ' at ' + Utilities.formatDate(new Date(), FO.TZ, 'd MMM, h:mm a') + ' IST.',
+    b.elders === true ? 'Travelling with elders.' : '', txt(b.extras, 200) ? 'Also needs: ' + txt(b.extras, 200) + '.' : '', txt(b.request, 400) ? 'Request: ' + txt(b.request, 400) : ''].filter(String).join(' ');
+  const rec = { lead_id: '', name, phone, email: '', source: 'Website call-back', villa, checkin: foDate_(b.checkin) || '', nights: nights || '', guests: guests || '',
+    stage: 'new', value_inr: '', next_followup: Utilities.formatDate(new Date(), FO.TZ, 'yyyy-MM-dd'), lost_reason: '', notes };
+  const out = foUpsert_('CrmLeads', 'lead_id', 'LEAD', rec, { email: 'website' }, null);
+  const to = PropertiesService.getScriptProperties().getProperty('FO_FOUNDER_EMAIL');
+  if (to && out.record) {
+    try {
+      MailApp.sendEmail({ to, subject: 'Call back: ' + (name || phone) + (villa ? ' · ' + villa : '') + (rec.checkin ? ' · ' + rec.checkin : ''),
+        body: 'A website visitor asked you to call them back.\n\nName: ' + (name || '(not given)') + '\nPhone: ' + phone + '\nVilla: ' + (villa || 'help me choose') +
+          '\nCheck-in: ' + (rec.checkin || '-') + (nights ? ', ' + nights + ' night' + (nights === 1 ? '' : 's') : '') + (guests ? '\nGuests: ' + guests : '') + '\n\n' + notes +
+          '\n\nSaved as a new lead in Founder OS → CRM: https://www.apvillasandresorts.in/founder/#/crm' });
+    } catch (e) {}
+  }
+  return out.record ? { ok: true } : { ok: false, error: 'Could not save. Please WhatsApp us.' };
+}
 function foFail_(email, why) {
   const n = foCounter_('FO_PASSFAIL', 3600);
   foAudit_(email || '(blank)', 'login_failed', why, 'denied');
@@ -492,6 +527,7 @@ function foApi_(b) {
     if (a === 'f.login.verify') return foLoginVerify_(b);
     if (a === 'f.login.resend') return foLoginResend_(b);
     if (a === 'f.login.reset') return foLoginReset_(b);
+    if (a === 'f.callback') return foCallback_(b);   // public website form: adds a CRM lead only
     if (b.agent_key && !b.token) return foAgentApi_(b);   // channel agent (FoChannels.gs): jobs and channel reads only, never guests
     if ((b.markets_key || b.gh_oidc) && !b.token && typeof foMarketsApi_ === 'function') return foMarketsApi_(b);   // markets engine (FoInvest.gs): paper orders + snapshot only, never real holdings
     if (b.key && !b.token) return foMachineApi_(b);   // automation key (FoMarket.gs): a few machine-only actions, no guest data
