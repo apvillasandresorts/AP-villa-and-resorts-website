@@ -562,14 +562,6 @@
       "status": "published"
     },
     {
-      "slug": "panipat-to-ujjain-train",
-      "title": "Panipat to Ujjain Train: Karnal, Kurukshetra, Ambala, Road, Flight",
-      "keyword": "panipat to ujjain train",
-      "intent": "travel",
-      "cluster": "how-to-reach",
-      "status": "published"
-    },
-    {
       "slug": "ujjain-famous-food",
       "title": "Ujjain Famous Food: Dal Bafla, Poha Jalebi and Where to Eat",
       "keyword": "ujjain famous food",
@@ -639,6 +631,22 @@
       "keyword": "ujjain to grishneshwar distance",
       "intent": "informational",
       "cluster": "day-trips",
+      "status": "published"
+    },
+    {
+      "slug": "ujjain-to-somnath-distance",
+      "title": "Ujjain to Somnath Distance, Trains and a Two-Jyotirlinga Plan",
+      "keyword": "ujjain to somnath distance",
+      "intent": "travel",
+      "cluster": "day-trips",
+      "status": "published"
+    },
+    {
+      "slug": "panipat-to-ujjain-train",
+      "title": "Panipat to Ujjain Train: Karnal, Kurukshetra, Ambala, Road, Flight",
+      "keyword": "panipat to ujjain train",
+      "intent": "travel",
+      "cluster": "how-to-reach",
       "status": "published"
     }
   ]
