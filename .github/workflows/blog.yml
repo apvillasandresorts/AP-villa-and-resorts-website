@@ -213,7 +213,7 @@ jobs:
             Finish only when `node scripts/validate-post.mjs <slug>` and `node scripts/photo-unique.mjs <slug> --topic-only` both pass.
           claude_args: >-
             --model ${{ env.BLOG_MODEL }}
-            --max-turns 30
+            --max-turns 70
             --allowedTools "Read,Edit,Write,Glob,Grep,Bash(node:*),Bash(curl:*)"
             --permission-mode acceptEdits
 
