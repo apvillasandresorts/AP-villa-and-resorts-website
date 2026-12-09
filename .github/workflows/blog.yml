@@ -236,6 +236,15 @@ jobs:
             node -e "const fs=require('fs'),f='blog.html',s=fs.readFileSync(f,'utf8'),h='href=\"blog/'+process.argv[1]+'.html\"',i=s.indexOf(h),a=s.lastIndexOf('<article',i);if(i<0||a<0)process.exit(0);const e=s.indexOf('>',a),t=s.slice(a,e);if(t.includes('data-mail'))fs.writeFileSync(f,s.slice(0,a)+t.replace(/\s*data-mail=\"[^\"]*\"/,'')+s.slice(e))" "$slug"; fi
           # Only the allowed files may change.
           bad=$(git status --porcelain --untracked-files=all | awk '{print $2}' | grep -vE "^(blog/$slug\.html|blog/narration/$slug\.hi\.json|blog\.html|sitemap\.xml|content/published\.json|content/topics\.json|content/photo-library\.json|images/blog/$slug/[^/]+\.(jpg|jpeg|png|webp)|scripts/node_modules/.*)$" || true)
+          # a photo the post uses but saved in another images/blog/ folder: move it into this post's folder (instead of deleting it and leaving a broken image)
+          for f in $(echo "$bad" | grep -E "^images/blog/[^/]+/[^/]+\.(jpg|jpeg|png|webp)$" || true); do
+            grep -qF "$(dirname "$f")/$(basename "${f%.*}" | sed -E 's/-(480|960|1200|1600)$//')" "blog/$slug.html" || continue
+            [ -e "images/blog/$slug/$(basename "$f")" ] || { mkdir -p "images/blog/$slug"; mv "$f" "images/blog/$slug/"; }
+            d=$(dirname "$f"); b=$(basename "${f%.*}"); D="$d" B="$b" S="$slug" perl -pi -e 's#\Q$ENV{D}/$ENV{B}\E#images/blog/$ENV{S}/$ENV{B}#g' "blog/$slug.html" content/photo-library.json
+            echo "::warning::Moved $f into images/blog/$slug/"
+            rmdir "$d" 2>/dev/null || true   # drop the folder once it is empty
+          done
+          bad=$(git status --porcelain --untracked-files=all | awk '{print $2}' | grep -vE "^(blog/$slug\.html|blog/narration/$slug\.hi\.json|blog\.html|sitemap\.xml|content/published\.json|content/topics\.json|content/photo-library\.json|images/blog/$slug/[^/]+\.(jpg|jpeg|png|webp)|scripts/node_modules/.*)$" || true)
           if [ -n "$bad" ]; then echo "::warning::Reverting unexpected changes: $bad"; for f in $bad; do git checkout -- "$f" 2>/dev/null || rm -f "$f"; done; fi
           # Where to stay: a collage of villa photos no other post shows, then responsive WebP copies + srcset (free, open-source sharp)
           node scripts/photo-trio.mjs "blog/$slug.html"
