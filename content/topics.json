@@ -736,6 +736,14 @@
       "intent": "informational",
       "cluster": "sightseeing",
       "status": "published"
+    },
+    {
+      "slug": "gadkalika-temple-ujjain",
+      "title": "Gadkalika Temple Ujjain: History, Timings and How to Visit",
+      "keyword": "gadkalika temple ujjain",
+      "intent": "informational",
+      "cluster": "city-guide",
+      "status": "published"
     }
   ]
 }
