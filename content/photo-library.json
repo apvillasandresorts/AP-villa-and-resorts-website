@@ -3752,6 +3752,78 @@
       "license": "Public domain",
       "license_url": "",
       "credit": "Photo: Unknown authorUnknown author / Wikimedia Commons, Public domain"
+    },
+    {
+      "path": "images/blog/kolkata-to-ujjain/howrah-railway-station-03.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "howrah",
+        "kolkata",
+        "railway",
+        "station"
+      ],
+      "alt": "Front of Howrah Railway Station, the large red-brick terminus in Howrah that serves Kolkata, West Bengal",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Howrah_Railway_Station_03.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/kolkata-to-ujjain/howrah-bridge-02.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "howrah bridge",
+        "kolkata",
+        "hooghly"
+      ],
+      "alt": "Howrah Bridge, the steel cantilever bridge over the Hooghly River in Kolkata, West Bengal",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Howrah_Bridge_02.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/kolkata-to-ujjain/bagbazar-ghat-kolkata.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "kolkata",
+        "ghat",
+        "aarti"
+      ],
+      "alt": "Priests performing the evening aarti with lamps beside the Ganges at Bagbazar Ghat in North Kolkata",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bagbazar_Ghat,_Kolkata.jpg",
+      "author": "Edeyrn87",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Edeyrn87 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/kolkata-to-ujjain/kolkata-airport-new-terminal-entrance.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "kolkata",
+        "airport"
+      ],
+      "alt": "Entrance of the new terminal building at Kolkata airport, West Bengal",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Kolkata_Airport_New_Terminal_Entrance.JPG",
+      "author": "Amartyabag",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Amartyabag / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }
