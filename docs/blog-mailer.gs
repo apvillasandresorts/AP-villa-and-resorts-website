@@ -92,11 +92,14 @@ function checkNewBlogPost() {
     if (!last) { p.setProperty('LAST_MAILED_POST', posts[0].url); return; }
     if (posts[0].url === last) return;
     p.setProperty('LAST_MAILED_POST', posts[0].url);   // set first: a post is never emailed twice
+    // every card added since the last check (a batch post landing on top must not hide a normal post below it)
+    const at = posts.findIndex(x => x.url === last), fresh = at < 0 ? posts.slice(0, 1) : posts.slice(0, at);
     // owner (6 Dec 2026): posts whose card carries data-mail="skip" (a planned batch) are never emailed or listed as "more"
-    if (posts[0].skip) { mailerSheet_().appendRow([new Date(), 'New post, no email (marked skip)', '', '', posts[0].title]); return; }
+    fresh.filter(x => x.skip).forEach(x => mailerSheet_().appendRow([new Date(), 'New post, no email (marked skip)', '', '', x.title]));
+    const post = fresh.find(x => !x.skip); if (!post) return;   // newest normal post; at most one email per check, as before
     const to = subscribers_();
-    mailerSheet_().appendRow([new Date(), 'New post found', '', to.length + ' subscriber(s)', posts[0].title]);
-    if (to.length) sendQueue_({ post: postDetails_(posts[0]), more: posts.slice(1).filter(x => !x.skip).slice(0, 2), to, sent: 0 });
+    mailerSheet_().appendRow([new Date(), 'New post found', '', to.length + ' subscriber(s)', post.title]);
+    if (to.length) sendQueue_({ post: postDetails_(post), more: posts.slice(posts.indexOf(post) + 1).filter(x => !x.skip).slice(0, 2), to, sent: 0 });
   } finally { lock.releaseLock(); }
 }
 
