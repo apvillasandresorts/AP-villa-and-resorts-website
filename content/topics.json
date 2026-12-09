@@ -682,6 +682,62 @@
       "status": "published"
     },
     {
+      "slug": "kolkata-to-ujjain",
+      "title": "Kolkata to Ujjain: Train, Flight, Distance and Route",
+      "keyword": "kolkata to ujjain train",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "lucknow-to-ujjain",
+      "title": "Lucknow to Ujjain: Train, Bus, Flight and Road",
+      "keyword": "lucknow to ujjain train",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "queued"
+    },
+    {
+      "slug": "chennai-to-ujjain",
+      "title": "Chennai to Ujjain: Train, Flight and Route",
+      "keyword": "chennai to ujjain train",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "queued"
+    },
+    {
+      "slug": "ujjain-to-dewas",
+      "title": "Ujjain to Dewas: Distance, Train and Bus",
+      "keyword": "ujjain to dewas distance",
+      "intent": "informational",
+      "cluster": "day-trips",
+      "status": "queued"
+    },
+    {
+      "slug": "chintaman-ganesh-temple-ujjain",
+      "title": "Chintaman Ganesh Temple Ujjain: History, Timings and How to Visit",
+      "keyword": "chintaman ganesh ujjain timings",
+      "intent": "informational",
+      "cluster": "city-guide",
+      "status": "queued"
+    },
+    {
+      "slug": "bhartrihari-caves-ujjain",
+      "title": "Bhartrihari Caves Ujjain: Story, Timings and How to Visit",
+      "keyword": "bhartrihari caves ujjain timings",
+      "intent": "informational",
+      "cluster": "city-guide",
+      "status": "queued"
+    },
+    {
+      "slug": "ujjain-jantar-mantar-vedh-shala",
+      "title": "Jantar Mantar Ujjain (Vedh Shala): History, Timings, Visit Plan",
+      "keyword": "ujjain jantar mantar",
+      "intent": "informational",
+      "cluster": "sightseeing",
+      "status": "published"
+    },
+    {
       "slug": "gadkalika-temple-ujjain",
       "title": "Gadkalika Temple Ujjain: History, Timings and How to Visit",
       "keyword": "gadkalika temple ujjain",
