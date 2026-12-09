@@ -744,6 +744,14 @@
       "intent": "informational",
       "cluster": "city-guide",
       "status": "published"
+    },
+    {
+      "slug": "indore-ujjain-trip-itinerary-3-days",
+      "title": "Indore Ujjain Trip Itinerary for 3 Days: Mahakal, Mandu, Food",
+      "keyword": "indore ujjain trip itinerary for 3 days",
+      "intent": "planning",
+      "cluster": "itinerary",
+      "status": "published"
     }
   ]
 }

@@ -3935,6 +3935,61 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: K.vishnupranay / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/indore-ujjain-trip-itinerary-3-days/lal-baug-palace-indorer0010277s.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "indore",
+        "lal bagh",
+        "palace",
+        "holkar"
+      ],
+      "alt": "Lal Bagh Palace, the Holkar-era palace on the bank of the Khan river in Indore",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Lal_Baug_Palace_IndoreR0010277s.jpg",
+      "author": "Amit Nimade",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Amit Nimade / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/indore-ujjain-trip-itinerary-3-days/jami-masjid-mandu-05.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mandu",
+        "jami masjid",
+        "courtyard"
+      ],
+      "alt": "Courtyard of the Jami Masjid at Mandu, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Jami_Masjid,_Mandu_05.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/indore-ujjain-trip-itinerary-3-days/shri-mahakaleshwar-temple-ujjain-panoramio-1.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakaleshwar",
+        "ujjain",
+        "temple"
+      ],
+      "alt": "Shri Mahakaleshwar Temple, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shri_Mahakaleshwar_Temple_Ujjain_-_panoramio_(1).jpg",
+      "author": "Gyanendra_Singh_Chau…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
     }
   ]
 }
