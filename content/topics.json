@@ -752,6 +752,14 @@
       "intent": "planning",
       "cluster": "itinerary",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-to-nalkheda-baglamukhi-temple",
+      "title": "Ujjain to Nalkheda Baglamukhi Temple: Distance, Route, Havan",
+      "keyword": "nalkheda baglamukhi to ujjain distance",
+      "intent": "informational",
+      "cluster": "day-trips",
+      "status": "published"
     }
   ]
 }
