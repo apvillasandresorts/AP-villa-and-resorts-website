@@ -4474,6 +4474,78 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: 7shakya / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/chennai-to-ujjain/chennai-central-station-panorama.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "chennai",
+        "railway-station",
+        "travel"
+      ],
+      "alt": "Front facade of Chennai Central railway station, the red-brick terminus in Chennai, Tamil Nadu",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Chennai_Central_Station_panorama.jpg",
+      "author": "This Image was created by User:PlaneMad. If you are using the image under the creative commons share alike license please credit the photo CC-by-sa PlaneMad/Wikimedia and include a link to this page. No explicit permission is needed from me, but id appreciate an email if my work has been of help to you. If you dont want to release your work under a creative commons license, please mail me at arun.planemad@gmail.com or catch me at my Website to negotiate a custom license as per your needs.",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: This Image was created by User:PlaneMad. If you are using the image under the creative commons share alike license please credit the photo CC-by-sa PlaneMad/Wikimedia and include a link to this page. No explicit permission is needed from me, but id appreciate an email if my work has been of help to you. If you dont want to release your work under a creative commons license, please mail me at arun.planemad@gmail.com or catch me at my Website to negotiate a custom license as per your needs. / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/chennai-to-ujjain/chennai-egmore-railway-station.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "chennai",
+        "railway-station",
+        "travel"
+      ],
+      "alt": "Chennai Egmore railway station building in Chennai, Tamil Nadu",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Chennai_Egmore_Railway_Station.jpg",
+      "author": "Thamizhpparithi Maari",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Thamizhpparithi Maari / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/chennai-to-ujjain/chennai-central-an-evening-capture.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "chennai",
+        "railway-station",
+        "travel"
+      ],
+      "alt": "Chennai Central railway station, the brick-red building from the late 1800s, seen in the evening",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Chennai_Central,_an_evening_capture.jpg",
+      "author": "Tejaswini AD",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Tejaswini AD / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/chennai-to-ujjain/mylaporekapaleeshwarartemple.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "chennai",
+        "temple",
+        "shiva"
+      ],
+      "alt": "Kapaleeshwarar Temple, the Shiva temple in Mylapore, Chennai",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:MylaporeKapaleeshwararTemple.jpg",
+      "author": "G V Balasubramanian",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "credit": "Photo: G V Balasubramanian / Wikimedia Commons, CC BY-SA 2.0"
     }
   ]
 }

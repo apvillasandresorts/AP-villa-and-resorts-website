@@ -1359,6 +1359,21 @@
         "https://www.confirmtkt.com/trains/Lucknow-to-Ujjain-train-tickets",
         "https://www.rome2rio.com/s/Lucknow/Ujjain"
       ]
+    },
+    {
+      "slug": "chennai-to-ujjain",
+      "title": "Chennai to Ujjain: Train, Flight, Distance and Route",
+      "url": "blog/chennai-to-ujjain.html",
+      "date": "2026-12-10",
+      "cluster": "how-to-reach",
+      "keyword": "chennai to ujjain train",
+      "source": "ai-pipeline",
+      "hero": "images/blog/chennai-to-ujjain/chennai-central-station-panorama.jpg",
+      "sources": [
+        "https://www.ixigo.com/by-train-rail/chennai-to-ujjain-by-train",
+        "https://www.confirmtkt.com/trains/Chennai-to-Ujjain-train-tickets",
+        "https://www.rome2rio.com/s/Chennai/Ujjain"
+      ]
     }
   ]
 }
