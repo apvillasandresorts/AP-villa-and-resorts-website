@@ -4291,42 +4291,6 @@
       "credit": "Photo: Suyash Dwivedi / Wikimedia Commons, CC BY-SA 4.0"
     },
     {
-      "path": "images/blog/ujjain-at-night/tower-square-freegunj-ujjain.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "ujjain",
-        "night",
-        "market"
-      ],
-      "alt": "Tower Square (Freegunj) in Ujjain at night with illuminated square and traffic",
-      "shows_temple": false,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Tower_Square_(Freegunj)_Ujjain.jpg",
-      "author": "Ujjain Chronicles",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit": "Photo: Ujjain Chronicles / Wikimedia Commons, CC BY-SA 4.0"
-    },
-    {
-      "path": "images/blog/ujjain-at-night/shree-gebi-sahab-hanuman-mandir-ujjain-dhaba-road.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "ujjain",
-        "night",
-        "temple"
-      ],
-      "alt": "Shree Gebi Hanuman Temple on Dhaba Road, Ujjain, photographed in the evening with devotees",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Shree_Gebi_Sahab_Hanuman_Mandir_Ujjain_Dhaba_Road.jpg",
-      "author": "Ujjain Chronicles",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit": "Photo: Ujjain Chronicles / Wikimedia Commons, CC BY-SA 4.0"
-    },
-    {
       "path": "images/blog/ujjain-at-night-mahakal-shayan-aarti-guide/ujjain-in-night-02.jpg",
       "villa": "none",
       "villa_name": "Not an AP Villas property",
@@ -4422,6 +4386,42 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Honey Joshi / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-at-night/tower-square-freegunj-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "night",
+        "market"
+      ],
+      "alt": "Tower Square (Freegunj) in Ujjain at night with illuminated square and traffic",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Tower_Square_(Freegunj)_Ujjain.jpg",
+      "author": "Ujjain Chronicles",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Ujjain Chronicles / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-at-night/shree-gebi-sahab-hanuman-mandir-ujjain-dhaba-road.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "night",
+        "temple"
+      ],
+      "alt": "Shree Gebi Hanuman Temple on Dhaba Road, Ujjain, photographed in the evening with devotees",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shree_Gebi_Sahab_Hanuman_Mandir_Ujjain_Dhaba_Road.jpg",
+      "author": "Ujjain Chronicles",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Ujjain Chronicles / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
