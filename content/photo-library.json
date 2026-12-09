@@ -4027,6 +4027,82 @@
       "license": "CC0",
       "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
       "credit": "Photo: Hpsatapathy / Wikimedia Commons, CC0"
+    },
+    {
+      "path": "images/blog/dewas-tekri-mata-mandir-ujjain/temple-gate-symmetry.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "dewas",
+        "tekri",
+        "chamunda",
+        "gate",
+        "temple"
+      ],
+      "alt": "Entrance gate of the Chamunda and Tulja Bhavani temples on Tekri hill, Dewas, Madhya Pradesh",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Temple_Gate_Symmetry.jpg",
+      "author": "Rudraksh Ajay Belapurkar",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Rudraksh Ajay Belapurkar / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/dewas-tekri-mata-mandir-ujjain/dewas-district.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "dewas",
+        "tekri",
+        "view",
+        "city"
+      ],
+      "alt": "View of Dewas city from the Tekri hill",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Dewas_District.jpg",
+      "author": "PoojaChoudhary618",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: PoojaChoudhary618 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/dewas-tekri-mata-mandir-ujjain/tekri-view.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "dewas",
+        "tekri",
+        "view"
+      ],
+      "alt": "View from Dewas Mata Tekri, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Tekri_View.jpg",
+      "author": "Shivom14",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Shivom14 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/dewas-tekri-mata-mandir-ujjain/maa-chamunda-mata-temple-tekri-dewas.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "dewas",
+        "tekri",
+        "chamunda",
+        "temple"
+      ],
+      "alt": "Maa Chamunda Mata temple on Tekri hill, Dewas",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Maa_Chamunda_Mata_Temple,_Tekri_Dewas.jpg",
+      "author": "Akashwk07",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Akashwk07 / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }

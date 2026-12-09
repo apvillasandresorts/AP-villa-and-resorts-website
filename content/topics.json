@@ -760,6 +760,14 @@
       "intent": "informational",
       "cluster": "day-trips",
       "status": "published"
+    },
+    {
+      "slug": "dewas-tekri-mata-mandir-ujjain",
+      "title": "Dewas Tekri Mata Mandir from Ujjain: Ropeway, Timings, Plan",
+      "keyword": "dewas tekri mata mandir",
+      "intent": "travel",
+      "cluster": "day-trips",
+      "status": "published"
     }
   ]
 }
