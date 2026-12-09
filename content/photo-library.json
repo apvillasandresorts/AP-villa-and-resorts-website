@@ -3792,7 +3792,7 @@
       "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
     },
     {
-      "path": "images/blog/ujjain-jantar-mantar-vedh-shala/samrat-yantra-jantar-mantar-ujjain-panoramio.jpg",
+      "path": "images/blog/ujjain-jantar-mantar-vedh-shala/sun-dial-ved-shala-ujjain.jpg",
       "villa": "none",
       "villa_name": "Not an AP Villas property",
       "tags": [
@@ -3801,33 +3801,14 @@
         "ujjain",
         "samrat yantra"
       ],
-      "alt": "The Samrat Yantra sundial at the Jantar Mantar (Vedh Shala) observatory, Ujjain",
+      "alt": "The Samrat Yantra, a large stone sundial with a staircase along its slope, at the Vedh Shala (Jantar Mantar) observatory, Ujjain",
       "shows_temple": false,
       "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Samrat_Yantra_Jantar_Mantar_,Ujjain_-_panoramio.jpg",
-      "author": "Gyanendra_Singh_Chau…",
-      "license": "CC BY 3.0",
-      "license_url": "https://creativecommons.org/licenses/by/3.0",
-      "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
-    },
-    {
-      "path": "images/blog/ujjain-jantar-mantar-vedh-shala/world-globe-at-jantar-mantar-observatories-ujjain-panoramio.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "vedh shala",
-        "jantar mantar",
-        "ujjain",
-        "globe"
-      ],
-      "alt": "A globe model on display at the Jantar Mantar observatory, Ujjain",
-      "shows_temple": false,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:World_Globe_at_Jantar_Mantar_observatories_ujjain_-_panoramio.jpg",
-      "author": "Gyanendra_Singh_Chau…",
-      "license": "CC BY 3.0",
-      "license_url": "https://creativecommons.org/licenses/by/3.0",
-      "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sun_Dial_Ved_Shala_Ujjain.jpg",
+      "author": "Clt13",
+      "license": "CC BY 2.5",
+      "license_url": "https://creativecommons.org/licenses/by/2.5",
+      "credit": "Photo: Clt13 / Wikimedia Commons, CC BY 2.5"
     }
   ]
 }
