@@ -4082,6 +4082,64 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: DilipSpatel / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/makar-sankranti-2027-ujjain/ujjain-s-kumbh-mela.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "shipra",
+        "snan",
+        "kumbh",
+        "river"
+      ],
+      "alt": "Devotees at the Kshipra (Shipra) river in Ujjain during the 2016 Simhastha Kumbh Mela",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain%27s_Kumbh_Mela.jpg",
+      "author": "Honey Joshi",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Honey Joshi / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/makar-sankranti-2027-ujjain/thekshiprariver-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "shipra",
+        "snan",
+        "river"
+      ],
+      "alt": "People queuing on the far bank of the Kshipra (Shipra) river in Ujjain to take a dip after the 2016 Simhastha Kumbh",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:TheKshipraRiver_Ujjain.jpg",
+      "author": "Rashmi.r1",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Rashmi.r1 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/makar-sankranti-2027-ujjain/tilgul-kha-god-god-bola.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "makar-sankranti",
+        "til",
+        "laddoo",
+        "festival"
+      ],
+      "alt": "Tilgul, traditional sesame and jaggery laddoos eaten on Makar Sankranti (Maharashtra, not Ujjain)",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Tilgul_kha_god_god_bola.jpg",
+      "author": "Saloni Desai",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "credit": "Photo: Saloni Desai / Wikimedia Commons, CC BY-SA 2.0"
     }
   ]
 }
