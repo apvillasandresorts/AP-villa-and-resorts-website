@@ -784,6 +784,14 @@
       "intent": "planning",
       "cluster": "seasonal-planning",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-at-night-mahakal-shayan-aarti-guide",
+      "title": "Ujjain at Night: Shayan Aarti, Ghats and What Stays Open",
+      "keyword": "ujjain at night",
+      "intent": "informational",
+      "cluster": "city-guide",
+      "status": "published"
     }
   ]
 }
