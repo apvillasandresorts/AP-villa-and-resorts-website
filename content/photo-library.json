@@ -4546,6 +4546,109 @@
       "license": "CC BY-SA 2.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
       "credit": "Photo: G V Balasubramanian / Wikimedia Commons, CC BY-SA 2.0"
+    },
+    {
+      "path": "images/blog/ujjain-in-february/shipra-river.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "shipra",
+        "river",
+        "ghat",
+        "temple",
+        "february",
+        "winter"
+      ],
+      "alt": "Temples and ghat steps along the Shipra river in Ujjain on a bright day",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shipra_river.jpg",
+      "author": "Shruti Lata",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Shruti Lata / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-in-february/bhagwan-shiv.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "mahakaleshwar",
+        "shiva",
+        "statue",
+        "temple"
+      ],
+      "alt": "Illuminated statue of Lord Shiva seated in meditation under a seven-hooded serpent, photographed at night in Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bhagwan_shiv.jpg",
+      "author": "Anchal lilhare",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Anchal lilhare / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-in-february/ujjain-mahakal-temple.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "mahakaleshwar",
+        "temple",
+        "spire"
+      ],
+      "alt": "The Mahakaleshwar Temple complex in Ujjain, one of the twelve Jyotirlingas",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_Mahakal_Temple.jpg",
+      "author": "Nilimajhapate",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Nilimajhapate / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-in-february/mahakal-temple-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [],
+      "alt": "Mahakaleshwar Temple spire and complex in Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mahakal_Temple_Ujjain.JPG",
+      "author": "LRBurdak",
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "credit": "Photo: LRBurdak / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-in-february/ujjain-temple.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [],
+      "alt": "Temple in Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_temple.jpg",
+      "author": "shubham",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: shubham / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-in-february/mahabelshwar-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [],
+      "alt": "Mahakaleshwar Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mahabelshwar_Ujjain.jpg",
+      "author": "Ssriram mt at English Wikipedia",
+      "license": "Public domain",
+      "license_url": "",
+      "credit": "Photo: Ssriram mt at English Wikipedia / Wikimedia Commons, Public domain"
     }
   ]
 }

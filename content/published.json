@@ -1374,6 +1374,25 @@
         "https://www.confirmtkt.com/trains/Chennai-to-Ujjain-train-tickets",
         "https://www.rome2rio.com/s/Chennai/Ujjain"
       ]
+    },
+    {
+      "slug": "ujjain-in-february",
+      "title": "Ujjain in February: Weather, Vasant Panchami and Crowds",
+      "url": "blog/ujjain-in-february.html",
+      "date": "2026-12-10",
+      "cluster": "festivals",
+      "keyword": "ujjain in february",
+      "source": "ai-pipeline",
+      "hero": "images/blog/ujjain-in-february/shipra-river.jpg",
+      "sources": [
+        "https://www.weatherapi.com/history/february/q/ujjain-1135568",
+        "https://www.makemytrip.com/tripideas/ujjain/best-time-to-visit",
+        "https://www.prokerala.com/festivals/basant-panchami.html",
+        "https://www.prokerala.com/festivals/maha-shivaratri.html",
+        "https://www.latestly.com/agency-news/basant-panchami-2025-special-bhasma-aarti-performed-at-mahakaleshwar-temple-in-madhya-pradeshs-ujjain-to-offer-prayers-to-baba-mahakal-watch-video-6613878.html",
+        "https://www.patrika.com/ujjain-news/holi-festival-begins-from-basant-panchami-in-mahakal-temple-2249111",
+        "https://www.freepressjournal.in/ujjain/people-celebrate-basant-panchami-with-fervour"
+      ]
     }
   ]
 }
