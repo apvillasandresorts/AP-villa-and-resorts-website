@@ -695,7 +695,7 @@
       "keyword": "lucknow to ujjain train",
       "intent": "travel",
       "cluster": "how-to-reach",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "chennai-to-ujjain",
