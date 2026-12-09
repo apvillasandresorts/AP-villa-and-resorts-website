@@ -728,6 +728,14 @@
       "intent": "informational",
       "cluster": "city-guide",
       "status": "queued"
+    },
+    {
+      "slug": "ujjain-jantar-mantar-vedh-shala",
+      "title": "Jantar Mantar Ujjain (Vedh Shala): History, Timings, Visit Plan",
+      "keyword": "ujjain jantar mantar",
+      "intent": "informational",
+      "cluster": "sightseeing",
+      "status": "published"
     }
   ]
 }
