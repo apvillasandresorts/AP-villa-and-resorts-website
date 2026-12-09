@@ -234,6 +234,23 @@ jobs:
           if [ "$NO_EMAIL" = "true" ]; then node -e "const fs=require('fs'),f='blog.html',s=fs.readFileSync(f,'utf8'),h='href=\"blog/'+process.argv[1]+'.html\"',i=s.indexOf(h),a=s.lastIndexOf('<article',i);if(i<0||a<0)process.exit(1);const e=s.indexOf('>',a);if(!s.slice(a,e).includes('data-mail'))fs.writeFileSync(f,s.slice(0,e)+' data-mail=\"skip\"'+s.slice(e))" "$slug" || echo "::warning::Could not mark the card as no-email"; else
             # a normal post must be emailed: the writer sometimes copies data-mail="skip" from the batch card above it
             node -e "const fs=require('fs'),f='blog.html',s=fs.readFileSync(f,'utf8'),h='href=\"blog/'+process.argv[1]+'.html\"',i=s.indexOf(h),a=s.lastIndexOf('<article',i);if(i<0||a<0)process.exit(0);const e=s.indexOf('>',a),t=s.slice(a,e);if(t.includes('data-mail'))fs.writeFileSync(f,s.slice(0,a)+t.replace(/\s*data-mail=\"[^\"]*\"/,'')+s.slice(e))" "$slug"; fi
+          # Photos saved in the wrong folder: on 9 Dec the writer put two Commons photos for ujjain-at-night-mahakal-shayan-aarti-guide
+          # under images/blog/ujjain-at-night/ and the revert below deleted them (broken hero + figure). A new photo in another
+          # images/blog/<dir>/ that this post references moves into images/blog/$slug/ (unless that name is taken there) and its
+          # path is rewritten in the post and the photo library. References match on the name without a -480/-960/-1200/-1600 suffix.
+          cp "blog/$slug.html" "$RUNNER_TEMP/post-before-rescue.html"
+          git status --porcelain --untracked-files=all | awk '$1=="??"{print $2}' | grep -E '^images/blog/[^/]+/[^/]+\.(jpg|jpeg|png|webp)$' | grep -v "^images/blog/$slug/" > "$RUNNER_TEMP/stray.txt" || true
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            dir=$(basename "$(dirname "$f")"); name=$(basename "$f")
+            base=$(printf '%s' "${name%.*}" | sed -E 's/-(480|960|1200|1600)$//')
+            export RESCUE_OLD="images/blog/$dir/$base" RESCUE_NEW="images/blog/$slug/$base"
+            perl -ne '$hit=1 if m#\Q$ENV{RESCUE_OLD}\E(?:-(?:480|960|1200|1600))?\.(?:jpe?g|png|webp)#; END { exit($hit ? 0 : 1) }' "$RUNNER_TEMP/post-before-rescue.html" || continue
+            if [ -e "images/blog/$slug/$name" ]; then echo "::warning::Not moving $f: images/blog/$slug/$name already exists"; continue; fi
+            mkdir -p "images/blog/$slug" && mv "$f" "images/blog/$slug/$name"
+            perl -pi -e 's#\Q$ENV{RESCUE_OLD}\E(?=(?:-(?:480|960|1200|1600))?\.(?:jpe?g|png|webp))#$ENV{RESCUE_NEW}#g' "blog/$slug.html" content/photo-library.json
+            echo "::notice::Moved $f to images/blog/$slug/$name and fixed its path in the post and the photo library"
+          done < "$RUNNER_TEMP/stray.txt"
           # Only the allowed files may change.
           bad=$(git status --porcelain --untracked-files=all | awk '{print $2}' | grep -vE "^(blog/$slug\.html|blog/narration/$slug\.hi\.json|blog\.html|sitemap\.xml|content/published\.json|content/topics\.json|content/photo-library\.json|images/blog/$slug/[^/]+\.(jpg|jpeg|png|webp)|scripts/node_modules/.*)$" || true)
           if [ -n "$bad" ]; then echo "::warning::Reverting unexpected changes: $bad"; for f in $bad; do git checkout -- "$f" 2>/dev/null || rm -f "$f"; done; fi
