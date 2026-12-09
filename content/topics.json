@@ -768,6 +768,14 @@
       "intent": "travel",
       "cluster": "day-trips",
       "status": "published"
+    },
+    {
+      "slug": "long-weekend-2027-india-ujjain-pilgrimage-plan",
+      "title": "Long Weekend 2027 India: Plan Your Ujjain Pilgrimage Trip",
+      "keyword": "long weekend 2027 india",
+      "intent": "planning",
+      "cluster": "seasonal-planning",
+      "status": "published"
     }
   ]
 }
