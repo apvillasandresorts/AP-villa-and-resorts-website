@@ -4422,6 +4422,58 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Ujjain Chronicles / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/lucknow-to-ujjain/lucknow-charbagh-railway-station.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "lucknow",
+        "railway",
+        "station"
+      ],
+      "alt": "Front of Charbagh Railway Station in Lucknow, Uttar Pradesh, the red-and-white terminus building",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Lucknow_Charbagh_railway_station.jpg",
+      "author": "Shubham Agarwal",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Shubham Agarwal / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/lucknow-to-ujjain/terminal-2-lucknow-international-airport.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "lucknow",
+        "airport"
+      ],
+      "alt": "Integrated Terminal 2 building at Chaudhary Charan Singh International Airport, Amausi, Lucknow",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Terminal-2,_Lucknow_International_airport.jpg",
+      "author": "ahmedfaizy",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "credit": "Photo: ahmedfaizy / Wikimedia Commons, CC BY-SA 2.0"
+    },
+    {
+      "path": "images/blog/lucknow-to-ujjain/rumi-darwaza-at-night.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "lucknow",
+        "rumi darwaza"
+      ],
+      "alt": "Rumi Darwaza, the Mughal-era gateway in Lucknow, lit up at night",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Rumi_Darwaza_at_night.JPG",
+      "author": "7shakya",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: 7shakya / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
