@@ -3990,6 +3990,61 @@
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0",
       "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/chintaman-ganesh-temple-ujjain/ram-ghat-near-kshipra-river-ujjain-panoramio.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "kshipra",
+        "ram ghat",
+        "river"
+      ],
+      "alt": "Ram Ghat on the Kshipra river, Ujjain, photographed in 2010",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ram_Ghat_near_Kshipra_river_,Ujjain_-_panoramio.jpg",
+      "author": "Gyanendra_Singh_Chau…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/chintaman-ganesh-temple-ujjain/shri-juna-mahakaleshwar-temple-ujjain-panoramio.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "juna mahakaleshwar",
+        "temple"
+      ],
+      "alt": "Shri Juna Mahakaleshwar Temple, Ujjain, photographed in 2010",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shri_juna_Mahakaleshwar_Temple_Ujjain_-_panoramio.jpg",
+      "author": "Gyanendra_Singh_Chau…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/chintaman-ganesh-temple-ujjain/28-vikramaditya-memorial-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "vikramaditya",
+        "memorial"
+      ],
+      "alt": "Vikramaditya Memorial, Ujjain, photographed in 2023",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:28._Vikramaditya_Memorial,_Ujjain.jpg",
+      "author": "DilipSpatel",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: DilipSpatel / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
