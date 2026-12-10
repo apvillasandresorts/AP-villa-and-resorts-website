@@ -4649,6 +4649,60 @@
       "license": "Public domain",
       "license_url": "",
       "credit": "Photo: Ssriram mt at English Wikipedia / Wikimedia Commons, Public domain"
+    },
+    {
+      "path": "images/blog/bhartrihari-caves-ujjain/matsyendranath-samadhi-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "nath",
+        "samadhi",
+        "shipra"
+      ],
+      "alt": "Samadhi place of Yogi Matsyendranath on the Shipra bank in Ujjain, a Nath shrine",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Matsyendranath_Samadhi_Ujjain.jpg",
+      "author": "Ritesh Chordia",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Ritesh Chordia / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/bhartrihari-caves-ujjain/sadhu-s-preparations-at-ram-ghat.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "sadhu",
+        "ram ghat"
+      ],
+      "alt": "A sadhu in his morning preparations at Ram Ghat on the Shipra, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sadhu%27s_Preparations_at_Ram_Ghat.jpg",
+      "author": "The open draft",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: The open draft / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/bhartrihari-caves-ujjain/sadhu-in-ujjain-madhya-pradesh-02.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "sadhu"
+      ],
+      "alt": "A sadhu (Hindu ascetic) in Ujjain, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sadhu_in_Ujjain,_Madhya_Pradesh_02.jpg",
+      "author": "Shoot stufz",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Shoot stufz / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
