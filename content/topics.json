@@ -792,6 +792,14 @@
       "intent": "informational",
       "cluster": "city-guide",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-temples-list",
+      "title": "Ujjain Temples List: 8 Temples to Visit, With Distances and Timings",
+      "keyword": "ujjain temples list",
+      "intent": "informational",
+      "cluster": "city-guide",
+      "status": "published"
     }
   ]
 }
