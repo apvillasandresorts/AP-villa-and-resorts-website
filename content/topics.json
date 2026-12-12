@@ -335,7 +335,7 @@
       "keyword": "simhastha kumbh ujjain",
       "intent": "informational",
       "cluster": "simhastha-2028",
-      "status": "queued"
+      "status": "skip"
     },
     {
       "slug": "ujjain-mein-rukne-ki-jagah",
@@ -848,6 +848,14 @@
       "intent": "travel",
       "cluster": "how-to-reach",
       "status": "queued"
+    },
+    {
+      "slug": "ujjain-kumbh-mela-next-simhastha-difference",
+      "title": "Ujjain Kumbh Mela: Next Date and How Simhastha Differs",
+      "keyword": "ujjain kumbh mela",
+      "intent": "informational",
+      "cluster": "simhastha-2028",
+      "status": "published"
     }
   ]
 }
