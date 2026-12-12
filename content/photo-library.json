@@ -4856,6 +4856,88 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Snay015 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-ayodhya/guptar-ghat-sharau-river-ayodhya-utter-pradesh.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ayodhya",
+        "saryu",
+        "ghat"
+      ],
+      "alt": "Guptar Ghat on the Saryu river at Ayodhya, Uttar Pradesh",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Guptar_ghat_sharau_river_ayodhya_utter_pradesh.jpg",
+      "author": "Prashant Kharote",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Prashant Kharote / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-ayodhya/a-boat-in-the-sarayu-river-ayodhya.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ayodhya",
+        "saryu",
+        "boat"
+      ],
+      "alt": "A boat on the Saryu river near Guptar Ghat, Ayodhya, at sunset",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:A_boat_in_the_Sarayu_River,_Ayodhya.jpg",
+      "author": "Kripansh01",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "credit": "Photo: Kripansh01 / Wikimedia Commons, CC BY 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-ayodhya/ayodhya-dham-junction-railway-station.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ayodhya",
+        "railway",
+        "station"
+      ],
+      "alt": "Ayodhya Dham Junction railway station, Uttar Pradesh, at night",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ayodhya_Dham_Junction_railway_station.jpg",
+      "author": "Immanuelle",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "credit": "Photo: Immanuelle / Wikimedia Commons, CC BY 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-ayodhya/sarayu-river-night-view-ayodhya-001.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [],
+      "alt": "Ram ki Paidi Ghat on the Sarayu river at night, Ayodhya",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sarayu_River_night_view,_Ayodhya_001.jpg",
+      "author": "रूही",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: रूही / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-ayodhya/ayodhya-utter-pradesh.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [],
+      "alt": "Ayodhya on the banks of the Sarayu river, Uttar Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ayodhya_utter_pradesh.jpg",
+      "author": "Prashant Kharote",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "credit": "Photo: Prashant Kharote / Wikimedia Commons, CC BY 4.0"
     }
   ]
 }

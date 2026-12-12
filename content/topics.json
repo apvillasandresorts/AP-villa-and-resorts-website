@@ -800,6 +800,54 @@
       "intent": "informational",
       "cluster": "city-guide",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-to-ayodhya",
+      "title": "Ujjain to Ayodhya: Train, Flight, Distance and Route",
+      "keyword": "ujjain to ayodhya",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "ujjain-to-varanasi",
+      "title": "Ujjain to Varanasi: Train, Flight and Road",
+      "keyword": "ujjain to varanasi",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "queued"
+    },
+    {
+      "slug": "ujjain-to-khajuraho",
+      "title": "Ujjain to Khajuraho: Distance, Train and Road",
+      "keyword": "ujjain to khajuraho",
+      "intent": "travel",
+      "cluster": "day-trips",
+      "status": "queued"
+    },
+    {
+      "slug": "ujjain-to-mathura-vrindavan",
+      "title": "Ujjain to Mathura Vrindavan: Train and Route",
+      "keyword": "ujjain to mathura",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "queued"
+    },
+    {
+      "slug": "ujjain-to-pushkar",
+      "title": "Ujjain to Pushkar: Train, Bus and Road",
+      "keyword": "ujjain to pushkar",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "queued"
+    },
+    {
+      "slug": "ujjain-to-dwarka",
+      "title": "Ujjain to Dwarka: Train, Flight and Road",
+      "keyword": "ujjain to dwarka",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "queued"
     }
   ]
 }
