@@ -1462,6 +1462,21 @@
         "https://en.wikipedia.org/wiki/Kumbh_Mela",
         "https://theprint.in/india/simhastha-kumbh-mela-to-begin-in-nashik-trimbakeshwar-on-oct-31-next-year/2643959"
       ]
+    },
+    {
+      "slug": "ujjain-shopping-market",
+      "title": "Ujjain Shopping Market: What to Buy Near Mahakal and Where",
+      "url": "blog/ujjain-shopping-market.html",
+      "date": "2026-12-13",
+      "cluster": "city-guide",
+      "keyword": "ujjain shopping market",
+      "source": "ai-pipeline",
+      "hero": "images/blog/ujjain-shopping-market/hrushikesh-kulkarni-mala.jpg",
+      "sources": [
+        "https://www.outlooktraveller.com/destinations/india/complete-guide-to-ujjain-what-to-see-eat-and-do-in-the-sacred-city",
+        "https://traveltriangle.com/blog/shopping-in-ujjain/",
+        "https://www.shrimahakaleshwar.mp.gov.in"
+      ]
     }
   ]
 }

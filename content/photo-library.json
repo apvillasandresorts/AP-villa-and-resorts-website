@@ -5020,6 +5020,78 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Suyash Dwivedi / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-shopping-market/hrushikesh-kulkarni-mala.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "rudraksha",
+        "mala",
+        "shopping"
+      ],
+      "alt": "A rudraksha mala beside a stone bead mala, a typical pooja-shop purchase; a generic photo, not taken in Ujjain",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Hrushikesh_kulkarni_mala.JPG",
+      "author": "Hrushi3030",
+      "license": "Public domain",
+      "license_url": "",
+      "credit": "Photo: Hrushi3030 / Wikimedia Commons, Public domain"
+    },
+    {
+      "path": "images/blog/ujjain-shopping-market/elaeocarpus-ganitrus-02.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "rudraksha",
+        "tree",
+        "seeds"
+      ],
+      "alt": "Rudraksha (Elaeocarpus ganitrus) fruits on the tree in a botanical garden in Bangalore; a generic photo, not taken in Ujjain",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Elaeocarpus_ganitrus_02.jpg",
+      "author": "Forestowlet",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "credit": "Photo: Forestowlet / Wikimedia Commons, CC0"
+    },
+    {
+      "path": "images/blog/ujjain-shopping-market/mahakal-lok-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakal lok",
+        "corridor",
+        "ujjain"
+      ],
+      "alt": "Sculptures along the Mahakal Lok corridor near Mahakaleshwar temple, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mahakal_Lok_ujjain.jpg",
+      "author": "Krishnakant",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Krishnakant / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-shopping-market/silk-weaver-at-a-loom-in-chanderi-village.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "saree",
+        "chanderi",
+        "weaving"
+      ],
+      "alt": "A weaver working at a handloom in Chanderi village, Madhya Pradesh, known for its silk sarees",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Silk_weaver_at_a_loom_in_Chanderi_village.jpg",
+      "author": "Avantikac98",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Avantikac98 / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
