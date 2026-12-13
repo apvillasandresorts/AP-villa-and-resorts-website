@@ -815,7 +815,7 @@
       "keyword": "ujjain to varanasi",
       "intent": "travel",
       "cluster": "how-to-reach",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "ujjain-to-khajuraho",
