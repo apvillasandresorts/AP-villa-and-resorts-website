@@ -5092,6 +5092,59 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Avantikac98 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-varanasi/ganga-aarti-in-evening-at-dashashwamedh-ghat-varanasi.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "varanasi",
+        "ganga aarti",
+        "dashashwamedh ghat"
+      ],
+      "alt": "Crowd watching the evening Ganga Aarti at Dashashwamedh Ghat, Varanasi",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ganga_Aarti_in_evening_at_Dashashwamedh_ghat,_Varanasi.jpg",
+      "author": "Sujay25",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Sujay25 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-varanasi/ganga-dwar-gateway-of-corridor-of-kashi-vishwanath-temple-va.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "varanasi",
+        "kashi vishwanath corridor",
+        "ganga dwar"
+      ],
+      "alt": "Ganga Dwar, the gateway of the Kashi Vishwanath Corridor in Varanasi",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ganga_Dwar,_Gateway_of_Corridor_of_Kashi_Vishwanath_Temple,_Varanasi_2.webp",
+      "author": "Ashvin Kaitabhya, clicked by Abhishek Pandey",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Ashvin Kaitabhya, clicked by Abhishek Pandey / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-varanasi/varansi-railway-station1.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "varanasi",
+        "railway station"
+      ],
+      "alt": "Varanasi railway station building in the evening",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Varansi_railway_Station1.jpg",
+      "author": "I.ahmad068",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: I.ahmad068 / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
