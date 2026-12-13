@@ -856,6 +856,14 @@
       "intent": "informational",
       "cluster": "simhastha-2028",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-shopping-market",
+      "title": "Ujjain Shopping Market: What to Buy Near Mahakal and Where",
+      "keyword": "ujjain shopping market",
+      "intent": "informational",
+      "cluster": "city-guide",
+      "status": "published"
     }
   ]
 }
