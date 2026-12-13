@@ -50,11 +50,11 @@
   function wd(d) { return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(d + 'T00:00:00Z').getUTCDay()]; }
 
   function view(page) {
-    var T = U.tabs('channels', [['today', 'Today'], ['calendar', 'Calendar'], ['rates', 'Rate desk'], ['jobs', 'Jobs'], ['res', 'Reservations'], ['plans', 'Rate plans'], ['perf', 'Performance'], ['parity', 'Parity'], ['listings', 'Listings'], ['settings', 'Settings']]);
+    var T = U.tabs('channels', [['today', 'Today'], ['calendar', 'Calendar'], ['rates', 'Rate desk'], ['jobs', 'Jobs'], ['res', 'Reservations'], ['plans', 'Rate plans'], ['occ', 'MakeMyTrip rates'], ['sched', 'Schedules'], ['earn', 'Earnings & fees'], ['perf', 'Performance'], ['parity', 'Parity'], ['listings', 'Listings'], ['settings', 'Settings']]);
     page.innerHTML = U.hello('Channel Manager', 'One place for MakeMyTrip / Goibibo, Booking.com and Airbnb: prices, open and closed nights, minimum stays and bookings. Every change is run by your channel agent, read back from the extranet and proven with a screenshot.') + T.html + '<div id="cm"></div>';
     U.wireTabs(page, 'channels');
-    var CAL = window.FoChannelsCal;
-    ({ today: today, calendar: CAL.view, avail: CAL.view, rates: rates, jobs: jobs, res: reservations, plans: CAL.plans, perf: CAL.performance, parity: parity, listings: listings, settings: settings }[T.cur] || today)($('#cm'));
+    var CAL = window.FoChannelsCal, PR = window.FoChannelsPrices;
+    ({ occ: PR.occ, sched: PR.schedules, earn: PR.earnings, today: today, calendar: CAL.view, avail: CAL.view, rates: rates, jobs: jobs, res: reservations, plans: CAL.plans, perf: CAL.performance, parity: parity, listings: listings, settings: settings }[T.cur] || today)($('#cm'));
   }
 
   // ------------------------------------------------------------ Today ------------------------------------------------------------
@@ -143,14 +143,15 @@
     loadDesk(body, function () {
       var picked = Object.keys(desk.picked).filter(function (d) { return desk.picked[d]; });
       body.innerHTML = '<div class="fo-toolbar">' + villaBar('rd-v') + (founder() ? '<button class="btn btn--primary" id="rd-propose">Propose prices from the desk</button><button class="btn" id="rd-set"' + (picked.length ? '' : ' disabled') + '>Set price for ' + picked.length + ' night' + (picked.length === 1 ? '' : 's') + '</button>' : '') +
-        '<span class="fo-hint">Recommended = the Live Pricing Desk\'s price that sells, plus each channel\'s commission, rounded to ₹50 and kept inside your floor and ceiling. Live = what the agent last read on the extranet.</span></div>' +
+        '<span class="fo-hint">Recommended = the Live Pricing Desk\'s price that sells, grossed up for each channel\'s discounts, commission, GST and TCS/TDS (Earnings &amp; fees), rounded to ₹50 and kept inside your floor and ceiling. Your own prices and schedules win over it. "keep" = what reaches you. Live = what the agent last read on the extranet.</span></div>' +
         table(['', 'Night', 'You keep', 'Chance'].concat(CH.map(function (c) { return esc(SHORT[c]) + '<br><small>live · recommended</small>'; })), desk.rows.map(function (n) {
           var cells = CH.map(function (c) {
             var x = n.channels[c]; if (!x) return '—';
             var diff = x.live != null && x.live !== x.list, own = ownOn(desk.villa, c);
-            return (x.live != null ? inr(x.live) : '<span class="fo-hint">—</span>') + ' · <b' + (diff ? ' class="fo-warn"' : '') + '>' + inr(x.list) + '</b>' + (x.available === 'no' ? ' ' + badge('closed') : '') + (!own ? '<br><small class="fo-hint">no listing</small>' : '');
+            return (x.live != null ? inr(x.live) : '<span class="fo-hint">—</span>') + ' · <b' + (diff ? ' class="fo-warn"' : '') + '>' + inr(x.list) + '</b>' + (x.available === 'no' ? ' ' + badge('closed') : '') +
+              '<br><small class="fo-hint">keep ' + inr(x.keep) + (x.outside ? ' · outside band' : '') + '</small>' + (!own ? '<br><small class="fo-hint">no listing</small>' : '');
           });
-          var tag = n.booked ? badge('booked', 'fo-badge--ok') : n.blocked ? badge('blocked') : '';
+          var tag = n.booked ? badge('booked', 'fo-badge--ok') : n.blocked ? badge('blocked') : n.schedule ? badge('schedule: ' + n.schedule.name, 'fo-badge--gold') : n.source === 'manual' ? badge('your price', 'fo-badge--gold') : '';
           return ['<input type="checkbox" data-pick="' + n.date + '"' + (desk.picked[n.date] ? ' checked' : '') + (n.booked || n.blocked ? ' disabled' : '') + ' aria-label="Pick ' + n.date + '">', '<b>' + wd(n.date) + ' ' + dm(n.date) + '</b> ' + tag,
             inr(n.net) + '<br><small class="fo-hint">' + inr(n.floor) + '–' + inr(n.ceiling) + '</small>', n.chance != null ? n.chance + '%' : '—'].concat(cells);
         }), 'No nights to show.', [2, 3]);
@@ -163,17 +164,30 @@
   /** One drawer for every manual change: price (net or channel), open, close, min stay, stop-sell, on any channels. */
   function changeDrawer(type, dates) {
     var p = U.drawer(head(TYPES[type] + ' · ' + vname(desk.villa), dates.length + ' night' + (dates.length === 1 ? '' : 's') + ': ' + dates.slice(0, 8).map(dm).join(', ') + (dates.length > 8 ? '…' : '')) +
-      '<div class="fo-form">' + (type === 'rate' ? field('Price', input('ch-v', '', 'number', ' min="500" step="50" inputmode="numeric"')) + field('This price is', sel('ch-b', [['net', 'what I keep (commission added per channel)'], ['channel', 'the price guests see on the channel']], 'net')) :
+      '<div class="fo-form">' + (type === 'rate' ? field('Price', input('ch-v', '', 'number', ' min="500" step="50" inputmode="numeric"')) + field('This price is', sel('ch-b', [['net', 'what I keep (discounts, commission and taxes added per channel)'], ['channel', 'the price guests see on the channel']], 'net')) :
         type === 'min_stay' ? field('Minimum nights', input('ch-v', '2', 'number', ' min="1" max="30"')) : '') +
       field('Channels', '<div class="fo-checks">' + CH.map(function (c) { return '<label><input type="checkbox" data-chk="' + c + '" checked> ' + esc(NAMES[c]) + '</label>'; }).join(' ') + '</div>', true) +
-      field('Approve now', '<label><input type="checkbox" id="ch-ok" checked> send to the agent straight away (prices outside your floor/ceiling are refused)</label>', true) + '</div>' +
+      field('Approve now', '<label><input type="checkbox" id="ch-ok" checked> send to the agent straight away</label>', true) + '</div>' +
+      (type === 'rate' ? '<div id="ch-earn" class="fo-hint">Type a price to see what you keep on each channel.</div><label class="cm-approve" id="ch-force-l" hidden><input type="checkbox" id="ch-force"> Send anyway: use my price even outside my floor/ceiling</label>' : '') +
       '<div class="fo-toolbar"><button class="btn btn--primary" id="ch-go">Apply</button></div><div id="ch-out"></div>');
+    var chans0 = function () { return $$('[data-chk]', p).filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.chk; }); }, tmr = null;
+    var preview = function () {
+      if (type !== 'rate') return; clearTimeout(tmr);
+      tmr = setTimeout(function () {
+        var v = num(val(p, 'ch-v')); if (!v || !chans0().length) { $('#ch-earn', p).innerHTML = 'Type a price to see what you keep on each channel.'; return; }
+        U.api('f.cm.jobs.propose', { preview: true, manual: { villa: desk.villa, dates: dates, type: 'rate', value: v, basis: val(p, 'ch-b'), channels: chans0() } }).then(function (j) {
+          if (!j.ok) { $('#ch-earn', p).textContent = j.error; return; }
+          $('#ch-earn', p).innerHTML = window.FoChannelsPrices.earnTable(j.result.earn, j.result.outside); $('#ch-force-l', p).hidden = !j.result.outside.length;
+        });
+      }, 350);
+    };
+    if (type === 'rate') { $('#ch-v', p).oninput = preview; $('#ch-b', p).onchange = preview; $$('[data-chk]', p).forEach(function (c) { c.addEventListener('change', preview); }); }
     $('#ch-go', p).onclick = function () {
       var chans = $$('[data-chk]', p).filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.chk; });
       if (!chans.length) return toast('Choose at least one channel.', true);
       var m = { villa: desk.villa, dates: dates, type: type, channels: chans };
       if (type === 'rate' || type === 'min_stay') { m.value = num(val(p, 'ch-v')); if (!m.value) return toast('Enter the value.', true); }
-      if (type === 'rate') m.basis = val(p, 'ch-b');
+      if (type === 'rate') { m.basis = val(p, 'ch-b'); m.force = val(p, 'ch-force'); }
       save('f.cm.jobs.propose', { manual: m, approve: val(p, 'ch-ok') }).then(function (j) {
         if (!j.ok) return;
         $('#ch-out', p).innerHTML = '<p>' + j.result.created.length + ' job' + (j.result.created.length === 1 ? '' : 's') + ' created.</p>' + (j.result.errors.length ? '<ul class="fo-hint">' + j.result.errors.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>' : '');

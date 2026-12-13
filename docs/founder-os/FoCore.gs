@@ -92,10 +92,11 @@ const FO_TABS = {
   CrmTemplates: ['template_id', 'name', 'channel', 'audience', 'subject', 'body', 'created_at', 'updated_at', 'updated_by'],
   // AP Channel Manager (FoChannels.gs)
   Listings: ['listing_id', 'platform', 'platform_listing_id', 'url_clean', 'role', 'villa', 'extranet_property_id', 'extranet_room_id', 'bedrooms', 'sleeps', 'distance_band', 'comp_set', 'schedule', 'status', 'name', 'rating', 'reviews', 'added_at'],
-  ChannelState: ['villa', 'channel', 'date', 'rate', 'available', 'min_stay', 'stop_sell', 'read_at', 'max_stay', 'cta', 'ctd', 'inventory'],
-  InventoryCalendar: ['villa', 'date', 'units', 'price_net', 'min_stay', 'max_stay', 'cta', 'ctd', 'stop_sell', 'closed', 'note', 'updated_at', 'updated_by'],
+  ChannelState: ['villa', 'channel', 'date', 'rate', 'available', 'min_stay', 'stop_sell', 'read_at', 'max_stay', 'cta', 'ctd', 'inventory', 'occ'],
+  InventoryCalendar: ['villa', 'date', 'units', 'price_net', 'min_stay', 'max_stay', 'cta', 'ctd', 'stop_sell', 'closed', 'note', 'updated_at', 'updated_by', 'price_channel', 'occ', 'live_ref'],
+  PriceSchedules: ['schedule_id', 'name', 'villas', 'channels', 'date_from', 'date_to', 'weekdays', 'lead_from', 'lead_to', 'time_from', 'time_to', 'price_mode', 'value', 'occ', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'pct_base'],
   RatePlans: ['plan_id', 'name', 'villa', 'channels', 'adjust_pct', 'adjust_amt', 'meal', 'refund', 'ext_ids', 'active', 'created_at', 'updated_at', 'updated_by'],
-  ChannelJobs: ['job_id', 'idem_key', 'type', 'villa', 'channel', 'date_from', 'date_to', 'old_value', 'new_value', 'band_lo', 'band_hi', 'reason', 'mode', 'state', 'attempts', 'claimed_by', 'lease_until', 'failed_at', 'read_back', 'evidence_ref', 'error_code', 'message', 'created_by', 'created_at', 'approved_by', 'approved_at', 'done_at', 'rate_plan'],
+  ChannelJobs: ['job_id', 'idem_key', 'type', 'villa', 'channel', 'date_from', 'date_to', 'old_value', 'new_value', 'band_lo', 'band_hi', 'reason', 'mode', 'state', 'attempts', 'claimed_by', 'lease_until', 'failed_at', 'read_back', 'evidence_ref', 'error_code', 'message', 'created_by', 'created_at', 'approved_by', 'approved_at', 'done_at', 'rate_plan', 'occ'],
   ChannelSettings: ['channel', 'enabled', 'mode', 'dry_run', 'dry_until', 'paused', 'pause_reason', 'commission_pct', 'markup_pct', 'permission_note', 'enabled_by', 'enabled_at'],
   ChannelReservations: ['reservation_id', 'channel', 'villa', 'checkin', 'checkout', 'amount', 'currency', 'status', 'read_at'],
   BrainLog: ['asked_at', 'user', 'question', 'provider', 'model', 'ms', 'ok', 'error'],
@@ -119,6 +120,7 @@ function foSetup() {
   foSeedReference_();
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'foHourly').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('foHourly').timeBased().everyHours(1).create();
+  if (typeof foCmEnsureTick_ === 'function') foCmEnsureTick_();   // Channel Manager price schedules, every 15 minutes
   const r = foSyncCheckins_('setup'); foFlush_();
   foAudit_('system', 'setup', 'Founder OS ready; e-check-in sync: ' + JSON.stringify(r), 'ok');
   Logger.log('Founder OS ready. Data sheet: ' + ss.getUrl() + ' · sync: ' + JSON.stringify(r));
@@ -504,7 +506,7 @@ function foRoutes_() {
     'f.cm.jobs.propose': [foCmJobsPropose_, 'founder'], 'f.cm.jobs.approve': [foCmJobsApprove_, 'founder'], 'f.cm.jobs.cancel': [foCmJobsCancel_, 'founder'], 'f.cm.jobs.retry': [foCmJobsRetry_, 'founder'],
     'f.cm.settings.set': [foCmSettingsSet_, 'founder'], 'f.cm.killswitch': [foCmKillswitch_, 'founder'], 'f.cm.ical.token': [foCmIcalToken_, 'founder'],
     'f.cm.jobs.done': [foCmJobsManualDone_, 'manager'], 'f.cm.bulk': [foCmBulk_, 'founder'], 'f.cm.units': [foCmUnitsSet_, 'founder'],
-    'f.cm.plan.save': [foCmPlanSave_, 'founder'], 'f.cm.plan.delete': [(b, u) => foDelete_('RatePlans', 'plan_id', b.plan_id, u), 'founder'], 'f.cm.agent.key': [foCmAgentKeyCreate_, 'founder'], 'f.cm.signin.set': [foCmSigninSet_, 'founder'], 'f.cloud.save': [foCloudSave_, 'founder'], 'f.cloud.clear': [foCloudClear_, 'founder'], 'f.cloud.run': [foCloudRun_, 'founder'], 'f.cloud.sso': [foCloudSso_, 'founder'], 'f.cm.reconcile': [(b, u) => ({ result: foCmReconcile_(u.email) }), 'founder'], 'f.cm.agent.revoke': [foCmAgentKeyRevoke_, 'founder'], 'f.cm.sync': [(b, u) => ({ result: foCmSyncAvailability_(u.email) }), 'manager'],
+    'f.cm.plan.save': [foCmPlanSave_, 'founder'], 'f.cm.earn.set': [foCmEarnSet_, 'founder'], 'f.cm.earn.calibrate': [foCmEarnCalibrate_, 'founder'], 'f.cm.sched.save': [foCmSchedSave_, 'founder'], 'f.cm.sched.preview': [foCmSchedPreviewRoute_, 'founder'], 'f.cm.sched.set': [foCmSchedSet_, 'founder'], 'f.cm.occ.profile': [foCmOccProfileSet_, 'founder'], 'f.cm.occ.save': [foCmOccSave_, 'founder'], 'f.cm.plan.delete': [(b, u) => foDelete_('RatePlans', 'plan_id', b.plan_id, u), 'founder'], 'f.cm.agent.key': [foCmAgentKeyCreate_, 'founder'], 'f.cm.signin.set': [foCmSigninSet_, 'founder'], 'f.cloud.save': [foCloudSave_, 'founder'], 'f.cloud.clear': [foCloudClear_, 'founder'], 'f.cloud.run': [foCloudRun_, 'founder'], 'f.cloud.sso': [foCloudSso_, 'founder'], 'f.cm.reconcile': [(b, u) => ({ result: foCmReconcile_(u.email) }), 'founder'], 'f.cm.agent.revoke': [foCmAgentKeyRevoke_, 'founder'], 'f.cm.sync': [(b, u) => ({ result: foCmSyncAvailability_(u.email) }), 'manager'],
     // Live Pricing Desk (FoSignals.gs)
     'f.pricing.today': [(b, u) => foDeskView_(b, u, 'today'), 'viewer'], 'f.pricing.calendar': [(b, u) => foDeskView_(b, u, 'calendar'), 'viewer'], 'f.pricing.date': [(b, u) => foDeskView_(b, u, 'date'), 'viewer'],
     'f.comp.list': [(b, u) => foDeskView_(b, u, 'comp'), 'viewer'], 'f.comp.changes': [(b, u) => foDeskView_(b, u, 'changes'), 'viewer'], 'f.signals.health': [(b, u) => foDeskView_(b, u, 'health'), 'viewer'],

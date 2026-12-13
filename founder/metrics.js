@@ -319,7 +319,93 @@ var FoMetrics = (function () {
     return { id: list[list.length - 1][0], label: list[list.length - 1][3], index: list.length - 1 };
   }
 
+  // ---------------------------------------------------------------- OTA earnings (what reaches AP Villas from a channel price) ----------------
+  /**
+   * Earnings model for one channel: the steps an OTA takes between the price on the extranet and the payout.
+   *   discount_pct   hotel-funded discounts always on (basic promotion, member deal…), % of the price
+   *   promos         [{ name, pct, from, to, weekdays[] }] dated or weekday promotions, added to discount_pct on the nights they cover
+   *   price_includes_gst + room_gst_pct   the price already contains room GST (then GST is taken out before commission)
+   *   commission_pct  % of the price after discounts (and after room GST when it is included)
+   *   gst_on_commission_pct  GST the OTA charges on its commission (18 % in India)
+   *   tcs_pct, tds_pct       tax collected / deducted by the OTA on the same base (claimable later, but not in the payout)
+   *   fixed_fee      ₹ per booking (payment or service fee), optional
+   * Linear in the price, so keepFactor() converts both ways (net ⇄ channel price).
+   */
+  function earnModel(m) {
+    m = m || {}; var n = function (v, lo, hi, d) { var x = Number(v); return isFinite(x) && String(v) !== '' && v !== null ? Math.max(lo, Math.min(hi, x)) : d; };
+    return { discount_pct: n(m.discount_pct, 0, 90, 0), commission_pct: n(m.commission_pct, 0, 60, 15), gst_on_commission_pct: n(m.gst_on_commission_pct, 0, 28, 18),
+      tcs_pct: n(m.tcs_pct, 0, 5, 0), tds_pct: n(m.tds_pct, 0, 5, 0.1), price_includes_gst: m.price_includes_gst === true || m.price_includes_gst === 'yes', room_gst_pct: n(m.room_gst_pct, 0, 28, 5),
+      fixed_fee: n(m.fixed_fee, 0, 5000, 0), promos: (Array.isArray(m.promos) ? m.promos : []).filter(function (p) { return p && Number(p.pct) > 0; }).slice(0, 20).map(function (p) {
+        return { name: String(p.name || 'Promotion').slice(0, 60), pct: n(p.pct, 0, 90, 0), from: p.from || '', to: p.to || '', weekdays: Array.isArray(p.weekdays) ? p.weekdays.map(Number).filter(function (d) { return d >= 0 && d <= 6; }) : [] };
+      }), source: String(m.source || '').slice(0, 120), updated_at: m.updated_at || '' };
+  }
+  /** Promotions that apply to one night (date YYYY-MM-DD; no date = only the always-on discount). */
+  function promosOn(m, date) {
+    return (m.promos || []).filter(function (p) {
+      if (!date) return false;
+      if (p.from && date < p.from) return false; if (p.to && date > p.to) return false;
+      if (p.weekdays && p.weekdays.length && p.weekdays.indexOf(new Date(date + 'T00:00:00Z').getUTCDay()) < 0) return false;
+      return true;
+    });
+  }
+  /** Step-by-step earnings for a channel price on one night: discount → GST out (if included) → commission + its GST → TCS/TDS → you keep. */
+  function otaEarn(model, price, date) {
+    var m = earnModel(model), p = Math.max(0, num(price)), on = promosOn(m, date);
+    var dPct = Math.min(90, m.discount_pct + on.reduce(function (s, x) { return s + x.pct; }, 0));
+    var discount = p * dPct / 100, after = p - discount;
+    var base = m.price_includes_gst ? after / (1 + m.room_gst_pct / 100) : after, roomGst = after - base;
+    var commission = base * m.commission_pct / 100, gstC = commission * m.gst_on_commission_pct / 100, tcs = base * m.tcs_pct / 100, tds = base * m.tds_pct / 100;
+    var keep = base - commission - gstC - tcs - tds - (p > 0 ? m.fixed_fee : 0), r = function (x) { return Math.round(x); };
+    return { price: r(p), discount_pct: Math.round(dPct * 10) / 10, discount: r(discount), promos: on.map(function (x) { return x.name + ' ' + x.pct + '%'; }), after_discount: r(after), room_gst: r(roomGst),
+      commission: r(commission), gst_on_commission: r(gstC), tcs: r(tcs), tds: r(tds), fixed_fee: p > 0 ? m.fixed_fee : 0, keep: r(keep), keep_pct: p ? Math.round(keep / p * 1000) / 10 : 0 };
+  }
+  /** Share of the channel price that reaches you on that night (fixed fee ignored: it does not scale with price). */
+  function keepFactor(model, date) {
+    var m = earnModel(model), on = promosOn(m, date), dPct = Math.min(90, m.discount_pct + on.reduce(function (s, x) { return s + x.pct; }, 0));
+    var f = (1 - dPct / 100) / (m.price_includes_gst ? 1 + m.room_gst_pct / 100 : 1) * (1 - m.commission_pct / 100 * (1 + m.gst_on_commission_pct / 100) - m.tcs_pct / 100 - m.tds_pct / 100);
+    return Math.max(0.05, f);
+  }
+  /** Channel price needed to keep `net` on that night. */
+  function priceForKeep(model, net, date) { var m = earnModel(model); return (Math.max(0, num(net)) + m.fixed_fee) / keepFactor(m, date); }
+  /**
+   * Calibrate from one real booking statement: price on the channel and the payout you received (others optional:
+   * discount, commission, gst_on_commission, tcs, tds in ₹). Known amounts set their own %; whatever is still unexplained
+   * becomes the discount (the usual reason a payout is lower than expected).
+   */
+  function calibrateEarn(model, s) {
+    var m = earnModel(model), P = num(s.price), pay = num(s.payout); if (!(P > 0) || !(pay > 0) || pay >= P) return { error: 'Enter the channel price and a payout lower than it.' };
+    var out = JSON.parse(JSON.stringify(m)), after;
+    if (has(s.discount)) out.discount_pct = Math.round(num(s.discount) / P * 1000) / 10;
+    after = P * (1 - out.discount_pct / 100);
+    var base = out.price_includes_gst ? after / (1 + out.room_gst_pct / 100) : after;
+    if (has(s.commission) && base > 0) out.commission_pct = Math.round(num(s.commission) / base * 1000) / 10;
+    if (has(s.gst_on_commission) && has(s.commission) && num(s.commission) > 0) out.gst_on_commission_pct = Math.round(num(s.gst_on_commission) / num(s.commission) * 100);
+    if (has(s.tcs) && base > 0) out.tcs_pct = Math.round(num(s.tcs) / base * 10000) / 100;
+    if (has(s.tds) && base > 0) out.tds_pct = Math.round(num(s.tds) / base * 10000) / 100;
+    if (!has(s.discount)) {   // solve the discount so this price gives exactly this payout
+      var mult = (1 / (out.price_includes_gst ? 1 + out.room_gst_pct / 100 : 1)) * (1 - out.commission_pct / 100 * (1 + out.gst_on_commission_pct / 100) - out.tcs_pct / 100 - out.tds_pct / 100);
+      var d = 1 - (pay + out.fixed_fee) / (P * mult);
+      if (d < 0) {   // payout higher than the fees allow: the commission must be lower than set
+        out.discount_pct = 0;
+        var c = (1 - out.tcs_pct / 100 - out.tds_pct / 100 - (pay + out.fixed_fee) / (P / (out.price_includes_gst ? 1 + out.room_gst_pct / 100 : 1))) / (1 + out.gst_on_commission_pct / 100);
+        out.commission_pct = Math.max(0, Math.round(c * 1000) / 10);
+      } else out.discount_pct = Math.round(d * 1000) / 10;
+    }
+    out = earnModel(out);
+    var check = otaEarn(out, P, '');
+    return { model: out, check: check, diff: check.keep - pay };
+  }
+  /** What the ledger says about fees on one channel: bookings with the discount / commission filled in. */
+  function feeStats(data, channelNames, from) {
+    var rows = (data.bookings || []).filter(function (b) { return channelNames.indexOf(b.channel) >= 0 && b.status !== 'void' && b.status !== 'cancelled' && has(b.gross_amount) && num(b.gross_amount) > 0 && (!from || String(b.checkin) >= from); });
+    var withFees = rows.filter(function (b) { return num(b.commission) > 0 || num(b.discount) > 0; });
+    var g = 0, d = 0, t = 0, c = 0; withFees.forEach(function (b) { g += num(b.gross_amount); d += num(b.discount); t += num(b.taxes); c += num(b.commission); });
+    return { bookings: rows.length, with_fees: withFees.length, discount_pct: g ? Math.round(d / g * 1000) / 10 : null, commission_pct: g - d - t > 0 ? Math.round(c / (g - d - t) * 1000) / 10 : null,
+      keep_pct: g ? Math.round((g - d - t - c) / g * 1000) / 10 : null, avg_night: rows.length ? Math.round(rows.reduce(function (s, b) { return s + num(b.gross_amount); }, 0) / Math.max(1, rows.reduce(function (s, b) { return s + Math.max(1, num(b.nights)); }, 0))) : null };
+  }
+
   return {
+    earnModel: earnModel, otaEarn: otaEarn, keepFactor: keepFactor, priceForKeep: priceForKeep, calibrateEarn: calibrateEarn, feeStats: feeStats, promosOn: promosOn,
     DEFINITIONS: DEFINITIONS, OCCUPYING: OCCUPYING, COUNTED: COUNTED,
     compute: compute, previous: previous, lastYear: lastYear, range: range, series: series, breakdown: breakdown, byProperty: byProperty,
     nights: nights, available: available, commissionOf: commissionOf, paymentsBy: paymentsBy, isDirect: isDirect, netAmount: netAmount,

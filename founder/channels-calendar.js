@@ -150,7 +150,8 @@
       field('Weekdays', '<div class="fo-checks">' + WD.map(function (w, i) { return '<label><input type="checkbox" data-wd="' + i + '" checked> ' + w + '</label>'; }).join(' ') + '</div>', true) +
       field('Villas', '<div class="fo-checks">' + villas().map(function (v) { return '<label><input type="checkbox" data-villa="' + esc(v[0]) + '"' + (v[0] === cal.villa ? ' checked' : '') + '> ' + esc(v[1]) + '</label>'; }).join(' ') + '</div>', true) +
       field('Channels', '<div class="fo-checks">' + CH.map(function (c) { return '<label><input type="checkbox" data-chan="' + c + '" checked> ' + esc(NAMES[c]) + '</label>'; }).join(' ') + '</div>', true) + '</div>' +
-      section('price', 'Price', '<div class="fo-form">' + field('How', sel('be-pm', [['net', 'What I keep (₹, commission added per channel)'], ['channel', 'Price guests see on the channel (₹)'], ['pct', '% up or down from the recommended price'], ['recommended', 'Back to the recommended price']], 'net')) + field('Value', input('be-pv', '', 'number', ' step="50" inputmode="numeric"')) + '</div>') +
+      section('price', 'Price', '<div class="fo-form">' + field('How', sel('be-pm', [['net', 'What I keep (₹, discounts, commission and taxes added per channel)'], ['channel', 'Price guests see on the channel (₹)'], ['pct', '% up or down from the recommended price'], ['recommended', 'Back to the recommended price']], 'net')) + field('Value', input('be-pv', '', 'number', ' step="50" inputmode="numeric"')) + '</div>' +
+        '<label class="cm-approve"><input type="checkbox" id="be-force"> Send anyway: use my price even outside my floor/ceiling (otherwise it is kept inside)</label>') +
       section('units', 'Units to sell', field('Units (a whole villa is 1; 0 = sell none)', input('be-units', '1', 'number', ' min="0" max="50"'))) +
       section('closed', 'Open / close', sel('be-closed', [['no', 'Open for sale'], ['yes', 'Close (not for sale)']], 'yes')) +
       section('stop_sell', 'Stop-sell', onoff('be-ss')) +
@@ -176,12 +177,13 @@
       if (on('note')) set.note = val(p, 'be-note');
       return { villas: $$('[data-villa]', p).filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.villa; }), from: val(p, 'be-from'), to: val(p, 'be-to'),
         weekdays: $$('[data-wd]', p).filter(function (x) { return x.checked; }).map(function (x) { return Number(x.dataset.wd); }), channels: $$('[data-chan]', p).filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.chan; }),
-        set: set, approve: val(p, 'be-ok'), preview: preview };
+        set: set, approve: val(p, 'be-ok'), preview: preview, force: val(p, 'be-force') };
     }
     function show(r, applied) {
       $('#be-out', p).innerHTML = '<div class="fo-alert' + (r.errors.length ? ' fo-alert--bad' : '') + '"><b>' + (applied ? 'Done: ' : 'Preview: ') + r.jobs + ' channel change' + (r.jobs === 1 ? '' : 's') + '</b> across ' + r.nights + ' villa-night' + (r.nights === 1 ? '' : 's') +
         (Object.keys(r.by_channel).length ? ' (' + Object.keys(r.by_channel).map(function (c) { return SHORT[c] + ' ' + r.by_channel[c]; }).join(', ') + ')' : '') + (applied ? '. Nightly settings saved.' : '. Nothing saved yet.') +
-        (r.warnings.length ? '<ul>' + r.warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') + (r.errors.length ? '<ul>' + r.errors.slice(0, 8).map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+        (r.warnings.length ? '<ul>' + r.warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') + (r.errors.length ? '<ul>' + r.errors.slice(0, 8).map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
+        (r.earn && Object.keys(r.earn).length ? '<table class="fo-table"><thead><tr><th>Villa · channel</th><th class="num">Guest price</th><th class="num">You keep</th></tr></thead><tbody>' + Object.keys(r.earn).map(function (k2) { var e = r.earn[k2], vc = k2.split('|'); return '<tr><td>' + esc(vname(vc[0]) + ' · ' + NAMES[vc[1]]) + ' <small class="fo-hint">' + dm(e.date) + '</small></td><td class="num">' + inr(e.price) + '</td><td class="num"><b>' + inr(e.keep) + '</b> <small class="fo-hint">' + e.keep_pct + '%</small></td></tr>'; }).join('') + '</tbody></table>' : '');
     }
     $('#be-prev', p).onclick = function () { U.api('f.cm.bulk', { bulk: collect(true) }).then(function (j) { if (!j.ok) return toast(j.error, true); show(j.result, false); }); };
     $('#be-go', p).onclick = function () {

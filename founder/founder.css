@@ -491,6 +491,11 @@ table.fo-table { width: 100%; border-collapse: collapse; font-size: 13px; backgr
 .cm-bsec__on { display: flex; gap: 8px; align-items: center; cursor: pointer; }
 .cm-bsec__on input { width: 18px; height: 18px; }
 .cm-bsec__body { margin-top: 8px; } .cm-bsec__body.is-off { display: none; }
+.cm-occ input { width: 76px; text-align: right; font: inherit; padding: 3px 5px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: inherit; }
+.cm-occ input.is-changed { border-color: var(--gold); background: var(--gold-soft); } .cm-occ input:disabled { opacity: .6; }
+.cm-occ td small { display: block; font-size: 10px; color: var(--muted); font-weight: 400; } .cm-occ__reset { border: 0; background: none; cursor: pointer; color: var(--muted); }
+.cm-promo { gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0; } .cm-promo input[data-pn] { width: 140px; }
+.cm-earn td { padding: 4px 8px; }
 .cm-approve { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 4px; font-size: 13px; }
 .cm-hist { padding-left: 18px; font-size: 13px; line-height: 1.7; }
 .cm-bar { height: 8px; background: var(--line); border-radius: 99px; min-width: 90px; overflow: hidden; } .cm-bar i { display: block; height: 100%; background: var(--gold); }

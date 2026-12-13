@@ -5,8 +5,11 @@
  * - Rates, open/close, minimum stay and stop-sell per villa · channel · night, as JOBS with a state machine:
  *   proposed → approved → queued → running → verifying → done | failed → (one automatic retry after 10 min) → needs_human
  *   needs_human → queued (Retry) | cancelled; rejected / cancelled are final. A job is done only when the agent read the value back.
- * - Pricing link: target net from the Live Pricing Desk (founder/desk.js), list price per channel = net ÷ (1 − commission), nearest ₹50,
- *   never outside the desk's floor/ceiling (checked here when proposing and approving, and again by the agent before it types).
+ * - Pricing link: target net from the Live Pricing Desk (founder/desk.js), list price per channel = net ÷ keep share, nearest ₹50, where the keep
+ *   share comes from the channel's earnings model (discounts, commission + its GST, TCS/TDS, room GST: FoMetrics.otaEarn). Desk prices stay
+ *   inside the floor/ceiling; the owner's own prices (manual, scheduled, per-adult grid) win over the band after a warning.
+ * - Schedules (PriceSchedules): the owner's prices for chosen nights, lead times and times of day; a 15-minute tick sends them and puts the
+ *   price back when a schedule ends. MakeMyTrip nights carry the per-adult ladder (1 … base adults, extra adult, extra child) in `occ`.
  * - Modes per channel: 0 Observe (read only), 1 Propose (owner approves), 2 Auto-band (auto-approve small moves inside the band).
  * - A booking anywhere (any channel, direct, e-check-in, an owner block) closes that villa's nights on every other channel at once:
  *   those closures skip approval and are handed to the agent first. Per-villa iCal feeds are the official safety net.
@@ -23,7 +26,7 @@ const FO_CM = {
   LEDGER: { mmt: 'MakeMyTrip', booking: 'Booking.com', airbnb: 'Airbnb' },
   TYPES: ['rate', 'open', 'close', 'min_stay', 'max_stay', 'cta', 'ctd', 'stop_sell', 'inventory'], NUM: ['rate', 'min_stay', 'max_stay', 'inventory'], ONOFF: ['cta', 'ctd', 'stop_sell'],
   LABEL: { rate: 'Price', open: 'Open', close: 'Close', min_stay: 'Min stay', max_stay: 'Max stay', cta: 'Closed to arrival', ctd: 'Closed to departure', stop_sell: 'Stop-sell', inventory: 'Units to sell' },
-  REASONS: ['pricing', 'booking_elsewhere', 'manual', 'reconcile'],
+  REASONS: ['pricing', 'booking_elsewhere', 'manual', 'reconcile', 'schedule'],
   OPEN: ['proposed', 'approved', 'queued', 'running', 'verifying', 'failed', 'needs_human'], FINAL: ['done', 'rejected', 'cancelled'],
   LEASE_MIN: 10, RETRY_MIN: 10, HORIZON: 90, PULL_MAX: 12, BAND: 0.10, DRY_DAYS: 3, READ_EVERY_H: 3, RES_EVERY_MIN: 5, FULL_DAYS: 400, RECON_HOUR: 2, RECON_FRESH_H: 26, RECON_MAX: 60, OFFLINE_MIN: 30,
   RES_FIELDS: ['reservation_id', 'villa', 'checkin', 'checkout', 'amount', 'currency', 'channel', 'status'],
@@ -42,8 +45,11 @@ function foCmSettings_(readOnly) {
   const out = {}, today = foToday_();
   rows.forEach(r => { out[r.channel] = { channel: r.channel, enabled: r.enabled === 'yes', mode: Math.max(0, Math.min(2, Number(r.mode) || 0)), dryRun: r.dry_run === 'yes',
     dry_until: r.dry_until, paused: r.paused === 'yes', pause_reason: r.pause_reason, commission: Math.max(0, Math.min(50, foNum_(r.commission_pct))) / 100, markup: Math.max(-30, Math.min(30, foNum_(r.markup_pct))) / 100, _row: r._row }; });
+  const em = foCmEarnModels_(); Object.keys(out).forEach(ch => { out[ch].earn = FoMetrics.earnModel(Object.assign({}, em[ch] || {}, { commission_pct: out[ch].commission * 100 })); });
   return out;
 }
+/** Earnings models per channel (script property FO_CM_EARN): discounts, promotions, GST/TCS/TDS. Commission lives in ChannelSettings. */
+function foCmEarnModels_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('FO_CM_EARN') || '{}') || {}; } catch (e) { return {}; } }
 function foCmGlobalPaused_() { return PropertiesService.getScriptProperties().getProperty('FO_CM_KILL') === 'yes'; }
 /** Owner's switch for automatic room and availability updates (a booking closing the other channels, the nightly re-send). Prices follow the channel mode. */
 function foCmAutoRooms_() { return PropertiesService.getScriptProperties().getProperty('FO_CM_AUTO_ROOMS') !== 'no'; }
@@ -123,11 +129,17 @@ function foCmOwn_(villa, ch) { return foRows_('Listings').find(r => r.role === '
 
 // ---------------------------------------------------------------- pricing link ----------------
 const foCm50_ = v => Math.round(v / 50) * 50;
-/** Channel list price for a net target, and the band (floor/ceiling converted the same way). */
-function foCmList_(net, floor, ceiling, st) {
-  const k = 1 / (1 - st.commission) * (1 + st.markup), lo = Math.ceil(floor * k / 50) * 50, hi = Math.floor(ceiling * k / 50) * 50;
-  return { price: Math.max(lo, Math.min(hi, foCm50_(net * k))), lo, hi };
+/**
+ * Channel list price for a net target (what AP Villas keeps after discounts, commission, its GST and TCS/TDS on that night),
+ * and the band (floor/ceiling converted the same way). raw = the unclamped price; free = the owner's own price (not clamped).
+ */
+function foCmList_(net, floor, ceiling, st, date, free) {
+  const em = st.earn || FoMetrics.earnModel({ commission_pct: st.commission * 100 }), k = (1 + st.markup) / FoMetrics.keepFactor(em, date || ''), fee = em.fixed_fee || 0;
+  const lo = Math.ceil((floor + fee) * k / 50) * 50, hi = Math.floor((ceiling + fee) * k / 50) * 50, raw = foCm50_((net + fee) * k);
+  return { price: free ? raw : Math.max(lo, Math.min(hi, raw)), lo, hi, raw, outside: raw < lo || raw > hi };
 }
+/** What AP Villas keeps from a channel price on one night (rounded ₹). */
+function foCmKeep_(st, price, date) { return FoMetrics.otaEarn(st.earn || { commission_pct: st.commission * 100 }, price, date || '').keep; }
 /** Last value written (done) or approved for one villa·channel·night and type. */
 function foCmLastValue_(jobs, villa, ch, d, type, plan) {
   const hit = jobs.filter(j => j.villa === villa && j.channel === ch && j.type === type && String(j.rate_plan || '') === String(plan || '') && ['done', 'approved', 'queued', 'running', 'verifying'].indexOf(j.state) >= 0 && j.date_from <= d && j.date_to >= d && j.read_back !== 'dry_run')
@@ -135,20 +147,53 @@ function foCmLastValue_(jobs, villa, ch, d, type, plan) {
   return hit.length ? foNum_(hit[0].new_value) : null;
 }
 /** 90-night desk for one villa: target net, band, and per channel the list price, live OTA rate and status. */
-function foCmDesk_(D, villa, days) {
+function foCmDesk_(D, villa, days, extra) {
   const s = foCmSettings_(), cal = FoDesk.calendar(D, villa, days || FO_CM.HORIZON); if (!cal) return null;
   const state = {}; foRows_('ChannelState').forEach(r => { if (r.villa === villa) state[r.channel + '|' + String(r.date).slice(0, 10)] = r; });
-  const jobs = foRows_('ChannelJobs'), ari = foCmAri_(villa), sold = foCmSold_(D, villa), base = foCmUnits_(villa);
+  const jobs = foRows_('ChannelJobs'), ari = foCmAri_(villa), sold = foCmSold_(D, villa), base = foCmUnits_(villa), scheds = foCmSchedActive_(villa), occP = foCmOccProfile_(villa), today = foToday_(), hm = foCmNowHm_();
+  if (extra) scheds.unshift(Object.assign(foCmSchedParse_(extra), { occ: foCmSchedOcc_(foCmJson_(extra.occ), villa) }));   // preview: the schedule being edited wins
   return cal.rows.map(q => {
-    const a = ari[q.date] || {}, override = foHasNum_(a.price_net) && foNum_(a.price_net) > 0, net = override ? foNum_(a.price_net) : q.price, ch = {};
+    const a = ari[q.date] || {}, sch = foCmSchedFor_(scheds, q.date, today, hm), override = foHasNum_(a.price_net) && foNum_(a.price_net) > 0, pch = foCmJson_(a.price_channel), occN = foCmJson_(a.occ), anc = foCmJson_(a.live_ref), ch = {};
+    let net = override ? foNum_(a.price_net) : q.price, source = override ? 'manual' : 'desk';
+    const sv = sch && foHasNum_(sch.value);   // a schedule with only MakeMyTrip entries leaves the other channels alone
+    if (sv && sch.price_mode === 'net') { net = foNum_(sch.value); source = 'schedule'; }
+    else if (sv && sch.price_mode === 'pct') { net = foCm50_(q.price * (1 + foNum_(sch.value) / 100)); source = 'schedule'; }
     FO_CM.CHANNELS.forEach(c => {
       const st = s[c]; if (!st) return;
-      const L = foCmList_(net, q.floor, q.ceiling, st), live = state[c + '|' + q.date] || {}, last = foCmLastValue_(jobs, villa, c, q.date, 'rate');
-      ch[c] = { list: L.price, lo: L.lo, hi: L.hi, live: live.rate !== undefined && live.rate !== '' ? foNum_(live.rate) : null, available: live.available || '', read_at: live.read_at || '', last,
+      const schOn = sch && (!sch.channels.length || sch.channels.indexOf(c) >= 0), schCh = sv && schOn && sch.price_mode === 'channel', schOcc = schOn && c === 'mmt' && sch.occ && foHasNum_(sch.occ[occP.base_adults]);
+      const own = source !== 'desk' || schCh || foHasNum_(pch[c]) || (c === 'mmt' && foHasNum_(occN[occP.base_adults])), L = foCmList_(net, q.floor, q.ceiling, st, q.date, own);
+      let list = L.price, from = source;
+      if (sv && sch.price_mode !== 'channel' && sch.channels.length && sch.channels.indexOf(c) < 0) { const L2 = foCmList_(override ? foNum_(a.price_net) : q.price, q.floor, q.ceiling, st, q.date, override); list = L2.price; from = override ? 'manual' : 'desk'; }
+      if (foHasNum_(pch[c]) && from !== 'schedule') { list = foCm50_(foNum_(pch[c])); from = 'manual'; }
+      if (schCh) { list = foCm50_(foNum_(sch.value)); from = 'schedule'; }
+      // MakeMyTrip asks one price per number of adults: the base-occupancy price is the list price, the others follow the ladder
+      let occ = null;
+      if (c === 'mmt') {
+        const grid = schOcc ? sch.occ : foHasNum_(occN[occP.base_adults]) ? occN : null;
+        if (grid && from !== 'schedule' || schOcc) { list = foCm50_(foNum_(grid[occP.base_adults])); from = schOcc ? 'schedule' : 'manual'; }
+        occ = foCmOccLadder_(occP, list, grid);
+      }
+      const live = state[c + '|' + q.date] || {}, last = foCmLastValue_(jobs, villa, c, q.date, 'rate'), liveV = live.rate !== undefined && live.rate !== '' ? foNum_(live.rate) : null;
+      // the regular price (no schedule), shown next to a schedule's price
+      const reg = foCmList_(override ? foNum_(a.price_net) : q.price, q.floor, q.ceiling, st, q.date, override || foHasNum_(pch[c])).price, regP = foHasNum_(pch[c]) ? foCm50_(foNum_(pch[c])) : reg;
+      const regOcc = c === 'mmt' ? foCmOccLadder_(occP, foHasNum_(occN[occP.base_adults]) ? foNum_(occN[occP.base_adults]) : regP, foHasNum_(occN[occP.base_adults]) ? occN : null) : null;
+      let ref = null;
+      if (sv && schOn && sch.price_mode === 'pct') {   // exact MakeMyTrip boxes win below, but the price from before is still remembered
+        const f = 1 + foNum_(sch.value) / 100, A = anc[c];
+        // % of the live price: the price before the schedule is remembered (live_ref), so every update works from the same base, never compounding
+        if (sch.pct_base === 'live') ref = A && !A.ended && foHasNum_(A.v) ? { src: 'before', v: foNum_(A.v), occ: A.occ || null } : liveV != null ? { src: 'live', v: liveV, occ: (o => { delete o.nb; return Object.keys(o).length ? o : null; })(foCmOccClean_(foCmJson_(live.occ))) } : last != null ? { src: 'live', v: foNum_(last), occ: null } : null;
+        if (schOcc) { /* typed boxes: list and occ already set from them */ }
+        else if (ref) { list = foCm50_(ref.v * f); from = 'schedule'; }
+        else ref = { src: 'recommended', v: regP, occ: regOcc };
+        if (c === 'mmt' && !schOcc) { const g0 = ref.occ && foHasNum_(ref.occ[occP.base_adults]) ? ref.occ : foCmOccLadder_(occP, ref.v, null); occ = foCmOccScale_(occP, g0, f, list); }
+      }
+      ch[c] = { list, lo: L.lo, hi: L.hi, outside: list < L.lo || list > L.hi, from, keep: foCmKeep_(st, list, q.date), keep_pct: Math.round(FoMetrics.keepFactor(st.earn, q.date) * 1000) / 10, occ,
+        live_occ: foCmJson_(live.occ), live: liveV, reg: regP, reg_occ: regOcc, ref, available: live.available || '', read_at: live.read_at || '', last,
         min_stay: live.min_stay || '', max_stay: live.max_stay || '', cta: live.cta || '', ctd: live.ctd || '', stop_sell: live.stop_sell || '', inventory: live.inventory !== undefined ? live.inventory : '' };
     });
     const units = foHasNum_(a.units) ? foNum_(a.units) : base;
-    return { date: q.date, net, rec_net: q.price, override, floor: q.floor, ceiling: q.ceiling, booked: q.booked, blocked: q.blocked, chance: q.fill ? q.fill.chance : null, confidence: q.confidence, channels: ch,
+    return { date: q.date, net, rec_net: q.price, override, source, schedule: sch ? { id: sch.schedule_id, name: sch.name, mode: sch.price_mode, value: foNum_(sch.value), pct_base: sch.pct_base || '' } : null, live_ref: anc, price_channel: pch, occ_manual: foHasNum_(occN[occP.base_adults]),
+      floor: q.floor, ceiling: q.ceiling, booked: q.booked, blocked: q.blocked, chance: q.fill ? q.fill.chance : null, confidence: q.confidence, channels: ch,
       units, sold: sold[q.date] || 0, left: q.blocked ? 0 : Math.max(0, units - (sold[q.date] || 0)),
       ari: { min_stay: a.min_stay || '', max_stay: a.max_stay || '', cta: a.cta || '', ctd: a.ctd || '', stop_sell: a.stop_sell || '', closed: a.closed || '', note: a.note || '' } };
   });
@@ -235,7 +280,7 @@ function foCmBulk_(b, user) {
   try {
     const D = foDataLoad_(), s = foCmSettings_(), jobs = foRows_('ChannelJobs'), out = { nights: days.length * villas.length, saved: 0, jobs: 0, by_channel: {}, errors: [], warnings: [], preview };
     const onoff = v => v === true || v === 'on' || v === 'yes' ? 'on' : 'off';
-    const opts = { state: x.approve ? 'queued' : 'proposed', approved_by: x.approve ? user.email : '', reason: 'manual', dry: preview };
+    const opts = { state: x.approve ? 'queued' : 'proposed', approved_by: x.approve ? user.email : '', reason: 'manual', dry: preview, force: !!x.force };
     const count = (ch, res, label) => { if (res.job) { out.jobs++; out.by_channel[ch] = (out.by_channel[ch] || 0) + 1; } else if (!res.duplicate) out.errors.push(label + ': ' + res.error); };
     villas.forEach(villa => {
       const vname = (props.find(p => p.property_id === villa) || {}).name || villa, needDesk = !!price || has('units');
@@ -245,7 +290,9 @@ function foCmBulk_(b, user) {
         const r = { villa, date: d };
         if (price && price.mode === 'net') r.price_net = foCm50_(foNum_(price.value));
         if (price && price.mode === 'pct') { const n = byDate[d]; if (n) r.price_net = foCm50_(n.rec_net * (1 + foNum_(price.value) / 100)); }
-        if (price && price.mode === 'recommended') r.price_net = '';
+        if (price && price.mode === 'recommended') { r.price_net = ''; r.price_channel = ''; r.occ = ''; }
+        if (price && price.mode === 'channel') { const pc = foCmJson_((byDate[d] || {}).price_channel); chans.forEach(c => { pc[c] = foCm50_(foNum_(price.value)); }); r.price_channel = JSON.stringify(pc); }
+        if (price && (price.mode === 'net' || price.mode === 'pct')) { const pc = foCmJson_((byDate[d] || {}).price_channel); chans.forEach(c => { delete pc[c]; }); r.price_channel = Object.keys(pc).length ? JSON.stringify(pc) : ''; }
         if (has('units')) r.units = Math.round(foNum_(set.units));
         if (has('closed')) r.closed = set.closed === true || set.closed === 'yes' ? 'yes' : '';
         if (has('stop_sell')) r.stop_sell = onoff(set.stop_sell) === 'on' ? 'yes' : '';
@@ -267,15 +314,21 @@ function foCmBulk_(b, user) {
           if (type === 'rate' && res.job) foCmPlanJobs_(villa, ch, r, r.value, Object.assign({}, opts, { mode: st.mode }), user.email, jobs).forEach(pr => count(ch, pr, vname + ' · plan'));
         });
         if (price) {
-          let clamped = 0;
+          let clamped = 0, outside = 0; const occP = ch === 'mmt' ? foCmOccProfile_(villa) : null;
           job('rate', days.map(d => {
             const n = byDate[d], c = n && n.channels[ch]; if (!c) return null;
-            if (price.mode === 'channel') return { date: d, value: foCm50_(foNum_(price.value)), old: c.live, lo: c.lo, hi: c.hi };
-            const net = price.mode === 'net' ? foNum_(price.value) : price.mode === 'pct' ? n.rec_net * (1 + foNum_(price.value) / 100) : n.rec_net, L = foCmList_(net, n.floor, n.ceiling, st);
-            if (L.price !== foCm50_(net / (1 - st.commission) * (1 + st.markup))) clamped++;
-            return { date: d, value: L.price, old: c.live, lo: c.lo, hi: c.hi };
+            const mine = price.mode !== 'recommended', net = price.mode === 'net' ? foNum_(price.value) : price.mode === 'pct' ? n.rec_net * (1 + foNum_(price.value) / 100) : n.rec_net;
+            const L = foCmList_(net, n.floor, n.ceiling, st, d, false), raw = price.mode === 'channel' ? foCm50_(foNum_(price.value)) : L.raw, out1 = raw < c.lo || raw > c.hi;
+            if (out1 && mine) { if (x.force) outside++; else clamped++; }
+            const value = out1 && mine && x.force ? raw : Math.max(c.lo, Math.min(c.hi, raw));
+            return { date: d, value, old: c.live, lo: c.lo, hi: c.hi, occ: occP && occP.base_adults ? foCmOccLadder_(occP, value, null) : null };
           }).filter(Boolean));
-          if (clamped) out.warnings.push(vname + ' · ' + FO_CM.NAMES[ch] + ': ' + clamped + ' night(s) kept inside your floor/ceiling');
+          if (clamped) out.warnings.push(vname + ' · ' + FO_CM.NAMES[ch] + ': ' + clamped + ' night(s) kept inside your floor/ceiling (tick "send anyway" to use your price)');
+          if (outside) out.warnings.push(vname + ' · ' + FO_CM.NAMES[ch] + ': ' + outside + ' night(s) outside your floor/ceiling, sent as you asked');
+          const sample = days.map(d => byDate[d] && byDate[d].channels[ch] ? d : null).filter(Boolean)[0];
+          if (sample) { const c = byDate[sample].channels[ch], net = price.mode === 'net' ? foNum_(price.value) : price.mode === 'pct' ? byDate[sample].rec_net * (1 + foNum_(price.value) / 100) : byDate[sample].rec_net;
+            const v = price.mode === 'channel' ? foCm50_(foNum_(price.value)) : foCmList_(net, byDate[sample].floor, byDate[sample].ceiling, st, sample, !!x.force && price.mode !== 'recommended').price;
+            (out.earn = out.earn || {})[villa + '|' + ch] = Object.assign(FoMetrics.otaEarn(st.earn, v, sample), { date: sample, lo: c.lo, hi: c.hi }); }
         }
         if (has('closed')) job(set.closed === true || set.closed === 'yes' ? 'close' : 'open', days.map(d => ({ date: d, value: set.closed === true || set.closed === 'yes' ? 'close' : 'open' })));
         ['stop_sell', 'cta', 'ctd'].forEach(k => { if (has(k)) job(k, days.map(d => ({ date: d, value: onoff(set[k]) }))); });
@@ -291,7 +344,7 @@ function foCmBulk_(b, user) {
 }
 
 // ---------------------------------------------------------------- jobs ----------------
-function foCmIdem_(j) { return [j.villa, j.channel, j.date_from, j.date_to, j.type, String(j.new_value)].concat(j.rate_plan ? [j.rate_plan] : []).join('|'); }
+function foCmIdem_(j) { return [j.villa, j.channel, j.date_from, j.date_to, j.type, String(j.new_value)].concat(j.rate_plan ? [j.rate_plan] : []).concat(j.occ ? [typeof j.occ === 'string' ? j.occ : JSON.stringify(j.occ)] : []).join('|'); }
 /**
  * Create one job unless the same change is already in flight. state: proposed | approved | queued (closures skip approval).
  * Returns the job or null (duplicate, out of band, unknown villa/channel).
@@ -301,14 +354,18 @@ function foCmCreate_(j, user, jobs) {
   if (!foDate_(j.date_from) || !foDate_(j.date_to) || j.date_to < j.date_from) return { error: 'bad dates' };
   const idem = foCmIdem_(j);
   if (jobs.some(x => x.idem_key === idem && FO_CM.OPEN.indexOf(x.state) >= 0)) return { duplicate: true };
-  if (j.type === 'rate' && (j.lo != null && (foNum_(j.new_value) < j.lo || foNum_(j.new_value) > j.hi))) return { error: 'outside the floor/ceiling band ₹' + j.lo + '–₹' + j.hi };
+  const outside = j.type === 'rate' && j.lo != null && (foNum_(j.new_value) < j.lo || foNum_(j.new_value) > j.hi);
+  if (outside && !j.force) return { error: 'outside the floor/ceiling band ₹' + j.lo + '–₹' + j.hi, outside: true };
+  if (j.type === 'rate' && !(foNum_(j.new_value) >= 500 && foNum_(j.new_value) <= 200000)) return { error: 'price must be ₹500–₹2,00,000' };
+  if (j.occ) { const bad = foCmOccCheck_(typeof j.occ === 'string' ? foCmJson_(j.occ) : j.occ); if (bad) return { error: bad }; }
   if (j.type === 'min_stay' && !(foNum_(j.new_value) >= 1 && foNum_(j.new_value) <= 30)) return { error: 'minimum stay must be 1–30 nights' };
   if (j.type === 'max_stay' && !(foNum_(j.new_value) >= 0 && foNum_(j.new_value) <= 90)) return { error: 'maximum stay must be 0–90 nights' };
   if (j.type === 'inventory' && !(foNum_(j.new_value) >= 0 && foNum_(j.new_value) <= 50 && Math.round(foNum_(j.new_value)) === foNum_(j.new_value))) return { error: 'units must be a whole number 0–50' };
   if (FO_CM.ONOFF.indexOf(j.type) >= 0 && ['on', 'off'].indexOf(String(j.new_value)) < 0) return { error: j.type + ' must be on or off' };
   const now = foNow_(), rec = { job_id: foId_('CMJ'), idem_key: idem, type: j.type, villa: j.villa, channel: j.channel, date_from: j.date_from, date_to: j.date_to,
-    rate_plan: j.rate_plan || '', old_value: j.old_value == null ? '' : j.old_value, new_value: j.new_value, band_lo: j.lo == null ? '' : j.lo, band_hi: j.hi == null ? '' : j.hi, reason: FO_CM.REASONS.indexOf(j.reason) >= 0 ? j.reason : 'manual', mode: j.mode == null ? '' : j.mode,
-    state: j.state, attempts: 0, claimed_by: '', lease_until: '', failed_at: '', read_back: '', evidence_ref: '', error_code: '', message: '',
+    rate_plan: j.rate_plan || '', old_value: j.old_value == null ? '' : j.old_value, new_value: j.new_value, band_lo: j.lo == null || outside ? '' : j.lo, band_hi: j.hi == null || outside ? '' : j.hi, reason: FO_CM.REASONS.indexOf(j.reason) >= 0 ? j.reason : 'manual', mode: j.mode == null ? '' : j.mode,
+    occ: j.occ ? (typeof j.occ === 'string' ? j.occ : JSON.stringify(j.occ)) : '',
+    state: j.state, attempts: 0, claimed_by: '', lease_until: '', failed_at: '', read_back: '', evidence_ref: '', error_code: '', message: outside ? 'Outside the floor/ceiling ₹' + j.lo + '–₹' + j.hi + ': the owner chose this price.' : (j.message || ''),
     created_by: user, created_at: now, approved_by: j.state === 'proposed' ? '' : (j.approved_by || user), approved_at: j.state === 'proposed' ? '' : now, done_at: '' };
   if (!j.dry) foAppend_('ChannelJobs', rec);
   jobs.push(rec);
@@ -318,8 +375,9 @@ function foCmCreate_(j, user, jobs) {
 function foCmRanges_(nights) {
   const out = []; nights.sort((a, b) => a.date < b.date ? -1 : 1).forEach(n => {
     const last = out[out.length - 1];
-    if (last && last.value === n.value && FoMetrics.addDays(last.to, 1) === n.date && last.lo === n.lo && last.hi === n.hi) { last.to = n.date; last.old = last.old === n.old ? last.old : null; }
-    else out.push({ from: n.date, to: n.date, value: n.value, old: n.old, lo: n.lo, hi: n.hi });
+    const occ = n.occ ? JSON.stringify(n.occ) : '';
+    if (last && last.value === n.value && last.occKey === occ && FoMetrics.addDays(last.to, 1) === n.date && last.lo === n.lo && last.hi === n.hi) { last.to = n.date; last.old = last.old === n.old ? last.old : null; }
+    else out.push({ from: n.date, to: n.date, value: n.value, old: n.old, lo: n.lo, hi: n.hi, occ: n.occ || null, occKey: occ });
   });
   return out;
 }
@@ -337,11 +395,11 @@ function foCmProposeFromDesk_(user, opts) {
     const desk = foCmDesk_(D, villa, opts.days || 30); if (!desk) return;
     FO_CM.CHANNELS.forEach(ch => {
       const st = s[ch]; if (!st || !st.enabled || st.mode === 0) return;
-      const nights = desk.filter(n => !n.booked && !n.blocked && !n.ari.closed && !n.ari.stop_sell && n.channels[ch]).map(n => { const c = n.channels[ch], ref = c.live != null ? c.live : c.last; return ref === c.list ? null : { date: n.date, value: c.list, old: ref, lo: c.lo, hi: c.hi }; }).filter(Boolean);
+      const nights = desk.filter(n => !n.booked && !n.blocked && !n.ari.closed && !n.ari.stop_sell && n.channels[ch] && n.channels[ch].from !== 'schedule').map(n => { const c = n.channels[ch], ref = c.live != null ? c.live : c.last; return ref === c.list ? null : { date: n.date, value: c.list, old: ref, lo: c.lo, hi: c.hi, occ: c.occ, force: c.from === 'manual' }; }).filter(Boolean);
       foCmRanges_(nights).forEach(r => {
         let auto = st.mode === 2 && r.old != null && Math.abs(r.value - r.old) / r.old <= FO_CM.BAND;
         for (let d = r.from; auto && d <= r.to; d = FoMetrics.addDays(d, 1)) if (autoToday[villa + '|' + ch + '|' + d] || recentBooking[villa + '|' + d]) auto = false;
-        const res = foCmCreate_({ type: 'rate', villa, channel: ch, date_from: r.from, date_to: r.to, old_value: r.old, new_value: r.value, lo: r.lo, hi: r.hi, reason: 'pricing', mode: st.mode,
+        const res = foCmCreate_({ type: 'rate', villa, channel: ch, date_from: r.from, date_to: r.to, old_value: r.old, new_value: r.value, lo: r.lo, hi: r.hi, reason: 'pricing', mode: st.mode, occ: r.occ, force: true,
           state: auto ? 'queued' : 'proposed', approved_by: auto ? 'auto-band' : '' }, user, jobs);
         if (res.job) foCmPlanJobs_(villa, ch, r, r.value, { reason: 'pricing', mode: st.mode, state: auto ? 'queued' : 'proposed', approved_by: auto ? 'auto-band' : '' }, user, jobs);
         if (res.duplicate) out.duplicates++; else if (res.error) out.skipped++; else if (auto) { out.auto++; for (let d = r.from; d <= r.to; d = FoMetrics.addDays(d, 1)) autoToday[villa + '|' + ch + '|' + d] = 1; } else out.proposed++;
@@ -360,22 +418,42 @@ function foCmJobsPropose_(b, user) {
   if (!from || !to || to < from) return { ok: false, error: 'Choose the nights.' };
   const days = []; for (let d = from; d <= to; d = FoMetrics.addDays(d, 1)) { const wd = new Date(d + 'T00:00:00Z').getUTCDay(); if ((!picked || picked.indexOf(d) >= 0) && (!Array.isArray(m.weekdays) || !m.weekdays.length || m.weekdays.indexOf(wd) >= 0)) days.push(d); }
   if (!days.length) return { ok: false, error: 'No nights match those weekdays.' };
-  const D = foDataLoad_(), s = foCmSettings_(), jobs = foRows_('ChannelJobs'), out = { created: [], errors: [] };
+  if (type === 'rate' && !(foNum_(m.value) >= 500 && foNum_(m.value) <= 200000)) return { ok: false, error: 'Enter a price between ₹500 and ₹2,00,000.' };
+  const D = foDataLoad_(), s = foCmSettings_(), jobs = foRows_('ChannelJobs'), out = { created: [], errors: [], outside: [], earn: {}, preview: !!b.preview };
   const desk = type === 'rate' ? foCmDesk_(D, m.villa, Math.max(1, Math.round((Date.parse(to) - Date.parse(foToday_())) / 864e5) + 1)) : null;
+  const occP = type === 'rate' ? foCmOccProfile_(m.villa) : null, perNight = {};
   chans.forEach(ch => {
     const st = s[ch]; if (!st) return;
     const nights = days.map(d => {
       if (type !== 'rate') return { date: d, value: ['min_stay', 'max_stay', 'inventory'].indexOf(type) >= 0 ? Math.round(foNum_(m.value)) : FO_CM.ONOFF.indexOf(type) >= 0 ? (m.value === false || m.value === 'off' ? 'off' : 'on') : type, old: null, lo: null, hi: null };
       const n = desk && desk.find(x => x.date === d), c = n && n.channels[ch];
-      // the owner types the NET price (what AP Villas keeps) or a channel price; both are bounded by the desk band
-      const value = m.basis === 'channel' ? foCm50_(foNum_(m.value)) : c ? foCmList_(foNum_(m.value), n.floor, n.ceiling, st).price : foCm50_(foNum_(m.value) / (1 - st.commission));
-      return { date: d, value, old: c ? (c.live != null ? c.live : c.last) : null, lo: c ? c.lo : null, hi: c ? c.hi : null };
+      // the owner types the NET price (what AP Villas keeps after every OTA cut) or the price guests see on the channel; the owner's price is not clamped
+      const value = m.basis === 'channel' ? foCm50_(foNum_(m.value)) : n ? foCmList_(foNum_(m.value), n.floor, n.ceiling, st, d, true).price : foCm50_(FoMetrics.priceForKeep(st.earn, foNum_(m.value), d));
+      const occ = ch === 'mmt' && occP.base_adults ? foCmOccLadder_(occP, value, null) : null;
+      (perNight[d] = perNight[d] || {})[ch] = value;
+      if (c && (value < c.lo || value > c.hi)) out.outside.push(FO_CM.NAMES[ch] + ' ' + d + ' ₹' + value + ' (band ₹' + c.lo + '–₹' + c.hi + ')');
+      return { date: d, value, old: c ? (c.live != null ? c.live : c.last) : null, lo: c ? c.lo : null, hi: c ? c.hi : null, occ };
     });
+    if (type === 'rate' && nights.length) { const e = FoMetrics.otaEarn(st.earn, nights[0].value, nights[0].date); out.earn[ch] = Object.assign(e, { nights: nights.length, total_keep: nights.reduce((a, x) => a + foCmKeep_(st, x.value, x.date), 0) }); }
+    if (b.preview) return;
     foCmRanges_(nights).forEach(r => {
-      const res = foCmCreate_({ type, villa: m.villa, channel: ch, date_from: r.from, date_to: r.to, old_value: r.old, new_value: r.value, lo: r.lo, hi: r.hi, reason: 'manual', mode: st.mode, state: b.approve ? 'queued' : 'proposed', approved_by: b.approve ? user.email : '' }, user.email, jobs);
-      if (res.job) out.created.push(res.job.job_id); else out.errors.push(FO_CM.NAMES[ch] + ' ' + r.from + (r.to !== r.from ? '→' + r.to : '') + ': ' + (res.duplicate ? 'already queued' : res.error));
+      const res = foCmCreate_({ type, villa: m.villa, channel: ch, date_from: r.from, date_to: r.to, old_value: r.old, new_value: r.value, lo: r.lo, hi: r.hi, occ: r.occ, force: !!m.force, reason: 'manual', mode: st.mode, state: b.approve ? 'queued' : 'proposed', approved_by: b.approve ? user.email : '' }, user.email, jobs);
+      if (res.job) out.created.push(res.job.job_id); else out.errors.push(FO_CM.NAMES[ch] + ' ' + r.from + (r.to !== r.from ? '→' + r.to : '') + ': ' + (res.duplicate ? 'already queued' : res.outside ? res.error + ' (tick "send anyway" to use your price)' : res.error));
     });
   });
+  if (b.preview) return { result: out };
+  // the owner's price becomes the night's price, so the daily desk proposal does not undo it
+  if (type === 'rate' && out.created.length) {
+    const have = foCmAri_(m.villa), every = FO_CM.CHANNELS.every(c => chans.indexOf(c) >= 0 && s[c]);
+    const ari = days.map(d => {
+      const r = { villa: m.villa, date: d }, pc = foCmJson_((have[d] || {}).price_channel);
+      if (m.basis !== 'channel' && every) { r.price_net = foCm50_(foNum_(m.value)); chans.forEach(c => { delete pc[c]; }); }
+      else Object.keys(perNight[d] || {}).forEach(c => { pc[c] = perNight[d][c]; });
+      r.price_channel = Object.keys(pc).length ? JSON.stringify(pc) : '';
+      return r;
+    });
+    foCmAriUpsert_(ari, user.email);
+  }
   foAudit_(user.email, 'cm_jobs_manual', m.villa + ' ' + type + ' ' + from + '→' + to + ' ' + out.created.length + ' jobs', 'ok'); foTouch_();
   return { result: out };
 }
@@ -556,14 +634,14 @@ function foCmPull_(b) {
     const live = ch => s[ch] && s[ch].enabled && !s[ch].paused;
     const only = Array.isArray(b.only) ? b.only.map(String) : null;   // a locked agent names the jobs it may take (usually none), so held jobs are never claimed and never time out
     const ready = all.filter(j => j.state === 'queued' && live(j.channel) && foCmMayRun_(j, s) && (!only || only.indexOf(j.job_id) >= 0))
-      .sort((a, c) => (a.reason === 'booking_elsewhere' ? 0 : 1) - (c.reason === 'booking_elsewhere' ? 0 : 1) || (a.date_from < c.date_from ? -1 : 1)).slice(0, FO_CM.PULL_MAX);
+      .sort((a, c) => (a.reason === 'booking_elsewhere' ? 0 : 1) - (c.reason === 'booking_elsewhere' ? 0 : 1) || (a.type === 'rate' && c.type === 'rate' && a.villa === c.villa && a.channel === c.channel && a.date_from <= c.date_to && c.date_from <= a.date_to ? (String(a.created_at) < String(c.created_at) ? -1 : String(a.created_at) > String(c.created_at) ? 1 : 0) : 0) || (a.date_from < c.date_from ? -1 : 1)).slice(0, FO_CM.PULL_MAX);   // overlapping prices: oldest first, so the newest is what stays
     const lease = new Date(now + FO_CM.LEASE_MIN * 60000).toISOString();
     ready.forEach(j => {
       const own = foCmOwn_(j.villa, j.channel);
       if (!own) { j.state = 'needs_human'; j.error_code = 'no_listing'; j.message = 'No own listing registered for this villa on ' + FO_CM.NAMES[j.channel]; save(j); return; }
       j.state = 'running'; j.claimed_by = agent; j.lease_until = lease; j.attempts = foNum_(j.attempts) + 1; save(j);
       out.jobs.push({ job_id: j.job_id, type: j.type, villa: j.villa, channel: j.channel, date_from: j.date_from, date_to: j.date_to, new_value: j.new_value, old_value: j.old_value,
-        band: j.type === 'rate' && j.band_lo !== '' ? { lo: foNum_(j.band_lo), hi: foNum_(j.band_hi) } : null, dry_run: s[j.channel].dryRun, reason: j.reason,
+        band: j.type === 'rate' && j.band_lo !== '' ? { lo: foNum_(j.band_lo), hi: foNum_(j.band_hi) } : null, dry_run: s[j.channel].dryRun, reason: j.reason, occ: j.occ ? foCmJson_(j.occ) : null, owner_price: j.type === 'rate' && j.band_lo === '',
         rate_plan: j.rate_plan || '', rate_plan_ext: j.rate_plan ? (() => { const p = foRows_('RatePlans').find(x => x.plan_id === j.rate_plan); try { return (JSON.parse((p && p.ext_ids) || '{}'))[j.channel] || ''; } catch (e) { return ''; } })() : '',
         listing: { platform: own.platform, extranet_property_id: own.extranet_property_id, extranet_room_id: own.extranet_room_id, url: own.url_clean } });
     });
@@ -609,7 +687,10 @@ function foCmReport_(b) {
     if (result === 'done' || result === 'dry_run') {
       const rb = String(b.read_back == null ? '' : b.read_back).trim(), want = String(j.new_value), match = FO_CM.NUM.indexOf(j.type) >= 0 ? foHasNum_(rb) && Math.abs(foNum_(rb) - foNum_(want)) < 1 : rb.toLowerCase() === want.toLowerCase();
       if (result === 'dry_run') { j.state = 'done'; j.read_back = 'dry_run'; j.done_at = now; j.message = 'Dry run: form filled and photographed, not submitted. ' + j.message; }
-      else if (match) { j.state = 'done'; j.read_back = rb; j.done_at = now; foCmStateFromJob_(j); }
+      else if (match) {
+        j.state = 'done'; j.read_back = rb; j.done_at = now; const occOk = !j.occ || b.occ_written === true; foCmStateFromJob_(j, occOk);
+        if (!occOk) { j.message = ('Base price saved. Per-adult prices still to set by hand: ' + foCmOccText_(foCmJson_(j.occ)) + '. ' + j.message).slice(0, 300); foCmOccTask_(j); }
+      }
       else { j.state = 'failed'; j.read_back = rb; j.error_code = 'readback_mismatch'; j.failed_at = now; j.message = 'Wrote ' + want + ', channel shows ' + (rb || 'nothing'); blank = !rb; }
     } else if (result === 'blocked') {
       const code = FO_CM.STOPS.indexOf(b.error_code) >= 0 ? b.error_code : 'unknown_screen';
@@ -638,10 +719,10 @@ function foCmRecipeBreak_(ch, why) {
   foAppend_('CrmTasks', { task_id: foId_('TASK'), title, due: foToday_(), contact_type: '', contact_id: '', done: '', notes: 'Writes are stopped on this channel: ' + why + '. Run discovery on the agent machine, update the recipe, then press Resume in Channel Manager.', created_at: foNow_(), updated_at: foNow_(), updated_by: 'channel agent' });
 }
 /** Successful writes update what we believe the channel shows. */
-function foCmStateFromJob_(j) {
+function foCmStateFromJob_(j, occOk) {
   const rows = []; for (let d = j.date_from; d <= j.date_to; d = FoMetrics.addDays(d, 1)) {
     const r = { villa: j.villa, channel: j.channel, date: d, read_at: foNow_() };
-    if (j.type === 'rate') { if (j.rate_plan) return; r.rate = foNum_(j.new_value); }
+    if (j.type === 'rate') { if (j.rate_plan) return; r.rate = foNum_(j.new_value); if (j.occ && occOk !== false) r.occ = j.occ; }
     else if (j.type === 'open' || j.type === 'close') r.available = j.type === 'open' ? 'yes' : 'no';
     else if (['min_stay', 'max_stay', 'inventory'].indexOf(j.type) >= 0) r[j.type] = foNum_(j.new_value);
     else if (FO_CM.ONOFF.indexOf(j.type) >= 0) r[j.type] = String(j.new_value) === 'off' ? '' : 'yes';
@@ -658,7 +739,7 @@ function foCmUpsertState_(rows, partial) {
     const rec = { villa: x.villa, channel: x.channel, date: x.date, rate: x.rate !== undefined ? x.rate : old ? old.rate : '', available: x.available !== undefined ? x.available : old ? old.available : '',
       min_stay: x.min_stay !== undefined ? x.min_stay : old ? old.min_stay : '', stop_sell: x.stop_sell !== undefined ? x.stop_sell : old ? old.stop_sell : '',
       max_stay: x.max_stay !== undefined ? x.max_stay : old ? old.max_stay : '', cta: x.cta !== undefined ? x.cta : old ? old.cta : '', ctd: x.ctd !== undefined ? x.ctd : old ? old.ctd : '',
-      inventory: x.inventory !== undefined ? x.inventory : old ? old.inventory : '', read_at: x.read_at || foNow_() };
+      inventory: x.inventory !== undefined ? x.inventory : old ? old.inventory : '', occ: x.occ !== undefined ? x.occ : old ? old.occ || '' : '', read_at: x.read_at || foNow_() };
     if (old) foUpdate_('ChannelState', old._row, rec); else { foAppend_('ChannelState', rec); have[k] = rec; }
     n++;
   });
@@ -670,7 +751,7 @@ function foCmState_(b) {
   const jobs = foRows_('ChannelJobs'), now = foNow_(), drift = [];
   const rows = (Array.isArray(b.rows) ? b.rows : []).slice(0, 400).map(r => ({ villa, channel: ch, date: foDate_(r.date), rate: foHasNum_(r.rate) ? foNum_(r.rate) : '', available: r.available === true || r.available === 'yes' ? 'yes' : r.available === false || r.available === 'no' ? 'no' : '',
     min_stay: foHasNum_(r.min_stay) ? foNum_(r.min_stay) : '', stop_sell: r.stop_sell ? 'yes' : '', max_stay: foHasNum_(r.max_stay) ? foNum_(r.max_stay) : '', cta: r.cta ? 'yes' : '', ctd: r.ctd ? 'yes' : '',
-    inventory: foHasNum_(r.inventory) ? foNum_(r.inventory) : '', read_at: now })).filter(r => r.date);
+    inventory: foHasNum_(r.inventory) ? foNum_(r.inventory) : '', occ: r.occ && typeof r.occ === 'object' ? JSON.stringify(foCmOccClean_(r.occ)) : undefined, read_at: now })).filter(r => r.date);
   const doneJobs = jobs.filter(j => j.state === 'done' && j.type === 'rate' && j.villa === villa && j.channel === ch);
   rows.forEach(r => { const last = foCmLastValue_(doneJobs, villa, ch, r.date, 'rate'); if (last != null && r.rate !== '' && Math.abs(r.rate - last) >= 1) drift.push(r.date + ' ₹' + r.rate + ' (we set ₹' + last + ')'); });
   const n = foCmUpsertState_(rows);
@@ -843,6 +924,331 @@ function foCmParity_(D, villa, days) {
   return out;
 }
 
+// ---------------------------------------------------------------- small helpers ----------------
+function foCmJson_(v) { if (v && typeof v === 'object') return Object.assign({}, v); try { const o = JSON.parse(String(v || '') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function foCmNowHm_() { return Utilities.formatDate(new Date(), FO.TZ, 'HH:mm'); }
+const foCmHm_ = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || '')) ? String(v) : '';
+const foCmInr_ = v => '₹' + Math.round(foNum_(v)).toLocaleString('en-IN');
+
+// ---------------------------------------------------------------- earnings model (what reaches AP Villas from a channel price) ----------------
+/** f.cm.earn.set { channel, model }: discounts, promotions, commission, GST on commission, TCS/TDS, room GST. Commission is kept in ChannelSettings. */
+function foCmEarnSet_(b, user) {
+  const ch = String(b.channel || ''); if (FO_CM.CHANNELS.indexOf(ch) < 0) return { ok: false, error: 'Choose a channel.' };
+  const m = FoMetrics.earnModel(b.model || {}); m.source = foClean_((b.model || {}).source, 120) || 'set by ' + user.email; m.updated_at = foNow_();
+  return foCmEarnStore_(ch, m, b.model && foHasNum_(b.model.commission_pct) ? foNum_(b.model.commission_pct) : null, user);
+}
+function foCmEarnStore_(ch, m, commission, user) {
+  const all = foCmEarnModels_(), keep = Object.assign({}, m); delete keep.commission_pct; all[ch] = keep;
+  PropertiesService.getScriptProperties().setProperty('FO_CM_EARN', JSON.stringify(all));
+  if (commission != null) { const row = foRows_('ChannelSettings').find(r => r.channel === ch); if (row) { const rec = Object.assign({}, row, { commission_pct: Math.max(0, Math.min(50, Math.round(commission * 10) / 10)) }); delete rec._row; foUpdate_('ChannelSettings', row._row, rec); } }
+  foAudit_(user.email, 'cm_earn_set', ch + ' ' + JSON.stringify(Object.assign({}, keep, { promos: keep.promos.length })).slice(0, 250), 'ok'); foTouch_();
+  const st = foCmSettings_()[ch];
+  return { result: { channel: ch, model: st.earn, keep_pct: Math.round(FoMetrics.keepFactor(st.earn, '') * 1000) / 10 } };
+}
+/** f.cm.earn.calibrate { channel, statement: { price, payout, discount?, commission?, gst_on_commission?, tcs?, tds? }, save }: fit the model to one real payout. */
+function foCmEarnCalibrate_(b, user) {
+  const ch = String(b.channel || ''); if (FO_CM.CHANNELS.indexOf(ch) < 0) return { ok: false, error: 'Choose a channel.' };
+  const st = foCmSettings_()[ch], r = FoMetrics.calibrateEarn(st.earn, b.statement || {}); if (r.error) return { ok: false, error: r.error };
+  if (!b.save) return { result: r };
+  r.model.source = 'calibrated from a booking statement (' + foCmInr_(b.statement.price) + ' → payout ' + foCmInr_(b.statement.payout) + ') on ' + foToday_(); r.model.updated_at = foNow_();
+  const saved = foCmEarnStore_(ch, r.model, r.model.commission_pct, user);
+  return { result: Object.assign(r, { saved: true, model: saved.result.model }) };
+}
+
+// ---------------------------------------------------------------- price schedules (the owner's prices by night, lead time and time of day) ----------------
+/**
+ * One row = "these villas, these channels, these nights (dates and/or days ahead, weekdays), during this time of day (IST): this price".
+ * price_mode net (what I keep) | channel (price guests see) | pct (± % of the recommended price); occ = MakeMyTrip per-adult grid (optional).
+ * The newest active schedule that covers a night right now wins over the night's own price and the desk.
+ */
+function foCmSchedParse_(r) {
+  const list = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
+  return Object.assign({}, r, { villas: list(r.villas), channels: list(r.channels), weekdays: list(r.weekdays).map(Number), occ: r.occ ? foCmJson_(r.occ) : null });
+}
+/** A schedule's MakeMyTrip entries: { villa: grid } (one per villa), or one plain grid for every villa (older schedules). */
+function foCmSchedOcc_(occ, villa) {
+  if (!occ) return null;
+  if (Object.keys(occ).some(k => /^\d+$/.test(k))) return occ;
+  const g = occ[villa]; return g && Object.keys(g).length ? g : null;
+}
+function foCmSchedActive_(villa) {
+  return foRows_('PriceSchedules').filter(r => r.status === 'active').map(foCmSchedParse_).map(r => villa ? Object.assign(r, { occ: foCmSchedOcc_(r.occ, villa) }) : r)
+    .filter(r => !villa || !r.villas.length || r.villas.indexOf('all') >= 0 || r.villas.indexOf(villa) >= 0)
+    .sort((a, b) => String(b.updated_at || b.created_at) < String(a.updated_at || a.created_at) ? -1 : 1);
+}
+/** Is the clock time hm inside [from, to)? A window may cross midnight (22:00 → 06:00). Empty ends mean start / end of the day. */
+function foCmInWindow_(hm, from, to) {
+  if (!from && !to) return true; const m = FoMetrics.minutes(hm), a = from ? FoMetrics.minutes(from) : 0, z = to ? FoMetrics.minutes(to) : 1440;
+  return a <= z ? m >= a && m < z : m >= a || m < z;
+}
+function foCmSchedFor_(list, date, today, hm) {
+  const lead = Math.round((Date.parse(date) - Date.parse(today)) / 864e5), wd = new Date(date + 'T00:00:00Z').getUTCDay();
+  return (list || []).find(r => {
+    if (r.date_from && date < String(r.date_from).slice(0, 10)) return false;
+    if (r.date_to && date > String(r.date_to).slice(0, 10)) return false;
+    if (foHasNum_(r.lead_from) && lead < foNum_(r.lead_from)) return false;
+    if (foHasNum_(r.lead_to) && lead > foNum_(r.lead_to)) return false;
+    if (r.weekdays.length && r.weekdays.indexOf(wd) < 0) return false;
+    return foCmInWindow_(hm, foCmHm_(r.time_from), foCmHm_(r.time_to));
+  }) || null;
+}
+/** f.cm.sched.save { schedule }: create or edit; then the tick runs at once so a schedule already in its window goes out now. */
+function foCmSchedSave_(b, user) {
+  const x = b.schedule || {}, props = foRows_('Properties'), today = foToday_();
+  const name = foClean_(x.name, 60); if (!name) return { ok: false, error: 'Give the schedule a name (e.g. "Tonight after 8 pm").' };
+  const villas = (Array.isArray(x.villas) ? x.villas : String(x.villas || '').split(',')).map(String).filter(v => v === 'all' || props.some(p => p.property_id === v));
+  if (!villas.length) return { ok: false, error: 'Choose at least one villa.' };
+  const chans = (Array.isArray(x.channels) ? x.channels : String(x.channels || '').split(',')).filter(c => FO_CM.CHANNELS.indexOf(c) >= 0);
+  const from = x.date_from ? foDate_(x.date_from) : '', to = x.date_to ? foDate_(x.date_to) : '';
+  if ((x.date_from && !from) || (x.date_to && !to) || (from && to && to < from)) return { ok: false, error: 'Check the dates.' };
+  if (to && to > FoMetrics.addDays(today, 365)) return { ok: false, error: 'Dates can be at most a year ahead.' };
+  const lf = foHasNum_(x.lead_from) ? Math.round(foNum_(x.lead_from)) : '', lt = foHasNum_(x.lead_to) ? Math.round(foNum_(x.lead_to)) : '';
+  if ((lf !== '' && !(lf >= 0 && lf <= 365)) || (lt !== '' && !(lt >= 0 && lt <= 365)) || (lf !== '' && lt !== '' && lt < lf)) return { ok: false, error: 'Days ahead must be 0 (tonight) to 365, "from" before "to".' };
+  if (!from && !to && lf === '' && lt === '') return { ok: false, error: 'Choose the nights: dates, or days ahead (0 = tonight).' };
+  const tf = foCmHm_(x.time_from), tt = foCmHm_(x.time_to); if ((x.time_from && !tf) || (x.time_to && !tt)) return { ok: false, error: 'Times are HH:MM (24-hour, India time).' };
+  const mode = ['net', 'channel', 'pct'].indexOf(x.price_mode) >= 0 ? x.price_mode : 'net', v = foNum_(x.value);
+  // MakeMyTrip asks one price per number of adults: one grid per villa ({ villa: { "1": …, "<base>": …, xa, xc } })
+  const allV = villas.indexOf('all') >= 0 ? props.map(p => p.property_id) : villas, mmtOn = !chans.length || chans.indexOf('mmt') >= 0;
+  let occ = null;
+  if (mmtOn && x.occ && typeof x.occ === 'object') {
+    const legacy = Object.keys(x.occ).some(k => /^\d+$/.test(k)), src = legacy ? (allV.length === 1 ? { [allV[0]]: x.occ } : null) : x.occ;
+    if (!src) return { ok: false, error: 'Give the MakeMyTrip entries per villa.' };
+    for (const vId of Object.keys(src)) {
+      if (allV.indexOf(vId) < 0) continue;
+      const g = foCmOccClean_(src[vId] || {}); delete g.nb; if (!Object.keys(g).length) continue;
+      const P = foCmOccProfile_(vId), nm = (props.find(p => p.property_id === vId) || {}).name || vId;
+      if (!P.base_adults) return { ok: false, error: nm + ': set the MakeMyTrip base occupancy first (MakeMyTrip rates tab).' };
+      if (!foHasNum_(g[P.base_adults])) return { ok: false, error: nm + ': fill the ' + P.base_adults + '-adult (base) MakeMyTrip price.' };
+      const bad = foCmOccCheck_(g); if (bad) return { ok: false, error: nm + ': ' + bad };
+      (occ = occ || {})[vId] = g;
+    }
+  }
+  // a price is needed unless the schedule only sets MakeMyTrip and every villa has its MakeMyTrip entries
+  const onlyGrids = chans.length === 1 && chans[0] === 'mmt' && occ && allV.every(vId => occ[vId]);
+  if (!onlyGrids || foHasNum_(x.value)) {
+    if (mode === 'pct' ? !(v >= -50 && v <= 100) : !(v >= 500 && v <= 200000)) return { ok: false, error: onlyGrids || !occ ? (mode === 'pct' ? 'The change must be −50 % to +100 %.' : 'Enter a price between ₹500 and ₹2,00,000.') : 'Enter the price for the other channels' + (chans.length === 1 ? ' and villas without MakeMyTrip entries' : '') + ' (₹500–₹2,00,000).' };
+  }
+  const wds = (Array.isArray(x.weekdays) ? x.weekdays : []).map(Number).filter(d => d >= 0 && d <= 6);
+  const rows = foRows_('PriceSchedules'), old = rows.find(r => r.schedule_id === x.schedule_id), now = foNow_();
+  const rec = Object.assign({}, old || { schedule_id: foId_('SCH'), created_by: user.email, created_at: now }, { name, villas: villas.indexOf('all') >= 0 ? 'all' : villas.join(','), channels: chans.length && chans.length < FO_CM.CHANNELS.length ? chans.join(',') : '',
+    date_from: from, date_to: to, weekdays: wds.join(','), lead_from: lf, lead_to: lt, time_from: tf, time_to: tt, price_mode: mode, value: foHasNum_(x.value) ? v : (onlyGrids ? '' : v), occ: occ ? JSON.stringify(occ) : '',
+    status: x.status === 'paused' ? 'paused' : 'active', updated_at: now, updated_by: user.email, pct_base: mode === 'pct' && x.pct_base === 'live' ? 'live' : '' });
+  if (b.preview) return { result: { preview: foCmSchedPreview_(rec, allV, chans) } };
+  delete rec._row; if (old) foUpdate_('PriceSchedules', old._row, rec); else foAppend_('PriceSchedules', rec);
+  foAudit_(user.email, 'cm_sched_save', rec.schedule_id + ' ' + name, 'ok'); foCmEnsureTick_();
+  const tick = foCmScheduleTick_();
+  return { result: { schedule: rec, tick } };
+}
+/** What a schedule would send on its first nights: per villa and channel, the live price, the regular (recommended) price and the new one, every MakeMyTrip box. */
+function foCmSchedPreviewRoute_(b, user) { const x = Object.assign({}, b.schedule || {}); if (!x.name) x.name = 'Preview'; return foCmSchedSave_({ schedule: x, preview: true }, user); }
+function foCmSchedPreview_(rec, villas, chans) {
+  const D = foDataLoad_(), out = [], s = foCmSettings_(), today = foToday_();
+  const lt = foHasNum_(rec.lead_to) ? foNum_(rec.lead_to) + 1 : 0, dt = rec.date_to ? Math.round((Date.parse(rec.date_to) - Date.parse(today)) / 864e5) + 1 : 0;
+  const days = Math.min(FO_CM.HORIZON, Math.max(14, lt, dt));
+  villas.slice(0, 6).forEach(villa => {
+    const desk = foCmDesk_(D, villa, days, Object.assign({}, rec, { status: 'active', schedule_id: rec.schedule_id || 'preview' })) || [];
+    const nights = desk.filter(n => n.schedule && n.schedule.id === (rec.schedule_id || 'preview') && !n.booked && !n.blocked).slice(0, 3);
+    out.push({ villa, own: FO_CM.CHANNELS.filter(c => foCmOwn_(villa, c)), nights: nights.map(n => {
+      const o = { date: n.date, channels: {} };
+      (chans.length ? chans : FO_CM.CHANNELS).forEach(c => { const x = n.channels[c]; if (!x || !s[c]) return; o.channels[c] = { live: x.live, live_occ: x.live_occ, reg: x.reg, reg_occ: x.reg_occ, list: x.list, occ: x.occ, from: x.from, ref: x.ref, keep: x.keep, outside: x.outside }; });
+      return o;
+    }) });
+  });
+  return out;
+}
+/** f.cm.sched.set { schedule_id, status: active | paused | deleted }: pausing or deleting puts the prices back on the next tick (run now). */
+function foCmSchedSet_(b, user) {
+  const row = foRows_('PriceSchedules').find(r => r.schedule_id === b.schedule_id); if (!row) return { ok: false, error: 'Unknown schedule.' };
+  const st = ['active', 'paused', 'deleted'].indexOf(b.status) >= 0 ? b.status : 'paused', rec = Object.assign({}, row, { status: st, updated_at: foNow_(), updated_by: user.email }); delete rec._row;
+  foUpdate_('PriceSchedules', row._row, rec); foAudit_(user.email, 'cm_sched_' + st, row.schedule_id, 'ok');
+  return { result: { schedule_id: row.schedule_id, status: st, tick: foCmScheduleTick_() } };
+}
+/** Latest rate job (standard plan) covering one villa·channel·night, whatever its state except rejected/cancelled. */
+function foCmLastJob_(jobs, villa, ch, d) {
+  let best = null;
+  jobs.forEach(j => { if (j.type !== 'rate' || j.rate_plan || j.villa !== villa || j.channel !== ch || j.date_from > d || j.date_to < d || j.state === 'rejected' || j.state === 'cancelled') return; if (!best || String(j.created_at) >= String(best.created_at)) best = j; });   // same second: the later row is newer
+  return best;
+}
+/**
+ * Every 15 minutes (and right after a schedule changes): nights a schedule covers now get its price; nights whose last price came from a
+ * schedule that no longer applies get the regular price back. Jobs are approved by the schedule's owner, so they run in Propose mode too.
+ * Observe mode, paused or switched-off channels, booked/closed nights are left alone. Idempotent: the same price is never queued twice.
+ */
+function foCmScheduleTick_() {
+  const all = foRows_('PriceSchedules'); if (!all.length) return { created: 0, reverted: 0, cancelled: 0 };
+  const s = foCmSettings_(), D = foDataLoad_(), jobs = foRows_('ChannelJobs'), today = foToday_(), out = { created: 0, reverted: 0, cancelled: 0, errors: [] };
+  const recent = r => r.status === 'active' || Date.now() - Date.parse(r.updated_at || r.created_at || 0) < 3 * 864e5;
+  const villas = {}; all.filter(recent).map(foCmSchedParse_).forEach(r => { (r.villas.indexOf('all') >= 0 || !r.villas.length ? foRows_('Properties').map(p => p.property_id) : r.villas).forEach(v => { villas[v] = 1; }); });
+  let horizon = 1; all.filter(recent).forEach(r => { const a = r.date_to ? Math.round((Date.parse(String(r.date_to).slice(0, 10)) - Date.parse(today)) / 864e5) + 1 : 0, b2 = foHasNum_(r.lead_to) ? foNum_(r.lead_to) + 1 : r.date_to ? 0 : 30; horizon = Math.max(horizon, a, b2); });
+  horizon = Math.min(FO_CM.HORIZON, horizon);
+  const owner = id => { const r = all.find(x => x.schedule_id === id); return r && /@/.test(r.created_by) ? r.created_by : 'schedule@founder'; };
+  Object.keys(villas).forEach(villa => {
+    if (!FO_CM.CHANNELS.some(c => foCmOwn_(villa, c))) return;
+    const desk = foCmDesk_(D, villa, horizon) || [], refs = {}, refDirty = {};
+    desk.forEach(n => { refs[n.date] = Object.assign({}, n.live_ref || {}); });
+    FO_CM.CHANNELS.forEach(ch => {
+      const st = s[ch]; if (!st || !st.enabled || st.paused || st.mode === 0 || !foCmOwn_(villa, ch)) return;
+      const want = [];
+      desk.forEach(n => {
+        if (n.booked || n.blocked || n.ari.closed || n.ari.stop_sell) return;
+        const c = n.channels[ch]; if (!c) return;
+        const last = foCmLastJob_(jobs, villa, ch, n.date), ref = last && FO_CM.OPEN.concat(['done']).indexOf(last.state) >= 0 ? foNum_(last.new_value) : c.live;
+        const occKey = c.occ ? JSON.stringify(c.occ) : '', lastOcc = last ? String(last.occ || '') : '';
+        const differs = ref !== c.list || (ch === 'mmt' && occKey && last && last.reason === 'schedule' && occKey !== lastOcc);
+        const A = refs[n.date][ch];
+        if (c.from === 'schedule') {
+          if (c.ref && c.ref.src === 'live') { refs[n.date][ch] = { v: c.ref.v, occ: c.ref.occ && Object.keys(c.ref.occ).length ? c.ref.occ : null, at: foNow_() }; refDirty[n.date] = 1; }   // remember the price before the cut
+          else if (A && !(c.ref && c.ref.src === 'before')) { delete refs[n.date][ch]; refDirty[n.date] = 1; }   // another kind of schedule: nothing to put back
+          if (differs) want.push({ date: n.date, value: c.list, old: c.live != null ? c.live : c.last, lo: c.lo, hi: c.hi, occ: c.occ, by: owner(n.schedule.id), revert: false });
+        } else if (last && last.reason === 'schedule') {
+          // schedule over: the price from before a live-% schedule comes back; otherwise the regular price
+          const back = A && foHasNum_(A.v) ? { value: foNum_(A.v), occ: ch === 'mmt' ? (A.occ ? foCmOccClean_(A.occ) : c.occ) : null, before: true } : { value: c.list, occ: c.occ };
+          if (back.occ) delete back.occ.nb;
+          const bk = back.occ ? JSON.stringify(back.occ) : '';
+          if (ref !== back.value || (ch === 'mmt' && bk && bk !== lastOcc)) want.push({ date: n.date, value: back.value, old: c.live != null ? c.live : c.last, lo: c.lo, hi: c.hi, occ: back.occ, by: /@/.test(last.approved_by) ? last.approved_by : 'schedule@founder', revert: true, before: !!back.before });
+          if (A && !A.ended) { refs[n.date][ch] = Object.assign({}, A, { ended: true }); refDirty[n.date] = 1; }
+        }
+      });
+      if (!want.length) return;
+      // an older price that has not gone out yet must not overwrite the new one: older schedule prices on these nights, and any older
+      // unsent price whose nights are all being replaced now
+      const wantAt = {}; want.forEach(w => { wantAt[w.date] = w.value; });
+      const covered = j => { for (let d = j.date_from; d <= j.date_to; d = FoMetrics.addDays(d, 1)) if (wantAt[d] === undefined || String(wantAt[d]) === String(j.new_value)) return false; return true; };
+      jobs.filter(j => j.villa === villa && j.channel === ch && j.type === 'rate' && !j.rate_plan && ['proposed', 'approved', 'queued', 'failed', 'needs_human'].indexOf(j.state) >= 0 &&
+          (j.reason === 'schedule' ? want.some(w => j.date_from <= w.date && j.date_to >= w.date && String(w.value) !== String(j.new_value)) : covered(j)))
+        .forEach(j => { j.state = 'cancelled'; j.message = 'Replaced by a newer schedule price.'; const r = j._row; delete j._row; foUpdate_('ChannelJobs', r, j); j._row = r; out.cancelled++; });
+      [false, true].forEach(rev => {
+        const group = want.filter(w => w.revert === rev); const byOwner = {}; group.forEach(w => { (byOwner[w.by] = byOwner[w.by] || []).push(w); });
+        Object.keys(byOwner).forEach(by => foCmRanges_(byOwner[by]).forEach(r => {
+          r.before = byOwner[by].some(w => w.before && w.date >= r.from && w.date <= r.to);
+          const res = foCmCreate_({ type: 'rate', villa, channel: ch, date_from: r.from, date_to: r.to, old_value: r.old, new_value: r.value, lo: r.lo, hi: r.hi, occ: r.occ, force: true, reason: 'schedule', mode: st.mode,
+            state: 'queued', approved_by: by, message: rev ? (r.before ? 'Schedule ended: your price from before the schedule is back.' : 'Schedule ended: regular price back.') : '' }, 'schedule', jobs);
+          if (res.job) { rev ? out.reverted++ : out.created++; foCmPlanJobs_(villa, ch, r, r.value, { reason: 'schedule', mode: st.mode, state: 'queued', approved_by: by }, 'schedule', jobs); }
+          else if (res.error) out.errors.push(villa + ' ' + ch + ' ' + r.from + ': ' + res.error);
+        }));
+      });
+    });
+    const dd = Object.keys(refDirty); if (dd.length) foCmAriUpsert_(dd.map(d => ({ villa, date: d, live_ref: Object.keys(refs[d]).length ? JSON.stringify(refs[d]) : '' })), 'schedule');
+  });
+  if (out.created || out.reverted || out.cancelled) { foAppend_('Jobs', { job: 'schedules', started: foNow_(), finished: foNow_(), status: 'ok', detail: JSON.stringify(out).slice(0, 900) }); foTouch_(); }
+  return out;
+}
+/** Trigger target (every 15 minutes). */
+function foCmTick() {
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
+  try { foCmScheduleTick_(); } catch (e) { foAppend_('Jobs', { job: 'schedules', started: foNow_(), finished: foNow_(), status: 'failed', detail: String(e && e.message || e).slice(0, 900) }); }
+  finally { foFlush_(); lock.releaseLock(); }
+}
+function foCmEnsureTick_() {
+  try { if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'foCmTick')) ScriptApp.newTrigger('foCmTick').timeBased().everyMinutes(15).create(); } catch (e) {}
+}
+
+// ---------------------------------------------------------------- MakeMyTrip per-adult prices (occupancy ladder) ----------------
+/**
+ * MakeMyTrip / Goibibo sell one price per number of adults up to the room's base occupancy, then extra adult / extra child charges.
+ * Profile per villa (script property FO_CM_OCC): base_adults, max_adults, max_children, step (₹ or % less per adult fewer), extra_adult, extra_child.
+ * A night's grid (InventoryCalendar.occ) overrides the ladder: {"1": ₹, …, "<base>": ₹, "xa": ₹ per extra adult, "xc": ₹ per child}.
+ */
+function foCmOccProfiles_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('FO_CM_OCC') || '{}') || {}; } catch (e) { return {}; } }
+function foCmOccProfile_(villa) {
+  const p = foCmOccProfiles_()[villa] || {}, base = Math.round(foNum_(p.base_adults)) || null;
+  return { base_adults: base, max_adults: Math.max(base || 0, Math.round(foNum_(p.max_adults)) || base || 0), max_children: Math.round(foNum_(p.max_children)) || 0,
+    step_mode: p.step_mode === 'pct' ? 'pct' : 'amt', step: Math.max(0, foNum_(p.step)), extra_adult: Math.max(0, foNum_(p.extra_adult)), extra_child: Math.max(0, foNum_(p.extra_child)) };
+}
+function foCmOccClean_(o) {
+  const out = {}; Object.keys(o || {}).forEach(k => { if ((/^\d{1,2}$/.test(k) && +k >= 1 && +k <= 20 || k === 'xa' || k === 'xc' || k === 'nb') && foHasNum_(o[k])) out[k] = Math.round(foNum_(o[k])); });   // nb = MakeMyTrip's own net for the base price (read only)
+  return out;
+}
+/** A smaller party must never pay more than a bigger one; prices ₹500–₹2,00,000 (the agent's own limits); extra charges 0–₹50,000. */
+function foCmOccCheck_(o) {
+  const ks = Object.keys(o || {}).filter(k => /^\d+$/.test(k)).map(Number).sort((a, b) => a - b);
+  for (let i = 0; i < ks.length; i++) {
+    const v = foNum_(o[ks[i]]); if (!(v >= 500 && v <= 200000)) return ks[i] + ' adult' + (ks[i] > 1 ? 's' : '') + ': price must be ₹500–₹2,00,000';
+    if (i && v < foNum_(o[ks[i - 1]])) return ks[i] + ' adults (' + foCmInr_(v) + ') cannot cost less than ' + ks[i - 1] + ' (' + foCmInr_(o[ks[i - 1]]) + ')';
+  }
+  if (['xa', 'xc'].some(k => o[k] !== undefined && !(foNum_(o[k]) >= 0 && foNum_(o[k]) <= 50000))) return 'Extra adult / child charges must be ₹0–₹50,000';
+  return '';
+}
+/** The full grid for a base-occupancy price: the night's own grid where filled, else the profile's step below the base. */
+/** Every MakeMyTrip box × f (a % change): prices rounded to ₹50 (min ₹500), extra adult / child too; the base box is the channel price; never more for fewer adults. */
+function foCmOccScale_(P, grid, f, basePrice) {
+  if (!P || !P.base_adults || !grid) return null; const out = {}, b = P.base_adults;
+  for (let n = 1; n <= b; n++) out[n] = Math.max(500, foCm50_(foNum_(foHasNum_(grid[n]) ? grid[n] : grid[b]) * f));
+  out[b] = basePrice;
+  for (let n = b - 1; n >= 1; n--) if (out[n] > out[n + 1]) out[n] = out[n + 1];
+  out.xa = Math.max(0, foCm50_(foNum_(foHasNum_(grid.xa) ? grid.xa : P.extra_adult) * f)); out.xc = Math.max(0, foCm50_(foNum_(foHasNum_(grid.xc) ? grid.xc : P.extra_child) * f));
+  return out;
+}
+function foCmOccLadder_(P, basePrice, grid) {
+  if (!P || !P.base_adults) return null; const g = grid || {}, out = {}, b = P.base_adults;
+  for (let n = 1; n <= b; n++) {
+    if (foHasNum_(g[n])) { out[n] = Math.round(foNum_(g[n])); continue; }
+    const less = b - n, v = P.step_mode === 'pct' ? basePrice * (1 - P.step / 100 * less) : basePrice - P.step * less;
+    out[n] = Math.max(500, foCm50_(v));
+  }
+  out[b] = Math.round(foNum_(foHasNum_(g[b]) ? g[b] : basePrice));
+  for (let n = b - 1; n >= 1; n--) if (out[n] > out[n + 1]) out[n] = out[n + 1];   // never more for fewer adults
+  out.xa = Math.round(foHasNum_(g.xa) ? foNum_(g.xa) : P.extra_adult); out.xc = Math.round(foHasNum_(g.xc) ? foNum_(g.xc) : P.extra_child);
+  return out;
+}
+function foCmOccText_(o) {
+  const ks = Object.keys(o || {}).filter(k => /^\d+$/.test(k)).sort((a, b) => a - b);
+  return ks.map(k => k + ' adult' + (k > 1 ? 's' : '') + ' ' + foCmInr_(o[k])).concat(o && o.xa !== undefined ? ['extra adult ' + foCmInr_(o.xa)] : []).concat(o && o.xc !== undefined ? ['extra child ' + foCmInr_(o.xc)] : []).join(' · ');
+}
+/** The agent saved the base price but could not fill the per-adult prices: one task with the exact values to type. */
+function foCmOccTask_(j) {
+  const title = 'Set MakeMyTrip per-adult prices · ' + j.villa + ' · ' + j.date_from + (j.date_to !== j.date_from ? ' → ' + j.date_to : '');
+  if (foRows_('CrmTasks').some(t => t.title === title && !t.done)) return;
+  foAppend_('CrmTasks', { task_id: foId_('TASK'), title, due: foToday_(), contact_type: '', contact_id: '', done: '', notes: ('Goibibo extranet → Inventory → Bulk update → Rates, these nights: ' + foCmOccText_(foCmJson_(j.occ))).slice(0, 900), created_at: foNow_() });
+}
+/** f.cm.occ.profile { villa, profile }: the villa's MakeMyTrip occupancy set-up (base adults, ladder step, extra charges). */
+function foCmOccProfileSet_(b, user) {
+  if (!foRows_('Properties').some(p => p.property_id === b.villa)) return { ok: false, error: 'Choose a villa.' };
+  const x = b.profile || {}, base = Math.round(foNum_(x.base_adults)), max = Math.round(foNum_(x.max_adults)) || base;
+  if (!(base >= 1 && base <= 20)) return { ok: false, error: 'Base occupancy must be 1–20 adults (as set on MakeMyTrip).' };
+  if (max < base || max > 30) return { ok: false, error: 'Maximum adults must be at least the base and at most 30.' };
+  const step = foNum_(x.step), mode = x.step_mode === 'pct' ? 'pct' : 'amt';
+  if (!(step >= 0 && (mode === 'pct' ? step <= 30 : step <= 20000))) return { ok: false, error: mode === 'pct' ? 'Step must be 0–30 % per adult.' : 'Step must be ₹0–₹20,000 per adult.' };
+  const all = foCmOccProfiles_();
+  all[b.villa] = { base_adults: base, max_adults: max, max_children: Math.max(0, Math.min(20, Math.round(foNum_(x.max_children)))), step_mode: mode, step, extra_adult: Math.max(0, Math.round(foNum_(x.extra_adult))), extra_child: Math.max(0, Math.round(foNum_(x.extra_child))), updated_at: foNow_() };
+  PropertiesService.getScriptProperties().setProperty('FO_CM_OCC', JSON.stringify(all));
+  foAudit_(user.email, 'cm_occ_profile', b.villa + ' ' + JSON.stringify(all[b.villa]), 'ok'); foTouch_();
+  return { result: { villa: b.villa, profile: foCmOccProfile_(b.villa) } };
+}
+/**
+ * f.cm.occ.save { villa, grids: { 'YYYY-MM-DD': { "1": ₹, …, "xa": ₹, "xc": ₹ } | null }, approve, force, preview }:
+ * the MakeMyTrip rate screen, night by night. null clears a night back to the ladder. Saves the nights and queues MakeMyTrip jobs.
+ */
+function foCmOccSave_(b, user) {
+  const villa = String(b.villa || ''); if (!foRows_('Properties').some(p => p.property_id === villa)) return { ok: false, error: 'Choose a villa.' };
+  const P = foCmOccProfile_(villa); if (!P.base_adults) return { ok: false, error: 'Set the villa\'s MakeMyTrip base occupancy first.' };
+  const today = foToday_(), grids = b.grids || {}, dates = Object.keys(grids).map(foDate_).filter(d => d && d >= today && d <= FoMetrics.addDays(today, 365)).sort();
+  if (!dates.length) return { ok: false, error: 'Change at least one night.' };
+  const errs = [], clean = {};
+  dates.forEach(d => { if (grids[d] === null) { clean[d] = null; return; } const g = foCmOccClean_(grids[d]); delete g.nb; if (!foHasNum_(g[P.base_adults])) { errs.push(d + ': fill the ' + P.base_adults + '-adult (base) price'); return; } const bad = foCmOccCheck_(g); if (bad) errs.push(d + ': ' + bad); else clean[d] = g; });
+  if (errs.length) return { ok: false, error: errs.slice(0, 4).join(' · ') };
+  const s = foCmSettings_(), st = s.mmt, D = foDataLoad_(), out = { nights: dates.length, created: [], errors: [], outside: [], earn: {}, preview: !!b.preview };
+  if (!st) return { ok: false, error: 'MakeMyTrip is not set up in Settings.' };
+  if (!b.preview) foCmAriUpsert_(dates.map(d => ({ villa, date: d, occ: clean[d] ? JSON.stringify(clean[d]) : '' })), user.email);
+  const desk = foCmDesk_(D, villa, Math.round((Date.parse(dates[dates.length - 1]) - Date.parse(today)) / 864e5) + 1) || [], byDate = {}; desk.forEach(n => { byDate[n.date] = n; });
+  const nights = dates.map(d => {
+    const n = byDate[d], c = n && n.channels.mmt; if (!c) return null;
+    const grid = clean[d] ? foCmOccLadder_(P, clean[d][P.base_adults], clean[d]) : c.occ, value = clean[d] ? clean[d][P.base_adults] : c.list;
+    if (value < c.lo || value > c.hi) out.outside.push(d + ' ₹' + value + ' (band ₹' + c.lo + '–₹' + c.hi + ')');
+    out.earn[d] = {}; Object.keys(grid).filter(k => /^\d+$/.test(k)).forEach(k => { out.earn[d][k] = foCmKeep_(st, grid[k], d); });
+    return { date: d, value, occ: grid, old: c.live != null ? c.live : c.last, lo: c.lo, hi: c.hi };
+  }).filter(Boolean);
+  if (b.preview) return { result: out };
+  if (st.enabled) foCmRanges_(nights).forEach(r => {
+    const res = foCmCreate_({ type: 'rate', villa, channel: 'mmt', date_from: r.from, date_to: r.to, old_value: r.old, new_value: r.value, lo: r.lo, hi: r.hi, occ: r.occ, force: !!b.force, reason: 'manual', mode: st.mode,
+      state: b.approve ? 'queued' : 'proposed', approved_by: b.approve ? user.email : '' }, user.email, foRows_('ChannelJobs'));
+    if (res.job) out.created.push(res.job.job_id); else out.errors.push(r.from + (r.to !== r.from ? '→' + r.to : '') + ': ' + (res.duplicate ? 'already queued' : res.outside ? res.error + ' (tick "send anyway" to use your price)' : res.error));
+  });
+  else out.errors.push('MakeMyTrip is switched off in Settings: nights saved, nothing sent');
+  foAudit_(user.email, 'cm_occ_save', villa + ' ' + dates[0] + '→' + dates[dates.length - 1] + ' · ' + out.created.length + ' jobs', 'ok'); foTouch_();
+  return { result: out };
+}
+
 // ---------------------------------------------------------------- portal reads ----------------
 function foCmCalendar_(b) {
   const D = foDataLoad_(), villa = String(b.villa || ''), cfg = FoDesk.settings(D), v = villa || cfg.properties[0];
@@ -857,6 +1263,10 @@ function foCmBundle_() {
     listings: foRows_('Listings').map(strip), jobs: foRows_('ChannelJobs').filter(j => FO_CM.OPEN.indexOf(j.state) >= 0 || String(j.created_at) >= FoMetrics.addDays(today, -14)).slice(-800).map(strip),
     state: foRows_('ChannelState').filter(r => String(r.date).slice(0, 10) >= today && String(r.date).slice(0, 10) < FoMetrics.addDays(today, 366)).map(strip), signin_url: foCmSigninUrl_(), cloud: foCloudStatus_(), reconcile: (() => { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('FO_CM_RECON') || 'null'); } catch (e) { return null; } })(), reservations: foRows_('ChannelReservations').filter(r => String(r.checkout) >= FoMetrics.addDays(today, -30)).map(strip),
     ical: foCmIcalUrls_(), agent_online: foCmAgentOnline_(), rate_plans: foRows_('RatePlans').map(strip),
+    earn: (() => { const o = {}; Object.keys(settings).forEach(k => { o[k] = s[k].earn; }); return o; })(),
+    fee_stats: (() => { try { const D = foDataLoad_(), o = {}; FO_CM.CHANNELS.forEach(c => { o[c] = FoMetrics.feeStats(D, c === 'mmt' ? ['MakeMyTrip', 'Goibibo'] : [FO_CM.LEDGER[c]], FoMetrics.addDays(today, -365)); }); return o; } catch (e) { return {}; } })(),
+    schedules: foRows_('PriceSchedules').filter(r => r.status !== 'deleted').map(strip), occ_profiles: (() => { const o = {}; foRows_('Properties').forEach(p => { o[p.property_id] = foCmOccProfile_(p.property_id); }); return o; })(),
+    now_hm: foCmNowHm_(),
     ari: foRows_('InventoryCalendar').filter(r => String(r.date).slice(0, 10) >= today).map(strip),
     links: (() => { const o = {}; foRows_('Properties').forEach(p => FO_CM.CHANNELS.forEach(c => { const u = foCmExtranetLink_(p.property_id, c); if (u) o[p.property_id + '|' + c] = u; })); return o; })() };
 }
@@ -895,6 +1305,7 @@ function foCmHourly_() {
   if (hb && Date.now() - Date.parse(hb.at) > FO_CM.OFFLINE_MIN * 60000) foCmAlert_('offline', { message: hb.at });
   if (p.getProperty('FO_CM_RECON_DAY') !== today && hour >= FO_CM.RECON_HOUR) { out.reconcile = foCmReconcile_('reconciler'); p.setProperty('FO_CM_RECON_DAY', today); }
   if (p.getProperty('FO_CM_PROPOSED') !== today && Number(Utilities.formatDate(new Date(), FO.TZ, 'H')) >= 7) { out.pricing = foCmProposeFromDesk_('system', { days: 30 }); p.setProperty('FO_CM_PROPOSED', today); }
+  out.schedules = foCmScheduleTick_(); foCmEnsureTick_();   // backup for the 15-minute tick
   out.assist = foCmAssistAlert_();
   return JSON.stringify(out);
 }

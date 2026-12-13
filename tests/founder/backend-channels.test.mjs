@@ -49,8 +49,13 @@ test('manual change: net price for chosen nights and weekdays on all channels; o
   const r = env.api({ action: 'f.cm.jobs.propose', token, manual: { villa: 'ap-suite', from: '2026-10-20', to: '2026-10-26', weekdays: [5, 6], type: 'rate', value: 4000 } });
   assert.equal(r.ok, true, r.error); assert.equal(r.result.created.length, 3, JSON.stringify(r.result));
   assert.ok(env.tab('ChannelJobs').every(j => j.date_from === '2026-10-23' && j.date_to === '2026-10-24'));
-  const bad = env.api({ action: 'f.cm.jobs.propose', token, manual: { villa: 'ap-suite', from: '2026-10-21', to: '2026-10-21', type: 'rate', value: 999999, basis: 'channel' } });
-  assert.equal(bad.result.created.length, 0); assert.match(bad.result.errors[0], /outside the floor\/ceiling/);
+  const bad = env.api({ action: 'f.cm.jobs.propose', token, manual: { villa: 'ap-suite', from: '2026-10-21', to: '2026-10-21', type: 'rate', value: 90000, basis: 'channel' } });
+  assert.equal(bad.result.created.length, 0); assert.match(bad.result.errors[0], /outside the floor\/ceiling.*send anyway/);
+  assert.equal(env.api({ action: 'f.cm.jobs.propose', token, manual: { villa: 'ap-suite', from: '2026-10-21', to: '2026-10-21', type: 'rate', value: 999999, basis: 'channel' } }).ok, false, 'absurd prices refused outright');
+  // the owner's own price wins after the warning: sent as typed, band left blank so approval and the agent do not undo it
+  const forced = env.api({ action: 'f.cm.jobs.propose', token, manual: { villa: 'ap-suite', from: '2026-10-21', to: '2026-10-21', type: 'rate', value: 90000, basis: 'channel', channels: ['booking'], force: true }, approve: true });
+  assert.equal(forced.result.created.length, 1, JSON.stringify(forced.result)); const fj = job(env, forced.result.created[0]);
+  assert.deepEqual([String(fj.new_value), fj.band_lo, fj.state], ['90000', '', 'queued']); assert.match(fj.message, /owner chose/);
   const tap = env.api({ action: 'f.cm.jobs.propose', token, manual: { villa: 'ap-suite', dates: ['2026-11-05', '2026-11-03', '2026-11-04', '2026-11-09'], type: 'close', channels: ['booking'] } });
   assert.deepEqual(tap.result.created.map(id => { const j = env.tab('ChannelJobs').find(x => x.job_id === id); return j.date_from + '→' + j.date_to; }), ['2026-11-03→2026-11-05', '2026-11-09→2026-11-09']);
   const ms = env.api({ action: 'f.cm.jobs.propose', token, manual: { villa: 'ap-suite', from: '2026-12-30', to: '2027-01-01', type: 'min_stay', value: 2, channels: ['airbnb'] } });
