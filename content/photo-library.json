@@ -5145,6 +5145,60 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: I.ahmad068 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/veg-restaurants-near-mahakal-ujjain/shri-mahakaleshwer-temple-at-ujjain-panoramio-gyanendra-sing.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakal",
+        "temple",
+        "ujjain"
+      ],
+      "alt": "Shri Mahakaleshwar Temple in Ujjain, seen from the road, photographed in 2010",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shri_Mahakaleshwer_Temple_at_ujjain_-_panoramio_-_Gyanendra_Singh_Chau%E2%80%A6.jpg",
+      "author": "Gyanendra_Singh_Chau…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/veg-restaurants-near-mahakal-ujjain/vegetarian-thali.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "food",
+        "thali",
+        "vegetarian"
+      ],
+      "alt": "A vegetarian thali with rice, roti, dal and vegetable dishes in small bowls",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Vegetarian_Thali.jpg",
+      "author": "PrashuKalyan",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: PrashuKalyan / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/veg-restaurants-near-mahakal-ujjain/shri-mahakaleshwer-temple-panoramio.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakal",
+        "temple",
+        "ujjain"
+      ],
+      "alt": "Shri Mahakaleshwar Temple, Ujjain, in a 2010 photograph",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shri_Mahakaleshwer_Temple_-_panoramio.jpg",
+      "author": "Gyanendra_Singh_Chau…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
     }
   ]
 }
