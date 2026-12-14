@@ -844,10 +844,10 @@
     {
       "slug": "ujjain-to-dwarka",
       "title": "Ujjain to Dwarka: Train, Flight and Road",
-      "keyword": "ujjain to dwarka",
+      "keyword": "ujjain to dwarka distance",
       "intent": "travel",
       "cluster": "how-to-reach",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "ujjain-kumbh-mela-next-simhastha-difference",

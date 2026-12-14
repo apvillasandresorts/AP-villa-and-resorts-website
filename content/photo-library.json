@@ -5293,6 +5293,81 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Rudraksh Ajay Belapurkar / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-dwarka-distance/dwarkadhish-group-of-temples-dwarka-gujarat-dsc-0146.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "dwarka",
+        "dwarkadhish",
+        "temple",
+        "gujarat"
+      ],
+      "alt": "Dwarkadhish temple complex at Dwarka, Gujarat, with its tall spire and flags",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Dwarkadhish_Group_of_Temples-Dwarka-Gujarat-DSC_0146.jpg",
+      "author": "Sivaprasadsujatha",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Sivaprasadsujatha / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-dwarka-distance/dwarka-beach.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "dwarka",
+        "beach",
+        "gujarat"
+      ],
+      "alt": "Beach at Dwarka on the Gujarat coast",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Dwarka_-_Beach.jpg",
+      "author": "Venkygrams",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Venkygrams / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-dwarka-distance/dwarkadhish-group-of-temples-dwarka-gujarat-dsc-0234.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "dwarka",
+        "dwarkadhish",
+        "temple",
+        "gujarat"
+      ],
+      "alt": "Dwarkadhish group of temples at Dwarka, Gujarat",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Dwarkadhish_Group_of_Temples-Dwarka-Gujarat-DSC_0234.jpg",
+      "author": "Sivaprasadsujatha",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Sivaprasadsujatha / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-dwarka-distance/dwarkadhish-group-of-temples-dwarka-gujarat-dsc-0101.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "dwarka",
+        "dwarkadhish",
+        "temple",
+        "gujarat"
+      ],
+      "alt": "Main spire of the Dwarkadhish temple at Dwarka, Gujarat",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Dwarkadhish_Group_of_Temples-Dwarka-Gujarat-DSC_0101.jpg",
+      "author": "Sivaprasadsujatha",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Sivaprasadsujatha / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
