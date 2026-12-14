@@ -706,12 +706,12 @@
       "status": "published"
     },
     {
-      "slug": "ujjain-to-dewas",
-      "title": "Ujjain to Dewas: Distance, Train and Bus",
+      "slug": "ujjain-to-dewas-distance",
+      "title": "Ujjain to Dewas: Distance, Train, Bus and Taxi Time",
       "keyword": "ujjain to dewas distance",
       "intent": "informational",
       "cluster": "day-trips",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "chintaman-ganesh-temple-ujjain",
