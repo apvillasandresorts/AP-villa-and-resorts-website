@@ -591,7 +591,7 @@
       "keyword": "ujjain food places near mahakal",
       "intent": "informational",
       "cluster": "food",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "ujjain-sweets-to-buy-prasad",
