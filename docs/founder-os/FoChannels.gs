@@ -882,7 +882,7 @@ function foCmAlert_(kind, j) {
       drift: 'Rates on ' + ch + ' for ' + v + ' differ from what AP Villas set (changed by hand or by the channel?): ' + (j.message || ''),
       parity: 'Price parity: ' + (j.message || ''),
     }[kind] || kind;
-    MailApp.sendEmail({ to: foDeskRecipient_(), subject: 'AP Channel Manager · ' + (kind === 'blocked' || kind === 'recipe_break' ? 'action needed on ' + ch : kind.replace('_', ' ') + ' · ' + ch), body: text + '\n\nhttps://www.apvillasandresorts.in/founder/#/channels' });
+    MailApp.sendEmail({ to: foDeskRecipient_(), subject: 'AP Channel Manager · ' + (kind === 'blocked' || kind === 'recipe_break' ? 'action needed on ' + ch : kind.replace('_', ' ') + (j.channel ? ' · ' + ch : '')), body: text + '\n\nhttps://www.apvillasandresorts.in/founder/#/channels' });
   } catch (e) {}
 }
 

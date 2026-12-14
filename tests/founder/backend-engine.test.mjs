@@ -76,3 +76,11 @@ test('pricing runs in slots through the day, and a newer proposal replaces an ol
   for (let i = 0; i < 24; i++) { env.fo.foCmHourly_(); const k = env.props.get('FO_CM_PROPOSED'); if (k) slots.add(String(k).split('@')[1]); env.clock.advance(60 * MIN); }
   assert.deepEqual([...slots].sort((a, b) => a - b), ['7', '11', '15', '19']);
 });
+
+test('the agent-offline alert names no channel ("offline", not "offline · undefined")', async () => {
+  const { env, agent } = await ready();
+  agent('agent.heartbeat', { version: '0.2.0', sessions: { mmt: 'ok' } });
+  env.clock.advance(3 * 3600000); env.fo.foCmHourly_();
+  const m = env.mails.filter(x => /AP Channel Manager · offline/.test(x.subject || ''));
+  assert.equal(m.length, 1); assert.equal(m[0].subject, 'AP Channel Manager · offline');
+});
