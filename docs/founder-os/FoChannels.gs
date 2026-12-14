@@ -28,7 +28,7 @@ const FO_CM = {
   LABEL: { rate: 'Price', open: 'Open', close: 'Close', min_stay: 'Min stay', max_stay: 'Max stay', cta: 'Closed to arrival', ctd: 'Closed to departure', stop_sell: 'Stop-sell', inventory: 'Units to sell' },
   REASONS: ['pricing', 'booking_elsewhere', 'manual', 'reconcile', 'schedule'],
   OPEN: ['proposed', 'approved', 'queued', 'running', 'verifying', 'failed', 'needs_human'], FINAL: ['done', 'rejected', 'cancelled'],
-  LEASE_MIN: 10, RETRY_MIN: 10, HORIZON: 90, PULL_MAX: 12, BAND: 0.10, DRY_DAYS: 3, READ_EVERY_H: 3, RES_EVERY_MIN: 5, FULL_DAYS: 400, RECON_HOUR: 2, RECON_FRESH_H: 26, RECON_MAX: 60, OFFLINE_MIN: 30,
+  LEASE_MIN: 10, RETRY_MIN: 10, HORIZON: 90, PULL_MAX: 12, BAND: 0.10, DRY_DAYS: 3, READ_EVERY_H: 3, RES_EVERY_MIN: 5, FULL_DAYS: 400, RECON_HOUR: 2, SESSION_BAD_MIN: 60, PROPOSE_HOURS: [7, 11, 15, 19], RECON_FRESH_H: 26, RECON_MAX: 60, OFFLINE_MIN: 30,
   RES_FIELDS: ['reservation_id', 'villa', 'checkin', 'checkout', 'amount', 'currency', 'channel', 'status'],
   STOPS: ['login', 'otp', 'captcha', 'unusual_activity', 'unknown_screen', 'recipe_break'], SESSION: ['login', 'otp'], BREAKS: ['unknown_screen', 'recipe_break'],
 };
@@ -396,6 +396,12 @@ function foCmProposeFromDesk_(user, opts) {
     FO_CM.CHANNELS.forEach(ch => {
       const st = s[ch]; if (!st || !st.enabled || st.mode === 0) return;
       const nights = desk.filter(n => !n.booked && !n.blocked && !n.ari.closed && !n.ari.stop_sell && n.channels[ch] && n.channels[ch].from !== 'schedule').map(n => { const c = n.channels[ch], ref = c.live != null ? c.live : c.last; return ref === c.list ? null : { date: n.date, value: c.list, old: ref, lo: c.lo, hi: c.hi, occ: c.occ, force: c.from === 'manual' }; }).filter(Boolean);
+      // an older proposal still waiting for approval is replaced when its nights now get a different price
+      const nv = {}; nights.forEach(n => { nv[n.date] = n.value; });
+      jobs.filter(j => j.villa === villa && j.channel === ch && j.type === 'rate' && j.reason === 'pricing' && j.state === 'proposed' && !j.rate_plan).forEach(j => {
+        for (let d = j.date_from; d <= j.date_to; d = FoMetrics.addDays(d, 1)) if (nv[d] === undefined || String(nv[d]) === String(j.new_value)) return;
+        j.state = 'cancelled'; j.message = 'Replaced by a newer price proposal.'; const r = j._row; delete j._row; foUpdate_('ChannelJobs', r, j); j._row = r; out.replaced = (out.replaced || 0) + 1;
+      });
       foCmRanges_(nights).forEach(r => {
         let auto = st.mode === 2 && r.old != null && Math.abs(r.value - r.old) / r.old <= FO_CM.BAND;
         for (let d = r.from; auto && d <= r.to; d = FoMetrics.addDays(d, 1)) if (autoToday[villa + '|' + ch + '|' + d] || recentBooking[villa + '|' + d]) auto = false;
@@ -518,16 +524,16 @@ function foCmExtranetLink_(villa, ch) {
  * other changes waiting. Each job is emailed once.
  */
 function foCmAssistAlert_() {
-  if (foCmAgentOnline_()) return 'agent online';
+  const manual = foCmManualChannels_(); if (!manual.length) return 'agent online';
   const p = PropertiesService.getScriptProperties(), sent = JSON.parse(p.getProperty('FO_CM_ASSIST_SENT') || '[]'), props = {}; foRows_('Properties').forEach(x => { props[x.property_id] = x.name; });
-  const waiting = foRows_('ChannelJobs').filter(j => ['approved', 'queued', 'failed', 'needs_human'].indexOf(j.state) >= 0);
+  const waiting = foRows_('ChannelJobs').filter(j => ['approved', 'queued', 'failed', 'needs_human'].indexOf(j.state) >= 0 && manual.indexOf(j.channel) >= 0);
   const urgent = waiting.filter(j => j.reason === 'booking_elsewhere' && sent.indexOf(j.job_id) < 0);
   const today = foToday_(), daily = p.getProperty('FO_CM_ASSIST_DAY') !== today && Number(Utilities.formatDate(new Date(), FO.TZ, 'H')) >= 8 && waiting.length;
   if (!urgent.length && !daily) return 'nothing new';
   const line = j => '• ' + (props[j.villa] || j.villa) + ' on ' + FO_CM.NAMES[j.channel] + ': ' + (j.type === 'rate' ? 'set ₹' + foNum_(j.new_value).toLocaleString('en-IN') + (j.rate_plan ? ' (rate plan ' + j.rate_plan + ')' : '') : FO_CM.LABEL[j.type] + (['min_stay', 'max_stay'].indexOf(j.type) >= 0 ? ' ' + j.new_value + ' nights' : j.type === 'inventory' ? ' ' + j.new_value : FO_CM.ONOFF.indexOf(j.type) >= 0 ? ' ' + j.new_value.toUpperCase() : '')) +
     ' for ' + j.date_from + (j.date_to !== j.date_from ? ' → ' + j.date_to : '') + '\n  ' + foCmExtranetLink_(j.villa, j.channel);
   const body = (urgent.length ? 'A booking came in. Close these nights now to avoid a double booking:\n\n' + urgent.map(line).join('\n') + '\n\n' : '') +
-    (daily ? 'Changes waiting for you (no channel agent is running yet, so these are done by hand):\n\n' + waiting.filter(j => urgent.indexOf(j) < 0).slice(0, 40).map(line).join('\n') + '\n\n' : '') +
+    (daily ? (foCmAgentOnline_() ? 'Changes waiting for you on ' + manual.map(c => FO_CM.NAMES[c]).join(', ') + ' (the channel agent cannot reach ' + (manual.length > 1 ? 'these channels' : 'this channel') + ' right now, so these are done by hand):\n\n' : 'Changes waiting for you (no channel agent is running, so these are done by hand):\n\n') + waiting.filter(j => urgent.indexOf(j) < 0).slice(0, 40).map(line).join('\n') + '\n\n' : '') +
     'After changing it in the extranet, tap "Done" in Channel Manager → Today: https://www.apvillasandresorts.in/founder/#/channels';
   try { MailApp.sendEmail({ to: foDeskRecipient_(), subject: urgent.length ? 'AP Channel Manager · close ' + urgent.length + ' night range' + (urgent.length > 1 ? 's' : '') + ' now (booking elsewhere)' : 'AP Channel Manager · ' + waiting.length + ' changes to make today', body }); } catch (e) { return 'mail failed'; }
   p.setProperty('FO_CM_ASSIST_SENT', JSON.stringify(sent.concat(urgent.map(j => j.job_id)).slice(-400)));
@@ -828,9 +834,15 @@ function foCmHeartbeat_(b) {
 }
 /** Sessions the agent reported: a stop screen pauses the channel and alerts; a recipe break stops writes; a session back to ok resumes. */
 function foCmSessionWatch_(sessions) {
-  const s = foCmSettings_();
+  const s = foCmSettings_(), P = PropertiesService.getScriptProperties(), bad = foCmJson_(P.getProperty('FO_CM_SESSION_BAD')), before = JSON.stringify(bad);
   Object.keys(sessions).forEach(ch => {
     const v = sessions[ch]; if (!s[ch] || !s[ch].enabled) return;
+    // any state that is not "ok" (also an unknown agent error, like a crashed browser window) is tracked; 60+ minutes of it alerts once per 6 h
+    if (/^ok/.test(v)) delete bad[ch];
+    else {
+      if (!bad[ch] || bad[ch].v !== v) bad[ch] = { v, since: foNow_() };
+      if (FO_CM.STOPS.indexOf(v) < 0 && Date.now() - Date.parse(bad[ch].since) >= FO_CM.SESSION_BAD_MIN * 60000) foCmAlert_('session_error', { channel: ch, message: v + ' since ' + bad[ch].since });
+    }
     if (FO_CM.BREAKS.indexOf(v) >= 0) foCmRecipeBreak_(ch, 'the page no longer matches');
     else if (FO_CM.STOPS.indexOf(v) >= 0) { foCmPauseChannel_(ch, v); foCmAlert_('blocked', { channel: ch, error_code: v }); }
     else if (/^ok/.test(v) && s[ch].paused && foCmSessionPause_(s[ch].pause_reason)) {
@@ -838,6 +850,13 @@ function foCmSessionWatch_(sessions) {
       foAudit_('channel-agent', 'cm_resumed', ch + ' session is back', 'ok'); foTouch_();
     }
   });
+  if (JSON.stringify(bad) !== before) P.setProperty('FO_CM_SESSION_BAD', JSON.stringify(bad));
+}
+/** Channels the agent cannot update right now: all of them while it is offline, else the paused ones and those with a session problem for 60+ min. */
+function foCmManualChannels_() {
+  if (!foCmAgentOnline_()) return FO_CM.CHANNELS.slice();
+  const s = foCmSettings_(), bad = foCmJson_(PropertiesService.getScriptProperties().getProperty('FO_CM_SESSION_BAD'));
+  return FO_CM.CHANNELS.filter(ch => s[ch] && s[ch].enabled && (s[ch].paused || (bad[ch] && Date.now() - Date.parse(bad[ch].since) >= FO_CM.SESSION_BAD_MIN * 60000)));
 }
 function foCmSigninUrl_() { return PropertiesService.getScriptProperties().getProperty('FO_CM_SIGNIN_URL') || ''; }
 function foCmSigninSet_(b, user) {
@@ -859,6 +878,7 @@ function foCmAlert_(kind, j) {
       offline: 'The channel agent has not reported since ' + (j.message || 'earlier') + '. No channel is being updated. Check the agent machine; Phone assist and the calendar feeds still work.',
       reconcile: 'Nightly check: ' + (j.message || ''),
       needs_human: 'A ' + j.type + ' change for ' + v + ' on ' + ch + ' (' + j.date_from + (j.date_to !== j.date_from ? '→' + j.date_to : '') + ') failed twice: ' + (j.error_code || '') + '. Open Channel Manager → Jobs to retry or cancel.',
+      session_error: ch + ' has not been reachable for the channel agent for over an hour (' + (j.message || '') + '). Changes for ' + ch + ' are not going out; the daily list of changes to make by hand will include them. Check the agent machine or sign in again.',
       drift: 'Rates on ' + ch + ' for ' + v + ' differ from what AP Villas set (changed by hand or by the channel?): ' + (j.message || ''),
       parity: 'Price parity: ' + (j.message || ''),
     }[kind] || kind;
@@ -1304,7 +1324,8 @@ function foCmHourly_() {
   const out = { availability: foCmSyncAvailability_('system') }, p = PropertiesService.getScriptProperties(), today = foToday_(), hb = foCmHeartbeatGet_(), hour = Number(Utilities.formatDate(new Date(), FO.TZ, 'H'));
   if (hb && Date.now() - Date.parse(hb.at) > FO_CM.OFFLINE_MIN * 60000) foCmAlert_('offline', { message: hb.at });
   if (p.getProperty('FO_CM_RECON_DAY') !== today && hour >= FO_CM.RECON_HOUR) { out.reconcile = foCmReconcile_('reconciler'); p.setProperty('FO_CM_RECON_DAY', today); }
-  if (p.getProperty('FO_CM_PROPOSED') !== today && Number(Utilities.formatDate(new Date(), FO.TZ, 'H')) >= 7) { out.pricing = foCmProposeFromDesk_('system', { days: 30 }); p.setProperty('FO_CM_PROPOSED', today); }
+  const slot = FO_CM.PROPOSE_HOURS.filter(h => hour >= h).pop(), slotKey = slot == null ? '' : today + '@' + slot;
+  if (slotKey && p.getProperty('FO_CM_PROPOSED') !== slotKey) { out.pricing = foCmProposeFromDesk_('system', { days: 30 }); p.setProperty('FO_CM_PROPOSED', slotKey); }
   out.schedules = foCmScheduleTick_(); foCmEnsureTick_();   // backup for the 15-minute tick
   out.assist = foCmAssistAlert_();
   return JSON.stringify(out);
