@@ -5199,6 +5199,100 @@
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0",
       "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-dewas-distance/night-view-of-dewas-city.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "dewas",
+        "city",
+        "night",
+        "madhya-pradesh"
+      ],
+      "alt": "Night view of Dewas city with lit roads and buildings, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Night-view_of_Dewas_City.jpg",
+      "author": "Akashwk07",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Akashwk07 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-dewas-distance/dewas-city-view-from-tekri-hilltop.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "dewas",
+        "tekri",
+        "city-view",
+        "madhya-pradesh"
+      ],
+      "alt": "Dewas city seen from the Tekri hilltop, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Dewas_City_View_From_Tekri_Hilltop.jpg",
+      "author": "Akashwk07",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Akashwk07 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-dewas-distance/mataji-temple-gate-dewas.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [],
+      "alt": "Entrance gate of the Chamunda Mata and Tulja Bhavani temples on Tekri hill, Dewas",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mataji_Temple_Gate_,_Dewas.jpg",
+      "author": "Rudraksh Ajay Belapurkar",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Rudraksh Ajay Belapurkar / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-dewas-distance/dewas-junction.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [],
+      "alt": "Dewas Junction railway station platform and building",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Dewas_Junction.jpg",
+      "author": "Superfast1111",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Superfast1111 / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-dewas-distance/maa-chamunda-mata-temple-tekri-dewas.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [],
+      "alt": "Maa Chamunda Mata temple on Tekri hill, Dewas",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Maa_Chamunda_Mata_Temple,_Tekri_Dewas.jpg",
+      "author": "Akashwk07",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Akashwk07 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-dewas-distance/dewas-city-infront-of-mataji-temple-dewas-madhya-pradesh.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [],
+      "alt": "Dewas city seen from in front of the Mataji temple on Tekri hill, with a carved lion on a rock in the foreground",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Dewas_City_Infront_of_Mataji_Temple_,_Dewas,Madhya_Pradesh.jpg",
+      "author": "Rudraksh Ajay Belapurkar",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Rudraksh Ajay Belapurkar / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
