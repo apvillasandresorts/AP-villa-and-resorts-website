@@ -864,6 +864,14 @@
       "intent": "informational",
       "cluster": "city-guide",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-to-shirdi-distance",
+      "title": "Ujjain to Shirdi: Distance, Train, Road and Trip Plan",
+      "keyword": "ujjain to shirdi distance",
+      "intent": "informational",
+      "cluster": "day-trips",
+      "status": "published"
     }
   ]
 }
