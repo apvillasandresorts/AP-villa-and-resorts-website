@@ -599,7 +599,7 @@
       "keyword": "ujjain famous sweets",
       "intent": "informational",
       "cluster": "food",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "indore-sarafa-bazaar-from-ujjain",
