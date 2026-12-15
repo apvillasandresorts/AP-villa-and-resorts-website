@@ -1549,6 +1549,21 @@
         "https://www.veenaworld.com/blog/dwarka-sightseeing-places",
         "https://www.savaari.com/blog/things-to-do-in-dwarkadhish-temple/"
       ]
+    },
+    {
+      "slug": "ujjain-famous-sweets-what-to-buy",
+      "title": "Ujjain Famous Sweets: What to Buy and What to Skip",
+      "url": "blog/ujjain-famous-sweets-what-to-buy.html",
+      "date": "2026-12-15",
+      "cluster": "food",
+      "keyword": "ujjain famous sweets",
+      "source": "ai-pipeline",
+      "hero": "images/blog/ujjain-famous-sweets-what-to-buy/assorted-indian-mithai-plate-with-motichoor-laddu-khajur-pak.jpg",
+      "sources": [
+        "https://blog.swiggy.com/food/famous-sweets-of-ujjain-you-must-try/",
+        "https://ujjain.nic.in/culinary-delights/",
+        "https://www.shrimahakaleshwar.mp.gov.in/"
+      ]
     }
   ]
 }
