@@ -5439,6 +5439,61 @@
       "license": "CC BY-SA 3.0",
       "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
       "credit": "Photo: Yosarian / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-shirdi-distance/boundary-wall-of-shirdi-temple.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "shirdi",
+        "sai baba",
+        "temple",
+        "maharashtra"
+      ],
+      "alt": "Boundary wall of the Shirdi Sai Baba temple complex in Shirdi, Maharashtra",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Boundary_wall_of_Shirdi_temple.jpg",
+      "author": "Prabirghose",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Prabirghose / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-shirdi-distance/shani-shingnapur-shani-dev-temple.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "shani shingnapur",
+        "temple",
+        "maharashtra"
+      ],
+      "alt": "Entrance of the Shani Shingnapur Shani Dev temple in daylight, Maharashtra",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shani_Shingnapur_Shani_dev_temple.jpg",
+      "author": "Booradleyp1",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Booradleyp1 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-shirdi-distance/sainagar-shirdi-express.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "train",
+        "shirdi",
+        "railway"
+      ],
+      "alt": "A Sainagar Shirdi Express train at a railway station in India",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sainagar_Shirdi_Express.jpg",
+      "author": "Superfast1111",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Superfast1111 / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }
