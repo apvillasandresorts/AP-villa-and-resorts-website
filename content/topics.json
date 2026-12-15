@@ -828,10 +828,10 @@
     {
       "slug": "ujjain-to-mathura-vrindavan",
       "title": "Ujjain to Mathura Vrindavan: Train and Route",
-      "keyword": "ujjain to mathura",
+      "keyword": "ujjain to mathura distance",
       "intent": "travel",
       "cluster": "how-to-reach",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "ujjain-to-pushkar",
