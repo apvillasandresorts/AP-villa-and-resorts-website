@@ -819,11 +819,11 @@
     },
     {
       "slug": "ujjain-to-khajuraho",
-      "title": "Ujjain to Khajuraho: Distance, Train and Road",
-      "keyword": "ujjain to khajuraho",
+      "title": "Ujjain to Khajuraho: Distance, Train, Road and Trip Plan",
+      "keyword": "ujjain to khajuraho distance",
       "intent": "travel",
       "cluster": "day-trips",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "ujjain-to-mathura-vrindavan",
@@ -872,6 +872,46 @@
       "intent": "informational",
       "cluster": "day-trips",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-to-omkareshwar-by-bus",
+      "title": "Ujjain to Omkareshwar by Bus: Timings, Fare and Route",
+      "keyword": "ujjain to omkareshwar by bus",
+      "intent": "travel",
+      "cluster": "day-trips",
+      "status": "queued"
+    },
+    {
+      "slug": "ujjain-to-orchha",
+      "title": "Ujjain to Orchha: Distance, Train and Road",
+      "keyword": "ujjain to orchha",
+      "intent": "travel",
+      "cluster": "day-trips",
+      "status": "queued"
+    },
+    {
+      "slug": "ujjain-to-jaipur",
+      "title": "Ujjain to Jaipur: Train, Bus and Road Route",
+      "keyword": "ujjain to jaipur",
+      "intent": "travel",
+      "cluster": "how-to-reach",
+      "status": "queued"
+    },
+    {
+      "slug": "ujjain-to-nashik-trimbakeshwar",
+      "title": "Ujjain to Nashik: Distance, Train and Road",
+      "keyword": "ujjain to nashik distance",
+      "intent": "travel",
+      "cluster": "day-trips",
+      "status": "queued"
+    },
+    {
+      "slug": "ujjain-to-sanchi",
+      "title": "Ujjain to Sanchi: Distance, Route and Day Trip",
+      "keyword": "ujjain to sanchi",
+      "intent": "travel",
+      "cluster": "day-trips",
+      "status": "queued"
     }
   ]
 }

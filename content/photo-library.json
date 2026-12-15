@@ -5494,6 +5494,75 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "credit": "Photo: Superfast1111 / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-khajuraho/khajuraho-vishwanath-temple-2010.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "khajuraho",
+        "temple",
+        "chandela"
+      ],
+      "alt": "Vishwanath Temple in the Western Group of temples at Khajuraho, Madhya Pradesh, seen in daylight",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Khajuraho_Vishwanath_temple_2010.jpg",
+      "author": "Marcin Białek",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Marcin Białek / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-khajuraho/khajuraho-dulhadeo-2010.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "khajuraho",
+        "temple"
+      ],
+      "alt": "Dulhadeo Temple at Khajuraho, Madhya Pradesh, seen in daylight",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Khajuraho_Dulhadeo_2010.jpg",
+      "author": "Marcin Białek",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Marcin Białek / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-khajuraho/khajuraho-vaman-temple-2010.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "khajuraho",
+        "temple"
+      ],
+      "alt": "Vaman Temple at Khajuraho, Madhya Pradesh, seen in daylight",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Khajuraho_Vaman_Temple_2010.jpg",
+      "author": "Sfu",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Sfu / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-khajuraho/khajuraho-india-lakshmi-temple-varaha-temple.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "khajuraho",
+        "temple"
+      ],
+      "alt": "Lakshmi Temple and Varaha Temple at Khajuraho, Madhya Pradesh",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Khajuraho_India,_Lakshmi_Temple_%26_Varaha_Temple.JPG",
+      "author": "Rajenver",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Rajenver / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }
