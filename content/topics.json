@@ -903,7 +903,7 @@
       "keyword": "ujjain to nashik distance",
       "intent": "travel",
       "cluster": "day-trips",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "ujjain-to-sanchi",

@@ -5720,6 +5720,76 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Suyash Dwivedi / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-nashik-trimbakeshwar/ramkund-nashik.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "nashik",
+        "ramkund",
+        "godavari"
+      ],
+      "alt": "Evening at Ramkund on the Godavari river in Nashik, Maharashtra",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ramkund_Nashik.jpg",
+      "author": "Anup Moray",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Anup Moray / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-nashik-trimbakeshwar/trimbakeshwar.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "trimbakeshwar",
+        "nashik",
+        "jyotirlinga"
+      ],
+      "alt": "Trimbakeshwar Temple near Nashik, Maharashtra",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Trimbakeshwar.JPG",
+      "author": "Girishkap",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Girishkap / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-nashik-trimbakeshwar/gandhi-talav-godavari-nashik-maharashtra.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "nashik",
+        "godavari"
+      ],
+      "alt": "Gandhi Talav on the Godavari river in Nashik, Maharashtra",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Gandhi_Talav_Godavari_Nashik_Maharashtra.jpg",
+      "author": "MayurFreelancer",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: MayurFreelancer / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-nashik-trimbakeshwar/sihasta-kumbhamela-kushavart.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "kushavarta",
+        "trimbakeshwar"
+      ],
+      "alt": "Devotees and pilgrims at the Kushavarta kund in Trimbakeshwar during the Kumbh fair",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sihasta_kumbhamela_kushavart.jpg",
+      "author": "Prashant Kharote",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Prashant Kharote / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
