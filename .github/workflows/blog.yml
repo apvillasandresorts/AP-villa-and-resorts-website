@@ -249,6 +249,7 @@ jobs:
           # Where to stay: a collage of villa photos no other post shows, then responsive WebP copies + srcset (free, open-source sharp)
           node scripts/photo-trio.mjs "blog/$slug.html"
           node scripts/responsive-images.mjs
+          node scripts/sync-blog-cards.mjs || echo "::warning::A Journal card image could not be matched to its post (see above)"   # card = the post's real hero (moves and photo swaps only edit the post)
           node scripts/build-sitemap.mjs
           node scripts/build-ai-facts.mjs   # llms.txt lists the newest guides for AI assistants (facts.html/index.html only change when business-facts.json does)
           branch="blog/$slug"
@@ -374,6 +375,8 @@ jobs:
           git add "blog/${{ needs.write.outputs.slug }}.html" content/published.json content/photo-library.json
           [ -f "blog/narration/${{ needs.write.outputs.slug }}.hi.json" ] && git add "blog/narration/${{ needs.write.outputs.slug }}.hi.json"
           [ -d "images/blog/${{ needs.write.outputs.slug }}" ] && { node scripts/responsive-images.mjs >/dev/null; git add "images/blog/${{ needs.write.outputs.slug }}" "blog/${{ needs.write.outputs.slug }}.html"; }
+          node scripts/sync-blog-cards.mjs || true   # a replaced hero photo must reach the blog.html card too (it was left behind before)
+          git add blog.html content/published.json
           git diff --cached --quiet && { echo "No changes from auto-fix"; exit 0; }
           git commit -m "Auto-fix review issues: ${{ needs.write.outputs.slug }}"
           git remote set-url origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"   # the Claude action clears git credentials when it finishes
@@ -453,6 +456,8 @@ jobs:
           git add "blog/${{ needs.write.outputs.slug }}.html" content/published.json content/photo-library.json
           [ -f "blog/narration/${{ needs.write.outputs.slug }}.hi.json" ] && git add "blog/narration/${{ needs.write.outputs.slug }}.hi.json"
           [ -d "images/blog/${{ needs.write.outputs.slug }}" ] && { node scripts/responsive-images.mjs >/dev/null; git add "images/blog/${{ needs.write.outputs.slug }}" "blog/${{ needs.write.outputs.slug }}.html"; }
+          node scripts/sync-blog-cards.mjs || true   # a replaced hero photo must reach the blog.html card too (it was left behind before)
+          git add blog.html content/published.json
           git diff --cached --quiet && { echo "No changes from auto-fix"; exit 0; }
           git commit -m "Second auto-fix: ${{ needs.write.outputs.slug }}"
           git remote set-url origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"   # the Claude action clears git credentials when it finishes

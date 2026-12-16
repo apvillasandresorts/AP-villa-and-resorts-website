@@ -182,6 +182,15 @@ const listBlock = blogIndex.match(/<!-- POSTS:START -->([\s\S]*?)<!-- POSTS:END 
 const firstCard = listBlock.match(/href="(blog\/[^"]+\.html)"/)?.[1];
 if (firstCard !== `blog/${slug}.html`) fail(`blog.html: the first card between POSTS markers should link to blog/${slug}.html (found ${firstCard})`);
 if ((listBlock.match(new RegExp(`href="blog/${slug}\\.html"`, 'g')) || []).length !== 1) fail('blog.html should link to the new post exactly once');
+{ // the card's photo must exist and be the post's own hero (a stale path shows a broken image on blog.html and the homepage)
+  const card = listBlock.match(new RegExp(`<article class="blog-card\\b[^]*?href="blog/${slug}\\.html"[^]*?</article>`))?.[0]
+    ?.replace(/^[^]*(<article class="blog-card\b)/, '$1') ?? '';
+  const cardSrc = card.match(/<img\b[^>]*\ssrc="([^"]+)"/)?.[1] ?? '';
+  const heroSrc = (html.match(/<figure class="post-figure post-figure--hero">\s*<img\b[^>]*\ssrc="([^"]+)"/)?.[1] ?? '').replace(/^(\.\.\/)+/, '');
+  const stem = s => s.split('?')[0].replace(/(-\d{3,4})?\.(jpe?g|png|webp)$/i, '');
+  if (!cardSrc || !existsSync(cardSrc.split('?')[0])) fail(`blog.html: the card image "${cardSrc}" does not exist (run node scripts/sync-blog-cards.mjs)`);
+  else if (heroSrc && stem(cardSrc) !== stem(heroSrc)) fail(`blog.html: the card shows ${cardSrc} but the post's hero is ${heroSrc} (run node scripts/sync-blog-cards.mjs)`);
+}
 const sitemap = existsSync('sitemap.xml') ? readFileSync('sitemap.xml', 'utf8') : '';
 if (!sitemap.includes(`<loc>${SITE}/blog/${slug}.html</loc>`)) fail('sitemap.xml does not list the new post (run node scripts/build-sitemap.mjs)');
 

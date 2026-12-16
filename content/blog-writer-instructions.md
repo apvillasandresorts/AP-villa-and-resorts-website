@@ -111,6 +111,7 @@ It must be valid JSON (double quotes, no trailing commas).
      </a>
    </article>
    ```
+   HERO_IMAGE_PATH must be the post's own hero photo (the image in `<figure class="post-figure post-figure--hero">`, without `../`). If you change the hero later, the card must change too: `node scripts/sync-blog-cards.mjs` does it (and the pipeline runs it before every commit).
 2. **`content/published.json`**: append `{ "slug", "title", "url": "blog/SLUG.html", "date", "cluster", "keyword", "source": "ai-pipeline", "hero": "HERO_IMAGE_PATH", "sources": [urls] }`.
 3. **`content/topics.json`**: set the chosen topic's `status` to `"published"` (add it first if it was new).
 4. **`sitemap.xml`**: run `node scripts/build-sitemap.mjs`.
