@@ -382,6 +382,7 @@ function ctaPlace(a) {
   if (a.closest('.villa-card')) return 'card';
   if (a.closest('.m-bar')) return 'bar';
   if (a.closest('.fab, .book-bar')) return 'float';
+  if (a.closest('.post-stay')) return 'post-early';
   if (a.closest('.article')) return 'post';
   if (a.closest('.footer, .contact-card, .contact-bg')) return 'contact';
   return '';

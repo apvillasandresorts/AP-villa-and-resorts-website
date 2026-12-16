@@ -1622,6 +1622,20 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .faq-list p { margin: 0 0 18px; color: var(--muted); line-height: 1.7; }
 .faq-list a { color: var(--saffron); }
 
+/* Plain-link guide index (index.html, travel.html), written by scripts/build-guide-hub.mjs */
+.guide-hub { padding: 80px 0; }
+.guide-hub__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px 36px; }
+.guide-hub__group h3 { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-deep); margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.guide-hub__group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.guide-hub__group a { color: var(--navy); text-decoration: none; line-height: 1.45; font-size: 15px; }
+.guide-hub__group a:hover, .guide-hub__group a:focus-visible { color: var(--saffron); text-decoration: underline; }
+@media (max-width: 900px) { .guide-hub { padding: 56px 0; } }
+
+/* Early stay prompt inside Journal posts (assets/js/journal.js) */
+.post-stay { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 28px 0; padding: 16px 20px; border: 1px solid rgba(184,138,44,.35); border-left: 4px solid var(--gold); border-radius: 12px; background: var(--paper-warm); }
+.post-stay p { margin: 0; flex: 1 1 280px; line-height: 1.55; }
+.post-stay .btn { white-space: nowrap; }
+
 @media (max-width: 900px) {
   .why-home, .darshan-steps, .direct, .home-faq { padding: 64px 0; }
   .why-grid, .steps { grid-template-columns: 1fr; gap: 18px; }

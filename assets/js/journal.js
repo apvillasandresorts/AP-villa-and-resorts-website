@@ -236,9 +236,27 @@
     h2s.forEach(h => io.observe(h));
   }
 
-  // Booking card mid-article for older posts that lack WhatsApp CTAs
+  // Early stay prompt: most readers leave before the "Where to stay" section near the end,
+  // so offer the WhatsApp enquiry once after the first section unless the post already does.
   const ctaCount = article.querySelectorAll('a[href*="wa.me/918999061598"]').length;
-  if (ctaCount < 2 && h2s.length >= 3) {
+  let earlyStay = false;
+  if (h2s.length >= 3) {
+    const at = h2s[1];
+    const before = [...article.querySelectorAll('a[href*="wa.me/918999061598"]')]
+      .some(a => a.compareDocumentPosition(at) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (!before) {
+      const title = (document.querySelector('h1')?.textContent || document.title).trim().slice(0, 90);
+      const ref = 'WEB-BLOG-' + location.pathname.split('/').pop().replace('.html', '').slice(0, 24).toUpperCase() + '-EARLY';
+      const msg = `Namaste Apoorv ji 🙏\nI was reading your guide "${title}".\nCould you share villa availability and prices near Mahakal for our dates?\n\nRef: ${ref}`;
+      at.insertAdjacentHTML('beforebegin',
+        `<aside class="post-stay"><p><strong>Coming to Ujjain for darshan?</strong> Our five family villas are within 2 km of Mahakaleshwar, with a free Mahakal shuttle, a kitchen and a caretaker. Send your dates and we reply with prices, usually within minutes.</p>
+         <a class="btn btn--primary" href="https://wa.me/918999061598?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp for prices</a></aside>`);
+      earlyStay = true;
+    }
+  }
+
+  // Booking card mid-article for older posts that lack WhatsApp CTAs
+  if (!earlyStay && ctaCount < 2 && h2s.length >= 3) {
     h2s[Math.floor(h2s.length / 2)].insertAdjacentHTML('beforebegin',
       `<div class="post-book"><div><strong>Planning a darshan trip to Ujjain?</strong><span>Five family villas within 2 km of Mahakaleshwar · free Mahakal shuttle · kitchen · caretaker</span></div>
        <a class="btn btn--primary" href="${WA}" target="_blank" rel="noopener">Check availability</a></div>`);

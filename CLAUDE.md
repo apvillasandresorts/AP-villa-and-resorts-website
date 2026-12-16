@@ -30,6 +30,7 @@ This repo is the whole public website. Claude Code in this folder is the permane
 | `scripts/build-sitemap.mjs` | Regenerates `sitemap.xml` (run after adding/removing pages) |
 | `scripts/commons-photo.mjs` | Search/download free, commercially-licensed real photos from Wikimedia Commons (adds credit + licence to photo-library.json) |
 | `scripts/sync-blog-cards.mjs [--check]` | Sets every blog.html card image (and published.json hero) to its post's real hero photo; runs in the blog workflow before each commit |
+| `scripts/build-guide-hub.mjs [--check]` | Writes plain links to every Journal post (from blog.html cards) into travel.html (all, grouped) and index.html (key guides) between `<!-- GUIDES:START -->`/`<!-- GUIDES:END -->`. Runs in the blog workflow; helps Google index new guides |
 | `scripts/validate-post.mjs <slug>` | Checks a new post (word count, links, images, JSON-LD, logs) |
 | `blog/narration/<slug>.hi.json`, `scripts/narration-blocks.mjs` | Hindi text for the post's "Listen" button (journal.js reads English from the page, Hindi from this file; same block count, check with `node scripts/narration-blocks.mjs <slug> --check`). Update it when a post's text changes |
 | `scripts/photo-trio.mjs` | Turns the single Rudrangan photo in "Where to stay" into a 3-photo collage (runs in the blog workflow) |
