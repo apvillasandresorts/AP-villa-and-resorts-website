@@ -5563,6 +5563,61 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "credit": "Photo: Rajenver / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-mathura-vrindavan/prem-mandir-in-vrindavan.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "vrindavan",
+        "prem mandir",
+        "temple",
+        "night"
+      ],
+      "alt": "Prem Mandir in Vrindavan lit up at night, a white marble temple with colour-changing lights",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Prem_Mandir_in_Vrindavan.jpg",
+      "author": "Divyashroff",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Divyashroff / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-mathura-vrindavan/banke-bihari-temple-vrindavan-mathura-uttar-pradesh-india-20.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "vrindavan",
+        "banke bihari",
+        "temple"
+      ],
+      "alt": "Banke Bihari Temple in Vrindavan, Uttar Pradesh, seen in daylight",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Banke_Bihari_Temple,_Vrindavan,_Mathura,_Uttar_Pradesh,_India_(2010).jpg",
+      "author": "Guptaele",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Guptaele / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-mathura-vrindavan/mathura-temple-mathura-india0001.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mathura",
+        "krishna",
+        "temple"
+      ],
+      "alt": "A Krishna temple in Mathura, Uttar Pradesh, seen in daylight",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mathura_Temple-Mathura-India0001.JPG",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Diego Delso / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }
