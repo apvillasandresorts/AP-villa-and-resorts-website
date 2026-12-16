@@ -839,7 +839,7 @@
       "keyword": "ujjain to pushkar",
       "intent": "travel",
       "cluster": "how-to-reach",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "ujjain-to-dwarka",

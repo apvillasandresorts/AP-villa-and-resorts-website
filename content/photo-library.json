@@ -5790,6 +5790,81 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Prashant Kharote / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-pushkar/20191214-ghats-in-pushkar-1713-8593.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "pushkar",
+        "ghat",
+        "lake",
+        "rajasthan"
+      ],
+      "alt": "Ghats and temples around the sacred Pushkar Lake in Pushkar, Rajasthan",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:20191214_Ghats_in_Pushkar_1713_8593.jpg",
+      "author": "Jakub Hałun",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Jakub Hałun / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-pushkar/ghat-lake-people-of-pushkar-rajasthan-india-2011.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "pushkar",
+        "ghat",
+        "people",
+        "rajasthan"
+      ],
+      "alt": "People on a ghat beside Pushkar Lake, Rajasthan",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ghat,_Lake,_People_of_Pushkar_Rajasthan_India_2011.jpg",
+      "author": "Anja Nowak",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "credit": "Photo: Anja Nowak / Wikimedia Commons, CC BY 2.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-pushkar/pushkar-market.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "pushkar",
+        "market",
+        "rajasthan"
+      ],
+      "alt": "A market street in Pushkar, Rajasthan",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Pushkar_market.jpg",
+      "author": "Clément Bardot",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Clément Bardot / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-pushkar/pushkar-india-pushkar-lake-and-ghats.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "pushkar",
+        "lake",
+        "ghats",
+        "rajasthan"
+      ],
+      "alt": "Pushkar Lake and its ghats in Rajasthan",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Pushkar,_India,_Pushkar_Lake_and_Ghats.jpg",
+      "author": "Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "credit": "Photo: Vyacheslav Argenberg / Wikimedia Commons, CC BY 4.0"
     }
   ]
 }
