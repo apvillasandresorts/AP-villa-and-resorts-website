@@ -5942,6 +5942,59 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Reema Jalihal / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-sanchi/stupa-1-sanchi-02.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "sanchi",
+        "stupa",
+        "torana"
+      ],
+      "alt": "West torana (carved gateway) of the Great Stupa, Sanchi, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Stupa_1,_Sanchi_02.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-sanchi/sanchi-stupa-with-setting-sun.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "sanchi",
+        "stupa",
+        "sunset"
+      ],
+      "alt": "The Great Stupa at Sanchi on its hilltop in the evening light",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sanchi_stupa_with_setting_sun.jpg",
+      "author": "Roopam Sadh",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Roopam Sadh / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-sanchi/sanchi-stupa-no-3.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "sanchi",
+        "stupa"
+      ],
+      "alt": "Stupa No. 3 at the Sanchi Buddhist monuments, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sanchi_Stupa_No_3.jpg",
+      "author": "Suyash Dwivedi",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Suyash Dwivedi / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
