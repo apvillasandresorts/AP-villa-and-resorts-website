@@ -1284,7 +1284,8 @@ function foCmBundle_() {
     state: foRows_('ChannelState').filter(r => String(r.date).slice(0, 10) >= today && String(r.date).slice(0, 10) < FoMetrics.addDays(today, 366)).map(strip), signin_url: foCmSigninUrl_(), cloud: foCloudStatus_(), reconcile: (() => { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('FO_CM_RECON') || 'null'); } catch (e) { return null; } })(), reservations: foRows_('ChannelReservations').filter(r => String(r.checkout) >= FoMetrics.addDays(today, -30)).map(strip),
     ical: foCmIcalUrls_(), agent_online: foCmAgentOnline_(), rate_plans: foRows_('RatePlans').map(strip),
     earn: (() => { const o = {}; Object.keys(settings).forEach(k => { o[k] = s[k].earn; }); return o; })(),
-    fee_stats: (() => { try { const D = foDataLoad_(), o = {}; FO_CM.CHANNELS.forEach(c => { o[c] = FoMetrics.feeStats(D, c === 'mmt' ? ['MakeMyTrip', 'Goibibo'] : [FO_CM.LEDGER[c]], FoMetrics.addDays(today, -365)); }); return o; } catch (e) { return {}; } })(),
+    fee_stats: (() => { try { const D = { bookings: foRows_('Bookings') }, o = {};   // rows only: calling foDataLoad_ here re-entered the bundle build (14–17 Dec hourly timeouts)
+       FO_CM.CHANNELS.forEach(c => { o[c] = FoMetrics.feeStats(D, c === 'mmt' ? ['MakeMyTrip', 'Goibibo'] : [FO_CM.LEDGER[c]], FoMetrics.addDays(today, -365)); }); return o; } catch (e) { return {}; } })(),
     schedules: foRows_('PriceSchedules').filter(r => r.status !== 'deleted').map(strip), occ_profiles: (() => { const o = {}; foRows_('Properties').forEach(p => { o[p.property_id] = foCmOccProfile_(p.property_id); }); return o; })(),
     now_hm: foCmNowHm_(),
     ari: foRows_('InventoryCalendar').filter(r => String(r.date).slice(0, 10) >= today).map(strip),

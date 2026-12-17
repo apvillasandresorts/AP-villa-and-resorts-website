@@ -400,7 +400,13 @@ function foChannelSave_(b, user) {
 function foDataLoad_() {
   const p = PropertiesService.getScriptProperties(), key = 'FO_D_' + (p.getProperty('FO_DATA_VER') || '0');
   let d = FO_MEMO.dirty ? null : foCacheGet_(key), cached = !!d;
-  if (!d) { d = foDataBuild_(); if (!FO_MEMO.dirty) foCachePut_(key, d); }
+  if (!d) {
+    // never re-enter: a part of the bundle that loads the bundle again recursed until the stack overflowed (hourly job timed out 14–17 Dec)
+    if (FO_MEMO.building) throw new Error('foDataLoad_ called while the data bundle is being built: use foRows_ inside bundle parts.');
+    FO_MEMO.building = true;
+    try { d = foDataBuild_(); } finally { FO_MEMO.building = false; }
+    if (!FO_MEMO.dirty) foCachePut_(key, d);
+  }
   d.serverTime = foNow_(); d.today = foToday_(); d.lastSync = p.getProperty('FO_LAST_SYNC') || ''; d.cached = cached;
   d.automation = typeof foAutomationStatus_ === 'function' ? foAutomationStatus_() : { active: false };
   return d;

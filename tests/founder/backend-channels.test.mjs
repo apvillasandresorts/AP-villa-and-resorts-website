@@ -445,3 +445,12 @@ test('a locked agent claims nothing: held jobs stay queued, never time out and n
   assert.deepEqual(agent('agent.pull', { only: [ids[1]] }).jobs.map(j => j.job_id), [ids[1]]);
   assert.equal(job(env, ids[0]).state, 'queued');
 });
+
+test('data bundle is built once: Channel Manager fee stats never re-enter foDataLoad_ (hourly job timed out 14–17 Dec)', async () => {
+  const env = makeEnv(); env.fo.foSetup(); const token = await env.login();
+  env.api({ action: 'f.booking.save', token, booking: { channel: 'MakeMyTrip', property_id: 'ap-suite', guest_name: 'Fee Test', checkin: '2026-10-20', checkout: '2026-10-22', status: 'confirmed', gross_amount: '8000', commission: '1200' } });
+  const d = env.api({ action: 'f.data', token });
+  assert.equal(d.ok, true, d.error);
+  assert.ok(d.channel_manager && d.channel_manager.fee_stats && d.channel_manager.fee_stats.mmt, 'fee stats computed');
+  assert.equal(d.channel_manager.fee_stats.mmt.bookings, 1);
+});
