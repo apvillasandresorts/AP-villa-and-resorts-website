@@ -912,6 +912,14 @@
       "intent": "travel",
       "cluster": "day-trips",
       "status": "queued"
+    },
+    {
+      "slug": "ujjain-to-sanchi",
+      "title": "Ujjain to Sanchi: Distance, Train, Road and Day Trip Plan",
+      "keyword": "ujjain to sanchi",
+      "intent": "informational",
+      "cluster": "day-trips",
+      "status": "published"
     }
   ]
 }
