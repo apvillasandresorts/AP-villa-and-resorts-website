@@ -71,3 +71,67 @@ test('CRM: WhatsApp/call logged, leads with stages and follow-ups, tasks and tem
   env.setUserRole('viewer');
   assert.match(env.api({ action: 'f.crm.lead.save', token, lead: { name: 'X' } }).error, /role/);
 });
+
+// ---------------------------------------------------------------- lead tracking: calls, negotiation, reminders ----------------
+test('log a call on a lead: history kept, stage + next follow-up set from the outcome and the note, prices kept', async () => {
+  const { env, token } = await ready();   // mock clock: 16 Oct 2026, 12:00 IST
+  const l = env.api({ action: 'f.crm.lead.save', token, lead: { name: 'Vikram', phone: '9800000000', villa: 'AP Suite', checkin: '2026-11-08', nights: 2, guests: 4, stage: 'new' } }).record;
+  const a = env.api({ action: 'f.crm.lead.touch', token, lead_id: l.lead_id, outcome: 'quoted', note: 'Sent 2 nights, he will call back on friday', offered_inr: 8400, guest_budget_inr: 7000 });
+  assert.equal(a.ok, true, a.error);
+  assert.equal(a.record.stage, 'quoted'); assert.equal(a.record.next_followup, '2026-10-23');   // Friday after Fri 16 Oct, from the note
+  assert.match(a.record.next_reason, /note/); assert.equal(Number(a.record.offered_inr), 8400); assert.equal(Number(a.record.value_inr), 8400); assert.equal(Number(a.record.guest_budget_inr), 7000);
+  assert.ok(a.record.last_contact.startsWith('2026-10-16')); assert.equal(a.record.last_outcome, 'quoted');
+  const m = env.tab('CrmMessages').filter(x => x.contact_id === l.lead_id); assert.equal(m.length, 1);
+  assert.equal(m[0].subject, 'Sent the price'); assert.match(m[0].body, /our price ₹8400, guest asks ₹7000/); assert.equal(m[0].related, 'quoted');
+  const n = env.api({ action: 'f.crm.lead.touch', token, lead_id: l.lead_id, outcome: 'negotiating', note: 'wants 7500' });
+  assert.equal(n.record.stage, 'negotiating'); assert.equal(n.record.next_followup, '2026-10-17');
+  assert.match(env.api({ action: 'f.crm.lead.touch', token, lead_id: l.lead_id, outcome: 'not_interested' }).error, /why/);
+  const lost = env.api({ action: 'f.crm.lead.touch', token, lead_id: l.lead_id, outcome: 'not_interested', lost_reason: 'Price too high', note: 'went with a hotel at 6000' });
+  assert.equal(lost.record.stage, 'lost'); assert.equal(lost.record.lost_reason, 'Price too high'); assert.equal(lost.record.next_followup, ''); assert.ok(lost.record.closed_at);
+  assert.equal(env.tab('CrmMessages').filter(x => x.contact_id === l.lead_id).length, 3);
+  assert.match(env.api({ action: 'f.crm.lead.touch', token, lead_id: 'nope', outcome: 'booked' }).error, /not found/);
+  env.setUserRole('viewer'); assert.match(env.api({ action: 'f.crm.lead.touch', token, lead_id: l.lead_id, outcome: 'booked' }).error, /role/);
+});
+
+test('three unanswered calls move a lead to cold; booked converts it; follow-up never after check-in', async () => {
+  const { env, token } = await ready();
+  const l = env.api({ action: 'f.crm.lead.save', token, lead: { name: 'Asha', phone: '9800000001', checkin: '2026-10-18', nights: 1, stage: 'contacted' } }).record;
+  let r = env.api({ action: 'f.crm.lead.touch', token, lead_id: l.lead_id, outcome: 'no_answer' });
+  assert.equal(r.record.next_followup, '2026-10-16');   // arrives in 2 days: try again today
+  r = env.api({ action: 'f.crm.lead.touch', token, lead_id: l.lead_id, outcome: 'thinking', note: 'call next week' });
+  assert.equal(r.record.next_followup, '2026-10-17'); assert.match(r.record.next_reason, /before check-in/);
+  const c = env.api({ action: 'f.crm.lead.save', token, lead: { name: 'Ravi', phone: '9800000002', stage: 'new' } }).record;
+  ['no_answer', 'no_answer', 'no_answer'].forEach(o => { r = env.api({ action: 'f.crm.lead.touch', token, lead_id: c.lead_id, outcome: o }); });
+  assert.equal(r.record.stage, 'cold'); assert.equal(Number(r.record.attempts), 3); assert.equal(r.record.next_followup, '2026-10-23'); assert.equal(r.record.lost_reason, 'No reply');
+  r = env.api({ action: 'f.crm.lead.touch', token, lead_id: c.lead_id, outcome: 'booked', note: 'paid advance' });
+  assert.equal(r.record.stage, 'won'); assert.equal(r.record.next_followup, ''); assert.ok(r.record.closed_at);
+});
+
+test('reminder email: due leads with last call, price talk, free villas and bookings on their nights; evening only the uncalled; dates passed close', async () => {
+  const { env, token } = await ready();
+  env.api({ action: 'f.booking.save', token, booking: { channel: 'Direct · WhatsApp', property_id: 'ap-suite', guest_name: 'Meera Joshi', guest_phone: '9811122233', checkin: '2026-10-20', checkout: '2026-10-22', status: 'confirmed', gross_amount: '8400' } });
+  const l = env.api({ action: 'f.crm.lead.save', token, lead: { name: 'Vikram', phone: '9800000000', villa: 'AP Suite', checkin: '2026-10-21', nights: 2, guests: 4, stage: 'new', next_followup: '2026-10-16' } }).record;
+  env.api({ action: 'f.crm.lead.touch', token, lead_id: l.lead_id, outcome: 'negotiating', note: 'wants 7500 for both nights', offered_inr: 8400, guest_budget_inr: 7500, next_followup: '2026-10-16' });
+  env.api({ action: 'f.crm.lead.save', token, lead: { name: 'Later', phone: '9800000003', stage: 'quoted', next_followup: '2026-10-30' } });
+  const old = env.api({ action: 'f.crm.lead.save', token, lead: { name: 'Past', phone: '9800000004', checkin: '2026-10-10', stage: 'quoted' } }).record;
+  const r = env.api({ action: 'f.crm.remind.now', token, slot: 'am' });
+  assert.equal(r.ok, true, r.error); assert.match(r.result, /closed \(dates passed\)/); assert.match(r.result, /am: 1 sent/);
+  const mail = env.mails.filter(x => /^Calls to make today/.test(x.subject)).pop(); assert.ok(mail, 'morning email');
+  assert.match(mail.subject, /1 enquiry \(1 hot\)/);
+  assert.match(mail.body, /Vikram · negotiating/); assert.match(mail.body, /our price ₹8,400, guest asks ₹7,500/); assert.match(mail.body, /Negotiating the price: wants 7500/);
+  assert.match(mail.body, /AP Suite on these nights: partly free \(2026-10-21 taken\)/); assert.match(mail.body, /Bookings on these nights: AP Suite: Meera Joshi/);
+  assert.match(mail.body, /Free all nights: .*Divinestay/); assert.match(mail.body, /wa\.me\/919800000000/);
+  assert.doesNotMatch(mail.body, /Later/);
+  const past = env.tab('CrmLeads').find(x => x.lead_id === old.lead_id); assert.equal(past.stage, 'lost'); assert.match(past.lost_reason, /dates passed/);
+  // evening: the lead was called today, so nothing left to remind
+  assert.match(env.api({ action: 'f.crm.remind.now', token, slot: 'pm' }).result, /pm: nothing due/);
+  // the hourly job: once per slot per day (mock clock is 12:00 IST → the morning slot), never before 09:00, off switch
+  const before = env.mails.length;
+  assert.match(env.fo.foCrmRemind_({}), /am: 1 sent/); assert.equal(env.fo.foCrmRemind_({}), 'not due'); assert.equal(env.mails.length, before + 1);
+  env.clock.advance(7 * 3600000);   // 19:00 IST: the evening list (Vikram was called today → nothing due, no email)
+  assert.match(env.fo.foCrmRemind_({}), /pm: nothing due/); assert.equal(env.mails.length, before + 1);
+  env.clock.advance(11 * 3600000);  // 06:00 IST next day: too early
+  assert.equal(env.fo.foCrmRemind_({}), 'not due');
+  env.fo.foSettingSet_('crm_reminders', 'off'); env.clock.advance(4 * 3600000);
+  assert.equal(env.fo.foCrmRemind_({}), 'not due');
+});

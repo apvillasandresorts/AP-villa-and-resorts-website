@@ -9,7 +9,7 @@
  */
 const FO_HR_ROLES = ['caretaker', 'sweeper', 'intern', 'manager', 'cook', 'driver', 'security', 'other'];
 const FO_CRM_CHANNELS = ['email', 'whatsapp', 'call', 'sms', 'note'];
-const FO_CRM_STAGES = ['new', 'contacted', 'quoted', 'won', 'lost'];
+const FO_CRM_STAGES = ['new', 'contacted', 'quoted', 'negotiating', 'won', 'lost', 'cold'];   // open: new…negotiating · converted: won · closed: lost · parked: cold
 
 // ---------------------------------------------------------------- employees ----------------
 function foHrEmpSave_(b, user) {
@@ -107,7 +107,115 @@ function foCrmLeadSave_(b, user) {
   const rec = { lead_id: x.lead_id || '', name: foClean_(x.name, 80).trim(), phone: foClean_(x.phone, 20).replace(/[^\d+ ]/g, ''), email: foClean_(x.email, 120).trim().toLowerCase(),
     source: foClean_(x.source, 40), villa: foClean_(x.villa, 60), checkin: foDate_(x.checkin) || '', nights: foHasNum_(x.nights) ? foNum_(x.nights) : '', guests: foHasNum_(x.guests) ? foNum_(x.guests) : '',
     stage: FO_CRM_STAGES.indexOf(x.stage) >= 0 ? x.stage : 'new', value_inr: foHasNum_(x.value_inr) ? foNum_(x.value_inr) : '', next_followup: foDate_(x.next_followup) || '', lost_reason: foClean_(x.lost_reason, 120), notes: foClean_(x.notes, 1000) };
+  if (foHasNum_(x.offered_inr)) rec.offered_inr = foNum_(x.offered_inr); if (foHasNum_(x.guest_budget_inr)) rec.guest_budget_inr = foNum_(x.guest_budget_inr);
+  const before = x.lead_id ? foRows_('CrmLeads').find(r => r.lead_id === x.lead_id) : null;
+  if (['won', 'lost'].indexOf(rec.stage) >= 0) { rec.closed_at = before && before.closed_at && before.stage === rec.stage ? before.closed_at : foNow_(); rec.next_followup = ''; }
+  else rec.closed_at = '';
+  if (before && before.next_followup !== rec.next_followup) rec.next_reason = rec.next_followup ? 'Date you chose' : '';
   return foUpsert_('CrmLeads', 'lead_id', 'LEAD', rec, user, r => !r.name && !r.phone && !r.email ? 'Add a name, phone or email.' : null);
+}
+/**
+ * One call / WhatsApp / note on an enquiry: logged in the CRM message log (so the negotiation history stays on the lead) and the lead moves on:
+ * stage, next follow-up date and why (FoMetrics.leadNext: outcome + any day written in the note), our price and the guest's ask.
+ */
+function foCrmLeadTouch_(b, user) {
+  const lead = foRows_('CrmLeads').find(r => r.lead_id === b.lead_id); if (!lead) return { ok: false, error: 'Enquiry not found.' };
+  const outcome = FoMetrics.LEAD_OUTCOMES.some(o => o[0] === b.outcome) ? b.outcome : 'note', note = foClean_(b.note, 1500).trim();
+  if (outcome === 'note' && !note) return { ok: false, error: 'Write what was said.' };
+  if (outcome === 'not_interested' && !foClean_(b.lost_reason, 120).trim()) return { ok: false, error: 'Choose why it was lost.' };
+  const today = foToday_(), plan = FoMetrics.leadNext(lead, { outcome, note, next_followup: foDate_(b.next_followup) || '' }, today);
+  const offered = foHasNum_(b.offered_inr) ? foNum_(b.offered_inr) : '', ask = foHasNum_(b.guest_budget_inr) ? foNum_(b.guest_budget_inr) : '';
+  const label = (FoMetrics.LEAD_OUTCOMES.find(o => o[0] === outcome) || [, 'Note'])[1];
+  const price = [offered !== '' ? 'our price ₹' + offered : '', ask !== '' ? 'guest asks ₹' + ask : ''].filter(Boolean).join(', ');
+  const channel = FO_CRM_CHANNELS.indexOf(b.channel) >= 0 ? b.channel : 'call';
+  foAppend_('CrmMessages', { msg_id: foId_('MSG'), at: foNow_(), channel, direction: b.direction === 'in' ? 'in' : 'out', contact_type: 'lead', contact_id: lead.lead_id, name: lead.name, to: lead.phone || lead.email,
+    subject: label, body: [note, price].filter(Boolean).join(' · ').slice(0, 1500), status: 'logged', template: '', related: outcome, by: user.email });
+  const set = Object.assign({}, lead, { stage: plan.stage, next_followup: plan.date, next_reason: plan.why, attempts: plan.attempts || '', last_outcome: outcome === 'note' ? lead.last_outcome : outcome });
+  if (outcome !== 'note') set.last_contact = foNow_();
+  if (offered !== '') { set.offered_inr = offered; set.value_inr = offered; }
+  if (ask !== '') set.guest_budget_inr = ask;
+  if (outcome === 'not_interested') set.lost_reason = foClean_(b.lost_reason, 120).trim();
+  if (plan.stage === 'cold' && !set.lost_reason) set.lost_reason = 'No reply';
+  set.closed_at = ['won', 'lost'].indexOf(plan.stage) >= 0 ? (lead.closed_at || foNow_()) : '';
+  delete set._row;
+  const r = foUpsert_('CrmLeads', 'lead_id', 'LEAD', set, user, null); foTouch_();
+  return r.ok === false ? r : { record: r.record, plan };
+}
+
+// ---------------------------------------------------------------- CRM: automatic reminders ----------------
+/**
+ * Hourly (foHourly). 09:00 IST: today's call list. 18:00 IST: the ones still not called today. Each lead shows the last call, the price talk and
+ * what is free / booked on the nights being discussed. Every run: enquiries whose stay dates have passed are closed as lost ("Stay dates passed").
+ * Off with Settings → crm_reminders = off. b.force = 'am' | 'pm' sends now (Founder OS button / tests).
+ */
+function foCrmRemind_(b) {
+  b = b || {};
+  if (!b.force && String(foSettings_().crm_reminders || '').toLowerCase() === 'off') return 'not due';
+  const p = PropertiesService.getScriptProperties(), today = foToday_(), hour = Number(Utilities.formatDate(new Date(), FO.TZ, 'H'));
+  let st = {}; try { st = JSON.parse(p.getProperty('FO_CRM_REMIND') || '{}'); } catch (e) {}
+  const out = [];
+  {   // every run: an open or cold enquiry for a stay that has already started cannot convert any more → closed as lost
+    let n = 0;
+    foRows_('CrmLeads').forEach(l => {
+      if (['won', 'lost'].indexOf(l.stage) >= 0 || !l.checkin || String(l.checkin) >= today) return;
+      const rec = Object.assign({}, l, { stage: 'lost', lost_reason: l.lost_reason || 'Stay dates passed, not booked', next_followup: '', next_reason: '', closed_at: foNow_() }); delete rec._row;
+      foUpsert_('CrmLeads', 'lead_id', 'LEAD', rec, { email: 'system' }, null); n++;
+    });
+    if (n) { foTouch_(); out.push(n + ' enquiries closed (dates passed)'); }
+  }
+  const slot = b.force || (hour >= 18 && st.pm !== today ? 'pm' : hour >= 9 && st.am !== today ? 'am' : '');
+  if (slot) {
+    const sent = foCrmRemindSend_(slot, today);
+    out.push(slot + ': ' + sent);
+    if (!b.force) { st[slot] = today; if (slot === 'pm') st.am = today; }
+  }
+  p.setProperty('FO_CRM_REMIND', JSON.stringify(st));
+  return out.length ? out.join('; ') : 'not due';
+}
+function foCrmRemindSend_(slot, today) {
+  const leads = foRows_('CrmLeads'), msgs = foRows_('CrmMessages').filter(m => m.contact_type === 'lead');
+  const open = l => FoMetrics.LEAD_OPEN.indexOf(l.stage) >= 0 || l.stage === 'cold';
+  let due = leads.filter(l => open(l) && l.next_followup && String(l.next_followup) <= today);
+  if (slot === 'pm') due = due.filter(l => !l.last_contact || String(l.last_contact).slice(0, 10) < today);
+  // open enquiries with no date at all are never forgotten: they join the morning list
+  if (slot === 'am') due = due.concat(leads.filter(l => FoMetrics.LEAD_OPEN.indexOf(l.stage) >= 0 && !l.next_followup));
+  if (!due.length) return 'nothing due';
+  const D = foDataLoad_(), ari = foRows_('InventoryCalendar'), props = {}; (D.properties || []).forEach(x => { props[x.property_id] = x.name; });
+  const rank = l => (FoMetrics.leadHeat(l, today).heat === 'hot' ? 0 : 1) * 1e6 + (l.checkin ? Math.max(0, Math.round((Date.parse(l.checkin) - Date.parse(today)) / 864e5)) : 9999);
+  due.sort((a, b) => rank(a) - rank(b));
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const inr = v => '₹' + Math.round(foNum_(v)).toLocaleString('en-IN');
+  const text = [], html = [];
+  due.forEach(l => {
+    const heat = FoMetrics.leadHeat(l, today), last = msgs.filter(m => m.contact_id === l.lead_id).pop();
+    const w = l.checkin ? FoMetrics.stayWindow(D, String(l.checkin).slice(0, 10), l.nights || 1, ari) : null;
+    const free = w ? w.villas.filter(v => v.free_all).map(v => v.name) : [], partly = w ? w.villas.filter(v => !v.free_all && v.free_some).map(v => v.name) : [];
+    const booked = w ? w.bookings.map(x => (props[x.property_id] || x.property_id) + ': ' + (x.guest_name || 'guest') + ' (' + (x.channel || '') + ', ' + x.checkin + '→' + x.checkout + (x.status === 'tentative' ? ', tentative' : '') + ')') : [];
+    const wanted = l.villa && w ? w.villas.find(v => v.name === l.villa || v.property_id === l.villa) : null;
+    const dates = l.checkin ? String(l.checkin).slice(0, 10) + (l.nights ? ' · ' + l.nights + ' night' + (Number(l.nights) === 1 ? '' : 's') : '') : 'dates not known';
+    const lines = [
+      (heat.heat === 'hot' ? '🔥 ' : '') + (l.name || l.phone) + ' · ' + l.stage + (l.next_followup && String(l.next_followup) < today ? ' · OVERDUE since ' + l.next_followup : ''),
+      'Phone: ' + (l.phone || '—') + (l.phone ? '  WhatsApp: https://wa.me/' + String(l.phone).replace(/\D/g, '').replace(/^(\d{10})$/, '91$1') : ''),
+      'Wants: ' + [l.villa || 'any villa', dates, l.guests ? l.guests + ' guests' : ''].filter(Boolean).join(' · '),
+      'Price talk: ' + ([l.offered_inr !== '' ? 'our price ' + inr(l.offered_inr) : '', l.guest_budget_inr !== '' ? 'guest asks ' + inr(l.guest_budget_inr) : ''].filter(Boolean).join(', ') || 'none yet'),
+      'Last contact: ' + (last ? String(last.at).slice(0, 16).replace('T', ' ') + ' · ' + (last.subject || last.channel) + (last.body ? ': ' + String(last.body).slice(0, 220) : '') : 'never'),
+      'Why now: ' + (l.next_reason || (l.next_followup ? 'follow-up date' : 'no follow-up date set')),
+    ];
+    if (w) {
+      if (wanted) lines.push(wanted.name + ' on these nights: ' + (wanted.free_all ? 'FREE' : wanted.free_some ? 'partly free (' + wanted.nights.filter(n => !n.free).map(n => n.date).join(', ') + ' taken)' : 'NOT free'));
+      lines.push('Free all nights: ' + (free.join(', ') || 'none') + (partly.length ? ' · partly free: ' + partly.join(', ') : ''));
+      lines.push('Bookings on these nights: ' + (booked.join('; ') || 'none'));
+    }
+    text.push(lines.join('\n'));
+    html.push('<tr><td style="padding:10px 12px;border-bottom:1px solid #e3e8e4;vertical-align:top">' + lines.map((x, i) => i ? esc(x) : '<b style="font-size:15px">' + esc(x) + '</b>').join('<br>') + '</td></tr>');
+  });
+  const hot = due.filter(l => FoMetrics.leadHeat(l, today).heat === 'hot').length;
+  const subject = (slot === 'am' ? 'Calls to make today: ' : 'Still to call today: ') + due.length + ' enquir' + (due.length === 1 ? 'y' : 'ies') + (hot ? ' (' + hot + ' hot)' : '');
+  const intro = slot === 'am' ? 'Good morning. These enquiries need a call today. After each call, log it in Founder OS → CRM → Leads (outcome + a short note): the next reminder date is set from it.' : 'These enquiries were due today and have not been called yet.';
+  const link = 'https://www.apvillasandresorts.in/founder/#/crm';
+  MailApp.sendEmail({ to: foDeskRecipient_(), subject, name: 'AP Villas Founder OS', body: intro + '\n\n' + text.join('\n\n') + '\n\n' + link,
+    htmlBody: '<div style="font-family:Arial,sans-serif;color:#1d2b24"><p>' + esc(intro) + '</p><table style="border-collapse:collapse;width:100%;max-width:720px">' + html.join('') + '</table><p><a href="' + link + '">Open the leads in Founder OS</a></p></div>' });
+  return due.length + ' sent';
 }
 function foCrmTaskSave_(b, user) {
   const x = b.task || {};

@@ -739,15 +739,15 @@
   }
   // ---------- create / edit ----------
   var CHANNEL_CHOICES = ['Direct · WhatsApp', 'Direct · Phone', 'Direct · Website', 'Walk-in', 'Direct', 'Booking.com', 'Airbnb', 'MakeMyTrip', 'Goibibo', 'Agoda', 'Other'];
-  function bookingForm(b) {
-    var isNew = !b; b = b || { status: 'confirmed', channel: 'Direct · WhatsApp', adults: 2, created_at: today() };
+  function bookingForm(b, prefill) {
+    var isNew = !b; b = b || Object.assign({ status: 'confirmed', channel: 'Direct · WhatsApp', adults: 2, created_at: today() }, prefill || {});
     var props = S.data.properties;
     function f(name, label, type, val, attrs) { return '<label class="fo-field' + (attrs && attrs.full ? ' full' : '') + '">' + esc(label) + '<input name="' + name + '" type="' + (type || 'text') + '" value="' + esc(val == null ? '' : val) + '"' + (attrs && attrs.extra ? ' ' + attrs.extra : '') + '></label>'; }
     function s(name, label, opts, val) { return '<label class="fo-field">' + esc(label) + '<select name="' + name + '">' + opts.map(function (o) { var v = Array.isArray(o) ? o[0] : o, l = Array.isArray(o) ? o[1] : o; return '<option value="' + esc(v) + '"' + (String(val) === String(v) ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select></label>'; }
     var p = drawer('<div class="fo-drawer__head"><h2 class="serif" style="font-size:24px">' + (isNew ? 'New booking' : 'Edit ' + esc(b.booking_id)) + '</h2><button class="fo-iconbtn" data-close aria-label="Close">' + icon('x') + '</button></div>' +
       '<form class="fo-form" novalidate>' +
       f('guest_name', 'Guest name', 'text', b.guest_name, { extra: 'maxlength="80" required' }) +
-      (isNew ? f('guest_phone', 'Guest mobile', 'tel', '', { extra: 'maxlength="20"' }) + f('guest_email', 'Guest email', 'email', '', { extra: 'maxlength="120"' }) : '') +
+      (isNew ? f('guest_phone', 'Guest mobile', 'tel', b.guest_phone || '', { extra: 'maxlength="20"' }) + f('guest_email', 'Guest email', 'email', b.guest_email || '', { extra: 'maxlength="120"' }) : '') +
       s('property_id', 'Villa', [['', 'Choose a villa']].concat(props.map(function (x) { return [x.property_id, x.name]; })), b.property_id) +
       f('checkin', 'Check-in', 'date', b.checkin) + f('checkout', 'Check-out', 'date', b.checkout) +
       f('adults', 'Adults', 'number', b.adults, { extra: 'min="0" max="40"' }) + f('children', 'Children', 'number', b.children, { extra: 'min="0" max="40"' }) +
@@ -1131,7 +1131,7 @@
   window.FoUI = {
     S: S, M: M, C: C, api: api, load: load, render: render, renderPage: renderPage, hello: hello, tabs: tabs, wireTabs: wireTabs, chartCard: chartCard, kv: kv,
     esc: esc, $: $, $$: $$, inr: inr, pct: pct, n1: n1, dmy: dmy, dm: dm, when: when, ago: ago, toast: toast, sel: sel, uniq: uniq, drill: drill, bucketRange: bucketRange,
-    currentRange: currentRange, filt: filt, propName: propName, today: today, csvDownload: csvDownload, drawer: drawer, icon: icon, openBooking: openBooking,
+    currentRange: currentRange, filt: filt, propName: propName, today: today, csvDownload: csvDownload, drawer: drawer, icon: icon, openBooking: openBooking, bookingForm: bookingForm,
     channelTable: channelTable, openEx: openEx, MODULES: MODULES, VIEWS: VIEWS, PLANNED: PLANNED, settingsExtra: {}, savePrefs: savePrefs,
     start: function () { render(); },
   };

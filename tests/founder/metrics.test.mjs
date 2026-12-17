@@ -123,3 +123,42 @@ test('weekend (Fri/Sat nights) vs weekday split adds up', () => {
   assert.equal(w.weekend.available + w.weekday.available, 62);
   assert.equal(w.weekend.occupied, 3, 'Fri 30 Oct, Sat 31 Oct and Sat 10 Oct');
 });
+
+test('leads: follow-up day read from a call note', () => {
+  const t = '2026-12-17';   // Thursday
+  assert.equal(M.noteDate('call him tomorrow evening', t), '2026-12-18');
+  assert.equal(M.noteDate('kal baat karenge', t), '2026-12-18');
+  assert.equal(M.noteDate('parso confirm karega', t), '2026-12-19');
+  assert.equal(M.noteDate('will tell on monday', t), '2026-12-21');
+  assert.equal(M.noteDate('in 3 days', t), '2026-12-20');
+  assert.equal(M.noteDate('next week', t), '2026-12-24');
+  assert.equal(M.noteDate('call on 5 jan', t), '2027-01-05');
+  assert.equal(M.noteDate('confirm by 2/1', t), '2027-01-02');
+  assert.equal(M.noteDate('4/5 people, rate 4500', t), '');
+  assert.equal(M.noteDate('wants a discount', t), '');
+});
+
+test('leads: next step after a call, heat, and what is free on the nights asked for', () => {
+  const t = '2026-12-17';
+  assert.deepEqual(M.leadNext({ stage: 'new' }, { outcome: 'quoted' }, t), { stage: 'quoted', attempts: 0, date: '2026-12-18', why: 'Price sent: quotes go cold after a day, check if they have questions' });
+  assert.equal(M.leadNext({ stage: 'quoted', checkin: '2026-12-19' }, { outcome: 'negotiating' }, t).date, t);   // arrives in 2 days: today
+  assert.equal(M.leadNext({ stage: 'quoted', checkin: '2026-12-25' }, { outcome: 'thinking', note: 'call next month' }, t).date, '2026-12-18');
+  assert.equal(M.leadNext({ stage: 'quoted' }, { outcome: 'thinking', next_followup: '2026-12-22' }, t).date, '2026-12-22');
+  assert.equal(M.leadNext({ stage: 'contacted', attempts: 2 }, { outcome: 'no_answer' }, t).stage, 'cold');
+  assert.equal(M.leadNext({ stage: 'cold', attempts: 3 }, { outcome: 'call_back' }, t).stage, 'contacted');
+  assert.equal(M.leadNext({ stage: 'negotiating' }, { outcome: 'booked' }, t).stage, 'won');
+  assert.equal(M.leadHeat({ stage: 'negotiating' }, t).heat, 'hot');
+  assert.equal(M.leadHeat({ stage: 'quoted', checkin: '2027-03-01' }, t).heat, 'warm');
+  assert.equal(M.leadHeat({ stage: 'quoted', attempts: 2 }, t).heat, 'cold');
+  assert.equal(M.leadHeat({ stage: 'won' }, t).heat, '');
+  assert.equal(M.leadHeat({ stage: 'quoted', checkin: '2026-12-14' }, t).heat, 'cold');
+  const data = { properties: props, blocks: [{ property_id: 'b', start: '2026-12-21', end: '2026-12-22' }],
+    bookings: [bk({ booking_id: 'X', property_id: 'a', guest_name: 'Meera', channel: 'Airbnb', checkin: '2026-12-19', checkout: '2026-12-21' }), bk({ booking_id: 'Y', property_id: 'a', checkin: '2026-12-25', checkout: '2026-12-26', status: 'cancelled' })] };
+  const w = M.stayWindow(data, '2026-12-20', 2, [{ villa: 'a', date: '2026-12-21', units: '1', closed: '' }]);
+  assert.equal(w.checkout, '2026-12-22');
+  const a = w.villas.find(v => v.property_id === 'a'), b = w.villas.find(v => v.property_id === 'b');
+  assert.deepEqual(a.nights.map(n => n.free), [0, 1]); assert.equal(a.free_all, false); assert.equal(a.free_some, true);
+  assert.deepEqual(b.nights.map(n => n.free), [1, 0]); assert.equal(b.nights[1].blocked, true);
+  assert.deepEqual(w.bookings.map(x => x.guest_name), ['Meera']);
+  assert.equal(M.stayWindow(data, '', 2).villas.length, 0);
+});

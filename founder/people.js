@@ -11,7 +11,7 @@
   var esc = U.esc, $ = U.$, $$ = U.$$, inr = U.inr, dmy = U.dmy, dm = U.dm, when = U.when, toast = U.toast, sel = U.sel, num = M.num;
   var ROLES = [['caretaker', 'Caretaker'], ['sweeper', 'Sweeper / housekeeping'], ['intern', 'Intern'], ['manager', 'Manager'], ['cook', 'Cook'], ['driver', 'Driver'], ['security', 'Security'], ['other', 'Other']];
   var CYCLES = [['monthly', 'Monthly'], ['weekly', 'Weekly'], ['daily', 'Daily wage'], ['stipend', 'Stipend (monthly)'], ['per-task', 'Per task']];
-  var STAGES = [['new', 'New'], ['contacted', 'Contacted'], ['quoted', 'Quoted'], ['won', 'Booked'], ['lost', 'Lost']];
+  var STAGES = [['new', 'New'], ['contacted', 'Contacted'], ['quoted', 'Quoted'], ['negotiating', 'Negotiating'], ['won', 'Converted'], ['cold', 'Cold'], ['lost', 'Lost']];
   function D() { return S.data; }
   function today() { return U.today(); }
   function month() { return today().slice(0, 7); }
@@ -266,41 +266,153 @@
       '<h3 style="margin:16px 0 8px">Messages</h3>' + table(['When', 'Channel', 'Message'], msgs.map(function (m) { return [when(m.at), esc(m.channel), esc((m.subject ? m.subject + ' · ' : '') + String(m.body).slice(0, 160))]; }), 'No messages logged yet.'));
     $$('[data-bk]').forEach(function (a) { a.onclick = function () { U.openBooking(a.dataset.bk); }; });
   }
+  // ---------- leads: live enquiries, every call and negotiation on the lead, reminders, and what is free on the nights asked for ----------
+  // Rules shared with the Apps Script (founder/metrics.js): leadNext (stage + next call date from the outcome and the note), leadHeat, stayWindow.
+  function isOpenLead(l) { return M.LEAD_OPEN.indexOf(l.stage) >= 0; }
+  function stageName(s) { var x = STAGES.filter(function (k) { return k[0] === s; })[0]; return x ? x[1] : s; }
+  function outcomeName(o) { var x = M.LEAD_OUTCOMES.filter(function (k) { return k[0] === o; })[0]; return x ? x[1] : ''; }
+  function leadStatus(l) { return isOpenLead(l) ? ['Open', 'ok'] : l.stage === 'won' ? ['Converted', 'gold'] : l.stage === 'cold' ? ['Cold', 'muted'] : ['Closed · lost', 'bad']; }
+  function heatBadge(l) { var h = M.leadHeat(l, today()); return h.heat === 'hot' ? '<span class="fo-badge fo-badge--bad" title="' + esc(h.why) + '">Hot</span>' : h.heat === 'cold' ? '<span class="fo-badge fo-badge--muted" title="' + esc(h.why) + '">Cold</span>' : h.heat === 'warm' ? '<span class="fo-badge fo-badge--warn">Warm</span>' : ''; }
+  function leadMsgs(l) { return (D().crm_messages || []).filter(function (m) { return m.contact_type === 'lead' && m.contact_id === l.lead_id; }); }
+  function leadWindow(l) { return l.checkin ? M.stayWindow(D(), String(l.checkin).slice(0, 10), l.nights || 1, (D().channel_manager && D().channel_manager.ari) || []) : null; }
+  function wantedVilla(l, w) { return w && l.villa ? w.villas.filter(function (v) { return v.name === l.villa || v.property_id === l.villa; })[0] : null; }
+  /** One line for a list: is the villa they want free on their nights, or how many villas are. */
+  function availLine(l) {
+    var w = leadWindow(l); if (!w) return '<span class="fo-hint">no dates yet</span>';
+    var v = wantedVilla(l, w), free = w.villas.filter(function (x) { return x.free_all; });
+    if (v) return v.free_all ? badge(v.name + ' free', 'fo-badge--ok') : v.free_some ? badge(v.name + ' partly booked', 'fo-badge--warn') : badge(v.name + ' booked', 'fo-badge--bad') + (free.length ? ' <small class="fo-hint">' + free.length + ' others free</small>' : '');
+    return free.length ? badge(free.length + ' of ' + w.villas.length + ' villas free', 'fo-badge--ok') : badge('all villas taken', 'fo-badge--bad');
+  }
+  function priceTalk(l) { return [l.offered_inr !== '' && l.offered_inr != null ? 'ours ' + inr(num(l.offered_inr)) : '', l.guest_budget_inr !== '' && l.guest_budget_inr != null ? 'asks ' + inr(num(l.guest_budget_inr)) : ''].filter(Boolean).join(' · ') || (l.value_inr !== '' && l.value_inr != null ? inr(num(l.value_inr)) : '—'); }
+  function telLink(phone) { var d = String(phone || '').replace(/[^\d+]/g, ''); return d ? 'tel:' + d : ''; }
   function crmLeads(body) {
-    var leads = D().crm_leads || [], t = today();
-    body.innerHTML = '<div class="fo-toolbar">' + (editor() ? '<button class="btn btn--primary" id="ld-add">+ New enquiry</button>' : '') + '<span class="fo-hint">' + leads.filter(function (l) { return l.next_followup && l.next_followup <= t && ['won', 'lost'].indexOf(l.stage) < 0; }).length + ' follow-ups due today or overdue</span></div>' +
-      '<div class="crm-board">' + STAGES.map(function (s) {
-        var ls = leads.filter(function (l) { return l.stage === s[0]; }).sort(function (a, b) { return String(a.next_followup || '9').localeCompare(String(b.next_followup || '9')); });
-        return '<div class="crm-col"><h4>' + esc(s[1]) + ' <small>' + ls.length + (ls.length ? ' · ' + inr(ls.reduce(function (a, l) { return a + num(l.value_inr); }, 0)) : '') + '</small></h4>' + ls.map(function (l) {
-          var late = l.next_followup && l.next_followup <= t && ['won', 'lost'].indexOf(l.stage) < 0;
-          return '<button class="crm-lead' + (late ? ' is-late' : '') + '" data-lead="' + esc(l.lead_id) + '"><b>' + esc(l.name || l.phone) + '</b><span>' + esc([l.villa, l.checkin ? dm(l.checkin) : '', l.guests ? l.guests + ' guests' : ''].filter(Boolean).join(' · ')) + '</span>' +
-            (l.value_inr !== '' ? '<span>' + inr(num(l.value_inr)) + '</span>' : '') + (l.next_followup ? '<em>follow up ' + dm(l.next_followup) + '</em>' : '') + (l.source ? '<small>' + esc(l.source) + '</small>' : '') + '</button>';
-        }).join('') + '</div>';
-      }).join('') + '</div>';
+    var all = D().crm_leads || [], t = today(), f = S.leadF || { show: 'open', q: '' };
+    var due = all.filter(function (l) { return (isOpenLead(l) || l.stage === 'cold') && l.next_followup && l.next_followup <= t; })
+      .sort(function (a, b) { var ha = M.leadHeat(a, t).heat === 'hot' ? 0 : 1, hb = M.leadHeat(b, t).heat === 'hot' ? 0 : 1; return ha - hb || String(a.next_followup).localeCompare(String(b.next_followup)) || String(a.checkin || '9').localeCompare(String(b.checkin || '9')); });
+    var open = all.filter(isOpenLead), hot = open.filter(function (l) { return M.leadHeat(l, t).heat === 'hot'; }), since = M.addDays(t, -30);
+    var closed = all.filter(function (l) { return String(l.closed_at || '').slice(0, 10) >= since; }), won = closed.filter(function (l) { return l.stage === 'won'; }), lost = closed.filter(function (l) { return l.stage === 'lost'; });
+    var why = {}; lost.forEach(function (l) { var r = l.lost_reason || 'not given'; why[r] = (why[r] || 0) + 1; }); var topWhy = Object.keys(why).sort(function (a, b) { return why[b] - why[a]; })[0];
+    var noDate = open.filter(function (l) { return !l.next_followup; }).length, overdue = due.filter(function (l) { return l.next_followup < t; }).length;
+    var q = String(f.q || '').toLowerCase(), match = function (l) { return !q || [l.name, l.phone, l.email, l.villa, l.notes, l.source].join(' ').toLowerCase().indexOf(q) >= 0; };
+    var shown = all.filter(match).filter(function (l) {
+      return f.show === 'all' ? true : f.show === 'open' ? isOpenLead(l) : f.show === 'due' ? due.indexOf(l) >= 0 : f.show === 'hot' ? hot.indexOf(l) >= 0 : l.stage === f.show;
+    });
+    var SHOW = [['open', 'Open (' + open.length + ')'], ['due', 'To call today (' + due.length + ')'], ['hot', 'Hot (' + hot.length + ')'], ['won', 'Converted'], ['cold', 'Cold'], ['lost', 'Lost'], ['all', 'All']];
+    body.innerHTML = '<div class="fo-grid fo-grid--4">' +
+      kpi('Open enquiries', String(open.length), open.length ? inr(open.reduce(function (a, l) { return a + num(l.value_inr); }, 0)) + ' quoted' + (noDate ? ' · ' + noDate + ' without a call date' : '') : '') +
+      kpi('Calls due today', String(due.length), overdue ? '<b class="down">' + overdue + ' overdue</b>' : 'none overdue') +
+      kpi('Hot right now', String(hot.length), 'negotiating, or quoted and arriving soon') +
+      kpi('Last 30 days', won.length + ' converted · ' + lost.length + ' lost', (won.length + lost.length ? Math.round(won.length / (won.length + lost.length) * 100) + '% conversion' : 'no closed enquiries yet') + (topWhy ? ' · most lost: ' + esc(topWhy) : '')) + '</div>' +
+      card('Calls to make', due.length ? 'hot first, then the oldest' : 'nothing due', due.length ? table(['Enquiry', 'Due', 'Last contact', 'Price talk', 'Their dates'], due.map(function (l) {
+        var m = leadMsgs(l).pop();
+        return ['<b>' + esc(l.name || l.phone) + '</b> ' + heatBadge(l) + '<br><small class="fo-hint">' + esc([stageName(l.stage), l.villa, l.checkin ? dm(l.checkin) + (l.nights ? ' · ' + l.nights + 'n' : '') : '', l.guests ? l.guests + ' guests' : ''].filter(Boolean).join(' · ')) + '</small>' +
+          '<div class="crm-acts">' + (telLink(l.phone) ? '<a class="btn btn--sm" href="' + telLink(l.phone) + '">Call</a>' : '') + (waNum(l.phone) ? '<a class="btn btn--sm" target="_blank" rel="noopener" href="https://wa.me/' + waNum(l.phone) + '">WhatsApp</a>' : '') + '<button class="btn btn--sm btn--primary" data-lead="' + esc(l.lead_id) + '">Log call</button></div>',
+          (l.next_followup < t ? '<b class="down">' + dm(l.next_followup) + '</b>' : 'Today') + '<br><small class="fo-hint">' + esc(l.next_reason || '') + '</small>',
+          m ? esc(m.subject || m.channel) + '<br><small class="fo-hint">' + esc(String(m.body || '').slice(0, 90)) + ' · ' + ago2(m.at) + '</small>' : '<span class="fo-hint">never</span>',
+          esc(priceTalk(l)), availLine(l)];
+      }), '', []) : '<div class="fo-empty">No calls due. New reminders arrive by email at 9 AM and 6 PM.</div>') +
+      '<div class="fo-toolbar">' + (editor() ? '<button class="btn btn--primary" id="ld-add">+ New enquiry</button>' : '') + sel('ld-show', SHOW, f.show) +
+      '<input class="fo-input" id="ld-q" placeholder="Search name, phone, villa, notes" value="' + esc(f.q || '') + '" style="min-width:220px"></div>' +
+      (f.show === 'open' || f.show === 'all' ? '<div class="crm-board">' + STAGES.filter(function (s) { return f.show === 'all' || M.LEAD_OPEN.indexOf(s[0]) >= 0; }).map(function (s) {
+        var ls = shown.filter(function (l) { return l.stage === s[0]; }).sort(function (a, b) { return String(a.next_followup || '9').localeCompare(String(b.next_followup || '9')); });
+        return '<div class="crm-col"><h4>' + esc(s[1]) + ' <small>' + ls.length + (ls.length ? ' · ' + inr(ls.reduce(function (a, l) { return a + num(l.value_inr); }, 0)) : '') + '</small></h4>' + ls.map(leadCard).join('') + '</div>';
+      }).join('') + '</div>' :
+        card(SHOW.filter(function (x) { return x[0] === f.show; })[0][1].replace(/ \(\d+\)$/, ''), shown.length + ' enquir' + (shown.length === 1 ? 'y' : 'ies'), table(['Enquiry', 'Status', 'Dates', 'Price', f.show === 'lost' || f.show === 'cold' ? 'Why' : 'Next call', 'Last contact'], shown.map(function (l) {
+          var st = leadStatus(l), m = leadMsgs(l).pop();
+          return ['<button class="crm-link" data-lead="' + esc(l.lead_id) + '"><b>' + esc(l.name || l.phone) + '</b></button> ' + heatBadge(l) + '<br><small class="fo-hint">' + esc([l.source, l.villa].filter(Boolean).join(' · ')) + '</small>', badge(st[0], 'fo-badge--' + st[1]) + ' <small>' + esc(stageName(l.stage)) + '</small>',
+            l.checkin ? dmy(l.checkin) + (l.nights ? ' · ' + l.nights + 'n' : '') : '—', esc(priceTalk(l)), f.show === 'lost' || f.show === 'cold' ? esc(l.lost_reason || '—') : (l.next_followup ? dm(l.next_followup) : '—'), m ? ago2(m.at) : '—'];
+        }), 'Nothing here.')));
     var a = $('#ld-add'); if (a) a.onclick = function () { leadDrawer({}); };
-    $$('[data-lead]', body).forEach(function (b) { b.onclick = function () { leadDrawer(leads.filter(function (l) { return l.lead_id === b.dataset.lead; })[0]); }; });
+    $('#ld-show', body).onchange = function () { S.leadF = { show: this.value, q: f.q }; crmLeads(body); };
+    $('#ld-q', body).onchange = function () { S.leadF = { show: f.show, q: this.value }; crmLeads(body); };
+    $$('[data-lead]', body).forEach(function (b) { b.onclick = function () { leadDrawer(all.filter(function (l) { return l.lead_id === b.dataset.lead; })[0]); }; });
+  }
+  function leadCard(l) {
+    var t = today(), late = l.next_followup && l.next_followup <= t && (isOpenLead(l) || l.stage === 'cold');
+    return '<button class="crm-lead' + (late ? ' is-late' : '') + '" data-lead="' + esc(l.lead_id) + '"><b>' + esc(l.name || l.phone) + ' ' + heatBadge(l) + '</b><span>' + esc([l.villa, l.checkin ? dm(l.checkin) : '', l.guests ? l.guests + ' guests' : ''].filter(Boolean).join(' · ')) + '</span>' +
+      (priceTalk(l) !== '—' ? '<span>' + esc(priceTalk(l)) + '</span>' : '') + (l.last_outcome ? '<small>Last: ' + esc(outcomeName(l.last_outcome)) + '</small>' : '') +
+      (l.next_followup && ['won', 'lost'].indexOf(l.stage) < 0 ? '<em>' + (late ? 'call ' + (l.next_followup < t ? 'overdue ' + dm(l.next_followup) : 'today') : 'call ' + dm(l.next_followup)) + '</em>' : '') + (l.source ? '<small>' + esc(l.source) + '</small>' : '') + '</button>';
+  }
+  /** What is free and booked on the nights a lead asks about: per villa night by night, and every booking on those nights. */
+  function availPanel(l) {
+    var w = leadWindow(l); if (!w) return '<div class="fo-empty">Add the check-in date and nights to see what is free.</div>';
+    var want = wantedVilla(l, w), vs = w.villas.slice().sort(function (a, b) { return (b === want) - (a === want) || (b.free_all - a.free_all); }), props = {}; (D().properties || []).forEach(function (p) { props[p.property_id] = p.name; });
+    return '<div class="fo-hint" style="margin-bottom:6px">' + dmy(w.from) + ' → ' + dmy(w.checkout) + ' · ' + w.nights + ' night' + (w.nights === 1 ? '' : 's') + (l.guests ? ' · ' + l.guests + ' guests' : '') + '</div>' +
+      table(['Villa'].concat(w.villas[0] ? w.villas[0].nights.map(function (n) { return dm(n.date); }) : []), vs.map(function (v) {
+        return ['<b>' + esc(v.name) + '</b>' + (v === want ? ' ' + badge('asked for', 'fo-badge--gold') : '') + (v.sleeps ? '<br><small class="fo-hint">sleeps ' + v.sleeps + (l.guests && num(l.guests) > v.sleeps ? ' · they are ' + l.guests + ' (extra beds?)' : '') + '</small>' : '')].concat(v.nights.map(function (n) {
+          return n.closed ? badge('closed', 'fo-badge--muted') : n.blocked ? badge('blocked', 'fo-badge--muted') : n.free ? badge(n.units > 1 ? n.free + ' of ' + n.units + ' free' : 'free', 'fo-badge--ok') + (n.price ? '<br><small class="fo-hint">' + inr(n.price) + '</small>' : '') : badge('booked', 'fo-badge--bad');
+        }));
+      }), 'No villas.') +
+      '<h4 style="margin:12px 0 6px">All bookings on these nights</h4>' + table(['Guest', 'Villa', 'Channel', 'Dates'], w.bookings.map(function (b) {
+        return ['<button class="crm-link" data-bk="' + esc(b.booking_id) + '">' + esc(b.guest_name || 'Guest') + '</button>' + (b.status === 'tentative' ? ' ' + badge('tentative', 'fo-badge--warn') : ''), esc(props[b.property_id] || b.property_id), esc(b.channel || ''), dm(b.checkin) + ' → ' + dm(b.checkout)];
+      }), 'No bookings on these nights: everything above is free unless closed.');
   }
   function leadDrawer(l) {
-    var p = U.drawer(head(l.lead_id ? l.name || 'Enquiry' : 'New enquiry') + '<div class="fo-form">' + field('Name', input('ld-n', l.name)) + field('Mobile', input('ld-p', l.phone, 'tel')) + field('Email', input('ld-e', l.email, 'email')) +
-      field('Came from', sel('ld-s', [['', '—'], ['WhatsApp', 'WhatsApp'], ['Phone call', 'Phone call'], ['Instagram', 'Instagram'], ['Facebook', 'Facebook'], ['Website', 'Website'], ['Google', 'Google'], ['Referral', 'Referral'], ['Walk-in', 'Walk-in'], ['OTA', 'OTA message']], l.source || '')) +
+    l = l || {};
+    var isNew = !l.lead_id, st = leadStatus(l), msgs = isNew ? [] : leadMsgs(l).slice().reverse(), t = today();
+    var details = '<div class="fo-form">' + field('Name', input('ld-n', l.name)) + field('Mobile', input('ld-p', l.phone, 'tel')) + field('Email', input('ld-e', l.email, 'email')) +
+      field('Came from', sel('ld-s', [['', '—'], ['WhatsApp', 'WhatsApp'], ['Phone call', 'Phone call'], ['Instagram', 'Instagram'], ['Facebook', 'Facebook'], ['Website', 'Website'], ['Website call-back', 'Website call-back'], ['Google', 'Google'], ['Referral', 'Referral'], ['Walk-in', 'Walk-in'], ['OTA', 'OTA message']].concat(l.source && ['WhatsApp', 'Phone call', 'Instagram', 'Facebook', 'Website', 'Website call-back', 'Google', 'Referral', 'Walk-in', 'OTA'].indexOf(l.source) < 0 ? [[l.source, l.source]] : []), l.source || '')) +
       field('Villa', sel('ld-v', [['', 'Not decided']].concat((D().properties || []).map(function (x) { return [x.name, x.name]; })), l.villa || '')) + field('Check-in', input('ld-c', l.checkin, 'date')) + field('Nights', input('ld-ni', l.nights, 'number', ' min="1"')) + field('Guests', input('ld-g', l.guests, 'number', ' min="1"')) +
-      field('Stage', sel('ld-st', STAGES, l.stage || 'new')) + field('Quoted value ₹', input('ld-val', l.value_inr, 'number', ' min="0" step="100"')) + field('Next follow-up', input('ld-f', l.next_followup || M.addDays(today(), 1), 'date')) + field('If lost, why', input('ld-lr', l.lost_reason)) +
-      field('Notes', '<textarea id="ld-no" rows="3">' + esc(l.notes || '') + '</textarea>', true) + '</div>' +
-      '<div class="fo-toolbar"><button class="btn btn--primary" id="ld-go">Save</button>' + (l.lead_id ? '<button class="btn" id="ld-msg">Message</button><button class="btn" id="ld-log">Log call / note</button>' : '') + (l.lead_id && founder() ? '<button class="btn btn--danger" id="ld-del">Delete</button>' : '') + '</div>');
-    $('#ld-go', p).onclick = function () {
+      field('Stage', sel('ld-st', STAGES, l.stage || 'new')) + field('Quoted value ₹ (whole stay)', input('ld-val', l.value_inr, 'number', ' min="0" step="100"')) + field('Next follow-up', input('ld-f', isNew ? M.addDays(t, 1) : l.next_followup, 'date')) +
+      field('If lost or cold, why', sel('ld-lr', [['', '—']].concat(M.LEAD_REASONS.concat(l.lost_reason && M.LEAD_REASONS.indexOf(l.lost_reason) < 0 ? [l.lost_reason] : []).map(function (r) { return [r, r]; })), l.lost_reason || '')) +
+      field('Notes about this guest', '<textarea id="ld-no" rows="3">' + esc(l.notes || '') + '</textarea>', true) + '</div>' +
+      '<div class="fo-toolbar">' + (editor() ? '<button class="btn' + (isNew ? ' btn--primary' : '') + '" id="ld-go">' + (isNew ? 'Save enquiry' : 'Save details') + '</button>' : '') + (!isNew && founder() ? '<button class="btn btn--danger" id="ld-del">Delete</button>' : '') + '</div>';
+    var log = isNew || !editor() ? '' : '<div class="crm-logcall"><h3 style="margin:0 0 8px">Log this call</h3><div class="fo-form">' +
+      field('What happened', sel('lc-o', M.LEAD_OUTCOMES, ['won', 'lost'].indexOf(l.stage) >= 0 ? 'note' : l.stage === 'quoted' || l.stage === 'negotiating' ? 'negotiating' : 'interested')) +
+      field('By', sel('lc-ch', [['call', 'Phone call'], ['whatsapp', 'WhatsApp'], ['note', 'Note only']], 'call')) +
+      field('What was said (negotiation, objections, promises)', '<textarea id="lc-n" rows="3" placeholder="e.g. Wants 2 nights for ₹7,500, will confirm with family tomorrow evening"></textarea>', true) +
+      field('Our price ₹ (whole stay)', input('lc-of', l.offered_inr, 'number', ' min="0" step="100"')) + field('Guest asks ₹', input('lc-ga', l.guest_budget_inr, 'number', ' min="0" step="100"')) +
+      field('Next call', input('lc-f', '', 'date')) + '<label class="fo-field" id="lc-lrw" hidden>Why lost' + '<select id="lc-lr">' + [['', 'Choose']].concat(M.LEAD_REASONS.map(function (r) { return [r, r]; })).map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('') + '</select></label>' +
+      '</div><div class="fo-hint" id="lc-why"></div><div class="fo-toolbar"><button class="btn btn--primary" id="lc-go">Save call</button></div></div>';
+    var hist = isNew ? '' : '<h3 style="margin:16px 0 8px">Calls and negotiation <small class="fo-hint">' + msgs.length + '</small></h3>' + (msgs.length ? '<ol class="crm-tl">' + msgs.map(function (m) {
+      return '<li><div><b>' + esc(m.subject || ({ call: 'Call', whatsapp: 'WhatsApp', email: 'Email', note: 'Note', sms: 'SMS' }[m.channel] || m.channel)) + '</b> <small class="fo-hint">' + esc(m.channel) + (m.direction === 'in' ? ' · they contacted' : '') + ' · ' + when(m.at) + (m.by && m.by !== 'system' ? ' · ' + esc(String(m.by).split('@')[0]) : '') + '</small></div>' + (m.body ? '<div>' + esc(m.body) + '</div>' : '') + '</li>';
+    }).join('') + '</ol>' : '<div class="fo-empty">No calls logged yet. Log each call above: the next reminder is set from it.</div>');
+    var acts = isNew ? '' : '<div class="fo-toolbar">' + (telLink(l.phone) ? '<a class="btn" href="' + telLink(l.phone) + '">Call ' + esc(l.phone) + '</a>' : '') + (waNum(l.phone) ? '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + waNum(l.phone) + '">WhatsApp</a>' : '') +
+      '<button class="btn" id="ld-msg">Send a template</button>' + (editor() && l.stage !== 'lost' ? '<button class="btn" id="ld-book">Make the booking</button>' : '') + '</div>';
+    var sub = isNew ? '' : badge(st[0], 'fo-badge--' + st[1]) + ' ' + esc(stageName(l.stage)) + ' ' + heatBadge(l) + (l.next_followup && ['won', 'lost'].indexOf(l.stage) < 0 ? ' · next call ' + (l.next_followup <= t ? '<b class="down">' + (l.next_followup < t ? dm(l.next_followup) + ' (overdue)' : 'today') + '</b>' : dm(l.next_followup)) + (l.next_reason ? ' · ' + esc(l.next_reason) : '') : '') + (l.lost_reason && ['lost', 'cold'].indexOf(l.stage) >= 0 ? ' · why: ' + esc(l.lost_reason) : '');
+    var p = U.drawer(head(isNew ? 'New enquiry' : l.name || l.phone || 'Enquiry', sub) + acts + log +
+      (isNew ? '' : '<h3 style="margin:16px 0 8px">Their dates: what is free and booked</h3>' + availPanel(l)) + hist +
+      (isNew ? details : '<details class="crm-details"><summary>Details, stage and notes</summary>' + details + '</details>'));
+    var go = $('#ld-go', p); if (go) go.onclick = function () {
+      var stg = val(p, 'ld-st');
+      if (stg === 'lost' && !val(p, 'ld-lr')) { toast('Choose why it was lost.', true); return; }
       save('f.crm.lead.save', { lead: { lead_id: l.lead_id || '', name: val(p, 'ld-n'), phone: val(p, 'ld-p'), email: val(p, 'ld-e'), source: val(p, 'ld-s'), villa: val(p, 'ld-v'), checkin: val(p, 'ld-c'), nights: val(p, 'ld-ni'), guests: val(p, 'ld-g'),
-        stage: val(p, 'ld-st'), value_inr: val(p, 'ld-val'), next_followup: val(p, 'ld-f'), lost_reason: val(p, 'ld-lr'), notes: val(p, 'ld-no') } }, 'Saved').then(function (j) { if (j.ok) p.parentNode.remove(); });
+        stage: stg, value_inr: val(p, 'ld-val'), next_followup: val(p, 'ld-f'), lost_reason: val(p, 'ld-lr'), notes: val(p, 'ld-no') } }, 'Saved').then(function (j) { if (j.ok) { p.parentNode.remove(); if (isNew && j.record) leadDrawer(j.record); else reopen(l.lead_id); } });
     };
+    if (log) {
+      var picked = false, o = $('#lc-o', p), n = $('#lc-n', p), fd = $('#lc-f', p);
+      var suggest = function () {
+        var oc = o.value; $('#lc-lrw', p).hidden = oc !== 'not_interested';
+        if (oc === 'booked' || oc === 'not_interested') { fd.disabled = true; fd.value = ''; $('#lc-why', p).textContent = oc === 'booked' ? 'Moves to Converted. Then press "Make the booking" to block the villa.' : 'Moves to Lost with the reason you choose.'; return; }
+        fd.disabled = false;
+        var plan = M.leadNext(l, { outcome: oc, note: n.value, next_followup: picked ? fd.value : '' }, today());
+        if (!picked) fd.value = plan.date || '';
+        $('#lc-why', p).textContent = (plan.stage !== l.stage ? 'Stage → ' + stageName(plan.stage) + '. ' : '') + (plan.date ? 'Reminder ' + dmy(plan.date) + ': ' + plan.why : '');
+      };
+      o.onchange = suggest; n.oninput = suggest; fd.onchange = function () { picked = !!fd.value; suggest(); }; suggest();
+      $('#lc-go', p).onclick = function () {
+        var oc = o.value; if (oc === 'note' && !n.value.trim()) { toast('Write what was said.', true); return; }
+        if (oc === 'not_interested' && !val(p, 'lc-lr')) { toast('Choose why it was lost.', true); return; }
+        save('f.crm.lead.touch', { lead_id: l.lead_id, outcome: oc, channel: val(p, 'lc-ch'), note: n.value, offered_inr: val(p, 'lc-of'), guest_budget_inr: val(p, 'lc-ga'), next_followup: picked ? fd.value : '', lost_reason: val(p, 'lc-lr') })
+          .then(function (j) { if (!j.ok) return; toast(j.plan && j.plan.date ? 'Saved · next call ' + dmy(j.plan.date) : 'Saved · ' + stageName(j.record.stage)); p.parentNode.remove(); reopen(l.lead_id); });
+      };
+    }
     var m = $('#ld-msg', p); if (m) m.onclick = function () { p.parentNode.remove(); compose([{ name: l.name, email: l.email, phone: l.phone, contact_type: 'lead', contact_id: l.lead_id, ctx: { checkin: l.checkin ? dmy(l.checkin) : '', villa: l.villa } }], { audience: 'lead' }); };
-    var g = $('#ld-log', p); if (g) g.onclick = function () { p.parentNode.remove(); logDrawer({ contact_type: 'lead', contact_id: l.lead_id, name: l.name, to: l.phone || l.email }); };
+    var bk = $('#ld-book', p); if (bk) bk.onclick = function () {
+      var prop = (D().properties || []).filter(function (x) { return x.name === l.villa || x.property_id === l.villa; })[0];
+      p.parentNode.remove();
+      U.bookingForm(null, { guest_name: l.name, guest_phone: l.phone, guest_email: l.email, property_id: prop ? prop.property_id : '', checkin: l.checkin, checkout: l.checkin && l.nights ? M.addDays(String(l.checkin).slice(0, 10), num(l.nights)) : '', adults: l.guests || 2, gross_amount: l.offered_inr || l.value_inr || '', channel: /whatsapp/i.test(l.source || '') ? 'Direct · WhatsApp' : /phone/i.test(l.source || '') ? 'Direct · Phone' : /website/i.test(l.source || '') ? 'Direct · Website' : 'Direct · WhatsApp' });
+    };
+    $$('[data-bk]', p).forEach(function (a) { a.onclick = function () { p.parentNode.remove(); U.openBooking(a.dataset.bk); }; });
     var d = $('#ld-del', p); if (d) d.onclick = function () { if (confirm('Delete this enquiry?')) save('f.crm.lead.delete', { lead_id: l.lead_id }, 'Deleted').then(function (j) { if (j.ok) p.parentNode.remove(); }); };
   }
+  function reopen(id) { var x = (D().crm_leads || []).filter(function (k) { return k.lead_id === id; })[0]; if (x) leadDrawer(x); }
   function crmTasks(body) {
     var tasks = (D().crm_tasks || []).slice().sort(function (a, b) { return (a.done ? 1 : 0) - (b.done ? 1 : 0) || String(a.due || '9').localeCompare(String(b.due || '9')); }), t = today();
-    var leadsDue = (D().crm_leads || []).filter(function (l) { return l.next_followup && l.next_followup <= M.addDays(t, 2) && ['won', 'lost'].indexOf(l.stage) < 0; });
+    var leadsDue = (D().crm_leads || []).filter(function (l) { return l.next_followup && l.next_followup <= M.addDays(t, 2) && ['won', 'lost'].indexOf(l.stage) < 0; }).sort(function (a, b) { return String(a.next_followup).localeCompare(String(b.next_followup)); });
     body.innerHTML = (editor() ? '<div class="fo-toolbar"><input class="fo-input" id="tk-t" placeholder="New follow-up, e.g. Send Diwali offer to repeat guests" style="min-width:300px"><input class="fo-input" id="tk-d" type="date" value="' + t + '"><button class="btn btn--primary" id="tk-add">Add</button></div>' : '') +
       '<div class="fo-grid fo-grid--2">' + card('To do', tasks.filter(function (x) { return !x.done; }).length + ' open', table(['Due', 'Task', ''], tasks.map(function (x) { return [x.due ? (x.due < t && !x.done ? '<b class="down">' + dmy(x.due) + '</b>' : dmy(x.due)) : '—', (x.done ? '<s>' : '') + esc(x.title) + (x.done ? '</s>' : ''), editor() ? '<button class="btn btn--sm" data-done="' + esc(x.task_id) + '">' + (x.done ? 'Reopen' : 'Done') + '</button> <button class="btn btn--sm btn--danger" data-deltk="' + esc(x.task_id) + '">×</button>' : '']; }), 'Nothing to do.')) +
-      card('Enquiries to follow up', 'next 2 days', table(['Due', 'Enquiry', 'Stage'], leadsDue.map(function (l) { return [dmy(l.next_followup), esc(l.name || l.phone) + ' <small class="fo-hint">' + esc([l.villa, l.checkin ? dm(l.checkin) : ''].filter(Boolean).join(' · ')) + '</small>', esc(l.stage)]; }), 'No enquiries waiting.')) + '</div>';
+      card('Enquiries to follow up', 'next 2 days', table(['Due', 'Enquiry', 'Stage'], leadsDue.map(function (l) { return [dmy(l.next_followup), esc(l.name || l.phone) + ' <small class="fo-hint">' + esc([l.villa, l.checkin ? dm(l.checkin) : ''].filter(Boolean).join(' · ')) + '</small>', esc(stageName(l.stage))]; }), 'No enquiries waiting.')) + '</div>';
     var a = $('#tk-add'); if (a) a.onclick = function () { var title = val(body, 'tk-t'); if (!title.trim()) return; save('f.crm.task.save', { task: { title: title, due: val(body, 'tk-d') } }, 'Added'); };
     $$('[data-done]', body).forEach(function (b) { b.onclick = function () { var x = tasks.filter(function (k) { return k.task_id === b.dataset.done; })[0]; save('f.crm.task.save', { task: Object.assign({}, x, { done: !x.done }) }); }; });
     $$('[data-deltk]', body).forEach(function (b) { b.onclick = function () { save('f.crm.task.delete', { task_id: b.dataset.deltk }, 'Deleted'); }; });

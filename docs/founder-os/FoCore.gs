@@ -87,7 +87,7 @@ const FO_TABS = {
   InvSettings: ['key', 'value', 'updated_at'],
   EmployeeReviews: ['review_id', 'emp_id', 'date', 'kind', 'rating', 'note', 'created_at', 'updated_at', 'updated_by'],
   CrmMessages: ['msg_id', 'at', 'channel', 'direction', 'contact_type', 'contact_id', 'name', 'to', 'subject', 'body', 'status', 'template', 'related', 'by', 'created_at', 'updated_at', 'updated_by'],
-  CrmLeads: ['lead_id', 'name', 'phone', 'email', 'source', 'villa', 'checkin', 'nights', 'guests', 'stage', 'value_inr', 'next_followup', 'lost_reason', 'notes', 'created_at', 'updated_at', 'updated_by'],
+  CrmLeads: ['lead_id', 'name', 'phone', 'email', 'source', 'villa', 'checkin', 'nights', 'guests', 'stage', 'value_inr', 'next_followup', 'lost_reason', 'notes', 'created_at', 'updated_at', 'updated_by', 'last_contact', 'last_outcome', 'attempts', 'offered_inr', 'guest_budget_inr', 'next_reason', 'closed_at'],
   CrmTasks: ['task_id', 'title', 'due', 'contact_type', 'contact_id', 'done', 'notes', 'created_at', 'updated_at', 'updated_by'],
   CrmTemplates: ['template_id', 'name', 'channel', 'audience', 'subject', 'body', 'created_at', 'updated_at', 'updated_by'],
   // AP Channel Manager (FoChannels.gs)
@@ -136,6 +136,11 @@ function foHourly() {
     foFlush_();
   }
   if (typeof foCloudSyncIfDue_ === 'function') { try { foCloudSyncIfDue_(); } catch (e) {} foFlush_(); }   // nightly one-way copy to AP Apeiron
+  if (typeof foCrmRemind_ === 'function') {   // leads: morning call list, evening "still to call", dates passed → closed
+    try { const r = foCrmRemind_({}); if (r && r !== 'not due') foAppend_('Jobs', { job: 'crm_remind', started: foNow_(), finished: foNow_(), status: 'ok', detail: r }); }
+    catch (e) { foAppend_('Jobs', { job: 'crm_remind', started: foNow_(), finished: foNow_(), status: 'failed', detail: String(e && e.message || e).slice(0, 900) }); }
+    foFlush_();
+  }
   if (typeof foCmHourly_ === 'function') {   // AP Channel Manager: bookings anywhere close the other channels; daily rate proposals
     try { foCmHourly_(); } catch (e) { foAppend_('Jobs', { job: 'channels', started: foNow_(), finished: foNow_(), status: 'failed', detail: String(e && e.message || e).slice(0, 900) }); }
     foFlush_();
@@ -491,7 +496,7 @@ function foRoutes_() {
     'f.health': [foHealth_, 'viewer'],
     'f.hr.emp.save': [foHrEmpSave_, 'manager'], 'f.hr.emp.delete': [foHrEmpDelete_, 'founder'], 'f.hr.pay.save': [foHrPaySave_, 'manager'], 'f.hr.pay.delete': [foHrPayDelete_, 'founder'],
     'f.hr.review.save': [foHrReviewSave_, 'manager'], 'f.hr.review.delete': [(b, u) => foDelete_('EmployeeReviews', 'review_id', b.review_id, u), 'founder'],
-    'f.crm.log': [foCrmLog_, 'manager'], 'f.crm.email': [foCrmEmail_, 'manager'], 'f.crm.lead.save': [foCrmLeadSave_, 'manager'], 'f.crm.lead.delete': [(b, u) => foDelete_('CrmLeads', 'lead_id', b.lead_id, u), 'founder'],
+    'f.crm.log': [foCrmLog_, 'manager'], 'f.crm.email': [foCrmEmail_, 'manager'], 'f.crm.lead.save': [foCrmLeadSave_, 'manager'], 'f.crm.lead.touch': [foCrmLeadTouch_, 'manager'], 'f.crm.remind.now': [(b, u) => ({ result: foCrmRemind_({ force: b.slot || 'am' }) }), 'founder'], 'f.crm.lead.delete': [(b, u) => foDelete_('CrmLeads', 'lead_id', b.lead_id, u), 'founder'],
     'f.crm.task.save': [foCrmTaskSave_, 'manager'], 'f.crm.task.delete': [(b, u) => foDelete_('CrmTasks', 'task_id', b.task_id, u), 'manager'],
     'f.crm.template.save': [foCrmTemplateSave_, 'manager'], 'f.crm.template.delete': [(b, u) => foDelete_('CrmTemplates', 'template_id', b.template_id, u), 'manager'], 'f.brain.ask': [foBrainAsk_, 'manager'], 'f.brain.act': [foBrainAct_, 'manager'], 'f.brain.status': [() => ({ result: foBrainStatus_() }), 'viewer'],
     // AP Channel Manager (FoChannels.gs)

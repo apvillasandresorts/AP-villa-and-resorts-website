@@ -434,13 +434,21 @@ table.fo-table { width: 100%; border-collapse: collapse; font-size: 13px; backgr
 .fo-brain__src { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12.5px; } .fo-brain__src b { font-size: 12px; color: var(--muted); }
 
 /* CRM leads board */
-.crm-board { display: grid; grid-template-columns: repeat(5, minmax(180px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.crm-board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(190px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 6px; }
 .crm-col { background: var(--em-soft); border-radius: 12px; padding: 10px; min-height: 120px; }
 .crm-col h4 { margin: 2px 4px 10px; font-size: 13px; } .crm-col h4 small { color: var(--muted); font-weight: 500; }
 .crm-lead { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; cursor: pointer; font: inherit; color: var(--ink); }
 .crm-lead:hover { border-color: var(--gold-2); } .crm-lead span, .crm-lead small { font-size: 12px; color: var(--muted); } .crm-lead em { font-size: 12px; color: var(--em-3); font-style: normal; }
 .crm-lead.is-late { border-color: #B4402A; } .crm-lead.is-late em { color: #B4402A; font-weight: 700; }
-@media (max-width: 900px) { .crm-board { grid-template-columns: repeat(5, 220px); } }
+@media (max-width: 900px) { .crm-board { grid-auto-columns: 220px; } }
+.crm-lead b .fo-badge { margin-left: 4px; vertical-align: 1px; }
+.crm-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; } .crm-acts a.btn { text-decoration: none; }
+.crm-link { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); cursor: pointer; text-align: left; } .crm-link:hover { color: var(--em-3); text-decoration: underline; }
+.crm-logcall { background: var(--em-soft); border-radius: 12px; padding: 12px 14px; margin: 10px 0; } .crm-logcall .fo-hint { margin-top: 4px; }
+.crm-tl { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); }
+.crm-tl li { position: relative; padding: 0 0 12px 10px; } .crm-tl li::before { content: ''; position: absolute; left: -21px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--gold-2); }
+.crm-tl li > div + div { margin-top: 2px; white-space: pre-wrap; }
+.crm-details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; } .crm-details summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; }
 .fo-brain__act { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--gold-2); font-size: 13px; }
 .fo-brain__act > b { display: block; margin-bottom: 6px; color: var(--em-3); } .fo-brain__act div:not(.fo-toolbar) { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px dotted var(--line); }
 .fo-brain__act div span:first-child { color: var(--muted); } .fo-brain__act div span:last-child { text-align: right; font-weight: 600; } .fo-brain__ok { color: var(--good); font-weight: 700; margin: 8px 0 0; }

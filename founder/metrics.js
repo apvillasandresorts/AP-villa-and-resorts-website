@@ -404,6 +404,106 @@ var FoMetrics = (function () {
       keep_pct: g ? Math.round((g - d - t - c) / g * 1000) / 10 : null, avg_night: rows.length ? Math.round(rows.reduce(function (s, b) { return s + num(b.gross_amount); }, 0) / Math.max(1, rows.reduce(function (s, b) { return s + Math.max(1, num(b.nights)); }, 0))) : null };
   }
 
+
+  // ---------------------------------------------------------------- leads: follow-up rules and the dates being discussed ----------------
+  // One set of rules for the portal (suggested date while typing) and the Apps Script (what is saved and what the reminder emails say).
+  var LEAD_OPEN = ['new', 'contacted', 'quoted', 'negotiating'];
+  var LEAD_OUTCOMES = [
+    ['no_answer', 'No answer / busy'], ['call_back', 'Asked me to call back'], ['interested', 'Interested, wants details'], ['quoted', 'Sent the price'],
+    ['negotiating', 'Negotiating the price'], ['thinking', 'Will confirm / asking family'], ['booked', 'Booked!'], ['not_interested', 'Not interested / lost'], ['note', 'Just a note']];
+  var LEAD_REASONS = ['Price too high', 'Dates not available', 'Booked another hotel', 'Trip cancelled or postponed', 'No reply', 'Wanted a different location', 'Group too big or too small', 'Just checking prices', 'Other'];
+  var WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+  var MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  /** A follow-up day written in a call note ("call tomorrow", "kal", "parso", "next week", "in 3 days", "on friday", "20 dec", "20/12"), or ''. */
+  function noteDate(note, today) {
+    var s = String(note || '').toLowerCase(), m;
+    if (/\b(day after tomorrow|parso|parson)\b/.test(s)) return addDays(today, 2);
+    if (/\b(tomorrow|tmrw|kal)\b/.test(s)) return addDays(today, 1);
+    if (/\b(today|tonight|this evening|aaj|shaam)\b/.test(s) && /\b(call|ring|back|phone|baat|confirm)\b/.test(s)) return today;
+    if ((m = s.match(/\b(?:in|after)\s+(\d{1,2})\s*(?:days?|din)\b/)) || (m = s.match(/\b(\d{1,2})\s*(?:days?|din)\s*(?:baad|later|me|mein)\b/))) return addDays(today, Math.min(60, Number(m[1])));
+    if (/\bnext week\b|\bagle hafte\b/.test(s)) return addDays(today, 7);
+    if ((m = s.match(/\b(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/)) || (m = s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})\b/))) {
+      var dd = /\d/.test(m[1]) ? Number(m[1]) : Number(m[2]), mm = MONTHS.indexOf(/\d/.test(m[1]) ? m[2] : m[1]) + 1;
+      return futureDate(today, mm, dd);
+    }
+    if ((m = s.match(/\b(\d{1,2})[\/\-.](\d{1,2})\b(?!\s*(?:people|guests|adults|pax|persons|log|rooms|nights|bhk))/)) && Number(m[2]) >= 1 && Number(m[2]) <= 12) return futureDate(today, Number(m[2]), Number(m[1]));
+    for (var i = 0; i < 7; i++) if (new RegExp('\\b(on |this |next )?' + WEEKDAYS[i] + '\\b').test(s)) { var w = (i - weekday(today) + 7) % 7 || 7; return addDays(today, w); }
+    return '';
+  }
+  function niceDay(d) { var w = WEEKDAYS[weekday(d)]; return w.charAt(0).toUpperCase() + w.slice(1, 3) + ' ' + Number(d.slice(8, 10)) + ' ' + MONTHS[Number(d.slice(5, 7)) - 1].replace(/^./, function (c) { return c.toUpperCase(); }); }
+  function futureDate(today, mm, dd) {
+    if (!(mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31)) return '';
+    var y = Number(today.slice(0, 4)), d = y + '-' + ('0' + mm).slice(-2) + '-' + ('0' + dd).slice(-2);
+    if (d < today) d = (y + 1) + d.slice(4);
+    return iso(t(d)) === d ? d : '';
+  }
+  /**
+   * After a call: the new stage, the next follow-up date and why. lead = the enquiry before the call; o = { outcome, note, next_followup (owner's own date wins) }.
+   * Rules: a note's day ("call Friday") beats the default; never later than the night before check-in; close to check-in means today.
+   */
+  function leadNext(lead, o, today) {
+    lead = lead || {}; o = o || {};
+    var out = { stage: lead.stage || 'new', attempts: num(lead.attempts), date: '', why: '' }, oc = o.outcome || 'note';
+    var daysLeft = lead.checkin ? Math.round((t(lead.checkin) - t(today)) / DAY) : null, soon = daysLeft != null && daysLeft <= 3;
+    if (oc === 'no_answer') out.attempts++; else if (oc !== 'note') out.attempts = 0;
+    var def = 1, why = '';
+    if (oc === 'booked') { out.stage = 'won'; out.why = 'Converted'; return out; }
+    if (oc === 'not_interested') { out.stage = 'lost'; out.why = 'Closed'; return out; }
+    if (oc === 'no_answer') {
+      if (out.attempts >= 3) { out.stage = 'cold'; def = 7; why = 'No answer 3 times in a row: moved to cold, one more try in a week'; }
+      else { def = soon ? 0 : 1; why = 'No answer (try ' + out.attempts + ' of 3): call again ' + (def ? 'tomorrow' : 'today'); }
+    } else if (oc === 'call_back') { def = 1; why = 'They asked for a call back'; if (['new', 'cold'].indexOf(out.stage) >= 0) out.stage = 'contacted'; }
+    else if (oc === 'interested') { def = soon ? 0 : 1; why = 'Interested: send the price and call to close'; if (['new', 'cold'].indexOf(out.stage) >= 0) out.stage = 'contacted'; }
+    else if (oc === 'quoted') { def = soon ? 0 : 1; why = 'Price sent: quotes go cold after a day, check if they have questions'; if (['won', 'lost'].indexOf(out.stage) < 0) out.stage = 'quoted'; }
+    else if (oc === 'negotiating') { def = soon ? 0 : 1; why = 'Negotiating: come back with your best price inside your floor'; if (['won', 'lost'].indexOf(out.stage) < 0) out.stage = 'negotiating'; }
+    else if (oc === 'thinking') { def = soon ? 0 : (daysLeft != null && daysLeft <= 10 ? 1 : 2); why = 'Deciding with family: a gentle nudge before they book elsewhere'; if (['new', 'cold'].indexOf(out.stage) >= 0) out.stage = 'contacted'; }
+    else { def = lead.next_followup && lead.next_followup >= today ? null : 1; why = 'Note added'; }
+    var picked = o.next_followup ? String(o.next_followup).slice(0, 10) : '', fromNote = picked ? '' : noteDate(o.note, today);
+    var date = picked || fromNote || (def == null ? lead.next_followup : addDays(today, def));
+    if (picked) why = 'Date you chose'; else if (fromNote) why = 'From your note: ' + (fromNote === today ? 'today' : fromNote === addDays(today, 1) ? 'tomorrow' : niceDay(fromNote));
+    if (lead.checkin && daysLeft != null && daysLeft >= 0 && date && date >= lead.checkin) { date = daysLeft >= 1 ? addDays(lead.checkin, -1) : today; why += ' (moved before check-in ' + lead.checkin + ')'; }
+    if (date && date < today) date = today;
+    out.date = date || ''; out.why = why;
+    return out;
+  }
+  /** Hot / warm / cold for an open enquiry, with the reason. */
+  function leadHeat(lead, today) {
+    if (LEAD_OPEN.indexOf(lead.stage) < 0) return { heat: lead.stage === 'cold' ? 'cold' : '', why: '' };
+    var daysLeft = lead.checkin ? Math.round((t(lead.checkin) - t(today)) / DAY) : null, quiet = lead.last_contact ? Math.round((t(today) - t(dateOf(lead.last_contact))) / DAY) : null;
+    if (daysLeft != null && daysLeft < 0) return { heat: 'cold', why: 'stay dates have passed' };
+    if (num(lead.attempts) >= 2) return { heat: 'cold', why: num(lead.attempts) + ' calls not answered' };
+    if (quiet != null && quiet >= 7) return { heat: 'cold', why: 'no contact for ' + quiet + ' days' };
+    if (lead.stage === 'negotiating') return { heat: 'hot', why: 'negotiating' };
+    if (lead.stage === 'quoted' && daysLeft != null && daysLeft <= 14) return { heat: 'hot', why: 'quoted, arrives in ' + daysLeft + ' days' };
+    if (['interested', 'thinking', 'call_back'].indexOf(lead.last_outcome) >= 0 && daysLeft != null && daysLeft <= 7) return { heat: 'hot', why: 'interested, arrives in ' + daysLeft + ' days' };
+    return { heat: 'warm', why: '' };
+  }
+  /**
+   * The nights a lead asks about: per villa, night by night (units, sold, free, closed), and every booking on those nights.
+   * ari = Channel Manager InventoryCalendar rows (villa = property_id); bookings that hold a night: confirmed + tentative (as the Channel Manager counts them).
+   */
+  function stayWindow(data, checkin, nightsN, ari) {
+    var n = Math.max(1, Math.min(30, Math.round(num(nightsN)) || 1)), out = { from: checkin || '', checkout: checkin ? addDays(checkin, n) : '', nights: n, villas: [], bookings: [] };
+    if (!checkin) return out;
+    var A = {}; (ari || []).forEach(function (r) { A[r.villa + '|' + String(r.date).slice(0, 10)] = r; });
+    var holds = (data.bookings || []).filter(function (b) { return ['confirmed', 'tentative'].indexOf(b.status) >= 0 && b.checkin && b.checkout && b.checkin < out.checkout && b.checkout > checkin; });
+    activeProps(data).forEach(function (p) {
+      var base = Math.max(1, Math.round(num(p.units)) || 1), v = { property_id: p.property_id, name: p.name || p.property_id, sleeps: num(p.sleeps) || null, nights: [], free_all: true, free_some: false };
+      for (var i = 0; i < n; i++) {
+        var d = addDays(checkin, i), a = A[p.property_id + '|' + d] || {}, units = has(a.units) ? Math.max(0, Math.round(num(a.units))) : base;
+        var sold = holds.filter(function (b) { return b.property_id === p.property_id && b.checkin <= d && b.checkout > d; }).length;
+        var blocked = (data.blocks || []).some(function (bl) { return bl.property_id === p.property_id && String(bl.start).slice(0, 10) <= d && String(bl.end).slice(0, 10) > d; });
+        var closed = a.closed === 'yes' || a.stop_sell === 'yes', free = blocked || closed ? 0 : Math.max(0, units - sold);
+        v.nights.push({ date: d, units: units, sold: sold, free: free, blocked: blocked, closed: closed, price: has(a.price_net) ? num(a.price_net) : null });
+        if (!free) v.free_all = false; else v.free_some = true;
+      }
+      out.villas.push(v);
+    });
+    out.bookings = holds.map(function (b) { return { booking_id: b.booking_id, property_id: b.property_id, guest_name: b.guest_name, channel: b.channel, checkin: b.checkin, checkout: b.checkout, status: b.status }; })
+      .sort(function (a, b) { return String(a.checkin).localeCompare(String(b.checkin)); });
+    return out;
+  }
+
   return {
     earnModel: earnModel, otaEarn: otaEarn, keepFactor: keepFactor, priceForKeep: priceForKeep, calibrateEarn: calibrateEarn, feeStats: feeStats, promosOn: promosOn,
     DEFINITIONS: DEFINITIONS, OCCUPYING: OCCUPYING, COUNTED: COUNTED,
@@ -411,6 +511,7 @@ var FoMetrics = (function () {
     nights: nights, available: available, commissionOf: commissionOf, paymentsBy: paymentsBy, isDirect: isDirect, netAmount: netAmount,
     histogram: histogram, leadTimes: leadTimes, stayLengths: stayLengths, weekendSplit: weekendSplit, change: change,
     addDays: addDays, days: days, bucket: bucket, bucketList: bucketList, num: num, has: has, dateOf: dateOf,
+    LEAD_OPEN: LEAD_OPEN, LEAD_OUTCOMES: LEAD_OUTCOMES, LEAD_REASONS: LEAD_REASONS, noteDate: noteDate, leadNext: leadNext, leadHeat: leadHeat, stayWindow: stayWindow,
     NIGHT: NIGHT, SLOTS: SLOTS, LEAD_BANDS: LEAD_BANDS, slotAt: slotAt, leadBand: leadBand, minutes: minutes,
   };
 })();

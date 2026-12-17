@@ -188,8 +188,15 @@ Daily (and "Find new ideas") `foBlogSuggest_` in FoSearch.gs ranks events ahead,
   Delete is founder-only and keeps a copy in DeletedRecords; payments and reviews stay.
 - **CRM:** one log of every email (sent from the owner's Google account, ~100/day, logged automatically) and WhatsApp message (opened on the phone
   with wa.me and logged when opened; nothing is sent automatically), calls and notes; guest profiles from bookings with segments (arriving soon,
-  repeat, recent, lapsed, no email) and history; leads board (new → contacted → quoted → booked / lost) with values and follow-up dates; follow-up
-  tasks; templates with {name}, {checkin}, {villa} (6 starter templates).
+  repeat, recent, lapsed, no email) and history; follow-up tasks; templates with {name}, {checkin}, {villa} (6 starter templates).
+- **Leads (live enquiries):** stages new → contacted → quoted → negotiating → converted, plus cold (parked, still reminded weekly) and lost (with why:
+  price, dates, other hotel…). Status Open / Converted / Cold / Lost, hot-warm-cold heat. "Calls to make" list with Call / WhatsApp / Log call.
+  Each lead keeps its call and negotiation history (`f.crm.lead.touch`: outcome, what was said, our price, guest's ask) in CrmMessages; the next
+  call date comes from `FoMetrics.leadNext` (outcome + any day in the note: "kal", "parso", "Friday", "20 Dec", "next week"; never after the night
+  before check-in; 3 unanswered calls → cold). The lead shows every villa night by night (free / booked / closed, from bookings, blocks and the
+  Channel Manager calendar) and all bookings on those nights; "Make the booking" opens a prefilled booking.
+  Reminders (`foCrmRemind_`, hourly): 09:00 IST email with today's calls (hot first, last call, price talk, what is free), 18:00 IST the ones
+  still not called; enquiries whose stay dates have passed close as lost. Off: Settings `crm_reminders` = off.
 - Sheets: Employees, SalaryPayments, EmployeeReviews, CrmMessages, CrmLeads, CrmTasks, CrmTemplates.
 
 ## AP Channel Manager (FoChannels.gs + founder/channels.js; milestone 1 of 6)

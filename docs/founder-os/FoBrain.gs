@@ -427,7 +427,7 @@ function foBrainAct_(b, user) {
     'record_payment (the guest paid, cleared dues, completed or settled payments, or money was refunded) fields: guest_name, booking_ref (booking or OTA number), guest_phone, property_id, checkin, amount (leave out when the guest paid everything pending), date, method (upi|cash|bank|card|other), reference, type (payment|refund).',
     'update_booking (cancel, no-show, new dates, new amount or a note on an existing booking) fields: guest_name, booking_ref, guest_phone, property_id, checkin (only to identify the stay), status (confirmed|tentative|cancelled|no_show), new_checkin, new_checkout, new_property_id, gross_amount, discount, adults, children, note.',
     'add_task (a reminder or to-do) fields: title, due, notes. complete_task (a to-do is done) fields: title.',
-    'update_lead (an existing enquiry moved on) fields: name, phone, stage (new|contacted|quoted|won|lost), next_followup, lost_reason, value_inr, notes.',
+    'update_lead (an existing enquiry moved on) fields: name, phone, stage (new|contacted|quoted|negotiating|won|lost|cold), next_followup, lost_reason, value_inr, notes.',
     'Statements such as "Ravi Kumar completed all pending payments, update it" or "mark Ravi fully paid" are record_payment, not questions.',
     'A single date means from and to are the same date. Say nothing about notes unless the owner gave one.',
     'block_dates (maintenance or owner stay, the villa cannot be used) fields: property_id, start, end, reason. end = the last blocked day. "Close" or "open" on channels is channel_change, not block_dates.',
