@@ -575,7 +575,7 @@
       "keyword": "ujjain street food",
       "intent": "informational",
       "cluster": "food",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "ujjain-in-february",

@@ -1675,6 +1675,22 @@
         "https://12go.com/en/travel/pushkar/ujjain",
         "https://www.incredibleindia.gov.in/en/rajasthan/ajmer/brahma-temple"
       ]
+    },
+    {
+      "slug": "ujjain-street-food-tower-chowk",
+      "title": "Ujjain Street Food: Tower Chowk and Where Families Can Eat",
+      "url": "blog/ujjain-street-food-tower-chowk.html",
+      "date": "2026-12-17",
+      "cluster": "food",
+      "keyword": "ujjain street food",
+      "source": "ai-pipeline",
+      "hero": "images/blog/ujjain-street-food-tower-chowk/indian-street-food-mix.jpg",
+      "sources": [
+        "https://www.bhopalorbit.com/blog/?p=779",
+        "https://www.outlooktraveller.com/destinations/india/complete-guide-to-ujjain-what-to-see-eat-and-do-in-the-sacred-city",
+        "https://www.slurrp.com/article/mahashivratri-2026-must-try-street-foods-near-mahakal-temple-1770980314476",
+        "https://www.shrimahakaleshwar.mp.gov.in"
+      ]
     }
   ]
 }
