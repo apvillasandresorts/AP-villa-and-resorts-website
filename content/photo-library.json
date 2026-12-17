@@ -5865,6 +5865,83 @@
       "license": "CC BY 4.0",
       "license_url": "https://creativecommons.org/licenses/by/4.0",
       "credit": "Photo: Vyacheslav Argenberg / Wikimedia Commons, CC BY 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-street-food-tower-chowk/indian-street-food-mix.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "street food",
+        "chaat",
+        "snacks",
+        "india",
+        "food"
+      ],
+      "alt": "A street stall tray in India piled in stripes of sev, green peas, roasted lentils and namkeen, ringed by halved onions, tomatoes and lemons. Not photographed in Ujjain; shown as an example of Indian street-stall snacks.",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Indian_street_food_mix.jpg",
+      "author": "Jaime Escribá",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Jaime Escribá / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-street-food-tower-chowk/indian-street-food.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "street food",
+        "chaat",
+        "india",
+        "food"
+      ],
+      "alt": "Golden fried potato tikkis lined up on a foil-covered griddle at an Indian street stall. Not photographed in Ujjain; shown as an example of street-stall snacks.",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Indian_street_food.JPG",
+      "author": "Pulkit thakur",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Pulkit thakur / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-street-food-tower-chowk/indian-street-food-ii.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "street food",
+        "snacks",
+        "sweets",
+        "india",
+        "food"
+      ],
+      "alt": "Close-up of chaat topped with sev, chopped coconut, peanuts and coriander at an Indian street food stall. Not photographed in Ujjain; shown as an example of street chaat.",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Indian_street_food_II.jpg",
+      "author": "Jaime Escribá",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Jaime Escribá / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-street-food-tower-chowk/rabdi-ujjain-2026.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "food",
+        "sweets",
+        "ujjain"
+      ],
+      "alt": "Creamy rabdi served in a clay kulhad, garnished with pistachios and almonds, photographed in Ujjain.",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Rabdi,_Ujjain_2026.jpg",
+      "author": "Reema Jalihal",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Reema Jalihal / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
