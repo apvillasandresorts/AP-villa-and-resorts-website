@@ -125,7 +125,8 @@ function foDailyIfDue_() {
   // One run at a time (an hourly trigger and a manual run must never both generate today's reports), but the script lock is
   // held only for a moment: the slow part (reports, PDFs) runs under a "running" flag so the founder's saves are never blocked.
   const p = PropertiesService.getScriptProperties(), lock = LockService.getScriptLock();
-  if (!lock.tryLock(2000)) return 'busy';
+  // wait up to 30 s: the Channel Manager agent's pull (every ~35 s) holds the lock for up to ~13 s, so a 2 s wait lost almost every time (no daily jobs 14–17 Dec)
+  if (!lock.tryLock(30000)) return 'busy';
   try {
     FO_MEMO.rows = {}; FO_MEMO.last = {};   // re-read inside the lock
     if (foSettings_().last_daily === today) return 'not due';
