@@ -5995,6 +5995,76 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Suyash Dwivedi / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-railway-station-to-mahakaleshwar/railway-foot-overbridge.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "station",
+        "railway",
+        "overbridge"
+      ],
+      "alt": "Foot overbridge at Ujjain Junction railway station, Ujjain, photographed in June 2013",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Railway_foot_overbridge.jpg",
+      "author": "Shubham kumar singh",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Shubham kumar singh / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-railway-station-to-mahakaleshwar/simhasth2016-ujjain-saadhu-1.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "simhastha"
+      ],
+      "alt": "A sadhu in a black turban with a trident and marigold garland among pilgrims at the Simhastha Kumbh in Ujjain, 2016",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Simhasth2016_Ujjain_Saadhu_1.jpg",
+      "author": "Suyash Dwivedi",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Suyash Dwivedi / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-railway-station-to-mahakaleshwar/ujjain-jp.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "simhastha"
+      ],
+      "alt": "Flags and colourful ribbons over a ghat on the Kshipra river in Ujjain during the 2016 Simhastha Kumbh, with bathers on the steps",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain.jp.jpg",
+      "author": "ThisisApoorva16",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: ThisisApoorva16 / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-railway-station-to-mahakaleshwar/simhasth2016-ujjain-snan2.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "simhastha"
+      ],
+      "alt": "Crowds of pilgrims bathing at a crowded ghat on the Kshipra river in Ujjain during the 2016 Simhastha Kumbh, with flags and temples along the far bank",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Simhasth2016_Ujjain_Snan2.jpg",
+      "author": "Suyash Dwivedi",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Suyash Dwivedi / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }

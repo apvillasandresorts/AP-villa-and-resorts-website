@@ -920,6 +920,14 @@
       "intent": "informational",
       "cluster": "day-trips",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-railway-station-to-mahakaleshwar",
+      "title": "Ujjain Railway Station to Mahakal Temple: Distance, Auto Fare",
+      "keyword": "ujjain railway station to mahakal temple",
+      "intent": "travel",
+      "cluster": "getting-there",
+      "status": "published"
     }
   ]
 }
