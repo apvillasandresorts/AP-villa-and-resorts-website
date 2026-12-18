@@ -6065,6 +6065,64 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Suyash Dwivedi / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-in-summer/ravidas-ghat.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "ghat",
+        "kshipra",
+        "river",
+        "summer"
+      ],
+      "alt": "Sant Ravidas Ghat on the Kshipra river in Ujjain, photographed in May 2023",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ravidas_ghat.jpg",
+      "author": "Nitesh akodiya",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Nitesh akodiya / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-in-summer/29-vikramaditya-memorial-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "vikramaditya",
+        "memorial",
+        "sightseeing"
+      ],
+      "alt": "The Vikramaditya Memorial in Ujjain, photographed in September 2023",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:29._Vikramaditya_Memorial,_Ujjain.jpg",
+      "author": "DilipSpatel",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: DilipSpatel / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-in-summer/bhoonki-mata-temple-deep-stamb-ujjain-near-kshipra-river-pan.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "kshipra",
+        "temple",
+        "deepstamb"
+      ],
+      "alt": "Deep stamb lamp tower at Bhoonki Mata Temple near the Kshipra river, Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bhoonki_Mata_Temple_Deep_Stamb_ujjain_near_kshipra_River_-_panoramio.jpg",
+      "author": "Gyanendrasinghchauha…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendrasinghchauha… / Wikimedia Commons, CC BY 3.0"
     }
   ]
 }

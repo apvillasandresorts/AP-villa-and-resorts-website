@@ -1721,6 +1721,22 @@
         "https://en.wikipedia.org/wiki/Ujjain_Junction_railway_station",
         "https://www.shrimahakaleshwar.mp.gov.in/"
       ]
+    },
+    {
+      "slug": "ujjain-in-summer",
+      "title": "Ujjain in Summer: Heat, Mahakal Darshan Timings and Comfort",
+      "url": "blog/ujjain-in-summer.html",
+      "date": "2026-12-18",
+      "cluster": "city-guide",
+      "keyword": "ujjain in summer",
+      "source": "ai-pipeline",
+      "hero": "images/blog/ujjain-in-summer/ravidas-ghat.jpg",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Ujjain",
+        "https://www.freepressjournal.in/indore/devotees-to-get-free-tea-milk-poha-buttermilk-and-mahaprasad-at-mahakaleshwar-temple-in-ujjain",
+        "https://www.freepressjournal.in/indore/ujjain-even-lord-mahakal-is-feeling-the-summer-heat",
+        "https://www.shrimahakaleshwar.mp.gov.in/"
+      ]
     }
   ]
 }
