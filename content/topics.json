@@ -928,6 +928,14 @@
       "intent": "travel",
       "cluster": "getting-there",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-with-kids-winter-holidays",
+      "title": "Ujjain With Kids in Winter: Places, Darshan Timings, Food",
+      "keyword": "ujjain with kids",
+      "intent": "family",
+      "cluster": "family-travel",
+      "status": "published"
     }
   ]
 }

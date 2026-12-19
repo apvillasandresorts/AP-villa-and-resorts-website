@@ -6123,6 +6123,83 @@
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0",
       "credit": "Photo: Gyanendrasinghchauha… / Wikimedia Commons, CC BY 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-with-kids-winter-holidays/27-vikramaditya-memorial-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "vikramaditya",
+        "memorial",
+        "ujjain",
+        "signboard",
+        "stories"
+      ],
+      "alt": "Hindi storyboard from the Singhasan Battisi (Thirty-Two Tales of the Throne) series at the Vikramaditya Memorial, Ujjain",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:27._Vikramaditya_Memorial,_Ujjain.jpg",
+      "author": "DilipSpatel",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: DilipSpatel / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-with-kids-winter-holidays/22-vikramaditya-memorial-ujjain.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "vikramaditya",
+        "memorial",
+        "ujjain",
+        "signboard",
+        "stories"
+      ],
+      "alt": "Another Hindi storyboard from the Thirty-Two Tales of the Throne series at the Vikramaditya Memorial, Ujjain",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:22._Vikramaditya_Memorial,_Ujjain.jpg",
+      "author": "DilipSpatel",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: DilipSpatel / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-with-kids-winter-holidays/ujjain-mahakal-temple-01.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakaleshwar",
+        "temple",
+        "ujjain"
+      ],
+      "alt": "The Mahakaleshwar Temple in Ujjain, seen from the temple complex",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_Mahakal_Temple_01.jpg",
+      "author": "Nilimajhapate",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Nilimajhapate / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-with-kids-winter-holidays/ram-janardan-mandir-2.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ram-janardan",
+        "mandir",
+        "ujjain",
+        "monument"
+      ],
+      "alt": "Ram Janardan Mandir, an ASI-protected monument in Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:RAM_JANARDAN_MANDIR_(2).jpg",
+      "author": "Sunil Ujjain",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Sunil Ujjain / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
