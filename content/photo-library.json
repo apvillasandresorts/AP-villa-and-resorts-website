@@ -6387,6 +6387,43 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Sunil Ujjain / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-christmas-holidays-2026-family-trip/chaubis-khamba-2.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "chaubis-khamba",
+        "ujjain",
+        "gateway",
+        "heritage"
+      ],
+      "alt": "Stone gateway of Chaubis Khamba Mata Temple, an old entrance near Mahakaleshwar in Ujjain",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:CHAUBIS_KHAMBA_(2).jpg",
+      "author": "Sunil Ujjain",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Sunil Ujjain / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-christmas-holidays-2026-family-trip/kal-bhairav-temple.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "kal-bhairav",
+        "temple",
+        "ujjain"
+      ],
+      "alt": "Kal Bhairav Temple, Ujjain, photographed in September 2025",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Kal_Bhairav_Temple.jpg",
+      "author": "ObliviousOne1",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "credit": "Photo: ObliviousOne1 / Wikimedia Commons, CC0"
     }
   ]
 }
