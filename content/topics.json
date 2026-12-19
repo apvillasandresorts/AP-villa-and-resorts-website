@@ -930,11 +930,11 @@
       "status": "published"
     },
     {
-      "slug": "mahakal-temple-parking-guide",
-      "title": "Mahakal Temple Parking Guide: Where to Park, Charges, Walk",
-      "keyword": "mahakal temple parking",
-      "intent": "travel",
-      "cluster": "getting-there",
+      "slug": "ujjain-with-kids-winter-holidays",
+      "title": "Ujjain With Kids in Winter: Places, Darshan Timings, Food",
+      "keyword": "ujjain with kids",
+      "intent": "family",
+      "cluster": "family-travel",
       "status": "published"
     }
   ]

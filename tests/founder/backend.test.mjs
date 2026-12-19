@@ -165,7 +165,7 @@ test('sessions: protected APIs need a token; idle timeout; logout revokes server
   const token = await env.login();
   assert.equal(env.api({ action: 'f.data', token }).ok, true);
   env.clock.advance(31 * MIN);
-  assert.equal(env.api({ action: 'f.data', token }).auth, false, 'idle for 30+ minutes signs out');
+  assert.equal(env.api({ action: 'f.data', token }).ok, true, 'a device stays signed in through a long break (owner: up to a day)');
   const t2 = await env.login();
   assert.equal(env.api({ action: 'f.logout', token: t2 }).ok, true);
   assert.equal(env.api({ action: 'f.data', token: t2 }).auth, false, 'logged-out token is dead');
@@ -183,16 +183,44 @@ test('sessions: token rotates every 15 minutes; old token has a short grace then
   assert.equal(env.api({ action: 'f.data', token: r.rotate }).ok, true);
 });
 
-test('sessions: "sign out everywhere" ends every session; 12-hour absolute limit', async () => {
+test('sessions: "sign out everywhere" ends every session; 24-hour absolute limit', async () => {
   const env = ready();
   const a = await env.login(), b = await env.login();
   assert.equal(env.api({ action: 'f.logout.all', token: a }).ended, 2);
   assert.equal(env.api({ action: 'f.data', token: b }).auth, false);
   let t = await env.login();
   let alive = 0;
-  for (let i = 0; i < 60; i++) { env.clock.advance(14 * MIN); const r = env.api({ action: 'f.sessions', token: t }); if (r.auth === false) break; alive += 14; if (r.rotate) t = r.rotate; }
-  assert.ok(alive >= 11 * 60 && alive <= 12 * 60, 'an active session lasts up to 12 hours, lasted ' + alive + ' min');
-  assert.equal(env.api({ action: 'f.data', token: t }).auth, false, 'no session lives past 12 hours');
+  for (let i = 0; i < 120; i++) { env.clock.advance(14 * MIN); const r = env.api({ action: 'f.sessions', token: t }); if (r.auth === false) break; alive += 14; if (r.rotate) t = r.rotate; }
+  assert.ok(alive >= 23 * 60 && alive <= 24 * 60, 'an active session lasts up to 24 hours, lasted ' + alive + ' min');
+  assert.equal(env.api({ action: 'f.data', token: t }).auth, false, 'no session lives past 24 hours');
+});
+
+test('sessions: an idle device is signed out only after a day', async () => {
+  const env = ready(); const t = await env.login();
+  env.clock.advance(23 * 60 * MIN);
+  assert.equal(env.api({ action: 'f.data', token: t }).ok, true, 'still signed in after 23 idle hours');
+  env.clock.advance(2 * 60 * MIN);
+  assert.equal(env.api({ action: 'f.data', token: t }).auth, false, 'signed out after a day');
+});
+
+test('trusted device: one email code a day per browser; wrong passphrase, another account, expiry, reset and "sign out everywhere" all need a code again', async () => {
+  const env = ready(); await env.login();
+  const start = extra => env.api(Object.assign({ action: 'f.login.start', email: 'founder@example.com', passphrase: 'correct horse battery' }, extra));
+  let s = start(); const v = env.api({ action: 'f.login.verify', challenge: s.challenge, otp: env.lastOtp() });
+  assert.ok(v.ok && v.device && v.device.length >= 40, 'a correct code makes this browser trusted');
+  assert.ok(![...env.props.entries ? env.props.entries() : []].some(([k, x]) => String(x).includes(v.device)), 'only a digest of the device secret is stored');
+  const mails = env.mails.length;
+  const t = start({ device: v.device });
+  assert.equal(t.ok, true); assert.equal(t.trusted, true); assert.ok(t.token.length > 60, 'signed in straight away');
+  assert.equal(env.mails.length, mails, 'no code emailed to a trusted device');
+  assert.equal(env.api({ action: 'f.data', token: t.token }).ok, true);
+  assert.equal(start({ passphrase: 'wrong wrong wrong', device: v.device }).ok, false, 'the passphrase is still checked');
+  assert.ok(!start({ device: 'x'.repeat(60) }).token, 'an unknown device gets a code');
+  env.clock.advance(25 * 60 * MIN);
+  assert.ok(!start({ device: v.device }).token, 'trust ends after 24 hours');
+  s = start(); const v2 = env.api({ action: 'f.login.verify', challenge: s.challenge, otp: env.lastOtp() });
+  assert.equal(env.api({ action: 'f.logout.all', token: v2.token }).ok, true);
+  assert.ok(!start({ device: v2.device }).token, '"sign out everywhere" forgets trusted devices');
 });
 
 test('roles: a viewer can read but cannot change bookings; unknown actions are refused', async () => {

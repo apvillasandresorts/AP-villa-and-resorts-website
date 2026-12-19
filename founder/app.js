@@ -1,7 +1,8 @@
 /**
  * AP Villas Founder OS · portal (www.apvillasandresorts.in/founder/)
  * Talks only to the AP Villas Apps Script web app. Every action is re-checked on the server with the session token,
- * so nothing in this file grants access by itself. The token lives in sessionStorage (closing the tab signs you out).
+ * so nothing in this file grants access by itself. The token lives in localStorage for up to 24 hours (the server ends it then),
+ * so every tab and a reopened browser on this device stay signed in; after an email code this device is trusted for 24 hours.
  */
 (function () {
   'use strict';
@@ -12,7 +13,7 @@
   if (location.hostname === 'localhost' && location.port === '3100') API = '/api';   // tests/founder/dev-server.mjs (runs the real backend code on test data)
   var M = window.FoMetrics, C = window.FoCharts;
   var root = document.getElementById('fo-root');
-  var IDLE_MS = 30 * 60000;
+  var IDLE_MS = 24 * 3600000;   // the server ends a session after 24 hours; this only signs out a tab left open past that
 
   // ------------------------------------------------------------ state ------------------------------------------------------------
   var S = {
@@ -21,7 +22,13 @@
     list: { q: '', status: 'active', channel: 'all', mode: 'all', from: '', to: '', sort: 'checkin', dir: -1, page: 0 },
     exFilter: 'open', calMonth: '', lastActive: Date.now(),
   };
-  function ss(op, k, v) { try { if (op === 'get') return sessionStorage.getItem(k); if (op === 'set') sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) { return null; } }
+  // session keys (fo_t token, fo_u user) live in localStorage so a device stays signed in for the day; old tab-only sessions move over once
+  function ss(op, k, v) {
+    try {
+      if (op === 'get') { var x = localStorage.getItem(k); if (x == null && sessionStorage.getItem(k) != null) { x = sessionStorage.getItem(k); localStorage.setItem(k, x); sessionStorage.removeItem(k); } return x; }
+      if (op === 'set') localStorage.setItem(k, v); else { localStorage.removeItem(k); sessionStorage.removeItem(k); }
+    } catch (e) { return null; }
+  }
   function ls(op, k, v) { try { if (op === 'get') return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   (function prefs() { var p = JSON.parse(ls('get', 'fo_prefs') || '{}'); if (p.range) S.range = p.range; if (p.grain) S.grain = p.grain; if (p.theme) document.documentElement.dataset.theme = p.theme; S.collapsed = !!p.collapsed; })();
   function savePrefs() { ls('set', 'fo_prefs', JSON.stringify({ range: S.range, grain: S.grain, theme: document.documentElement.dataset.theme || '', collapsed: S.collapsed })); }
@@ -66,6 +73,7 @@
   }
   function api(action, body, attempt) {
     var payload = Object.assign({ action: action }, body || {});
+    var shared = ss('get', 'fo_t'); if (S.token && shared && shared !== S.token) S.token = shared;   // another tab rotated the token
     if (S.token && action.indexOf('f.login.') !== 0) payload.token = S.token;
     var ctl = window.AbortController ? new AbortController() : null, limit = action === 'f.sync' || action === 'f.report.run' || action === 'f.import.rows' || action === 'f.brain.ask' ? 120000 : 60000;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, limit);
@@ -107,7 +115,9 @@
 
   // idle sign-out (server also expires idle sessions)
   ['click', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { S.lastActive = Date.now(); }, { passive: true }); });
-  setInterval(function () { if (S.token && Date.now() - S.lastActive > IDLE_MS) { api('f.logout').catch(function () {}); signedOut('You were signed out after 30 minutes without activity.'); } }, 30000);
+  setInterval(function () { if (S.token && Date.now() - S.lastActive > IDLE_MS) { api('f.logout').catch(function () {}); signedOut('You were signed out after a day. Please sign in again.'); } }, 60000);
+  // signing out (or in) in one tab does the same in the others
+  window.addEventListener('storage', function (e) { if (e.key !== 'fo_t') return; if (!e.newValue && S.token) { S.token = null; S.user = null; S.data = null; renderLogin('You signed out in another tab.'); } else if (e.newValue && !S.token) { S.token = e.newValue; S.user = JSON.parse(ss('get', 'fo_u') || 'null'); load(); } });
 
   // ------------------------------------------------------------ sign-in ------------------------------------------------------------
   var L = { step: 'cred', email: '', challenge: '', purpose: '', to: '', resendAt: 0 };
@@ -137,11 +147,16 @@
           '<p class="fo-hint"><button type="button" class="fo-linkbtn" id="fo-forgot">Forgot your passphrase?</button></p>' +
           '<div class="fo-msg" role="alert">' + esc(msg || '') + '</div>' +
           '<button class="btn btn--primary btn--block" type="submit">Continue</button>' +
-          '<p class="fo-hint" style="margin-top:14px">Every sign-in needs your passphrase and a fresh code sent to your email. <a href="/">← Back to the website</a></p>') +
+          '<p class="fo-hint" style="margin-top:14px">A new device needs your passphrase and a code sent to your email; after that this device stays signed in for a day. <a href="/">← Back to the website</a></p>') +
       '</form></div>';
     var f = $('form', root), m = $('.fo-msg', root);
     function busy(on) { var b = $('button[type=submit]', f); b.disabled = on; b.textContent = on ? 'Please wait…' : (otp ? 'Verify and sign in' : 'Continue'); }
-    function begin(j) { if (f.pass) f.pass.value = ''; if (!j.ok) { busy(false); m.textContent = j.error; return; } L.step = 'otp'; L.challenge = j.challenge; L.purpose = j.purpose; L.to = j.to; L.resendAt = Date.now() + 60000; renderLogin(); }
+    function signedIn(j) {
+      S.token = j.token; S.user = j.user; ss('set', 'fo_t', j.token); ss('set', 'fo_u', JSON.stringify(j.user)); S.lastActive = Date.now();
+      if (j.device) ls('set', 'fo_dev', j.device);   // this browser is trusted for 24 hours: the next sign-in needs no email code
+      L = { step: 'cred', email: L.email }; load();
+    }
+    function begin(j) { if (f.pass) f.pass.value = ''; if (!j.ok) { busy(false); m.textContent = j.error; return; } if (j.token) return signedIn(j); L.step = 'otp'; L.challenge = j.challenge; L.purpose = j.purpose; L.to = j.to; L.resendAt = Date.now() + 60000; renderLogin(); }
     function offline(err) { busy(false); m.textContent = 'Could not reach the server. Check your connection. (' + err.message + ')'; }
     f.onsubmit = function (e) {
       e.preventDefault(); m.className = 'fo-msg'; m.textContent = '';
@@ -149,7 +164,7 @@
         L.email = f.email.value.trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(L.email)) { m.textContent = 'Enter your email address.'; return; }
         busy(true);
-        api('f.login.start', { email: L.email, passphrase: f.pass.value }).then(begin).catch(offline);
+        api('f.login.start', { email: L.email, passphrase: f.pass.value, device: ls('get', 'fo_dev') || undefined }).then(begin).catch(offline);
       } else {
         var code = f.otp.value.replace(/\D/g, '');
         if (code.length !== 6) { m.textContent = 'Enter the 6-digit code.'; return; }
@@ -162,8 +177,7 @@
         busy(true);
         api('f.login.verify', body).then(function (j) {
           if (!j.ok) { busy(false); if (j.restart) { L.step = 'cred'; renderLogin(j.error); return; } m.textContent = j.error; f.otp.value = ''; f.otp.focus(); return; }
-          S.token = j.token; S.user = j.user; ss('set', 'fo_t', j.token); ss('set', 'fo_u', JSON.stringify(j.user)); S.lastActive = Date.now();
-          L = { step: 'cred', email: L.email }; load();
+          signedIn(j);
         }).catch(function (err) { busy(false); m.textContent = 'Could not reach the server. (' + err.message + ')'; });
       }
     };
@@ -1081,7 +1095,7 @@
     else if (T.cur === 'security') {
       body.innerHTML = '<div class="fo-grid fo-grid--2"><div class="fo-card"><h3>Change passphrase</h3><label class="fo-field">Current passphrase<input type="password" id="pw-c" autocomplete="current-password"></label><label class="fo-field">New passphrase (12+ characters)<input type="password" id="pw-n" autocomplete="new-password"></label><label class="fo-field">Repeat new passphrase<input type="password" id="pw-n2" autocomplete="new-password"></label><div class="fo-msg" id="pw-msg"></div><button class="btn btn--primary" id="pw-go">Change passphrase</button></div>' +
         '<div class="fo-card"><h3>Active sessions <button class="btn btn--sm btn--danger" id="ss-all">Sign out everywhere</button></h3><div id="ss-list" class="fo-hint">Loading…</div>' +
-        '<div class="fo-note" style="margin-top:12px"><b>How sign-in is protected:</b> passphrase (salted PBKDF2 + server key) and a 6-digit email code every time; codes expire in 5 minutes, work once and lock after 5 wrong tries; sign-in pauses after repeated wrong passphrases and emails you; sessions end after 30 idle minutes or 12 hours, rotate every 15 minutes and can be revoked here. The browser keeps the session only for this tab.</div></div></div>';
+        '<div class="fo-note" style="margin-top:12px"><b>How sign-in is protected:</b> passphrase (salted PBKDF2 + server key) and a 6-digit email code on a new device; codes expire in 5 minutes, work once and lock after 5 wrong tries; after a code, the same browser signs in with the passphrase alone for 24 hours; sign-in pauses after repeated wrong passphrases and emails you; a device stays signed in for up to 24 hours, the token rotates every 15 minutes, and "Sign out everywhere" ends every session and trusted device.</div></div></div>';
       $('#pw-go').onclick = function () {
         var m = $('#pw-msg'); m.className = 'fo-msg';
         if ($('#pw-n').value !== $('#pw-n2').value) { m.textContent = 'The new passphrases do not match.'; return; }

@@ -20,7 +20,7 @@ GA4 tag is installed on the site; GA4 *reporting* is not connected yet (phase 6)
 - Factor 1: passphrase (PBKDF2-HMAC-SHA256, per-user salt, server-side pepper in Script Properties). First sign-in: email code, then choose a passphrase.
 - Factor 2: 6-digit email code every sign-in, secure random, stored only as an HMAC digest in the server cache; 5-minute expiry, one-time, 5 tries, 60 s resend cooldown, max 6 codes/hour, never in logs or URLs.
 - Wrong passphrases: sign-in pauses after 8 in an hour and the founder is emailed.
-- Sessions: random 256-bit token, stored server-side as a keyed digest; 30 min idle / 12 h absolute; rotated every 15 min; revocable ("sign out everywhere"). Browser keeps it in `sessionStorage` only (closing the tab ends it).
+- Sessions: random 256-bit token, stored server-side as a keyed digest; a device stays signed in up to 24 h (owner, 19 Dec 2026); rotated every 15 min; revocable ("sign out everywhere"). Browser keeps it in `localStorage`, shared by its tabs. Trusted device: after an email code, the same browser signs in with the passphrase alone for 24 h (keyed digest `FO_D_*`; ended by a passphrase reset or "sign out everywhere").
   Apps Script cannot set cookies for the website domain, so HTTP-only cookies are not possible; the token is sent in the request body (no CSRF exposure because no cookies are used), and XSS is limited by the strict CSP and escaping of all data.
 - Every API action checks the session and the role (founder / manager / viewer). Audit log in the Audit tab and in Settings.
 - Script Properties (never in the repo): `FO_FOUNDER_EMAIL`, `FO_PEPPER`, `FO_DATA_ID`, `FO_LAST_SYNC`, sessions `FO_S_*`.

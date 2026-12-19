@@ -210,10 +210,10 @@ const KB = [
     answer: 'Namaste! 🙏 Welcome to AP Villas & Resorts. I can help with availability, prices, shuttle service, amenities, and Mahakal darshan tips. What would you like to know?',
     quick: ['Show villas','Price per night','Mahakal distance','Shuttle service','Book now'] },
   { keys: ['villa','show villa','room','property','accommodation'],
-    answer: 'We have <b>5 curated villas</b> in Ujjain:<br>◆ <b>Divinestay</b> — 3BR · sleeps 8 · from ₹5,500/night<br>◆ <b>AP Suite</b> — 2BR · sleeps 4 · from ₹4,200/night<br>◆ <b>Om Shanti Stay</b> — 2BR · sleeps 6 · from ₹4,500/night<br>◆ <b>Villa Aranya</b> — 3BR · sleeps 8 · from ₹5,800/night<br>◆ <b>Rudrangan Suites</b> (NEW) — 3BR · sleeps 6 · from ₹5,200/night<br><br>All include kitchen, shuttle, and 24-hour caretaker.',
+    answer: 'We have <b>5 curated villas</b> in Ujjain:<br>◆ <b>Divinestay</b> — 3BR · sleeps 8 · from ₹5,500/night<br>◆ <b>AP Suite</b> — 2BR · sleeps 4 · from ₹4,200/night<br>◆ <b>Om Shanti Stay</b> — 2BR · sleeps 6 · from ₹4,500/night<br>◆ <b>Villa Aranya</b> — 3BR · sleeps 8 · from ₹5,800/night<br>◆ <b>Rudrangan Suites</b> (NEW) — 3 suites · up to 20 guests · ₹5,500–₹15,000/night<br><br>All include kitchen, shuttle, and 24-hour caretaker.',
     quick: ['Check availability','Book on WhatsApp'] },
   { keys: ['rudrangan','new villa','newest'],
-    answer: '<b>Rudrangan Suites</b> is our newest property — three thoughtfully designed suites, garden seating, designer finishes, sleeps 6. From ₹5,200/night. Walking distance to Mahakaleshwar.',
+    answer: '<b>Rudrangan Suites</b> is our newest property — three suites: <b>Classic</b> (up to 4 guests, from ₹5,500/night), <b>Deluxe</b> (up to 5) and <b>Supreme</b> (up to 10), or all three together for groups of up to 20 (up to ₹15,000/night). Designer finishes, within 2 km of Mahakaleshwar.',
     quick: ['Book Rudrangan','See all villas'] },
   { keys: ['price','cost','rate','tariff','charge','how much','per night'],
     answer: 'Rates start at <b>₹4,200/night</b> for AP Suite and go up to <b>₹14,000+</b> on peak dates like Mahashivratri. For an exact quote on your dates, share them on WhatsApp — usually replied within 5 minutes.',
@@ -408,7 +408,7 @@ document.addEventListener('click', e => {
 }, true);
 
 // ====== "Check dates & price" engine → opens WhatsApp with every detail filled in ======
-const VILLA_SLEEPS = { 'Divinestay': 8, 'AP Suite': 4, 'Om Shanti Stay': 6, 'Villa Aranya': 8, 'Rudrangan Suites': 6 };
+const VILLA_SLEEPS = { 'Divinestay': 8, 'AP Suite': 4, 'Om Shanti Stay': 6, 'Villa Aranya': 8, 'Rudrangan Suites': 20 };
 const VILLA_FROM = { 'Divinestay': 5500, 'AP Suite': 4200, 'Om Shanti Stay': 4500, 'Villa Aranya': 5800, 'Rudrangan Suites': 5200 };   // from content/business-facts.json
 const inr = n => '₹' + n.toLocaleString('en-IN');
 const ENQ_EXTRAS = ['Airport / railway pickup', 'Bhasma Aarti guidance', 'Meals in the villa', 'Early check-in', 'Omkareshwar trip'];
@@ -600,4 +600,36 @@ document.addEventListener('click', e => {
     const t = document.getElementById('chatbot-toggle');
     if (t) t.click();
   });
+})();
+
+// ====== Guest review ticker (homepage + every footer) ======
+// Only real, verified 5-star MakeMyTrip reviews, quoted word for word (shortened with "…"), as the guests' public names show them.
+// Collected 19 Dec 2026 from our MakeMyTrip pages (Rudrangan Suite; A.P Residency = AP Suite). Add new ones here; never write or edit a review.
+(function () {
+  const MMT = 'https://www.makemytrip.com/hotels/hotel-details/?hotelId=202511031238049127';
+  const R = [
+    ['Moment we entered, my Dadu said “Ye toh bhot achi jaghe hai”. I’m glad he was happy and satisfied.', 'Nishant K.', 'family stay, Rudrangan Suites'],
+    ['Interiors and overall cleanliness, pearl white bedsheets, gave us a feeling like we’ve booked a real expensive hotel.', 'Srishti J.', 'family with a child, Rudrangan Suites'],
+    ['If you are planning a visit to Ujjain with your parents, grandparents, children or pets, I would wholeheartedly recommend AP Villas and Resorts.', 'Rajendra D.', 'parents’ anniversary trip, Rudrangan Suites'],
+    ['Good rooms, excellent amenities and proper cleanliness. The owner is very humble and the staff is cooperative… a premium hotel with the comfort of a home.', 'Prince K.', 'family with a child, Rudrangan Suites'],
+    ['It’s really secure place to stay, especially for women who are travelling alone… the care taker was very responsive.', 'Sumita S.', 'solo traveller, Rudrangan Suites'],
+    ['We visited Ujjain for the first time, and they helped us plan our entire trip… I would suggest people visiting Ujjain for the first time, or with your parents or grandparents to try this stay out.', 'Santu M.', 'group stay, Rudrangan Suites'],
+    ['We had a peaceful stay. The property was clean, and the location was good too.', 'Komal S.', 'family with a child, Rudrangan Suites'],
+    ['Very clean hotel and fulfill all the needs, very spacious.', 'Sarvesh K.', 'AP Suite'],
+    ['Had an amazing stay, was there with my family, owner is nice and co-operative. Would recommend 10/10', 'Vijeta A.', 'family stay, Rudrangan Suites'],
+    ['Our family enjoyed a lot at the villa. Its very spacious and best suited for the families. Our kids enjoyed a lot', 'Kumar R.', 'family stay, AP Suite'],
+  ];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const items = R.map(([q, who, what]) => '<li class="rt__item"><span class="rt__stars" aria-hidden="true">★★★★★</span><q>' + esc(q) + '</q><span class="rt__who">' + esc(who) + ' · ' + esc(what) + '</span></li>').join('');
+  function build(extra) {
+    const el = document.createElement('div');
+    el.className = 'rt' + (extra ? ' ' + extra : '');
+    el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Guest reviews: verified 5-star stays');
+    el.innerHTML = '<div class="rt__label"><b>5★ guest reviews</b><a href="' + MMT + '" target="_blank" rel="noopener nofollow">Verified on MakeMyTrip</a></div>' +
+      '<div class="rt__viewport" tabindex="0"><ul class="rt__track">' + items + '</ul><ul class="rt__track" aria-hidden="true">' + items + '</ul></div>';
+    return el;
+  }
+  document.querySelectorAll('[data-review-ticker]').forEach(h => { if (!h.querySelector('.rt')) h.appendChild(build('rt--home')); });
+  const foot = document.querySelector('footer.footer .container');
+  if (foot && !foot.querySelector('.rt')) { const copy = foot.querySelector('.footer__copy'); foot.insertBefore(build('rt--footer'), copy || null); }
 })();
