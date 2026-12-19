@@ -936,6 +936,14 @@
       "intent": "family",
       "cluster": "family-travel",
       "status": "published"
+    },
+    {
+      "slug": "mahakal-light-and-sound-show-ujjain",
+      "title": "Mahakal Light and Sound Show: Timings, ₹100 Ticket, Tips",
+      "keyword": "mahakal light and sound show",
+      "intent": "informational",
+      "cluster": "city-guide",
+      "status": "published"
     }
   ]
 }
