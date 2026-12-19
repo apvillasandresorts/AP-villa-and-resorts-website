@@ -928,6 +928,14 @@
       "intent": "travel",
       "cluster": "getting-there",
       "status": "published"
+    },
+    {
+      "slug": "where-to-stay-ujjain-new-year-2027",
+      "title": "Where to Stay in Ujjain for New Year 2027: Book Early",
+      "keyword": "where to stay in ujjain new year 2027",
+      "intent": "stay",
+      "cluster": "where-to-stay",
+      "status": "published"
     }
   ]
 }
