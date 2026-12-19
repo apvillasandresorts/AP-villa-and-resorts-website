@@ -4478,54 +4478,6 @@
       "credit": "Photo: Suyash Dwivedi / Wikimedia Commons, CC BY-SA 4.0"
     },
     {
-      "path": "images/blog/ujjain-at-night-mahakal-shayan-aarti-guide/ujjain-in-night-02.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "night"
-      ],
-      "alt": "Ujjain city street at night",
-      "shows_temple": false,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_in_Night_02.jpg",
-      "author": "The open draft",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit": "Photo: The open draft / Wikimedia Commons, CC BY-SA 4.0"
-    },
-    {
-      "path": "images/blog/ujjain-at-night-mahakal-shayan-aarti-guide/night-view-of-ujjain-madhya-pradesh.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "night"
-      ],
-      "alt": "Night view of Ujjain",
-      "shows_temple": false,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Night_view_of_ujjain_Madhya_Pradesh.jpg",
-      "author": "Anushka10patel",
-      "license": "CC BY 4.0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0",
-      "credit": "Photo: Anushka10patel / Wikimedia Commons, CC BY 4.0"
-    },
-    {
-      "path": "images/blog/ujjain-at-night-mahakal-shayan-aarti-guide/ujjain-in-night-01.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "night"
-      ],
-      "alt": "Ujjain at night",
-      "shows_temple": false,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_in_Night_01.jpg",
-      "author": "The open draft",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit": "Photo: The open draft / Wikimedia Commons, CC BY-SA 4.0"
-    },
-    {
       "path": "images/blog/ujjain-at-night-mahakal-shayan-aarti-guide/ram-ghat-aarti.jpg",
       "villa": "none",
       "villa_name": "Not an AP Villas property",
@@ -6826,6 +6778,73 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: आर्या जोशी / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-at-night-mahakal-shayan-aarti-guide/ujjain-in-night-02.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "night"
+      ],
+      "alt": "Ujjain city street at night",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_in_Night_02.jpg",
+      "author": "The open draft",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: The open draft / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-at-night-mahakal-shayan-aarti-guide/night-view-of-ujjain-madhya-pradesh.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "night"
+      ],
+      "alt": "Night view of Ujjain",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Night_view_of_ujjain_Madhya_Pradesh.jpg",
+      "author": "Anushka10patel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "credit": "Photo: Anushka10patel / Wikimedia Commons, CC BY 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-at-night-mahakal-shayan-aarti-guide/ujjain-in-night-01.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "night"
+      ],
+      "alt": "Ujjain at night",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_in_Night_01.jpg",
+      "author": "The open draft",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: The open draft / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/mahakal-light-and-sound-show-ujjain/mahakal-corridor-ujjain-mp.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakal lok",
+        "corridor",
+        "ujjain",
+        "evening"
+      ],
+      "alt": "A stretch of the Mahakal Lok corridor in Ujjain, Madhya Pradesh, photographed in the evening",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mahakal_Corridor,_Ujjain,_MP.jpg",
+      "author": "Surendra 1999",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Surendra 1999 / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
