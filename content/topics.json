@@ -928,6 +928,14 @@
       "intent": "travel",
       "cluster": "getting-there",
       "status": "published"
+    },
+    {
+      "slug": "kal-bhairav-mangalnath-sandipani-gadkalika-circuit",
+      "title": "Kal Bhairav, Mangalnath, Sandipani, Gadkalika: Ujjain Circuit",
+      "keyword": "ujjain half day temple tour",
+      "intent": "informational",
+      "cluster": "itineraries",
+      "status": "published"
     }
   ]
 }
