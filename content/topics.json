@@ -930,11 +930,11 @@
       "status": "published"
     },
     {
-      "slug": "kal-bhairav-mangalnath-sandipani-gadkalika-circuit",
-      "title": "Kal Bhairav, Mangalnath, Sandipani, Gadkalika: Ujjain Circuit",
-      "keyword": "ujjain half day temple tour",
-      "intent": "informational",
-      "cluster": "itineraries",
+      "slug": "ujjain-with-kids-winter-holidays",
+      "title": "Ujjain With Kids in Winter: Places, Darshan Timings, Food",
+      "keyword": "ujjain with kids",
+      "intent": "family",
+      "cluster": "family-travel",
       "status": "published"
     }
   ]
