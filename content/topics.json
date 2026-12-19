@@ -607,7 +607,7 @@
       "keyword": "ujjain to indore sarafa",
       "intent": "informational",
       "cluster": "food",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "hyderabad-to-ujjain",
