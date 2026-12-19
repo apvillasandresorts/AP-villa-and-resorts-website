@@ -887,7 +887,7 @@
       "keyword": "ujjain to orchha",
       "intent": "travel",
       "cluster": "day-trips",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "ujjain-to-jaipur",

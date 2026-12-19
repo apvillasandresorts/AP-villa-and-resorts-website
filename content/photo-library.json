@@ -6677,6 +6677,60 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Sajjan Sagar / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-orchha/ram-raja-temple.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "orchha",
+        "ram raja",
+        "temple"
+      ],
+      "alt": "Ram Raja Temple in Orchha, Madhya Pradesh, seen from the front",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ram_Raja_Temple.jpg",
+      "author": "Yann (talk)",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Yann (talk) / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-orchha/jahangir-mahal-orchha-madhya-pradesh-india.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "orchha",
+        "jahangir mahal",
+        "fort"
+      ],
+      "alt": "Jahangir Mahal palace in Orchha, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Jahangir_Mahal,_Orchha,_Madhya_Pradesh,_India.jpg",
+      "author": "Yann (talk)",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Yann (talk) / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-orchha/chhatris-at-bank-of-betwa-orchha-india-at-sunset.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "orchha",
+        "betwa",
+        "chhatri"
+      ],
+      "alt": "Cenotaph chhatris on the bank of the Betwa river at Orchha at sunset",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Chhatris_at_bank_of_Betwa_(Orchha,_India)_at_Sunset.jpg",
+      "author": "Navneel neeraj",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Navneel neeraj / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }
