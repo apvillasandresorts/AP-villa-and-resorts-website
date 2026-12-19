@@ -1776,3 +1776,38 @@ body:has(.hero) .nav:not(.scrolled) .nav__menu a.nav__checkin { border-color: #E
 .enq-cb__msg.is-warn { color: #A4452C; }
 .enq-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .enq-cb .enquiry__check a { color: var(--saffron, #B8562B); text-decoration: underline; }
+
+/* ====== Guest review ticker (assets/js/main.js): homepage strip + every footer ====== */
+.rt { --rt-speed: 120s; position: relative; display: grid; gap: 10px; padding: 16px 0; }
+.rt__label { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.rt__label b { color: var(--gold-deep); font-weight: 700; }
+.rt__label a { color: inherit; opacity: .75; text-decoration: underline; text-underline-offset: 3px; letter-spacing: .04em; text-transform: none; }
+.rt__viewport { display: flex; overflow: hidden; outline: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.rt__track { display: flex; flex: none; gap: 18px; padding: 0 9px; margin: 0; list-style: none; animation: rt-scroll var(--rt-speed) linear infinite; }
+.rt__viewport:hover .rt__track, .rt__viewport:focus .rt__track, .rt__viewport:focus-within .rt__track { animation-play-state: paused; }
+.rt__item { flex: none; display: flex; flex-direction: column; gap: 4px; width: min(430px, 80vw); padding: 12px 18px; border-radius: 18px; background: var(--paper); border: 1px solid rgba(184,138,44,.28); box-shadow: var(--shadow-sm); font-size: .9rem; line-height: 1.45; color: var(--ink); white-space: normal; }
+.rt__item q { font-style: italic; }
+.rt__stars { color: var(--gold); letter-spacing: 1px; font-size: .8rem; }
+.rt__who { flex: none; color: var(--muted); font-size: .8rem; }
+.rt--home { background: linear-gradient(180deg, var(--cream), var(--paper-warm)); border-bottom: 1px solid var(--line); }
+.rt--footer { margin: 18px 0 8px; padding: 14px 0 6px; border-top: 1px solid rgba(255,255,255,.12); }
+.rt--footer .rt__label b { color: var(--gold-soft); }
+.rt--footer .rt__label a { color: rgba(255,255,255,.8); }
+.rt--footer .rt__item { background: rgba(255,255,255,.06); border-color: rgba(220,190,123,.3); color: rgba(255,255,255,.92); box-shadow: none; }
+.rt--footer .rt__who { color: rgba(255,255,255,.6); }
+@keyframes rt-scroll { to { transform: translateX(-100%); } }
+@media (max-width: 600px) { .rt { --rt-speed: 80s; } .rt__item { width: 78vw; font-size: .86rem; } }
+@media (prefers-reduced-motion: reduce) { .rt__track { animation: none; } .rt__track[aria-hidden] { display: none; } .rt__viewport { overflow-x: auto; scroll-snap-type: x mandatory; } .rt__item { scroll-snap-align: start; } }
+
+/* Villa page: suites (Rudrangan) */
+.vp-units__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+@media (max-width: 560px) { .vp-units__grid { grid-template-columns: 1fr; } }
+.vp-unit { display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid rgba(184,138,44,.3); border-radius: var(--r-sm); background: var(--paper-warm); }
+.vp-unit h3 { margin: 0; font-size: 1.15rem; }
+.vp-unit p { margin: 0; font-size: .92rem; color: var(--muted); }
+.vp-unit .vp-unit__guests { color: var(--ink); }
+.vp-unit .vp-unit__price { margin-top: auto; font-weight: 600; color: var(--gold-deep); }
+.vp-unit .btn { align-self: flex-start; }
+.vp-unit--all { background: linear-gradient(160deg, var(--cream), #fff); border-color: var(--gold); box-shadow: var(--shadow-sm); }
+.vp-hint { font-size: .85rem; color: var(--muted); margin-top: 12px; }
+.vp-unit .btn { padding: 9px 16px; font-size: .85rem; }

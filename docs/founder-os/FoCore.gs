@@ -1,5 +1,5 @@
 /**
- * AP Villas Founder OS · backend part 1: configuration, data store, security (passphrase + email OTP), sessions, audit, API router.
+ * AP Villas Founder OS · backend part 1: configuration, data store, security (passphrase + email OTP, trusted device for 24 h), sessions, audit, API router.
  * Lives as extra files in the same Apps Script project as the e-check-in (it reuses that project's permissions,
  * web app URL and the Sheet). Website front end: /founder/ (www.apvillasandresorts.in/founder/).
  * Every function and constant here starts with "fo" / "FO" so nothing clashes with Code.gs or BlogMailer.gs.
@@ -22,8 +22,9 @@ const FO = {
   RESETS_PER_HOUR: 3,        // "Forgot passphrase" requests per hour, all emails together
   CALLBACKS_PER_HOUR: 30,    // website "Call me back" requests per hour, all numbers together
   PASS_ROUNDS: 1500,         // PBKDF2-HMAC-SHA256 iterations (plus a server-side pepper)
-  SESSION_IDLE_MIN: 30,      // sign out after 30 minutes without activity
-  SESSION_MAX_H: 12,         // and always after 12 hours
+  SESSION_IDLE_MIN: 1440,    // a signed-in device stays signed in for up to a day (owner, 19 Dec 2026), even when idle
+  SESSION_MAX_H: 24,         // and always ends after 24 hours
+  DEVICE_TRUST_H: 24,        // after an email code, the same browser signs in with the passphrase alone for 24 hours
   SESSION_ROTATE_MIN: 15,    // a fresh token is issued every 15 minutes of use
   ROLES: { founder: 3, manager: 2, viewer: 1 },
 };
@@ -286,6 +287,11 @@ function foLoginStart_(b) {
   if (!u) { foPbkdf2_(pass || 'x', 'decoy', FO.PASS_ROUNDS); foFail_(email, 'unknown email'); return generic; }   // same work either way
   if (!u.pass_hash) purpose = 'setup';   // first sign-in: the email code proves ownership, then a passphrase is chosen
   else if (!foSafeEqual_(foPbkdf2_(pass, u.pass_salt, FO.PASS_ROUNDS), u.pass_hash)) { foFail_(email, 'wrong passphrase'); return generic; }
+  if (purpose === 'login' && foDeviceOk_(b.device, u.email)) {   // this browser passed an email code in the last 24 hours: no new code
+    const s = foNewSession_(u);
+    foAudit_(u.email, 'login', 'passphrase on a trusted device', 'ok');
+    return { ok: true, token: s.token, user: { email: u.email, name: u.name, role: u.role }, idleMin: FO.SESSION_IDLE_MIN, trusted: true };
+  }
   return foSendChallenge_(u, purpose);
 }
 /** Forgot passphrase: a code goes to the account's own email; after it, a new passphrase is chosen and every other session ends.
@@ -403,13 +409,14 @@ function foLoginVerify_(b) {
     cache.remove(key);   // one-time use: the same code can never be replayed
     const s = foNewSession_(u);
     foAudit_(u.email, 'login', ch.purpose === 'setup' ? 'first sign-in, passphrase set' : ch.purpose === 'reset' ? 'passphrase reset with email code' : 'passphrase + email code', 'ok');
-    return { ok: true, token: s.token, user: { email: u.email, name: u.name, role: u.role }, idleMin: FO.SESSION_IDLE_MIN };
+    return { ok: true, token: s.token, user: { email: u.email, name: u.name, role: u.role }, idleMin: FO.SESSION_IDLE_MIN, device: foNewDevice_(u) };
   } finally { lock.releaseLock(); }
 }
 /** After a reset: sign out every device that was signed in with the old passphrase, and tell the account by email. */
 function foAfterReset_(u) {
   const p = PropertiesService.getScriptProperties(); let n = 0;
   foSessionKeys_().forEach(k => { const s = JSON.parse(p.getProperty(k) || '{}'); if (s.email === u.email) { p.deleteProperty(k); n++; } });
+  foForgetDevices_(u.email);
   foAudit_(u.email, 'passphrase_reset', n + ' old sessions ended', 'ok');
   MailApp.sendEmail(u.email, 'AP Villas Founder OS: your passphrase was changed', 'Your Founder OS passphrase was reset with an email code on ' + Utilities.formatDate(new Date(), FO.TZ, 'd MMM yyyy, h:mm a') + ' IST, and every other signed-in device was signed out.\n\nIf this was not you, someone can read this mailbox: change your email password first, then reset the passphrase again.');
 }
@@ -426,6 +433,26 @@ function foNewSession_(u) {
   return { token };
 }
 function foSessionKeys_() { return Object.keys(PropertiesService.getScriptProperties().getProperties()).filter(k => k.indexOf('FO_S_') === 0); }
+/** Trusted devices: a random secret the browser keeps after a correct email code. With it (and the right passphrase) the next
+ *  sign-in within DEVICE_TRUST_H needs no new code. Stored only as a keyed digest; a passphrase reset or "sign out everywhere" ends them. */
+function foNewDevice_(u) {
+  const dev = foRandom_() + foRandom_();
+  PropertiesService.getScriptProperties().setProperty('FO_D_' + foHmac_('dev:' + dev).slice(0, 40), JSON.stringify({ email: u.email, created: Date.now() }));
+  return dev;
+}
+function foDeviceOk_(dev, email) {
+  if (!dev || String(dev).length < 40) return false;
+  const p = PropertiesService.getScriptProperties(), key = 'FO_D_' + foHmac_('dev:' + String(dev)).slice(0, 40), raw = p.getProperty(key);
+  if (!raw) return false;
+  const d = JSON.parse(raw);
+  if (Date.now() - d.created > FO.DEVICE_TRUST_H * 3600000) { p.deleteProperty(key); return false; }
+  return d.email === email;
+}
+function foForgetDevices_(email) {
+  const p = PropertiesService.getScriptProperties(), all = p.getProperties(), now = Date.now(); let n = 0;
+  Object.keys(all).filter(k => k.indexOf('FO_D_') === 0).forEach(k => { const d = JSON.parse(all[k] || '{}'); if ((email && d.email === email) || now - d.created > FO.DEVICE_TRUST_H * 3600000) { p.deleteProperty(k); n++; } });
+  return n;
+}
 /** Checks a token; expires idle/old sessions; issues a rotated token every SESSION_ROTATE_MIN minutes (old one stays valid 2 minutes). */
 function foAuth_(token) {
   if (!token || String(token).length < 40) return { ok: false };
@@ -448,6 +475,7 @@ function foLogout_(b, user, sess) { PropertiesService.getScriptProperties().dele
 function foLogoutAll_(b, user) {
   const p = PropertiesService.getScriptProperties(); let n = 0;
   foSessionKeys_().forEach(k => { const s = JSON.parse(p.getProperty(k) || '{}'); if (s.email === user.email) { p.deleteProperty(k); n++; } });
+  foForgetDevices_(user.email);   // everywhere means every device: the next sign-in needs an email code again
   foAudit_(user.email, 'logout_all', n + ' sessions', 'ok'); return { ok: true, ended: n };
 }
 function foSessionsList_(b, user, sess) {
@@ -467,6 +495,7 @@ function foChangePass_(b, user) {
 function foPruneSessions_() {
   const p = PropertiesService.getScriptProperties(), now = Date.now();
   foSessionKeys_().forEach(k => { const s = JSON.parse(p.getProperty(k) || '{}'); if ((s.graceUntil && now > s.graceUntil) || now - s.last > FO.SESSION_IDLE_MIN * 60000 || now - s.created > FO.SESSION_MAX_H * 3600000) p.deleteProperty(k); });
+  foForgetDevices_(null);   // expired trusted devices
 }
 
 // ---------------------------------------------------------------- API router (called from doPost in Code.gs for actions starting "f.") ----------------
