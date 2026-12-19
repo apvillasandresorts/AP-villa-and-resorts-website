@@ -168,11 +168,12 @@
       "name": "Rudrangan Suites",
       "page": "villas.html",
       "tagline": "A new chapter: refined suites for the discerning pilgrim.",
-      "bedrooms": 3,
-      "sleeps": 6,
-      "from_price_inr_per_night": 5200,
+      "bedrooms": 4,
+      "sleeps": 20,
+      "from_price_inr_per_night": 5500,
       "highlights": [
         "Newly opened in 2026",
+        "Three suites: Classic, Deluxe and Supreme",
         "Designer finishes",
         "Garden seating",
         "Premium linens"
@@ -183,13 +184,42 @@
       "google_maps": "https://www.google.com/maps/place/?q=place_id:ChIJoURgpAh1YzkR-EA--R8-S4o",
       "address_note": "Address taken from the Google Maps listing on 2026-10-10",
       "page_slug": "rudrangan-suites",
-      "hero_photo": "villas/rudrangan/IMG_4022.jpg",
-      "best_for": "Families who want our newest, freshest stay (up to 6)",
-      "bathrooms": "TODO",
+      "hero_photo": "villas/rudrangan/rudrangan-2026-04.jpg",
+      "best_for": "Families who want one suite, and groups of up to 20 who book all three",
+      "bathrooms": 6,
       "beds": "TODO",
       "floor_and_lift": "TODO",
       "area_sqft": "TODO",
-      "house_rules": "TODO"
+      "house_rules": "TODO",
+      "max_price_inr_per_night": 15000,
+      "units_note": "Three suites, booked one at a time or together (owner, 17 and 19 Dec 2026). Price depends on the suite and the group size: from ₹5,500 a night up to ₹15,000 a night for all three suites with up to 20 guests. Separate Deluxe and Supreme prices are not set: confirm on WhatsApp.",
+      "units": [
+        {
+          "name": "Classic Suite",
+          "layout": "2 bedrooms with king beds, 2 bathrooms, kitchenette",
+          "max_guests": 4,
+          "price": "From ₹5,500 a night"
+        },
+        {
+          "name": "Deluxe Suite",
+          "layout": "A hall with a double bed and a single bed, 1 bedroom with a king bed, kitchen, 2 bathrooms",
+          "max_guests": 5,
+          "price": "Price for your dates on WhatsApp"
+        },
+        {
+          "name": "Supreme Suite",
+          "layout": "A big hall with 2 double beds and a single bed, 1 bedroom with a king bed, big kitchen, 2 big balconies, terrace, 2 bathrooms",
+          "max_guests": 10,
+          "price": "Price for your dates on WhatsApp"
+        },
+        {
+          "name": "All three suites together",
+          "layout": "Classic + Deluxe + Supreme for one group",
+          "max_guests": 20,
+          "price": "Up to ₹15,000 a night"
+        }
+      ],
+      "max_guests_note": "Guest counts include extra mattresses (owner, 17 Dec 2026)."
     }
   ],
   "transport_indicative_prices_2026": {
