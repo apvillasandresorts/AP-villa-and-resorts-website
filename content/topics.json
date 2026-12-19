@@ -930,11 +930,11 @@
       "status": "published"
     },
     {
-      "slug": "ujjain-christmas-holidays-2026-family-trip",
-      "title": "Ujjain Christmas Holidays 2026: Family Trip, Crowd Days, Stay",
-      "keyword": "ujjain christmas holidays 2026",
-      "intent": "informational",
-      "cluster": "festival-calendar",
+      "slug": "ujjain-with-kids-winter-holidays",
+      "title": "Ujjain With Kids in Winter: Places, Darshan Timings, Food",
+      "keyword": "ujjain with kids",
+      "intent": "family",
+      "cluster": "family-travel",
       "status": "published"
     }
   ]
