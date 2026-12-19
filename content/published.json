@@ -1846,6 +1846,21 @@
         "https://ixigo.com/by-train-rail/jhansi-to-ujjain-by-train",
         "https://makemytrip.com/routeplanner/ujjain-orchha.html"
       ]
+    },
+    {
+      "slug": "sarafa-bazaar-indore-food-evening-from-ujjain",
+      "title": "Sarafa Bazaar Indore from Ujjain: A Night Food Evening",
+      "url": "blog/sarafa-bazaar-indore-food-evening-from-ujjain.html",
+      "date": "2026-12-19",
+      "cluster": "food",
+      "keyword": "ujjain to indore sarafa",
+      "source": "ai-pipeline",
+      "hero": "images/blog/sarafa-bazaar-indore-food-evening-from-ujjain/sarafa-galli-indore.jpg",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Sarafa_Bazaar",
+        "https://marketsbelong.com/sarafa-night-food-market-indore/",
+        "https://everythingcandid.com/2015/05/13/sarafa-bazar-indore-indias-only-night-food-street/"
+      ]
     }
   ]
 }
