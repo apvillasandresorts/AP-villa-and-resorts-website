@@ -2,6 +2,22 @@
   "_readme": "Log of every published post (newest last). Never reuse a slug.",
   "posts": [
     {
+      "slug": "mahakal-temple-parking-guide",
+      "title": "Mahakal Temple Parking Guide: Where to Park, Charges, Walk",
+      "url": "blog/mahakal-temple-parking-guide.html",
+      "date": "2026-12-19",
+      "cluster": "getting-there",
+      "keyword": "mahakal temple parking",
+      "source": "ai-pipeline-manual",
+      "hero": "images/blog/mahakal-temple-parking-guide/harsiddhi-marg-ujjain-03.jpg",
+      "sources": [
+        "https://ujjainconnect.com/car-parking-near-mahakaleshwar-temple-ujjain/",
+        "https://ujjaintourandtravel.com/mahakal-lok-corridor/",
+        "https://mahakaleshwar-smart-parking.wheree.com/",
+        "https://www.freepressjournal.in/indore/ujjain-gears-up-for-new-year-rush-at-mahakaleshwar-temple-traffic-diversions-parking-plan-issued"
+      ]
+    },
+    {
       "slug": "ujjain-christmas-holidays-2026-family-trip",
       "title": "Ujjain Christmas Holidays 2026: Family Trip, Crowd Days, Stay",
       "url": "blog/ujjain-christmas-holidays-2026-family-trip.html",

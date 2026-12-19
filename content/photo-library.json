@@ -6424,6 +6424,44 @@
       "license": "CC0",
       "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
       "credit": "Photo: ObliviousOne1 / Wikimedia Commons, CC0"
+    },
+    {
+      "path": "images/blog/mahakal-temple-parking-guide/harsiddhi-marg-ujjain-03.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "ujjain",
+        "street",
+        "harsiddhi marg",
+        "road"
+      ],
+      "alt": "Crowded Harsiddhi Marg in Ujjain with auto-rickshaws, flower stalls and pilgrims walking, photographed in December 2013",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Harsiddhi_Marg,_Ujjain_03.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC0"
+    },
+    {
+      "path": "images/blog/mahakal-temple-parking-guide/shri-mahakaleshwar-temple-ujjain-panoramio-3.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "mahakaleshwar",
+        "temple",
+        "ujjain",
+        "exterior"
+      ],
+      "alt": "Spire of the Mahakaleshwar temple in Ujjain against a blue sky with a saffron flag, photographed in 2010",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Shri_Mahakaleshwar_Temple_Ujjain_-_panoramio_(3).jpg",
+      "author": "Gyanendra_Singh_Chau…",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "credit": "Photo: Gyanendra_Singh_Chau… / Wikimedia Commons, CC BY 3.0"
     }
   ]
 }
