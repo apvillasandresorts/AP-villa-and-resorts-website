@@ -235,8 +235,8 @@
     "mandu_day_trip": 6500
   },
   "group_capacity": {
-    "largest_single_villa_sleeps": 8,
-    "all_five_villas_combined_sleeps": 32,
-    "_note": "Combined figure is the sum of the five 'sleeps' values on villas.html. Large-group bookings across villas: say 'WhatsApp us to check availability'."
+    "largest_single_villa_sleeps": 20,
+    "all_five_villas_combined_sleeps": 46,
+    "_note": "Combined figure is the sum of the five 'sleeps' values on villas.html. Large-group bookings across villas: say 'WhatsApp us to check availability'. Updated 19 Dec 2026: Rudrangan Suites sleeps up to 20 (three suites, owner), so the five together sleep 46."
   }
 }

@@ -24,6 +24,14 @@ const maxSleeps = Math.max(...villas.map(v => v.sleeps));
 const WORD = ['zero','one','two','three','four','five','six','seven','eight'];
 const nice = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const firstSentence = s => String(s).split(/(?<=\.)\s/)[0];
+// villas sold as separate suites (Rudrangan): "three suites: Classic (up to 4 guests, from ₹5,500 a night), Deluxe (up to 5) and Supreme (up to 10), or all three for groups of up to 20 (up to ₹15,000 a night)"
+const suitesOf = v => (Array.isArray(v.units) ? v.units : []).filter(u => !/together/i.test(u.name));
+const unitsLine = v => {
+  const su = suitesOf(v); if (!su.length) return '';
+  const part = u => { const n = u.name.replace(/ Suite$/, ''), from = /^From /.test(u.price || '') ? ', ' + u.price.toLowerCase() : ''; return from ? `${n} (up to ${u.max_guests} guests${from})` : `${n} (up to ${u.max_guests})`; };
+  const list = su.map(part); const last = list.pop();
+  return `${WORD[su.length] || su.length} suites: ${list.join(', ')} and ${last}, or all ${WORD[su.length] || su.length} for groups of up to ${v.sleeps}` + (v.max_price_inr_per_night ? ` (up to ${inr(v.max_price_inr_per_night)} a night)` : '');
+};
 
 // ---------------------------------------------------------------- the facts, as questions and answers
 const QA = [
@@ -56,8 +64,8 @@ const business = {
   areaServed: { '@type': 'City', name: 'Ujjain' },
   containsPlace: villas.map(v => ({ '@type': 'Accommodation', name: v.name, url: v.url, numberOfBedrooms: v.bedrooms,
     occupancy: { '@type': 'QuantitativeValue', maxValue: v.sleeps }, description: `${v.tagline} Best for: ${v.best_for}.` })),
-  makesOffer: villas.map(v => ({ '@type': 'Offer', name: v.name + ', whole villa, per night', url: v.url,
-    priceSpecification: { '@type': 'UnitPriceSpecification', minPrice: v.from_price_inr_per_night, priceCurrency: 'INR', unitText: 'night' } })),
+  makesOffer: villas.map(v => ({ '@type': 'Offer', name: v.name + (suitesOf(v).length ? `, one suite or all ${WORD[suitesOf(v).length]} (up to ${v.sleeps} guests), per night` : ', whole villa, per night'), url: v.url,
+    priceSpecification: { '@type': 'UnitPriceSpecification', minPrice: v.from_price_inr_per_night, ...(suitesOf(v).length && v.max_price_inr_per_night ? { maxPrice: v.max_price_inr_per_night } : {}), priceCurrency: 'INR', unitText: 'night' } })),
 };
 const ld = graph => '<script type="application/ld+json">\n' + JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 1) + '\n</script>';
 
@@ -90,10 +98,10 @@ const main = `<main class="policy">
   <div class="facts-table"><table>
     <thead><tr><th>Villa</th><th>Bedrooms</th><th>Sleeps</th><th>From, per night</th><th>Best for</th></tr></thead>
     <tbody>
-${villas.map(v => `      <tr><td><a href="villas/${v.page_slug}.html">${esc(v.name)}</a></td><td>${v.bedrooms}</td><td>${v.sleeps}</td><td>${inr(v.from_price_inr_per_night)}</td><td>${esc(v.best_for.replace(/ \(up to \d+\)/, ''))}</td></tr>`).join('\n')}
+${villas.map(v => `      <tr><td><a href="villas/${v.page_slug}.html">${esc(v.name)}</a></td><td>${v.bedrooms}</td><td>${v.sleeps}</td><td>${inr(v.from_price_inr_per_night)}</td><td>${esc(suitesOf(v).length ? unitsLine(v).replace(/^./, c => c.toUpperCase()) : v.best_for.replace(/ \(up to \d+\)/, ''))}</td></tr>`).join('\n')}
     </tbody>
   </table></div>
-  <p>Every booking is the whole villa for your group. Prices are starting prices; the exact price for your dates is confirmed on WhatsApp.</p>
+  <p>Every booking is the whole villa for your group${villas.some(v => suitesOf(v).length) ? ` (at ${villas.filter(v => suitesOf(v).length).map(v => v.name).join(', ')}: one suite or all of them)` : ''}. Prices are starting prices; the exact price for your dates is confirmed on WhatsApp.</p>
 
   <h2 id="answers">Questions families ask</h2>
 ${QA.map(([q, a]) => `  <h3>${esc(q)}</h3>\n  <p>${esc(a)}</p>`).join('\n')}
@@ -130,7 +138,11 @@ const T = {
   'Large families and three generations (up to 8)': 'बड़े परिवार और तीन पीढ़ियाँ', 'Couples and small families (up to 4)': 'दंपती और छोटे परिवार',
   'Families with children (up to 6)': 'बच्चों वाले परिवार', 'Large families who want calm interiors (up to 8)': 'शांत माहौल चाहने वाले बड़े परिवार',
   'Families who want our newest, freshest stay (up to 6)': 'हमारा सबसे नया विला चाहने वाले परिवार',
+  'Families who want one suite, and groups of up to 20 who book all three': 'एक सुइट चाहने वाले परिवार, और तीनों सुइट लेने वाले 20 लोगों तक के समूह',
 };
+const HI_NUM = ['शून्य', 'एक', 'दो', 'तीन', 'चार', 'पाँच'], HI_SUITE = { Classic: 'क्लासिक', Deluxe: 'डीलक्स', Supreme: 'सुप्रीम' };
+const unitsLineHi = v => { const su = suitesOf(v), n = HI_NUM[su.length] || su.length;
+  return `${n} सुइट: ${su.map(u => `${HI_SUITE[u.name.replace(/ Suite$/, '')] || u.name} (${u.max_guests} तक)`).join(', ')}, या पूरे समूह के लिए ${n === 'तीन' ? 'तीनों' : 'सभी'} एक साथ, ${v.sleeps} लोगों तक` + (v.max_price_inr_per_night ? ` (${inr(v.max_price_inr_per_night)} प्रति रात तक)` : ''); };
 const missing = new Set();
 const t = en => { if (!ok(en)) return null; if (T[en]) return T[en]; missing.add(en); return null; };
 const tAll = list => { const out = list.map(t); return out.includes(null) ? null : out; };
@@ -181,7 +193,7 @@ hp = hp.replace(/<main class="policy">[\s\S]*?<\/main>/, `<main class="policy" l
   <div class="facts-table"><table>
     <thead><tr><th>विला</th><th>बेडरूम</th><th>मेहमान</th><th>किराया (प्रति रात से)</th><th>किसके लिए</th></tr></thead>
     <tbody>
-${villas.map(v => `      <tr><td><a href="villas/${v.page_slug}.html">${esc(v.name)}</a></td><td>${v.bedrooms}</td><td>${v.sleeps}</td><td>${inr(v.from_price_inr_per_night)}</td><td>${esc(t(v.best_for) || '')}</td></tr>`).join('\n')}
+${villas.map(v => `      <tr><td><a href="villas/${v.page_slug}.html">${esc(v.name)}</a></td><td>${v.bedrooms}</td><td>${v.sleeps}</td><td>${inr(v.from_price_inr_per_night)}</td><td>${esc(suitesOf(v).length ? unitsLineHi(v) : (t(v.best_for) || ''))}</td></tr>`).join('\n')}
     </tbody>
   </table></div>
   <p>हर बुकिंग में पूरा विला आपके समूह के लिए होता है। ये शुरुआती किराये हैं; आपकी तिथियों का सटीक किराया WhatsApp पर पक्का किया जाता है।</p>
@@ -225,7 +237,9 @@ ${QA.map(([q, a]) => `- **${q}** ${a}`).join('\n')}
 
 ## Villas
 
-${villas.map(v => `- [${v.name}](${v.url}): ${v.bedrooms} bedrooms, sleeps ${v.sleeps}, from ${inr(v.from_price_inr_per_night)} a night. ${v.tagline} Best for ${v.best_for.replace(/ \(up to \d+\)/, '').toLowerCase()}.`).join('\n')}
+${villas.map(v => suitesOf(v).length
+  ? `- [${v.name}](${v.url}): ${unitsLine(v)}. ${v.tagline} Best for ${v.best_for.replace(/ \(up to \d+\)/, '').toLowerCase()}.`
+  : `- [${v.name}](${v.url}): ${v.bedrooms} bedrooms, sleeps ${v.sleeps}, from ${inr(v.from_price_inr_per_night)} a night. ${v.tagline} Best for ${v.best_for.replace(/ \(up to \d+\)/, '').toLowerCase()}.`).join('\n')}
 
 ## Plan and book
 
