@@ -633,3 +633,16 @@ document.addEventListener('click', e => {
   const foot = document.querySelector('footer.footer .container');
   if (foot && !foot.querySelector('.rt')) { const copy = foot.querySelector('.footer__copy'); foot.insertBefore(build('rt--footer'), copy || null); }
 })();
+
+// ====== 3D distance map on the AP Suite + Rudrangan Suites pages (lazy) ======
+(function () {
+  if (!/\/villas\/(ap-suite|rudrangan-suites)(\.html)?\/?$/.test(location.pathname)) return;
+  const D3_VER = 'e785c774';
+  const h = [...document.querySelectorAll('.vp-block h2')].find(x => /^\s*location\s*$/i.test(x.textContent));
+  const me = document.querySelector('script[src*="assets/js/main.js"]');
+  if (!h || !me) return;
+  const load = () => { const s = document.createElement('script'); s.src = me.src.replace(/main\.js.*$/, 'distance-3d.js?v=' + D3_VER); s.defer = true; document.body.appendChild(s); };
+  if (!('IntersectionObserver' in window)) return load();
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '700px 0px' });
+  io.observe(h.parentElement);
+})();
