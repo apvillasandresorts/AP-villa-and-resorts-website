@@ -875,11 +875,11 @@
     },
     {
       "slug": "ujjain-to-omkareshwar-by-bus",
-      "title": "Ujjain to Omkareshwar by Bus: Timings, Fare and Route",
+      "title": "Ujjain to Omkareshwar by Bus: Timings, Fare, Boarding Points",
       "keyword": "ujjain to omkareshwar by bus",
       "intent": "travel",
       "cluster": "day-trips",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "ujjain-to-orchha",
