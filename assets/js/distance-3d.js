@@ -28,7 +28,7 @@
   background:radial-gradient(60% 40% at 50% 0%,rgba(220,190,123,.20),transparent 70%),
   repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 64px),
   repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 64px)}
-.d3__world{position:absolute;left:50%;top:59%;width:0;height:0;transform-style:preserve-3d}
+.d3__world{position:absolute;left:50%;top:56%;width:0;height:0;transform-style:preserve-3d}
 .d3 .p3,.d3 .b,.d3 .ly{position:absolute;transform-style:preserve-3d}
 .d3 .f{position:absolute;backface-visibility:visible}
 .d3__board-top{position:absolute;inset:0;border-radius:6px;overflow:hidden;background:#F6EFE1}
@@ -170,7 +170,7 @@
   const pathT = Lroute.querySelectorAll('path')[1];
 
   // ----- Villa (modern multi-storey villa: balconies, terrace garden, warm windows) -----
-  const V = el('div', 'p3'); V.style.cssText = `left:${P.villa[0] - 60}px;top:${P.villa[1] - 44}px;width:120px;height:88px;transform:scale3d(.72,.72,.72)`;
+  const V = el('div', 'p3'); V.style.cssText = `left:${P.villa[0] - 60}px;top:${P.villa[1] - 44}px;width:120px;height:88px;transform:scale3d(.86,.86,.86)`;
   const cream = { top: '#F3EBDD', front: 'linear-gradient(#F7F0E4,#E9DDC8)', side: 'linear-gradient(90deg,#DCCDB2,#CBB894)' };
   const stone = { top: '#E7DCC6', front: 'linear-gradient(#5B4A3A,#3E3228)', side: '#3A2F25' };
   V.appendChild(box(-26, -10, 172, 116, 2, { top: '#8DB27A', front: '#6E9460', side: '#6E9460' }));          // lawn
@@ -195,7 +195,7 @@
   Lmodels.appendChild(V);
 
   // ----- Mahakal temple (plinth, mandapa, stepped shikhara, gold kalash, saffron flag) -----
-  const T = el('div', 'p3'); T.style.cssText = `left:${P.temple[0] - 66}px;top:${P.temple[1] - 56}px;width:132px;height:112px;transform:scale3d(.92,.92,.92)`;
+  const T = el('div', 'p3'); T.style.cssText = `left:${P.temple[0] - 66}px;top:${P.temple[1] - 56}px;width:132px;height:112px;transform:scale3d(.86,.86,.86)`;
   T.appendChild(box(0, 0, 132, 112, 8, { top: '#EFE4CD', front: 'linear-gradient(#E3D3B2,#CDB78E)', side: '#C9B28A' }));
   T.appendChild(box(12, 10, 108, 92, 8, { top: '#F4EAD5', front: 'linear-gradient(#EADBBB,#D5C09A)', side: '#CFB993' }, { z: 8 }));
   T.appendChild(box(40, 66, 52, 30, 24, { top: '#E8D2A2', front: '#F2E4C7', side: '#DCC79D' }, { z: 16, frontHTML: '<div class="pillars"><i></i><i></i><i></i><i></i><i></i></div>' })); // mandapa
@@ -210,7 +210,7 @@
   }
   T.appendChild(box(57, 38, 18, 18, 5, { top: '#E8C46A', front: '#C9962E', side: '#B07F22' }, { z, radius: '50%' })); // amalaka
   Lmodels.appendChild(T);
-  const tz = z * 0.92;
+  const tz = z * 0.86;
 
   // ----- Ujjain Junction (station hall, clock tower, platform canopy, train) -----
   const S = el('div', 'p3'); S.style.cssText = `left:${P.station[0] - 95}px;top:${P.station[1] - 40}px;width:190px;height:80px;transform:scale3d(.85,.85,.85)`;
@@ -247,7 +247,7 @@
 
   // labels
   const tag = (name, sub) => `<div class="tag__card"><div class="tag__name">${name}</div><div class="tag__sub">${sub}</div></div><div class="tag__stem"></div>`;
-  bb('tag', tag(villaName, 'Your stay'), P.villa[0], P.villa[1] - 10, 96, Llabels);
+  bb('tag', tag(villaName, 'Your stay'), P.villa[0], P.villa[1] - 10, 108, Llabels);
   bb('tag', tag('Mahakaleshwar', 'Jyotirlinga'), P.temple[0], P.temple[1] - 8, tz + 30, Llabels);
   bb('tag', tag('Ujjain Junction', 'Railway station'), P.station[0], P.station[1] - 14, 62, Llabels);
   bb('pill', `<b>${FACTS.mahakal.pre} ${FACTS.mahakal.km} km</b> · ~6 min`, 214, 206, 26, Llabels);
@@ -261,10 +261,10 @@
     `<div class="d3__row"><span class="d3__mark d3__mark--c">✦</span><div><div class="d3__name">Darshan, door to gate</div><p class="d3__muted">${FACTS.shuttle}.</p></div></div>`
   ];
   const panels3d = el('div', 'p3 d3__panels3d'); panels3d.style.cssText = 'left:0;top:0;width:0;height:0'; root.appendChild(panels3d);
-  const PX = BW + 30, PY = [6, 104, 208, 312];
+  const PX = BW + 30, PY = [-4, 112, 222, 332];
   const pEls = panelHTML.map((h, i) => { const p = el('div', 'd3__panel', h); p.style.left = px(PX); p.style.top = px(PY[i]); panels3d.appendChild(p); return p; });
   // panel base plate (like the board, a slab under the cards)
-  const plate = box(PX - 12, -8, 286, 416, 10, { top: '#EFE6D3', front: 'linear-gradient(#E4D7BC,#D2C19E)', side: '#CDBB98' });
+  const plate = box(PX - 12, -16, 286, 452, 10, { top: '#EFE6D3', front: 'linear-gradient(#E4D7BC,#D2C19E)', side: '#CDBB98' });
   panels3d.insertBefore(plate, panels3d.firstChild);
 
   const flat = el('div', 'd3__flat'); panelHTML.forEach(h => flat.appendChild(el('div', 'd3__panel', h))); fig.appendChild(flat);
@@ -300,7 +300,7 @@
   function draw(now) {
     const H = stage.clientHeight;
     const contentW = compact ? BW : PX + 270, contentH = BH;
-    const sc = compact ? Math.min(W / 700, H / 560) : Math.min(W / (contentW + 170), H / 560);
+    const sc = compact ? Math.min(W / 700, H / 560) : Math.min(W / (contentW + 130), H / 540);
     root.style.transform = `scale(${sc.toFixed(4)}) rotateX(${cur.rx}deg) rotateZ(${cur.rz}deg) translate(${-contentW / 2}px,${-contentH / 2}px)`;
     const e = cur.ex;
     // exploded offsets
