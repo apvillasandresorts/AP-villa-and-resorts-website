@@ -6933,6 +6933,61 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-indore-by-bus/indore-rajwada01.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "indore",
+        "rajwada",
+        "holkar",
+        "palace"
+      ],
+      "alt": "The Rajwada, the old Holkar palace in the centre of Indore, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Indore_Rajwada01.jpg",
+      "author": "DeepakNigam",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: DeepakNigam / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-indore-by-bus/a-sunny-day-in-indore-13379977735.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "indore",
+        "street",
+        "city"
+      ],
+      "alt": "A street scene in Indore, Madhya Pradesh, on a sunny day",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:A_Sunny_Day_in_Indore_(13379977735).jpg",
+      "author": "John Hoey from Framingham, MA, United States",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "credit": "Photo: John Hoey from Framingham, MA, United States / Wikimedia Commons, CC BY 2.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-indore-by-bus/lalbagh-palacer0010281-s.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "indore",
+        "lal bagh",
+        "palace"
+      ],
+      "alt": "Lal Bagh Palace beside the Khan river in Indore, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Lalbagh_PalaceR0010281-s.jpg",
+      "author": "Amit Nimade",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Amit Nimade / Wikimedia Commons, CC BY-SA 4.0"
     }
   ]
 }

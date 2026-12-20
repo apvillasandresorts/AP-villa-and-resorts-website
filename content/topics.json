@@ -944,6 +944,14 @@
       "intent": "informational",
       "cluster": "city-guide",
       "status": "published"
+    },
+    {
+      "slug": "ujjain-to-indore-by-bus",
+      "title": "Ujjain to Indore Bus: Timings, Fare, Boarding Points",
+      "keyword": "ujjain to indore bus",
+      "intent": "travel",
+      "cluster": "getting-there",
+      "status": "published"
     }
   ]
 }
