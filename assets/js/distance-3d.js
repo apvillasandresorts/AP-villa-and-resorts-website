@@ -91,10 +91,10 @@
 .d3__flat{display:none;gap:10px;margin-top:14px}
 .d3__flat .d3__panel{position:static;width:auto;box-shadow:0 8px 22px rgba(18,48,31,.08)}
 .d3__note{font-size:11.5px;color:#5C5C5C;text-align:center;margin-top:8px}
-.d3--compact .d3__stage{aspect-ratio:1/0.92}
+.d3--compact .d3__stage{aspect-ratio:1/0.95}
 .d3--compact .d3__panels3d{display:none}
 .d3--compact .d3__flat{display:grid}
-@media (min-width:480px){.d3--compact .d3__flat{grid-template-columns:1fr 1fr}.d3--compact .d3__flat .d3__panel:first-child{grid-column:1/-1}}
+@media (min-width:480px){.d3--compact .d3__flat{grid-template-columns:1fr 1fr}.d3--compact .d3__flat .d3__panel:first-child,.d3--compact .d3__flat .d3__panel:last-child{grid-column:1/-1}}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -261,10 +261,10 @@
     `<div class="d3__row"><span class="d3__mark d3__mark--c">✦</span><div><div class="d3__name">Darshan, door to gate</div><p class="d3__muted">${FACTS.shuttle}.</p></div></div>`
   ];
   const panels3d = el('div', 'p3 d3__panels3d'); panels3d.style.cssText = 'left:0;top:0;width:0;height:0'; root.appendChild(panels3d);
-  const PX = BW + 30, PY = [-4, 112, 222, 332];
+  const PX = BW + 30, PY = [-34, 108, 220, 332];
   const pEls = panelHTML.map((h, i) => { const p = el('div', 'd3__panel', h); p.style.left = px(PX); p.style.top = px(PY[i]); panels3d.appendChild(p); return p; });
   // panel base plate (like the board, a slab under the cards)
-  const plate = box(PX - 12, -16, 286, 452, 10, { top: '#EFE6D3', front: 'linear-gradient(#E4D7BC,#D2C19E)', side: '#CDBB98' });
+  const plate = box(PX - 12, -46, 286, 482, 10, { top: '#EFE6D3', front: 'linear-gradient(#E4D7BC,#D2C19E)', side: '#CDBB98' });
   panels3d.insertBefore(plate, panels3d.firstChild);
 
   const flat = el('div', 'd3__flat'); panelHTML.forEach(h => flat.appendChild(el('div', 'd3__panel', h))); fig.appendChild(flat);
@@ -300,7 +300,7 @@
   function draw(now) {
     const H = stage.clientHeight;
     const contentW = compact ? BW : PX + 270, contentH = BH;
-    const sc = compact ? Math.min(W / 700, H / 560) : Math.min(W / (contentW + 130), H / 540);
+    const sc = compact ? Math.min(W / 630, H / 500) : Math.min(W / (contentW + 130), H / 540);
     root.style.transform = `scale(${sc.toFixed(4)}) rotateX(${cur.rx}deg) rotateZ(${cur.rz}deg) translate(${-contentW / 2}px,${-contentH / 2}px)`;
     const e = cur.ex;
     // exploded offsets
