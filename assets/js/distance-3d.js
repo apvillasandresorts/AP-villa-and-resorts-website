@@ -28,7 +28,7 @@
   background:radial-gradient(60% 40% at 50% 0%,rgba(220,190,123,.20),transparent 70%),
   repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 64px),
   repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 64px)}
-.d3__world{position:absolute;left:50%;top:57%;width:0;height:0;transform-style:preserve-3d}
+.d3__world{position:absolute;left:50%;top:59%;width:0;height:0;transform-style:preserve-3d}
 .d3 .p3,.d3 .b,.d3 .ly{position:absolute;transform-style:preserve-3d}
 .d3 .f{position:absolute;backface-visibility:visible}
 .d3__board-top{position:absolute;inset:0;border-radius:6px;overflow:hidden;background:#F6EFE1}
@@ -39,14 +39,14 @@
 .d3 .route--line{stroke:#B88A2C;stroke-width:3;stroke-dasharray:2 9;animation:d3dash 1.6s linear infinite}
 .d3 .route--rail{stroke:#B5532A}
 @keyframes d3dash{to{stroke-dashoffset:-22}}
-.d3 .bb{position:absolute;left:0;top:0;transform-origin:0 0;white-space:nowrap;pointer-events:none}
-.d3 .tag{transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.d3 .bb{position:absolute;left:0;top:0;width:max-content;transform-origin:0 0;white-space:nowrap;pointer-events:none}
+.d3 .tag{display:flex;flex-direction:column;align-items:center}
 .d3 .tag__card{background:rgba(255,255,255,.96);border:1px solid rgba(184,138,44,.45);border-radius:10px;padding:5px 11px 6px;
   box-shadow:0 10px 26px rgba(18,48,31,.25);text-align:center}
 .d3 .tag__name{font-family:'Cormorant Garamond','Cormorant Fallback',Georgia,serif;font-style:italic;font-weight:600;font-size:17px;color:#1F4D3A;line-height:1.1}
 .d3 .tag__sub{font:600 9px/1.3 Inter,'Inter Fallback',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8C6512}
 .d3 .tag__stem{width:1px;height:26px;background:linear-gradient(#B88A2C,rgba(184,138,44,0))}
-.d3 .pill{transform:translate(-50%,-50%);background:#1F4D3A;color:#fff;border:1px solid #DCBE7B;border-radius:999px;padding:3px 10px;
+.d3 .pill{background:#1F4D3A;color:#fff;border:1px solid #DCBE7B;border-radius:999px;padding:3px 10px;
   font:600 11px/1.4 Inter,'Inter Fallback',sans-serif;letter-spacing:.02em;box-shadow:0 6px 16px rgba(18,48,31,.35)}
 .d3 .pill b{color:#DCBE7B;font-weight:700}
 .d3 .win{position:absolute;display:flex;justify-content:space-evenly;align-items:center;inset:18% 6% 26%}
@@ -61,12 +61,13 @@
 @keyframes d3tick{to{transform:rotate(360deg)}}
 .d3 .pillars{position:absolute;inset:8% 4% 0;display:flex;justify-content:space-between}
 .d3 .pillars i{display:block;width:12%;background:linear-gradient(90deg,#E9D6AE,#F8EBD0,#D9BF8C)}
-.d3 .kalash{transform:translate(-50%,-100%);width:12px;height:16px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 35% 35%,#FFE9A8,#C9962E 60%,#8C6512);box-shadow:0 0 14px rgba(255,200,90,.9)}
-.d3 .flag{transform:translate(0,-100%);width:2px;height:40px;background:#6B4A12}
+.d3 .kalash{width:12px;height:16px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 35% 35%,#FFE9A8,#C9962E 60%,#8C6512);box-shadow:0 0 14px rgba(255,200,90,.9)}
+.d3 .flag{position:relative;width:30px;height:40px}
+.d3 .flag::before{content:"";position:absolute;left:0;top:0;width:2px;height:100%;background:#6B4A12}
 .d3 .flag::after{content:"";position:absolute;left:2px;top:0;width:26px;height:16px;background:linear-gradient(90deg,#E2701C,#F2A23C);
   clip-path:polygon(0 0,100% 50%,0 100%);transform-origin:0 50%;animation:d3flag 1.4s ease-in-out infinite}
 @keyframes d3flag{50%{transform:skewY(-9deg) scaleX(.9)}}
-.d3 .diya{width:6px;height:6px;border-radius:50%;background:#FFD27A;box-shadow:0 0 10px 3px rgba(255,180,70,.8);transform:translate(-50%,-50%);animation:d3glow 2.2s ease-in-out infinite}
+.d3 .diya{width:6px;height:6px;border-radius:50%;background:#FFD27A;box-shadow:0 0 10px 3px rgba(255,180,70,.8);animation:d3glow 2.2s ease-in-out infinite}
 .d3 .shadow{position:absolute;border-radius:50%;background:rgba(31,40,30,.22);filter:blur(6px)}
 .d3__panel{position:absolute;width:262px;border-radius:16px;background:#fff;border:1px solid rgba(184,138,44,.35);
   box-shadow:0 18px 40px rgba(18,48,31,.28);padding:14px 16px;font-family:Inter,'Inter Fallback',sans-serif;color:#1A1A1A}
@@ -238,7 +239,8 @@
 
   // diyas around the temple
   const bbs = [];
-  const bb = (cls, html, x, y, zz, layerEl) => { const e = el('div', 'bb'); const inner = el('div', cls, html); e.appendChild(inner); (layerEl || Llabels).appendChild(e); bbs.push({ e, x, y, z: zz }); return e; };
+  const OFF = { tag: '-50%,-100%', kalash: '-50%,-100%', flag: '-1px,-100%', pill: '-50%,-50%', diya: '-50%,-50%' };
+  const bb = (cls, html, x, y, zz, layerEl) => { const e = el('div', 'bb'); const inner = el('div', cls, html); e.appendChild(inner); (layerEl || Llabels).appendChild(e); bbs.push({ e, x, y, z: zz, off: OFF[cls] }); return e; };
   [[86, 98], [210, 98], [86, 176], [210, 176]].forEach(([x, y]) => bb('diya', '', x, y, 9, Lmodels));
   bb('kalash', '', P.temple[0], P.temple[1] - 8, tz + 5, Lmodels);
   bb('flag', '', P.temple[0] + 2, P.temple[1] - 8, tz + 15, Lmodels);
@@ -248,8 +250,8 @@
   bb('tag', tag(villaName, 'Your stay'), P.villa[0], P.villa[1] - 10, 96, Llabels);
   bb('tag', tag('Mahakaleshwar', 'Jyotirlinga'), P.temple[0], P.temple[1] - 8, tz + 30, Llabels);
   bb('tag', tag('Ujjain Junction', 'Railway station'), P.station[0], P.station[1] - 14, 62, Llabels);
-  bb('pill', `<b>${FACTS.mahakal.pre} ${FACTS.mahakal.km} km</b> · ~6 min`, 218, 214, 14, Llabels);
-  bb('pill', `<b>${FACTS.station.pre} ${FACTS.station.km} km</b>`, 386, 214, 14, Llabels);
+  bb('pill', `<b>${FACTS.mahakal.pre} ${FACTS.mahakal.km} km</b> · ~6 min`, 214, 206, 26, Llabels);
+  bb('pill', `<b>${FACTS.station.pre} ${FACTS.station.km} km</b>`, 380, 214, 26, Llabels);
 
   // ---------- info panels (3D on wide screens, flat cards on phones) ----------
   const panelHTML = [
@@ -298,7 +300,7 @@
   function draw(now) {
     const H = stage.clientHeight;
     const contentW = compact ? BW : PX + 270, contentH = BH;
-    const sc = compact ? Math.min(W / 700, H / 560) : Math.min(W / (contentW + 200), H / 600);
+    const sc = compact ? Math.min(W / 700, H / 560) : Math.min(W / (contentW + 170), H / 560);
     root.style.transform = `scale(${sc.toFixed(4)}) rotateX(${cur.rx}deg) rotateZ(${cur.rz}deg) translate(${-contentW / 2}px,${-contentH / 2}px)`;
     const e = cur.ex;
     // exploded offsets
@@ -309,7 +311,7 @@
     pEls.forEach((p, i) => { p.style.transform = `translateZ(${10 + 2 + e * (26 + i * 34)}px) rotateZ(${e * (i % 2 ? 1.2 : -1.2)}deg)`; });
     // billboards: face the camera
     const counter = `rotateZ(${-cur.rz}deg) rotateX(${-cur.rx}deg)`;
-    for (const b of bbs) b.e.style.transform = `translate3d(${b.x}px,${b.y}px,${b.z}px) ${counter}`;
+    for (const b of bbs) b.e.style.transform = `translate3d(${b.x}px,${b.y}px,${b.z}px) ${counter} translate(${b.off})`;
     // shuttle + train
     const t = reduce ? 0.35 : ((now - t0) / 9000) % 1;
     const k = t < 0.5 ? t * 2 : 2 - t * 2; // there and back
