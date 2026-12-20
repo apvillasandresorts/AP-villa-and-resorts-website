@@ -28,7 +28,7 @@
   background:radial-gradient(60% 40% at 50% 0%,rgba(220,190,123,.20),transparent 70%),
   repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 64px),
   repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 64px)}
-.d3__world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.d3__world{position:absolute;left:50%;top:57%;width:0;height:0;transform-style:preserve-3d}
 .d3 .p3,.d3 .b,.d3 .ly{position:absolute;transform-style:preserve-3d}
 .d3 .f{position:absolute;backface-visibility:visible}
 .d3__board-top{position:absolute;inset:0;border-radius:6px;overflow:hidden;background:#F6EFE1}
@@ -169,7 +169,7 @@
   const pathT = Lroute.querySelectorAll('path')[1];
 
   // ----- Villa (modern multi-storey villa: balconies, terrace garden, warm windows) -----
-  const V = el('div', 'p3'); V.style.cssText = `left:${P.villa[0] - 60}px;top:${P.villa[1] - 44}px;width:120px;height:88px`;
+  const V = el('div', 'p3'); V.style.cssText = `left:${P.villa[0] - 60}px;top:${P.villa[1] - 44}px;width:120px;height:88px;transform:scale3d(.72,.72,.72)`;
   const cream = { top: '#F3EBDD', front: 'linear-gradient(#F7F0E4,#E9DDC8)', side: 'linear-gradient(90deg,#DCCDB2,#CBB894)' };
   const stone = { top: '#E7DCC6', front: 'linear-gradient(#5B4A3A,#3E3228)', side: '#3A2F25' };
   V.appendChild(box(-26, -10, 172, 116, 2, { top: '#8DB27A', front: '#6E9460', side: '#6E9460' }));          // lawn
@@ -194,7 +194,7 @@
   Lmodels.appendChild(V);
 
   // ----- Mahakal temple (plinth, mandapa, stepped shikhara, gold kalash, saffron flag) -----
-  const T = el('div', 'p3'); T.style.cssText = `left:${P.temple[0] - 66}px;top:${P.temple[1] - 56}px;width:132px;height:112px`;
+  const T = el('div', 'p3'); T.style.cssText = `left:${P.temple[0] - 66}px;top:${P.temple[1] - 56}px;width:132px;height:112px;transform:scale3d(.92,.92,.92)`;
   T.appendChild(box(0, 0, 132, 112, 8, { top: '#EFE4CD', front: 'linear-gradient(#E3D3B2,#CDB78E)', side: '#C9B28A' }));
   T.appendChild(box(12, 10, 108, 92, 8, { top: '#F4EAD5', front: 'linear-gradient(#EADBBB,#D5C09A)', side: '#CFB993' }, { z: 8 }));
   T.appendChild(box(40, 66, 52, 30, 24, { top: '#E8D2A2', front: '#F2E4C7', side: '#DCC79D' }, { z: 16, frontHTML: '<div class="pillars"><i></i><i></i><i></i><i></i><i></i></div>' })); // mandapa
@@ -209,10 +209,10 @@
   }
   T.appendChild(box(57, 38, 18, 18, 5, { top: '#E8C46A', front: '#C9962E', side: '#B07F22' }, { z, radius: '50%' })); // amalaka
   Lmodels.appendChild(T);
-  const templeTopZ = SLAB + z + 5;
+  const tz = z * 0.92;
 
   // ----- Ujjain Junction (station hall, clock tower, platform canopy, train) -----
-  const S = el('div', 'p3'); S.style.cssText = `left:${P.station[0] - 95}px;top:${P.station[1] - 40}px;width:190px;height:80px`;
+  const S = el('div', 'p3'); S.style.cssText = `left:${P.station[0] - 95}px;top:${P.station[1] - 40}px;width:190px;height:80px;transform:scale3d(.85,.85,.85)`;
   S.appendChild(box(20, 0, 150, 40, 26, { top: '#E9DCC0', front: 'linear-gradient(#F4E8CF 0 58%,#8E2F22 58% 66%,#F4E8CF 66%)', side: '#D9C7A2' }, { frontHTML: '<div class="arches"><i></i><i></i><i></i><i></i><i></i><i></i></div>' }));
   S.appendChild(box(16, -4, 158, 48, 3, { top: '#8E2F22', front: '#7A2A1E', side: '#6A241A' }, { z: 26 }));
   S.appendChild(box(83, 6, 24, 24, 54, { top: '#8E2F22', front: 'linear-gradient(#F4E8CF,#E3D2AE)', side: '#D9C7A2' }, { frontHTML: '<div class="clock"></div>' }));
@@ -240,14 +240,14 @@
   const bbs = [];
   const bb = (cls, html, x, y, zz, layerEl) => { const e = el('div', 'bb'); const inner = el('div', cls, html); e.appendChild(inner); (layerEl || Llabels).appendChild(e); bbs.push({ e, x, y, z: zz }); return e; };
   [[86, 98], [210, 98], [86, 176], [210, 176]].forEach(([x, y]) => bb('diya', '', x, y, 9, Lmodels));
-  bb('kalash', '', P.temple[0], P.temple[1] - 9, z + 5, Lmodels);
-  bb('flag', '', P.temple[0] + 2, P.temple[1] - 9, z + 16, Lmodels);
+  bb('kalash', '', P.temple[0], P.temple[1] - 8, tz + 5, Lmodels);
+  bb('flag', '', P.temple[0] + 2, P.temple[1] - 8, tz + 15, Lmodels);
 
   // labels
   const tag = (name, sub) => `<div class="tag__card"><div class="tag__name">${name}</div><div class="tag__sub">${sub}</div></div><div class="tag__stem"></div>`;
-  bb('tag', tag(villaName, 'Your stay'), P.villa[0], P.villa[1] - 30, 150, Llabels);
-  bb('tag', tag('Mahakaleshwar', 'Jyotirlinga'), P.temple[0], P.temple[1] - 10, z + 52, Llabels);
-  bb('tag', tag('Ujjain Junction', 'Railway station'), P.station[0], P.station[1] - 20, 96, Llabels);
+  bb('tag', tag(villaName, 'Your stay'), P.villa[0], P.villa[1] - 10, 96, Llabels);
+  bb('tag', tag('Mahakaleshwar', 'Jyotirlinga'), P.temple[0], P.temple[1] - 8, tz + 30, Llabels);
+  bb('tag', tag('Ujjain Junction', 'Railway station'), P.station[0], P.station[1] - 14, 62, Llabels);
   bb('pill', `<b>${FACTS.mahakal.pre} ${FACTS.mahakal.km} km</b> · ~6 min`, 218, 214, 14, Llabels);
   bb('pill', `<b>${FACTS.station.pre} ${FACTS.station.km} km</b>`, 386, 214, 14, Llabels);
 
@@ -281,8 +281,8 @@
 
   // ---------- state + render ----------
   let compact = false, W = 0;
-  const S0 = { rx: 54, rz: -20, ex: reduce ? 1 : 0 };
-  const cur = { ...S0 }, tgt = { rx: 54, rz: -20, ex: 1 };
+  const S0 = { rx: 50, rz: -16, ex: reduce ? 1 : 0 };
+  const cur = { ...S0 }, tgt = { rx: 50, rz: -16, ex: 1 };
   let dragging = false, lastX = 0, lastY = 0, lastDrag = -1e9, visible = false, raf = 0, t0 = performance.now(), introDone = reduce;
 
   function layout() {
@@ -298,13 +298,13 @@
   function draw(now) {
     const H = stage.clientHeight;
     const contentW = compact ? BW : PX + 270, contentH = BH;
-    const sc = compact ? Math.min(W / 640, H / 470) : Math.min(W / (contentW + 90), H / 520);
-    root.style.transform = `scale(${sc.toFixed(4)}) rotateX(${cur.rx}deg) rotateZ(${cur.rz}deg) translate(${-contentW / 2}px,${-contentH / 2 - (compact ? 10 : 0)}px)`;
+    const sc = compact ? Math.min(W / 700, H / 560) : Math.min(W / (contentW + 200), H / 600);
+    root.style.transform = `scale(${sc.toFixed(4)}) rotateX(${cur.rx}deg) rotateZ(${cur.rz}deg) translate(${-contentW / 2}px,${-contentH / 2}px)`;
     const e = cur.ex;
     // exploded offsets
-    Lroute.style.transform = `translateZ(${SLAB + 1 + e * 34}px)`;
-    Lmodels.style.transform = `translateZ(${SLAB + e * 70}px)`;
-    Llabels.style.transform = `translateZ(${SLAB + e * 120}px)`;
+    Lroute.style.transform = `translateZ(${SLAB + 1 + e * 26}px)`;
+    Lmodels.style.transform = `translateZ(${SLAB + e * 52}px)`;
+    Llabels.style.transform = `translateZ(${SLAB + e * 84}px)`;
     plate.style.transform = `translateZ(0px)`;
     pEls.forEach((p, i) => { p.style.transform = `translateZ(${10 + 2 + e * (26 + i * 34)}px) rotateZ(${e * (i % 2 ? 1.2 : -1.2)}deg)`; });
     // billboards: face the camera
@@ -323,7 +323,7 @@
 
   function frame(now) {
     raf = 0;
-    if (!dragging && !reduce && now - lastDrag > 2500) tgt.rz = -20 + Math.sin((now - t0) / 3200) * 7;
+    if (!dragging && !reduce && now - lastDrag > 2500) tgt.rz = -16 + Math.sin((now - t0) / 3200) * 7;
     const f = reduce ? 1 : 0.085;
     cur.rx += (tgt.rx - cur.rx) * f; cur.rz += (tgt.rz - cur.rz) * f; cur.ex += (tgt.ex - cur.ex) * (reduce ? 1 : 0.05);
     draw(now);
