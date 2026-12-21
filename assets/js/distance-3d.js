@@ -294,7 +294,7 @@
   bb('tag', tag(villaName, 'Your stay'), P.villa[0], P.villa[1] - 8, 104, Llabels);
   bb('tag', tag('Mahakaleshwar', `<b>${FACTS.mahakal.pre} ${FACTS.mahakal.km} km</b> · Jyotirlinga`), tx, ty - 6, tz + 34, Llabels);
   bb('tag', tag('Ujjain Junction', `<b>${FACTS.station.pre} ${FACTS.station.km} km</b> · Station`), P.station[0], P.station[1] - 12, 60, Llabels);
-  bbs[bbs.length - 1].off = '14%,-40%';  // sit beside the station so it doesn't cover the temple
+  bbs[bbs.length - 1].off = '-112%,-20%';  // sit beside the station so it doesn't cover the temple
 
   // ---------- written part (3D cards on wide screens, flat cards on phones) ----------
   const panelHTML = [
@@ -350,7 +350,7 @@
     const H = stage.clientHeight;
     const contentW = BW;
     const sc = Math.min(W / 660, H / 560);
-    root.style.transform = `translateY(${(H * 0.05).toFixed(1)}px) scale(${sc.toFixed(4)}) rotateX(${cur.rx}deg) rotateZ(${cur.rz}deg) translate(${-contentW / 2}px,${-BH / 2}px)`;
+    root.style.transform = `translateY(${(H * 0.08).toFixed(1)}px) scale(${sc.toFixed(4)}) rotateX(${cur.rx}deg) rotateZ(${cur.rz}deg) translate(${-contentW / 2}px,${-BH / 2}px)`;
     const e = cur.ex;
     Lroute.style.transform = `translateZ(${SLAB + 1 + e * 24}px)`;
     Lmodels.style.transform = `translateZ(${SLAB + e * 50}px)`;
