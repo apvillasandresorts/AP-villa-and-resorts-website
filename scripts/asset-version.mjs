@@ -3,7 +3,7 @@
 // always load the current file after a deploy. Run before every /ship.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-const assets = ['assets/css/style.css', 'assets/js/main.js', 'assets/js/journal.js', 'assets/js/aarti.js'];
+const assets = ['assets/css/style.css', 'assets/js/main.js', 'assets/js/journal.js', 'assets/js/aarti.js', 'assets/css/aarti.css'];
 const hash = f => createHash('sha1').update(readFileSync(f)).digest('hex').slice(0, 8);
 const ver = Object.fromEntries(assets.map(a => [a, hash(a)]));
 const pages = [
