@@ -881,6 +881,7 @@
     function shift(m) { var d = new Date(S.calMonth + '-01T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + m); S.calMonth = d.toISOString().slice(0, 7); bookingCalendar(body); }
     $('#cal-prev').onclick = function () { shift(-1); }; $('#cal-next').onclick = function () { shift(1); }; $('#cal-today').onclick = function () { S.calMonth = t.slice(0, 7); bookingCalendar(body); };
     $$('td[data-id]', body).forEach(function (td) { td.onclick = function () { openBooking(td.dataset.id); }; });
+    var wrap = $('.fo-cal', body), now = $('td.today', body); if (wrap && now && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = Math.max(0, now.offsetLeft - 190);   // phones: start at today
   }
 
   // ---------- reconciliation ----------
