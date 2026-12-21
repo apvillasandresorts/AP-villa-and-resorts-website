@@ -84,3 +84,87 @@ test('business facts for proposals come from the public repo file, cached', asyn
   assert.equal(env.api({ action: 'f.growth.facts', token }).facts.business.name, 'AP Villas & Resorts');
   env.api({ action: 'f.growth.facts', token }); assert.equal(calls, 1);
 });
+
+// ---- round 2: contact people engine, record book, follow-up engine, reply detector ----
+async function withPartner(opts) {
+  const env = makeEnv(opts || {}); env.fo.foSetup(); const token = await env.login();
+  const id = env.api({ action: 'f.growth.partner.save', token, record: P }).record.partner_id;
+  return { env, token, id };
+}
+
+test('people finder: names with the role printed beside them, from same-site team pages, each with its page', async () => {
+  const site = { 'https://example-travels.in': '<a href="/our-team">Our team</a><a href="/contact">Contact</a><a href="https://other.com/team">x</a>',
+    'https://example-travels.in/our-team': '<h3>Mr. Rakesh Sharma</h3><p>Managing Director</p><p>Priya Verma – Head of Sales</p><p>rakesh@example-travels.in</p><p>Contact Us – Office Manager</p>',
+    'https://example-travels.in/contact': '<p>Call +91 98260 11111</p>' };
+  const { env, token } = await ready(r => site[r.url] ? { code: 200, body: site[r.url] } : { code: 404, body: '' });
+  const p = env.api({ action: 'f.growth.people', token, website: 'example-travels.in' }).people;
+  assert.equal(p.pages[1], 'https://example-travels.in/our-team', 'team page read before contact page');
+  assert.ok(!p.pages.some(u => /other\.com/.test(u)), 'other sites are not read');
+  const names = p.people.map(x => x.name);
+  assert.ok(names.includes('Mr. Rakesh Sharma')); assert.ok(names.includes('Priya Verma'));
+  assert.ok(!names.some(n => /Contact/.test(n)), 'menu words are not people');
+  const pv = p.people.find(x => x.name === 'Priya Verma');
+  assert.equal(pv.role, 'Head of Sales'); assert.equal(pv.page, 'https://example-travels.in/our-team');
+  assert.equal(p.people.find(x => x.name === 'Mr. Rakesh Sharma').role, 'Managing Director');
+});
+
+test('contacts: a person needs the page they are listed on; main contact becomes the partner POC', async () => {
+  const { env, token, id } = await withPartner();
+  let r = env.api({ action: 'f.growth.contact.save', token, record: { partner_id: id, name: 'Priya Verma', role: 'Head of Sales' } });
+  assert.equal(r.ok, false); assert.match(r.error, /page where this person is listed/);
+  r = env.api({ action: 'f.growth.contact.save', token, record: { partner_id: id, name: 'Priya Verma', role: 'Head of Sales', email: 'priya@example-travels.in', source_url: 'https://example-travels.in/our-team', is_main: 'yes' } });
+  assert.equal(r.ok, true);
+  const d = env.api({ action: 'f.growth.data', token }).growth;
+  assert.equal(d.contacts.length, 1);
+  assert.equal(d.partners[0].poc_name, 'Priya Verma'); assert.equal(d.partners[0].email, 'priya@example-travels.in');
+  r = env.api({ action: 'f.growth.contact.save', token, record: { partner_id: 'nope', name: 'X Y', source_url: 'https://a.in' } });
+  assert.equal(r.ok, false); assert.match(r.error, /Partner not found/);
+});
+
+test('record book: a reply or meeting moves the stage, next step is kept on the partner', async () => {
+  const { env, token, id } = await withPartner();
+  let r = env.api({ action: 'f.growth.log', token, record: { partner_id: id, kind: 'call', summary: '' } });
+  assert.equal(r.ok, false);
+  r = env.api({ action: 'f.growth.log', token, record: { partner_id: id, kind: 'email_in', summary: 'They asked for group rates', next_step: 'Send group rates', next_date: '2026-10-20' } });
+  assert.equal(r.stage, 'replied');
+  r = env.api({ action: 'f.growth.log', token, record: { partner_id: id, kind: 'meeting', summary: 'Met at their office' } });
+  assert.equal(r.stage, 'meeting');
+  const d = env.api({ action: 'f.growth.data', token }).growth;
+  assert.equal(d.log.length, 2); assert.equal(d.partners[0].next_step, 'Send group rates'); assert.equal(d.partners[0].next_date, '2026-10-20');
+});
+
+test('follow-up engine: first proposal due now, follow-ups at +5 and +12 days, stops after a reply', async () => {
+  const w = await withPartner(), { env, id } = w; let token = w.token;
+  let q = env.api({ action: 'f.growth.data', token }).growth.queue;
+  assert.equal(q.length, 1); assert.equal(q[0].kind, 'first');
+  env.api({ action: 'f.growth.proposal.send', token, partner_id: id, subject: 'Stay partnership', body: 'Hello', confirm_to: P.email });
+  assert.equal(env.api({ action: 'f.growth.data', token }).growth.queue.length, 0, 'nothing due the day after sending');
+  env.clock.advance(5 * 86400000); token = await env.login();   // sessions end after 24 h
+  q = env.api({ action: 'f.growth.data', token }).growth.queue;
+  assert.equal(q.length, 1); assert.equal(q[0].kind, 'follow_up'); assert.equal(q[0].n, 1);
+  env.api({ action: 'f.growth.proposal.send', token, partner_id: id, subject: 'Following up', body: 'Hello again', confirm_to: P.email, follow_up: 1 });
+  env.clock.advance(12 * 86400000); token = await env.login();
+  q = env.api({ action: 'f.growth.data', token }).growth.queue;
+  assert.equal(q.length, 1); assert.equal(q[0].n, 2);
+  env.api({ action: 'f.growth.log', token, record: { partner_id: id, kind: 'email_in', summary: 'Interested' } });
+  assert.equal(env.api({ action: 'f.growth.data', token }).growth.queue.length, 0, 'a reply stops the follow-ups');
+});
+
+test('reply detector: logs a Gmail reply once; without Gmail permission it says how to approve', async () => {
+  const msg = { getDate: () => new Date('2026-10-17T05:00:00Z'), getSubject: () => 'Re: Stay partnership' };
+  const queries = [];
+  const gmail = { search: (q) => { queries.push(q); return [{ getMessages: () => [msg] }]; } };
+  const { env, token, id } = await withPartner({ gmail });
+  env.api({ action: 'f.growth.proposal.send', token, partner_id: id, subject: 'Stay partnership', body: 'Hello', confirm_to: P.email });
+  let r = env.api({ action: 'f.growth.replies', token });
+  assert.equal(r.result.replies, 1); assert.match(queries[0], /from:\(example-travels\.in\)/);
+  env.api({ action: 'f.growth.replies', token });
+  const d = env.api({ action: 'f.growth.data', token }).growth;
+  assert.equal(d.log.filter(l => l.kind === 'email_in').length, 1, 'same reply not logged twice');
+  assert.equal(d.partners[0].stage, 'replied');
+
+  const denied = await withPartner({ gmail: { search: () => { throw new Error('You do not have permission to call GmailApp.search'); } } });
+  denied.env.api({ action: 'f.growth.proposal.send', token: denied.token, partner_id: denied.id, subject: 's', body: 'b', confirm_to: P.email });
+  r = denied.env.api({ action: 'f.growth.replies', token: denied.token });
+  assert.equal(r.ok, false); assert.match(r.error, /foGrowthAuthorize/);
+});

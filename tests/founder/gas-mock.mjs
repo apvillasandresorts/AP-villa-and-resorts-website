@@ -60,7 +60,7 @@ class Spreadsheet {
   getSheets() { return this.sheets; }
 }
 
-export function makeEnv({ checkins = [], analytics = null, http = null } = {}) {
+export function makeEnv({ checkins = [], analytics = null, http = null, gmail = null } = {}) {
   let now = Date.parse('2026-10-16T06:30:00Z');   // 12:00 IST
   const clock = { now: () => now, advance: ms => { now += ms; } };
   const stats = { openById: 0, reads: 0 };
@@ -113,12 +113,13 @@ export function makeEnv({ checkins = [], analytics = null, http = null } = {}) {
     ContentService: { MimeType: { TEXT: 'text/plain', ICAL: 'text/calendar', JSON: 'application/json' }, createTextOutput: t => { const o = { text: t, mime: '', setMimeType: m => { o.mime = m; return o; }, getContent: () => t }; return o; } },
     DriveApp: { createFolder: () => folder, getFolderById: () => folder, getFileById: id => ({ getBlob: () => files.get(id) }) },
     ...(analytics ? { AnalyticsData: analytics } : {}),
+    ...(gmail ? { GmailApp: gmail } : {}),
   };
   vm.createContext(ctx);
   vm.runInContext('Date.now = () => __now(); const __RealDate = Date; Date = class extends __RealDate { constructor(...a) { if (a.length) super(...a); else super(__now()); } static now() { return __now(); } };', Object.assign(ctx, { __now: () => now }));
   const root = new URL('../../', import.meta.url);
   const src = ['founder/metrics.js', 'founder/insights.js', 'founder/desk.js', 'docs/founder-os/FoCore.gs', 'docs/founder-os/FoData.gs', 'docs/founder-os/FoInsights.gs', 'docs/founder-os/FoMarket.gs', 'docs/founder-os/FoSearch.gs', 'docs/founder-os/FoSignals.gs', 'docs/founder-os/FoBrain.gs', 'docs/founder-os/FoPeople.gs', 'docs/founder-os/FoChannels.gs', 'docs/founder-os/FoInvest.gs', 'docs/founder-os/FoGrowth.gs'].map(f => readFileSync(new URL(f, root), 'utf8')).join('\n;\n');
-  vm.runInContext(src + '\n;globalThis.__fo = { foApi_, foUpdate_, foCmManualChannels_, foCmProposeFromDesk_, foSetup, foHourly, foCmScheduleTick_, foCmTick, foCmInWindow_, foSyncCheckins_, foRows_, FO, foAuth_, foDailyIfDue_, foGa4_, foSettingSet_, foGsc_, foGscOpportunities_, foSeoCheckPage_, foSeoRanks_, foHealth_, foDeskHourly_, foCloudSyncIfDue_, foBlogPublishers_, foBlogPublisher_, foCloudCancelDates_, foCloudPayload_, foCompRerank_, foSignalsImport_, foBrainContext_, foBrainScrub_, foBrainDailyBrief_, foBrainRankModels_, foBrainUnverified_, foBlogSuggest_, foBlogCandidates_, foBlogSame_, foBrainTidy_, foBrainProposals_, foCmSyncAvailability_, foCmIcal_, foCmHourly_, foCmEvidencePurge_, foCrmRemind_, foGrowthOsmRows_, foGrowthExtract_, foGrowthContactLinks_ };', ctx);
+  vm.runInContext(src + '\n;globalThis.__fo = { foApi_, foUpdate_, foCmManualChannels_, foCmProposeFromDesk_, foSetup, foHourly, foCmScheduleTick_, foCmTick, foCmInWindow_, foSyncCheckins_, foRows_, FO, foAuth_, foDailyIfDue_, foGa4_, foSettingSet_, foGsc_, foGscOpportunities_, foSeoCheckPage_, foSeoRanks_, foHealth_, foDeskHourly_, foCloudSyncIfDue_, foBlogPublishers_, foBlogPublisher_, foCloudCancelDates_, foCloudPayload_, foCompRerank_, foSignalsImport_, foBrainContext_, foBrainScrub_, foBrainDailyBrief_, foBrainRankModels_, foBrainUnverified_, foBlogSuggest_, foBlogCandidates_, foBlogSame_, foBrainTidy_, foBrainProposals_, foCmSyncAvailability_, foCmIcal_, foCmHourly_, foCmEvidencePurge_, foCrmRemind_, foGrowthOsmRows_, foGrowthExtract_, foGrowthContactLinks_, foGrowthPeopleExtract_, foGrowthPeopleLinks_ };', ctx);
 
   // the e-check-in tab, with the real column titles from docs/echeckin-apps-script.gs
   const head = ['Submitted at', 'Reference', 'Booked through', 'Booking ID', 'Villa', 'Check-in', 'Check-out', 'Nights', 'Adults', 'Children', 'Main guest', 'Mobile', 'Email', 'City', 'State',

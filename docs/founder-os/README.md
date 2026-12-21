@@ -42,8 +42,19 @@ Tab "Growth & Strategy" (Analytics group). Real data only; nothing is sent, publ
   Keyword Planner, negative keywords, start-by dates from Trends & events) and can save it as a *planned* campaign. It never creates or pays for an ad.
 - **Search keywords (top 200):** Search Console's top 200 queries (also in Website analytics → Search keywords), labelled by kind (stay, aarti, festival, planning), CSV export,
   Keyword Planner volumes (tab `KeywordVolumes`, CSV import, UTF-16 handled). OTAs do not publish the searches behind bookings; the page says so instead of estimating.
-- **Install:** replace `FoCore` (3 new tabs + routes hook) and add the file `FoGrowth` = `docs/founder-os/FoGrowth.gs`, then Deploy → New version. Until then the
-  scorecard, search keywords and campaign starter work and the other sections show these steps.
+- **Contact people** (tab `PartnerContacts`): "Find people on their website" (`f.growth.people`) reads the organisation's own team / leadership / about / contact pages
+  (same site only, max 6 pages, 60 checks an hour) and lists names printed next to a role word (director, manager, head, sales, HR, admin, travel desk…), with the page.
+  Saving a person needs that page; "Save as main" makes them the partner's POC (and its email when the person has one). No names are guessed or bought.
+- **Record book** (tab `PartnerLog`, `f.growth.log`): every call, WhatsApp, meeting, visit, email in/out and note per partner, with outcome and next step/date. An incoming
+  email moves the stage to `replied`, a meeting to `meeting`; the next step shows on the partner and in "Next 7 days". Sent proposals (CrmMessages) appear in the same history.
+- **Follow-up engine** (Outreach queue, computed by `foGrowthQueue_`): first proposals for prospects with a checked email, then follow-up 1 at +5 days and follow-up 2 at
+  +12 days after the last email, then it stops. Any reply, meeting, partner, not-a-fit or do-not-contact stops it. Each item is one tap to a pre-written draft; the founder
+  still sends each one himself (DPDP consent rules and Gmail's spam limits are why sending stays personal). "Check Gmail for replies" (`f.growth.replies`) searches the
+  AP Villas inbox for mail from each contacted partner's domain (exact address for Gmail/Yahoo etc.) since the first email and logs it; it only reads.
+- **Plan & research:** analysis of the market from 15 sourced facts (checked 21 Dec 2026), a prioritised 8-step plan with who does it and what to measure, live counts.
+- **Install:** replace `FoCore` (5 new tabs + routes hook) and add the file `FoGrowth` = `docs/founder-os/FoGrowth.gs`, then Deploy → New version. For the reply check,
+  run `foGrowthAuthorize` once in the Apps Script editor and approve Gmail read access, then deploy again. Until then the scorecard, search keywords, plan and campaign
+  starter work and the other sections show these steps.
 
 ## Security
 - Factor 1: passphrase (PBKDF2-HMAC-SHA256, per-user salt, server-side pepper in Script Properties). First sign-in: email code, then choose a passphrase.

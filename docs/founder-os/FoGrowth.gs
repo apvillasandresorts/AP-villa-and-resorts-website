@@ -17,6 +17,9 @@ const FO_GROWTH = {
   KINDS: ['travel_agency', 'tour_operator', 'tourism_body', 'government', 'corporate', 'institution', 'association', 'event_planner', 'other'],
   STAGES: ['prospect', 'to_contact', 'contacted', 'replied', 'meeting', 'partner', 'not_a_fit', 'do_not_contact'],
   SENDS_PER_DAY: 20,
+  FOLLOW_UPS: [5, 12],   // days after the previous email with no reply: follow-up 1, follow-up 2; then the engine stops
+  LOG_KINDS: ['call', 'whatsapp', 'meeting', 'email_in', 'email_out', 'visit', 'note'],
+  ROLE_WORDS: /\b(founder|co-founder|owner|proprietor|director|managing director|md|ceo|coo|cfo|chairman|chairperson|president|vice president|vp|head|manager|general manager|gm|officer|secretary|partner|coordinator|executive|lead|principal|dean|registrar|joint director|deputy director|commissioner|collector)\b/i,
   OVERPASS: 'https://overpass-api.de/api/interpreter',
   META_API: 'https://graph.facebook.com/v21.0/',
   // OSM tags per kind of partner the finder can look for
@@ -45,6 +48,12 @@ function foGrowthRoutes_() {
     'f.growth.ads.import': [foGrowthAdsImport_, 'manager'],
     'f.growth.kw.import': [foGrowthKwImport_, 'manager'],
     'f.growth.offer.save': [foGrowthOfferSave_, 'founder'],
+    'f.growth.people': [foGrowthPeople_, 'manager'],
+    'f.growth.contact.save': [foGrowthContactSave_, 'manager'],
+    'f.growth.contact.delete': [(b, u) => foDelete_('PartnerContacts', 'contact_id', b.id, u), 'manager'],
+    'f.growth.log': [foGrowthLog_, 'manager'],
+    'f.growth.log.delete': [(b, u) => foDelete_('PartnerLog', 'log_id', b.id, u), 'founder'],
+    'f.growth.replies': [foGrowthReplies_, 'manager'],
   };
 }
 
@@ -69,7 +78,11 @@ function foGrowthData_() {
     kw_volumes: foRows_('KeywordVolumes').map(strip),
     offer, sends_today: foGrowthSendsToday_(), sends_per_day: FO_GROWTH.SENDS_PER_DAY,
     meta_connected: !!(p.getProperty('FO_META_TOKEN') && p.getProperty('FO_META_AD_ACCOUNT')),
-    messages: foRows_('CrmMessages').filter(m => m.contact_type === 'partner').slice(-300).map(strip),
+    messages: foRows_('CrmMessages').filter(m => m.contact_type === 'partner').slice(-1000).map(strip),
+    contacts: foRows_('PartnerContacts').map(strip),
+    log: foRows_('PartnerLog').slice(-2000).map(strip),
+    queue: foGrowthQueue_(foToday_()),
+    sequence: FO_GROWTH.FOLLOW_UPS,
   } };
 }
 function foGrowthSendsToday_() { const t = foToday_(); return foRows_('CrmMessages').filter(m => m.contact_type === 'partner' && m.channel === 'email' && m.status === 'sent' && String(m.at).slice(0, 10) === t).length; }
@@ -195,7 +208,7 @@ function foGrowthSend_(b, user) {
     let status = 'sent';
     try { MailApp.sendEmail({ to: p.email, subject, body: full, name: 'AP Villas & Resorts', replyTo: 'apvillasandresorts@gmail.com' }); } catch (e) { status = 'failed'; }
     foAppend_('CrmMessages', { msg_id: foId_('MSG'), at: foNow_(), channel: 'email', direction: 'out', contact_type: 'partner', contact_id: p.partner_id, name: p.org, to: p.email, subject, body: full.slice(0, 1500), status, template: foClean_(b.template, 60), related: 'growth', by: user.email });
-    if (status === 'sent') { p.stage = ['prospect', 'to_contact'].indexOf(p.stage) >= 0 ? 'contacted' : p.stage; p.last_contact = foNow_(); p.updated_at = foNow_(); p.updated_by = user.email; foUpdate_('Partners', p._row, p); }
+    if (status === 'sent') { p.stage = ['prospect', 'to_contact'].indexOf(p.stage) >= 0 ? 'contacted' : p.stage; p.next_step = 'Follow up if no reply'; p.next_date = FoMetrics.addDays(foToday_(), FO_GROWTH.FOLLOW_UPS[Math.min(foRows_('CrmMessages').filter(m => m.contact_type === 'partner' && m.contact_id === p.partner_id && /^sent/.test(m.status)).length, FO_GROWTH.FOLLOW_UPS.length) - 1] || 7); p.last_contact = foNow_(); p.updated_at = foNow_(); p.updated_by = user.email; foUpdate_('Partners', p._row, p); }
     foAudit_(user.email, 'growth_proposal', p.partner_id + ' ' + status, status === 'sent' ? 'ok' : 'error');
     return status === 'sent' ? { result: { sent: 1, to: p.email, sends_today: foGrowthSendsToday_() } } : { ok: false, error: 'Gmail did not send it. Nothing was sent; try again later.' };
   } finally { lock.releaseLock(); }
@@ -272,3 +285,128 @@ function foGrowthKwImport_(b, user) {
     return { result: { imported: rows.length } };
   } finally { lock.releaseLock(); }
 }
+
+
+// ---------------------------------------------------------------- contact people engine ----------------
+/** Reads the organisation's own team / leadership / about / contact pages and returns named people with the role printed
+ * next to them, plus the emails and phones on those pages. Only what the pages print; each person keeps the page it is on. */
+function foGrowthPeople_(b) {
+  const site = foGrowthUrl_(b.website); if (!site) return { ok: false, error: 'This organisation has no website to read. Add one first.' };
+  if (foCounter_('FO_GROWTH_CHECKS', 3600) > 60) return { ok: false, error: 'Too many website checks this hour. Please wait a little.' };
+  const host = foGrowthHost_(site), get = url => { try { const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0 (FounderOS contact check)' } }); return r.getResponseCode() === 200 ? String(r.getContentText()).slice(0, 600000) : ''; } catch (e) { return ''; } };
+  const home = get(site); if (!home) return { ok: false, error: 'The website did not open (' + host + ').' };
+  const pages = [[site, home]], seen = [site];
+  foGrowthPeopleLinks_(home, site).slice(0, 5).forEach(u => { if (seen.indexOf(u) >= 0) return; seen.push(u); const h = get(u); if (h) pages.push([u, h]); });
+  const people = foGrowthPeopleExtract_(pages), found = foGrowthExtract_(pages, host);
+  return { people: { website: site, host, pages: pages.map(p => p[0]), people, emails: found.emails, phones: found.phones, checked_at: foNow_() } };
+}
+/** Pure: same-site links that usually list people (team, leadership, management, about, contact, directors, board). */
+function foGrowthPeopleLinks_(html, base) {
+  const host = foGrowthHost_(base), origin = (String(base).match(/^https?:\/\/[^/]+/i) || [''])[0], out = [], rank = [];
+  String(html).replace(/<a\b[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>([\s\S]{0,200}?)<\/a>/gi, (m, href, text) => {
+    const t = href + ' ' + text.replace(/<[^>]+>/g, ''), score = /team|leadership|management|our-people|directors|board|staff|faculty|officials|who-we-are|key-people/i.test(t) ? 2 : /about|contact|reach|office|connect/i.test(t) ? 1 : 0;
+    if (!score) return m;
+    let u = href.trim(); if (/^(mailto|tel|javascript):/i.test(u)) return m;
+    if (/^\/\//.test(u)) u = 'https:' + u; else if (/^\//.test(u)) u = origin + u; else if (!/^https?:/i.test(u)) u = origin + '/' + u.replace(/^\.\//, '');
+    if (foGrowthHost_(u) === host && out.indexOf(u) < 0) { out.push(u); rank.push(score); }
+    return m;
+  });
+  return out.map((u, i) => [u, rank[i]]).sort((a, c) => c[1] - a[1]).map(x => x[0]);
+}
+/** Pure: "Name — Role" pairs printed on the pages. A name is 2–4 capitalised words (titles like Mr, Ms, Dr, Shri, Smt, Prof allowed),
+ * on the same line as a role word or on the line right before it. Emails on the same or next line are attached. */
+function foGrowthPeopleExtract_(pages) {
+  const out = [], key = {}, honor = '(?:(?:Mr|Mrs|Ms|Dr|Shri|Smt|Sh|Prof|Er|CA|Capt|Col)\\.?\\s+)?';
+  const nameRe = new RegExp('^' + honor + '([A-Z][a-zA-Z\\.\'-]+(?:\\s+[A-Z][a-zA-Z\\.\'-]+){1,3})$');
+  const bad = /^(about|contact|our|the|home|team|meet|read|view|click|call|email|address|office|board|message|welcome|copyright|privacy|terms|book|tour|package|best|top|india|madhya|pradesh|ujjain|indore|bhopal|new|delhi|mumbai)\b/i;
+  pages.forEach(([url, html]) => {
+    const lines = String(html).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/gi, ' ')
+      .replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/td|\/tr|\/span|\/a|\/strong|\/b)\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&')
+      .split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    lines.forEach((line, i) => {
+      if (line.length > 140 || !FO_GROWTH.ROLE_WORDS.test(line)) return;
+      let name = '', role = '';
+      const parts = line.split(/\s*[,|–—:\-]\s*|\s+\(\s*/);   // "Name, Role" / "Name – Role" / "Name (Role)"
+      if (parts.length >= 2 && nameRe.test(parts[0].trim()) && FO_GROWTH.ROLE_WORDS.test(parts.slice(1).join(' '))) { name = parts[0].trim(); role = parts.slice(1).join(', ').replace(/\)\s*$/, '').trim(); }
+      else if (i > 0 && nameRe.test(lines[i - 1]) && line.length <= 80) { name = lines[i - 1]; role = line; }
+      if (!name || bad.test(name.replace(new RegExp('^' + honor), '')) || role.length > 90) return;
+      const near = [lines[i], lines[i + 1] || ''].join(' '), em = (near.replace(/\s*\[\s*at\s*\]\s*/gi, '@').replace(/\s*\[\s*dot\s*\]\s*/gi, '.').match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/) || [''])[0].toLowerCase();
+      const k = name.toLowerCase(); if (key[k]) return; key[k] = 1;
+      out.push({ name, role, email: foGrowthEmailOk_(em) ? em : '', page: url });
+    });
+  });
+  return out.slice(0, 25);
+}
+function foGrowthContactSave_(b, user) {
+  const x = b.record || {}, rec = { contact_id: x.contact_id || '', partner_id: foClean_(x.partner_id, 40), name: foClean_(x.name, 80).trim(), role: foClean_(x.role, 90).trim(),
+    email: foClean_(x.email, 120).trim().toLowerCase(), phone: foClean_(x.phone, 40).replace(/[^\d+\- ()]/g, '').trim(), source_url: foGrowthUrl_(x.source_url), found_at: foDate_(x.found_at) || foToday_(), is_main: x.is_main === 'yes' ? 'yes' : '' };
+  const out = foUpsert_('PartnerContacts', 'contact_id', 'PC', rec, user, r => !r.partner_id || !foRows_('Partners').some(p => p.partner_id === r.partner_id) ? 'Partner not found.' : !r.name ? 'Give the person\'s name.' : r.email && !foGrowthEmailOk_(r.email) ? 'That email address does not look right.' : !r.source_url ? 'Add the page where this person is listed, so it can be checked.' : null);
+  if (out.ok !== false && rec.is_main === 'yes') {   // main contact: becomes the partner's POC (and its email, when the person has one)
+    foRows_('PartnerContacts').filter(c => c.partner_id === rec.partner_id && c.contact_id !== out.record.contact_id && c.is_main === 'yes').forEach(c => { c.is_main = ''; foUpdate_('PartnerContacts', c._row, c); });
+    const p = foRows_('Partners').find(x2 => x2.partner_id === rec.partner_id);
+    if (p) { p.poc_name = rec.name; p.poc_role = rec.role; if (rec.email) { p.email = rec.email; p.source_url = rec.source_url; } if (rec.phone && !p.phone) p.phone = rec.phone; p.verified_at = rec.found_at; p.updated_at = foNow_(); p.updated_by = user.email; foUpdate_('Partners', p._row, p); }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- record book ----------------
+/** One line in the partner's history: a call, WhatsApp, meeting, visit, email in/out or note. A reply moves the stage to "replied". */
+function foGrowthLog_(b, user) {
+  const x = b.record || {}, p = foRows_('Partners').find(r => r.partner_id === x.partner_id); if (!p) return { ok: false, error: 'Partner not found.' };
+  const kind = FO_GROWTH.LOG_KINDS.indexOf(x.kind) >= 0 ? x.kind : 'note', summary = foClean_(x.summary, 1500).trim();
+  if (!summary) return { ok: false, error: 'Write what happened.' };
+  const rec = { log_id: foId_('PL'), partner_id: p.partner_id, at: x.at ? String(x.at).slice(0, 19) : foNow_(), kind, summary, outcome: foClean_(x.outcome, 200), next_step: foClean_(x.next_step, 200), next_date: foDate_(x.next_date) || '', by: user.email };
+  foAppend_('PartnerLog', rec);
+  if (kind === 'email_in' && ['prospect', 'to_contact', 'contacted'].indexOf(p.stage) >= 0) p.stage = 'replied';
+  if (kind === 'meeting' && ['prospect', 'to_contact', 'contacted', 'replied'].indexOf(p.stage) >= 0) p.stage = 'meeting';
+  if (FO_GROWTH.STAGES.indexOf(x.stage) >= 0) p.stage = x.stage;   // the founder chose a stage on the form
+  if (rec.next_step) p.next_step = rec.next_step; if (rec.next_date) p.next_date = rec.next_date;
+  p.last_contact = rec.at; p.updated_at = foNow_(); p.updated_by = user.email; foUpdate_('Partners', p._row, p);
+  foAudit_(user.email, 'growth_log', p.partner_id + ' ' + kind, 'ok');
+  return { record: rec, stage: p.stage };
+}
+
+// ---------------------------------------------------------------- follow-up engine ----------------
+/** Pure-ish: what is due today. New prospects with a checked email (first proposal) and contacted partners whose last email
+ * got no reply after FO_GROWTH.FOLLOW_UPS days (follow-up 1, 2). Stops at a reply, a meeting, a partner, not-a-fit or do-not-contact. */
+function foGrowthQueue_(today) {
+  const msgs = foRows_('CrmMessages').filter(m => m.contact_type === 'partner' && m.direction === 'out' && /^sent/.test(m.status)), logs = foRows_('PartnerLog'), out = [];
+  foRows_('Partners').forEach(p => {
+    if (!p.email || ['replied', 'meeting', 'partner', 'not_a_fit', 'do_not_contact'].indexOf(p.stage) >= 0) return;
+    if (logs.some(l => l.partner_id === p.partner_id && (l.kind === 'email_in' || l.kind === 'meeting'))) return;
+    const sent = msgs.filter(m => m.contact_id === p.partner_id).map(m => String(m.at).slice(0, 10)).sort();
+    if (!sent.length) { if (p.stage === 'to_contact' || p.stage === 'prospect') out.push({ partner_id: p.partner_id, org: p.org, email: p.email, kind: 'first', n: 0, due: today, priority: p.stage === 'to_contact' ? 1 : 2 }); return; }
+    const n = sent.length; if (n > FO_GROWTH.FOLLOW_UPS.length) return;   // proposal + all follow-ups sent: the engine stops
+    const due = FoMetrics.addDays(sent[n - 1], FO_GROWTH.FOLLOW_UPS[n - 1]);
+    if (due <= today) out.push({ partner_id: p.partner_id, org: p.org, email: p.email, kind: 'follow_up', n, due, last_sent: sent[n - 1], priority: 0 });
+  });
+  return out.sort((a, c) => a.priority - c.priority || (a.due < c.due ? -1 : 1));
+}
+/** Reply detector: looks in the AP Villas Gmail inbox for mail from each contacted partner's address (or domain) since the
+ * first email. A reply is logged in the record book and stops the follow-ups. Reads only; needs Gmail read permission. */
+function foGrowthReplies_(b, user) {
+  const msgs = foRows_('CrmMessages').filter(m => m.contact_type === 'partner' && m.direction === 'out' && /^sent/.test(m.status));
+  const targets = foRows_('Partners').filter(p => p.email && ['contacted', 'to_contact', 'prospect'].indexOf(p.stage) >= 0 && msgs.some(m => m.contact_id === p.partner_id)).slice(0, 40);
+  if (!targets.length) return { result: { checked: 0, replies: 0, found: [] } };
+  const found = [];
+  try {
+    targets.forEach(p => {
+      const first = msgs.filter(m => m.contact_id === p.partner_id).map(m => String(m.at).slice(0, 10)).sort()[0], dom = p.email.split('@')[1];
+      const free = /^(gmail|yahoo|hotmail|outlook|rediffmail|live|icloud)\./i.test(dom);
+      const q = 'in:inbox from:(' + (free ? p.email : dom) + ') after:' + first.replace(/-/g, '/');
+      const th = GmailApp.search(q, 0, 1);
+      if (th.length) {
+        const m = th[0].getMessages().pop(), when = Utilities.formatDate(m.getDate(), FO.TZ, "yyyy-MM-dd'T'HH:mm:ss");
+        if (!foRows_('PartnerLog').some(l => l.partner_id === p.partner_id && l.kind === 'email_in' && l.at === when))
+          foGrowthLog_({ record: { partner_id: p.partner_id, kind: 'email_in', at: when, summary: 'Reply received: ' + foClean_(m.getSubject(), 150) } }, user);
+        found.push({ partner_id: p.partner_id, org: p.org, at: when });
+      }
+    });
+  } catch (e) {
+    const msg = String(e && e.message || e);
+    return { ok: false, error: /permission|authoriz|scope/i.test(msg) ? 'Reply check needs Gmail read permission: in Apps Script run foGrowthAuthorize once and approve, then deploy a new version.' : 'Gmail search failed: ' + msg.slice(0, 120) };
+  }
+  return { result: { checked: targets.length, replies: found.length, found } };
+}
+/** Run once from the Apps Script editor to approve Gmail read access for the reply detector. */
+function foGrowthAuthorize() { GmailApp.search('in:inbox', 0, 1); Logger.log('Gmail read access is approved for the reply detector.'); }

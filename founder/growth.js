@@ -56,10 +56,10 @@
 
   // ------------------------------------------------------------ view ------------------------------------------------------------
   function viewGrowth(page) {
-    var T = U.tabs('growth', [['overview', 'Scorecard'], ['partners', 'B2B partners'], ['ads', 'Ad campaigns'], ['starter', 'Campaign starter'], ['keywords', 'Search keywords'], ['plan', 'Growth plan']]);
+    var T = U.tabs('growth', [['overview', 'Scorecard'], ['partners', 'B2B partners'], ['queue', 'Outreach queue'], ['book', 'Record book'], ['ads', 'Ad campaigns'], ['starter', 'Campaign starter'], ['keywords', 'Search keywords'], ['plan', 'Plan & research']]);
     page.innerHTML = U.hello('Growth & strategy', 'Where bookings come from, who to partner with, what ads and searches bring, and what to do next. Real data only; nothing is sent, published or paid for unless you click it yourself.') + T.html + '<div id="gr"></div>';
     U.wireTabs(page, 'growth');
-    ({ overview: overview, partners: partners, ads: ads, starter: starter, keywords: keywords, plan: plan }[T.cur] || overview)($('#gr'));
+    ({ overview: overview, partners: partners, queue: queue, book: book, ads: ads, starter: starter, keywords: keywords, plan: plan }[T.cur] || overview)($('#gr'));
   }
 
   // ------------------------------------------------------------ scorecard ------------------------------------------------------------
@@ -114,7 +114,7 @@
       (ed ? '<div class="fo-toolbar"><button class="btn btn--primary" id="pt-find">Find partners</button><button class="btn" id="pt-seed">Add researched starter list</button><button class="btn" id="pt-add">+ Add one</button>' + (isFounder() ? '<button class="btn" id="pt-offer">Proposal settings</button>' : '') + '</div>' : '') +
       '<div class="fo-toolbar">' + U.sel('pt-k', [['', 'All kinds']].concat(KINDS), f.kind) + U.sel('pt-s', [['', 'All stages']].concat(STAGES), f.stage) + '<input class="fo-input" id="pt-q" placeholder="Search name or city" value="' + esc(f.q) + '"><span class="fo-hint">' + rows.length + ' of ' + g.partners.length + '</span><button class="btn btn--sm" id="pt-csv">CSV</button></div>' +
       '<div class="fo-card">' + table(['Organisation', 'Kind', 'Contact (from their own pages)', 'Stage', 'Next', ''], rows.map(function (p) {
-        return ['<b>' + esc(p.org) + '</b><br><small class="fo-hint">' + esc(p.city || '') + (p.website ? ' · ' + ext(p.website) : '') + '</small>' + (p.why ? '<br><small>' + esc(p.why) + '</small>' : ''),
+        return ['<button class="fo-linkbtn" data-open-p="' + esc(p.partner_id) + '"><b>' + esc(p.org) + '</b></button><br><small class="fo-hint">' + esc(p.city || '') + (p.website ? ' · ' + ext(p.website) : '') + '</small>' + (p.why ? '<br><small>' + esc(p.why) + '</small>' : ''),
           esc(label(KINDS, p.kind)),
           (p.email ? esc(p.email) : '<span class="fo-hint">no email yet</span>') + (p.phone ? '<br><small>' + esc(p.phone) + '</small>' : '') + (p.poc_name || p.poc_role ? '<br><small>' + esc([p.poc_name, p.poc_role].filter(Boolean).join(', ')) + '</small>' : '') + (p.source_url ? '<br><small>' + ext(p.source_url, 'source') + (p.verified_at ? ' · checked ' + esc(dm(p.verified_at)) : '') + '</small>' : ''),
           badge(label(STAGES, p.stage), p.stage === 'partner' ? '' : p.stage === 'do_not_contact' || p.stage === 'not_a_fit' ? 'muted' : p.stage === 'prospect' ? 'muted' : 'gold') + (p.last_contact ? '<br><small class="fo-hint">last ' + esc(dm(p.last_contact)) + '</small>' : ''),
@@ -124,7 +124,7 @@
     function refilter() { S.growthFilter = { kind: $('#pt-k').value, stage: $('#pt-s').value, q: $('#pt-q').value }; drawPartners(body, g); }
     $('#pt-k').onchange = refilter; $('#pt-s').onchange = refilter; $('#pt-q').onchange = refilter;
     $('#pt-csv').onclick = function () { U.csvDownload('ap-villas-partners', ['Organisation', 'Kind', 'City', 'Website', 'Email', 'Phone', 'Contact person', 'Role', 'Source', 'Checked', 'Stage', 'Next step', 'Next date', 'Last contact'], rows.map(function (p) { return [p.org, label(KINDS, p.kind), p.city, p.website, p.email, p.phone, p.poc_name, p.poc_role, p.source_url, p.verified_at, label(STAGES, p.stage), p.next_step, p.next_date, p.last_contact]; })); };
-    if (!ed) return;
+    if (!ed) { $$('[data-open-p]', body).forEach(function (b) { b.onclick = function () { partnerCard(body, b.dataset.openP); }; }); return; }
     $('#pt-add').onclick = function () { partnerForm(body, { kind: 'travel_agency', stage: 'prospect' }); };
     $('#pt-find').onclick = function () { finder(body); };
     $('#pt-seed').onclick = function () {
@@ -138,6 +138,7 @@
     if ($('#pt-offer')) $('#pt-offer').onclick = function () { offerForm(g); };
     $$('[data-edit]', body).forEach(function (b) { b.onclick = function () { partnerForm(body, g.partners.filter(function (p) { return p.partner_id === b.dataset.edit; })[0]); }; });
     $$('[data-prop]', body).forEach(function (b) { b.onclick = function () { proposal(body, g.partners.filter(function (p) { return p.partner_id === b.dataset.prop; })[0]); }; });
+    $$('[data-open-p]', body).forEach(function (b) { b.onclick = function () { partnerCard(body, b.dataset.openP); }; });
   }
   var P_FIELDS = [['org', 'Organisation', 'text'], ['kind', 'Kind', KINDS], ['city', 'City', 'text'], ['website', 'Website', 'url'], ['email', 'Email (as printed on their site)', 'email'], ['phone', 'Phone', 'text'],
     ['poc_name', 'Contact person (only if their site names one)', 'text'], ['poc_role', 'Their role', 'text'], ['source_url', 'Source page for these details', 'url'], ['verified_at', 'Checked on', 'date'],
@@ -238,11 +239,21 @@
       '\n\nPhotos, villa details and reviews: ' + b.website + '\nWhatsApp: ' + b.whatsapp_number + '\n\nWould you be open to a short call this week?\n\nWarm regards,\n' + (offer.signature || 'Apoorv Singh, Founder, ' + b.name) + '\n' + b.name + ', Ujjain · ' + b.whatsapp_number + ' · ' + b.website;
     return { subject: subject, body: bodyTxt, template: 'growth_' + kind };
   }
-  function proposal(body, p) {
-    var d = U.drawer(head('Proposal to ' + p.org) + loading('Writing the draft from your business facts…'));
+  /** Short, polite follow-up to the last email; same facts and opt-out rules as the proposal. */
+  function followUpFor(p, f, offer, fu) {
+    var b = f.business || {}, greet = p.poc_name ? 'Dear ' + p.poc_name + ',' : 'Dear ' + p.org + ' team,';
+    var body = fu.n === 1
+      ? greet + '\n\nI wrote to you on ' + dmy(fu.last) + ' about ' + b.name + ' as a stay partner for your guests in Ujjain. I know inboxes are busy, so I am following up once.\n\n' +
+        'We are owner-run villas near Mahakaleshwar Jyotirlinga, with breakfast, a caretaker and the temple shuttle included, and whole villas for families and groups. Photos and details: ' + b.website + '\n\n' +
+        'Would a 10-minute call this week suit you? You can also reach me on WhatsApp at ' + b.whatsapp_number + '.\n\nWarm regards,\n' + (offer.signature || 'Apoorv Singh, Founder, ' + b.name)
+      : greet + '\n\nThis is my last note about a stay partnership with ' + b.name + ' in Ujjain, so I will not fill your inbox. If guests of yours ever need a whole villa near Mahakal, my WhatsApp is ' + b.whatsapp_number + ' and our villas are at ' + b.website + '.\n\nWarm regards,\n' + (offer.signature || 'Apoorv Singh, Founder, ' + b.name);
+    return { subject: 'Re: stay partnership with ' + b.name, body: body, template: 'growth_followup_' + fu.n };
+  }
+  function proposal(body, p, fu, after) {
+    var d = U.drawer(head((fu ? 'Follow-up ' + fu.n + ' to ' : 'Proposal to ') + p.org) + loading('Writing the draft from your business facts…'));
     Promise.all([getFacts(), getGrowth()]).then(function (a) {
-      var f = a[0], g = a[1], dr = draftFor(p, f, g.offer || {}), sent = (g.messages || []).filter(function (m) { return m.contact_id === p.partner_id; });
-      d.innerHTML = head('Proposal to ' + p.org) +
+      var f = a[0], g = a[1], dr = fu ? followUpFor(p, f, g.offer || {}, fu) : draftFor(p, f, g.offer || {}), sent = (g.messages || []).filter(function (m) { return m.contact_id === p.partner_id; });
+      d.innerHTML = head((fu ? 'Follow-up ' + fu.n + ' to ' : 'Proposal to ') + p.org) +
         (sent.length ? '<div class="fo-note" style="margin-bottom:10px"><b>Already written to them:</b> ' + sent.map(function (m) { return esc(dm(m.at)) + ' (' + esc(m.status) + ')'; }).join(', ') + '</div>' : '') +
         '<form class="fo-form" novalidate><label class="fo-field full">To<input name="to" type="email" value="' + esc(p.email || '') + '" readonly></label>' +
         '<label class="fo-field full">Subject<input name="subject" value="' + esc(dr.subject) + '"></label><label class="fo-field full">Message<textarea name="body" rows="18">' + esc(dr.body) + '</textarea></label>' +
@@ -260,14 +271,14 @@
         window.open('https://mail.google.com/mail/?authuser=' + encodeURIComponent(acct) + '&view=cm&fs=1&to=' + encodeURIComponent(p.email) + '&su=' + encodeURIComponent(form.subject.value) + '&body=' + encodeURIComponent(form.body.value), '_blank', 'noopener');
         msg.textContent = 'Gmail opened with this draft. Press Send there, then tap “I sent it from Gmail” here to log it.';
       };
-      $('#pp-logged', d).onclick = function () { U.api('f.growth.proposal.logged', { partner_id: p.partner_id, subject: form.subject.value, body: form.body.value, template: dr.template }).then(function (j) { if (!j.ok) { msg.textContent = j.error; return; } toast('Logged: ' + p.org + ' moved to Contacted'); d.parentNode.remove(); getGrowth(true).then(function (g2) { drawPartners(body, g2); }); }); };
+      $('#pp-logged', d).onclick = function () { U.api('f.growth.proposal.logged', { partner_id: p.partner_id, subject: form.subject.value, body: form.body.value, template: dr.template }).then(function (j) { if (!j.ok) { msg.textContent = j.error; return; } toast('Logged: ' + p.org + ' moved to Contacted'); d.parentNode.remove(); getGrowth(true).then(function (g2) { (after || drawPartners)(body, g2); }); }); };
       if ($('#pp-send', d)) $('#pp-send', d).onclick = function () {
         if (holes()) { msg.textContent = 'Replace the [[fill in]] parts first.'; return; }
         if (!confirm('Send this proposal now to ' + p.email + ' (' + p.org + ') from your AP Villas account?\n\nOne email, to this one address. It cannot be unsent.')) return;
         var btn = this; btn.disabled = true;
         U.api('f.growth.proposal.send', { partner_id: p.partner_id, confirm_to: p.email, subject: form.subject.value, body: form.body.value, template: dr.template }).then(function (j) {
           if (!j.ok) { msg.textContent = j.error; btn.disabled = false; return; }
-          toast('Sent to ' + j.result.to + ' (' + j.result.sends_today + ' today)'); d.parentNode.remove(); getGrowth(true).then(function (g2) { drawPartners(body, g2); });
+          toast('Sent to ' + j.result.to + ' (' + j.result.sends_today + ' today)'); d.parentNode.remove(); getGrowth(true).then(function (g2) { (after || drawPartners)(body, g2); });
         });
       };
     }).catch(function (e) { d.innerHTML = head('Proposal') + setupCard(e.message); });
@@ -447,23 +458,135 @@
     };
   }
 
+  // ------------------------------------------------------------ partner card: contacts, history, log ------------------------------------------------------------
+  var LOG_KINDS = [['call', 'Phone call'], ['whatsapp', 'WhatsApp'], ['meeting', 'Meeting'], ['email_in', 'Email from them'], ['email_out', 'Email to them (outside Founder OS)'], ['visit', 'Visit'], ['note', 'Note']];
+  function history(g, id) {
+    var h = (g.log || []).filter(function (l) { return l.partner_id === id; }).map(function (l) { return { at: l.at, kind: label(LOG_KINDS, l.kind), text: l.summary + (l.outcome ? ' → ' + l.outcome : ''), next: l.next_step ? l.next_step + (l.next_date ? ' (' + dm(l.next_date) + ')' : '') : '', by: l.by }; })
+      .concat((g.messages || []).filter(function (m) { return m.contact_id === id; }).map(function (m) { return { at: m.at, kind: 'Email sent (' + m.status + ')', text: m.subject, next: '', by: m.by }; }));
+    return h.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  }
+  function partnerCard(body, id) {
+    getGrowth().then(function (g) {
+      var p = g.partners.filter(function (x) { return x.partner_id === id; })[0]; if (!p) return toast('Partner not found', true);
+      var cs = (g.contacts || []).filter(function (c) { return c.partner_id === id; }), h = history(g, id), ed = canEdit();
+      var d = U.drawer(head(p.org) +
+        '<div class="fo-hint" style="margin-bottom:10px">' + esc(label(KINDS, p.kind)) + ' · ' + esc(p.city || '') + (p.website ? ' · ' + ext(p.website) : '') + ' · ' + badge(label(STAGES, p.stage), 'gold') + '</div>' +
+        card('People', 'only as their own pages list them', table(['Name', 'Role', 'Contact', ''], cs.map(function (c) { return [esc(c.name) + (c.is_main === 'yes' ? ' ' + badge('main') : ''), esc(c.role), esc([c.email, c.phone].filter(Boolean).join(' · ') || '—') + '<br><small>' + ext(c.source_url, 'source') + '</small>', ed && c.is_main !== 'yes' ? '<button class="btn btn--sm" data-main="' + esc(c.contact_id) + '">Make main</button>' : '']; }), 'No named people saved yet.') +
+          (ed ? '<div class="fo-toolbar">' + (p.website ? '<button class="btn btn--sm" id="pc-find">Find people on their website</button>' : '<span class="fo-hint">Add their website (Edit) to look for people.</span>') + '</div><div id="pc-res"></div>' : '')) +
+        card('Record book', h.length + ' entries', table(['When', 'What', 'Details', 'Next'], h.map(function (x) { return [esc(dmy(x.at)), esc(x.kind), esc(x.text), esc(x.next)]; }), 'Nothing recorded yet.') +
+          (ed ? '<form class="fo-form" id="pc-log" novalidate>' + fields([['kind', 'What happened', LOG_KINDS], ['stage', 'Stage now', STAGES], ['summary', 'Details', 'area'], ['outcome', 'Outcome', 'text'], ['next_step', 'Next step', 'text'], ['next_date', 'Next step date', 'date']], { kind: 'call', stage: p.stage }) +
+            '<div class="full"><div class="fo-msg" id="pc-msg"></div><button class="btn btn--primary" type="submit">Add to record book</button></div></form>' : '')) +
+        (ed ? '<div class="fo-toolbar" style="margin-top:10px"><button class="btn" id="pc-prop"' + (p.email && p.stage !== 'do_not_contact' ? '' : ' disabled') + '>Write a proposal</button><button class="btn" id="pc-edit">Edit details</button></div>' : ''));
+      if (!ed) return;
+      $('#pc-prop', d).onclick = function () { d.parentNode.remove(); proposal(body, p); };
+      $('#pc-edit', d).onclick = function () { d.parentNode.remove(); partnerForm(body, p); };
+      $$('[data-main]', d).forEach(function (b) { b.onclick = function () { var c = cs.filter(function (x) { return x.contact_id === b.dataset.main; })[0]; U.api('f.growth.contact.save', { record: Object.assign({}, c, { is_main: 'yes' }) }).then(function (j) { if (!j.ok) return toast(j.error, true); toast(c.name + ' is now the main contact'); d.parentNode.remove(); getGrowth(true).then(function () { partnerCard(body, id); }); }); }; });
+      $('#pc-log', d).onsubmit = function (e) {
+        e.preventDefault(); var o = collect(this); o.partner_id = id;
+        U.api('f.growth.log', { record: o }).then(function (j) { if (!j.ok) { $('#pc-msg', d).textContent = j.error; return; } toast('Added to the record book'); d.parentNode.remove(); getGrowth(true).then(function (g2) { if ($('#pt-k')) drawPartners(body, g2); partnerCard(body, id); }); });
+      };
+      if ($('#pc-find', d)) $('#pc-find', d).onclick = function () {
+        var res = $('#pc-res', d); res.innerHTML = loading('Reading their team, leadership and contact pages…');
+        U.api('f.growth.people', { website: p.website }).then(function (j) {
+          if (!j.ok) { res.innerHTML = '<div class="fo-empty">' + esc(serverMissing(j.error) ? 'The server update is not installed yet (see B2B partners).' : j.error) + '</div>'; return; }
+          var r = j.people;
+          res.innerHTML = '<p class="fo-hint">' + r.pages.length + ' page(s) read on ' + esc(r.host) + '. Only names printed next to a role are shown; check each one on its page before writing.</p>' +
+            table(['Name', 'Role', 'Email on the page', ''], r.people.map(function (x, i) { return [esc(x.name), esc(x.role), esc(x.email || '—') + '<br><small>' + ext(x.page, 'page') + '</small>', '<button class="btn btn--sm" data-save-c="' + i + '">Save</button> <button class="btn btn--sm" data-main-c="' + i + '">Save as main</button>']; }), 'No named people with a role on these pages. Many small agencies list only a general email: use that, or call.') +
+            (r.emails.length ? '<p class="fo-hint">Emails on these pages: ' + r.emails.map(function (e) { return esc(e.email); }).join(', ') + '</p>' : '');
+          function save(i, main) { var x = r.people[i]; U.api('f.growth.contact.save', { record: { partner_id: id, name: x.name, role: x.role, email: x.email, source_url: x.page, is_main: main ? 'yes' : '' } }).then(function (j2) { if (!j2.ok) return toast(j2.error, true); toast('Saved ' + x.name); d.parentNode.remove(); getGrowth(true).then(function () { partnerCard(body, id); }); }); }
+          $$('[data-save-c]', res).forEach(function (b) { b.onclick = function () { save(+b.dataset.saveC, false); }; });
+          $$('[data-main-c]', res).forEach(function (b) { b.onclick = function () { save(+b.dataset.mainC, true); }; });
+        });
+      };
+    }).catch(function (e) { toast(serverMissing(e.message) ? 'The server update is not installed yet.' : e.message, true); });
+  }
+
+  // ------------------------------------------------------------ outreach queue (follow-up engine) ------------------------------------------------------------
+  function queue(body) {
+    body.innerHTML = loading('Building today\'s outreach queue…');
+    getGrowth(true).then(function (g) { drawQueue(body, g); }).catch(function (e) { body.innerHTML = setupCard(e.message); });
+  }
+  function drawQueue(body, g) {
+    var q = g.queue || [], fus = q.filter(function (x) { return x.kind === 'follow_up'; }), first = q.filter(function (x) { return x.kind === 'first'; }), left = Math.max(0, g.sends_per_day - g.sends_today);
+    function row(x) { return ['<button class="fo-linkbtn" data-open-p="' + esc(x.partner_id) + '"><b>' + esc(x.org) + '</b></button>', esc(x.email), x.kind === 'first' ? 'First proposal' : 'Follow-up ' + x.n + ' <small class="fo-hint">(last email ' + esc(dm(x.last_sent)) + ')</small>', canEdit() ? '<button class="btn btn--sm btn--primary" data-q="' + esc(x.partner_id) + '">Write</button>' : '']; }
+    body.innerHTML = '<div class="fo-note" style="margin-bottom:14px"><b>Follow-up engine:</b> after each email with no reply, a follow-up comes due after ' + g.sequence[0] + ' days, then a last one after ' + g.sequence[1] + ' more days; then it stops. A reply, a meeting or “not a fit” stops it at once. ' +
+      'Each email is written for you and sent by your tap, one address at a time (' + left + ' of ' + g.sends_per_day + ' left today). Nothing is sent on its own: unasked automatic email is treated as spam and can get your AP Villas Gmail blocked.</div>' +
+      (canEdit() ? '<div class="fo-toolbar"><button class="btn" id="q-replies">Check Gmail for replies</button><span class="fo-hint">Reads your inbox for mail from contacted partners and records each reply.</span></div>' : '') +
+      '<div class="fo-grid fo-grid--kpi">' + kpi('Follow-ups due', String(fus.length)) + kpi('First proposals ready', String(first.length), 'prospects with a checked email') + kpi('Sent today', String(g.sends_today), 'of ' + g.sends_per_day) + '</div>' +
+      card('Follow-ups due today', '', table(['Partner', 'To', 'Email', ''], fus.map(row), 'No follow-ups due today.')) +
+      '<div style="margin-top:14px"></div>' + card('Ready for a first proposal', '“To contact” first, then prospects', table(['Partner', 'To', 'Email', ''], first.slice(0, 40).map(row), 'No prospects with a checked email. Use Check contacts or Find people in B2B partners.'));
+    $$('[data-open-p]', body).forEach(function (b) { b.onclick = function () { partnerCard(body, b.dataset.openP); }; });
+    $$('[data-q]', body).forEach(function (b) { b.onclick = function () { var x = q.filter(function (y) { return y.partner_id === b.dataset.q; })[0], p = g.partners.filter(function (y) { return y.partner_id === x.partner_id; })[0]; proposal(body, p, x.kind === 'follow_up' ? { n: x.n, last: x.last_sent } : null, drawQueue); }; });
+    if ($('#q-replies')) $('#q-replies').onclick = function () {
+      var btn = this; btn.disabled = true;
+      U.api('f.growth.replies', {}).then(function (j) { btn.disabled = false; if (!j.ok) return toast(serverMissing(j.error) ? 'The server update is not installed yet.' : j.error, true); toast(j.result.replies + ' repl' + (j.result.replies === 1 ? 'y' : 'ies') + ' found in ' + j.result.checked + ' partner inboxes checked'); queue(body); });
+    };
+  }
+
+  // ------------------------------------------------------------ record book (all partners) ------------------------------------------------------------
+  function book(body) {
+    body.innerHTML = loading('Opening the record book…');
+    getGrowth().then(function (g) {
+      var name = {}; g.partners.forEach(function (p) { name[p.partner_id] = p.org; });
+      var all = []; g.partners.forEach(function (p) { history(g, p.partner_id).forEach(function (x) { all.push(Object.assign({ org: p.org, id: p.partner_id }, x)); }); });
+      all.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+      var st = {}; g.partners.forEach(function (p) { st[p.stage] = (st[p.stage] || 0) + 1; });
+      var due = g.partners.filter(function (p) { return p.next_date && p.next_date <= M.addDays(today(), 7) && ['not_a_fit', 'do_not_contact'].indexOf(p.stage) < 0; }).sort(function (a, b) { return a.next_date < b.next_date ? -1 : 1; });
+      body.innerHTML = '<div class="fo-grid fo-grid--kpi">' + STAGES.slice(0, 6).map(function (s) { return kpi(s[1], String(st[s[0]] || 0)); }).join('') + '</div>' +
+        '<div style="margin-top:14px"></div>' + card('Next steps in the coming 7 days', '', table(['Partner', 'Next step', 'Date'], due.map(function (p) { return ['<button class="fo-linkbtn" data-open-p="' + esc(p.partner_id) + '">' + esc(p.org) + '</button>', esc(p.next_step), esc(dm(p.next_date)) + (p.next_date < today() ? ' ' + badge('overdue', 'warn') : '')]; }), 'Nothing planned for the next 7 days.')) +
+        '<div style="margin-top:14px"></div>' + card('Every contact, newest first', all.length + ' entries', table(['When', 'Partner', 'What', 'Details', 'Next'], all.slice(0, 300).map(function (x) { return [esc(dmy(x.at)), '<button class="fo-linkbtn" data-open-p="' + esc(x.id) + '">' + esc(x.org) + '</button>', esc(x.kind), esc(x.text), esc(x.next)]; }), 'Nothing recorded yet. Open a partner to log a call, WhatsApp or meeting.'), '<button class="btn btn--sm" id="bk-csv">CSV</button>');
+      $('#bk-csv').onclick = function () { U.csvDownload('ap-villas-partner-record-book', ['When', 'Partner', 'What', 'Details', 'Next', 'By'], all.map(function (x) { return [x.at, x.org, x.kind, x.text, x.next, x.by]; })); };
+      $$('[data-open-p]', body).forEach(function (b) { b.onclick = function () { partnerCard(body, b.dataset.openP); }; });
+    }).catch(function (e) { body.innerHTML = setupCard(e.message); });
+  }
+
   // ------------------------------------------------------------ growth plan ------------------------------------------------------------
+  // Research checked 21 Dec 2026. Each line keeps its source; news figures are marked as reported, never as fact.
+  var RESEARCH = [
+    ['Demand', 'Ujjain visits: 5.28 crore (2023), 7.23 crore (2024), 8.14 crore (2025); the most visited place in MP each year (MP Tourism data, reported by Free Press Journal).', 'https://www.freepressjournal.in/bhopal/world-tourism-day-2026-mp-tourist-visits-nearly-double-in-three-years-ujjain-leads'],
+    ['Demand', 'Mahakaleshwar: about 1.5 crore a year before Mahakal Lok (Oct 2022); 5.5 crore devotees 1 Jan–15 Dec 2025; 1.5–2 lakh on a normal day (temple committee, reported by Swarajya).', 'https://swarajyamag.com/culture/four-years-after-mahakal-corridor-ujjain-builds-for-the-crowds-it-drew'],
+    ['Demand', 'Shravan 2026: about 1.53 crore devotees, against about 72 lakh in Shravan 2025 (reported by Dainik Jagran MP-CG).', 'https://english.dainikjagranmpcg.com/states/madhya-pradesh/mahakal-temple-records-153-crore-devotees-during-shravan-2026/article-28045'],
+    ['Demand', 'Simhastha 2028: dates differ by source (27 Mar–27 May 2028 per the CM; 9 Apr–8 May per The Week). Estimates range from 4 to 40 crore visitors. Plan rates and B2B blocks for spring 2028 once dates are notified.', 'https://www.deccanchronicle.com/nation/madhya-pradesh-40-crore-devotees-expected-to-turn-up-in-simhastha-kumbh-mela-2028-infrastructure-being-developed-at-a-cost-of-rs-25000-crore-cm-yadav-1966718'],
+    ['Access', 'Indore airport is 53 km away (flights to Delhi, Mumbai, Pune, Jaipur, Hyderabad); Ahmedabad 402 km, Bhopal 183 km by road (Ujjain district site).', 'https://ujjain.nic.in/how-to-reach/'],
+    ['B2B', 'MP Travel Mart: hotels and tourism businesses exhibit; domestic and foreign tour operators come as buyers; two days of B2B meetings. 2026 registration is open.', 'https://www.mptourism.com/madhyapradeshtravelmart/'],
+    ['B2B', 'MP Tourism homestay / B&B / farm-stay scheme: listing and promotion by MPTB and support for brochures and travel-mart costs (secondary summary; check eligibility on MPOnline, the 41-guest villa may sit outside homestay limits).', 'https://www.govtschemes.in/madhya-pradesh-tourism-homestay-scheme'],
+    ['B2B', 'IRCTC sells Jyotirlinga packages with an Ujjain category: tour operators who already sell Ujjain are the natural first partners.', 'https://www.irctctourism.com/jyotirlinga-tour-package/'],
+    ['Costs', 'Booking.com charges commission on the whole stay value, commonly reported around 15% (10–25% by market; not an official rate card). No official MakeMyTrip/Goibibo rate was found.', 'https://www.guesty.com/blog/how-much-does-booking-com-charge-hosts/'],
+    ['Costs', 'GST on rooms up to ₹7,500 a night is 5% (without input credit) from 22 Sep 2025: corporate guests will ask for a GST invoice.', 'https://www.deccanherald.com/business/gst-bonanza-hotel-rooms-up-to-rs-7500-tariff-to-become-cheaper-drive-tourism-3711814'],
+    ['Digital', 'Google free booking links show your own site and rate in hotel search at no click cost; ranking is by usefulness, not bids.', 'https://support.google.com/hotelprices/answer/10472393?hl=en'],
+    ['Digital', 'Google\'s 2026 hotel Business Profile playbook: complete profiles get about 7x more clicks; 65% of people prefer businesses that answer reviews; post weekly; review QR codes recommended.', 'https://services.google.com/fh/files/helpcenter/hotels_gbp_best_practices_playbook_2026.pdf'],
+    ['Rules', 'WhatsApp: business-started messages need the person\'s opt-in naming AP Villas, and an easy opt-out.', 'https://developers.facebook.com/docs/whatsapp/overview/getting-opt-in'],
+    ['Rules', 'Email: India has no email-specific anti-spam law, but under the DPDP Act an email address is personal data; the DPDP Rules (14 Nov 2025) phase in consent duties over 18 months.', 'https://pib.gov.in/PressReleasePage.aspx?PRID=2190655'],
+    ['Rules', 'Gmail: every sender must keep spam complaints under 0.3% (aim under 0.1%); bulk senders need one-click unsubscribe. One-to-one emails with an opt-out keep the AP Villas account safe.', 'https://support.google.com/mail/answer/81126'],
+  ];
   function plan(body) {
-    var up = I ? I.allEvents(S.data.events).filter(function (e) { return e.start >= today() && e.start <= M.addDays(today(), 120) && e.kind !== 'long_weekend'; }).slice(0, 10) : [];
-    var g = S.growth, nPartners = g ? g.partners.length : null, nContacted = g ? g.partners.filter(function (p) { return ['contacted', 'replied', 'meeting', 'partner'].indexOf(p.stage) >= 0; }).length : null;
-    var r = U.currentRange(), list = ledger(r), direct = list.filter(function (b) { return M.isDirect(b.channel, S.data.channels); }).length;
-    var steps = [
-      ['Grow the direct share', list.length ? 'Now ' + pc(direct / list.length, 0) + ' of bookings in the top date range are direct. Every OTA guest who rebooks on WhatsApp keeps the commission: give each OTA guest your WhatsApp card at check-out and a reason to book direct next time (only offers you decide).' : 'No bookings in the top date range yet.', 'you'],
-      ['B2B partners: agencies, tour operators, tourism bodies, corporates', nPartners == null ? 'Open B2B partners to start.' : nPartners + ' on the list, ' + nContacted + ' contacted. Aim for a few personal proposals a week and a follow-up after 5–7 days.', 'here'],
-      ['Google Business Profile', 'The biggest free source of “stay near Mahakal” bookings: correct pin, real photos, WhatsApp link, weekly posts (the campaign starter writes them), and ask happy guests for reviews.', 'you'],
-      ['Festival calendar campaigns', up.length ? 'Start promoting about 3 weeks before: ' + up.slice(0, 5).map(function (e) { return e.name + ' (' + dm(e.start) + ', start by ' + dm(M.addDays(e.start, -21)) + ')'; }).join('; ') + '.' : 'No dated events in the next 4 months in Trends & events.', 'here'],
-      ['Search: write for the searches people really make', 'Search keywords shows the real queries; stay/booking searches in positions 4–20 are the fastest wins. Queue them as blog topics in SEO & marketing.', 'here'],
-      ['Paid ads only with a cap and a tracked link', 'Start small on festival dates. Build the kit in Campaign starter, set the budget yourself in Google Ads or Meta, and connect results in Ad campaigns.', 'your decision'],
-      ['Past guests', 'Repeat stays cost nothing to win. Message past guests only if they agreed to hear from you (WhatsApp opt-in), before the big dates.', 'you'],
-      ['OTA listings match the website', 'Same facts and first photos everywhere (shuttle, breakfast, caretaker, distance), and watch each extranet\'s own insights (see Search keywords).', 'you'],
+    var up = I ? I.allEvents(S.data.events).filter(function (e) { return e.start >= today() && e.start <= M.addDays(today(), 120); }).slice(0, 8) : [];
+    var g = S.growth, r = U.currentRange(), list = ledger(r), direct = list.filter(function (b) { return M.isDirect(b.channel, S.data.channels); }).length;
+    var com = list.reduce(function (s2, b) { return s2 + M.commissionOf(b, S.data.channels).amount; }, 0);
+    var nP = g ? g.partners.length : null, nC = g ? g.partners.filter(function (p) { return ['contacted', 'replied', 'meeting', 'partner'].indexOf(p.stage) >= 0; }).length : null, nWon = g ? g.partners.filter(function (p) { return p.stage === 'partner'; }).length : null;
+    var analysis = [
+      ['Demand is not the problem', 'Ujjain drew about 8 crore visits in 2025 and the temple 1.5–2 lakh people a day. With 5 villas, growth comes from capturing a bigger share and a higher rate on peak days, not from creating demand.'],
+      ['Commission is the leak', list.length ? 'In the selected date range ' + pc(direct / list.length, 0) + ' of bookings were direct and OTAs took ' + inr(com) + ' (recorded or from your Settings rates). Each booking moved to WhatsApp, Google free links or a B2B partner keeps that money.' : 'No bookings in the selected date range yet; the scorecard fills as bookings come in.'],
+      ['Groups are the edge', 'Whole villas for families and yatra groups (up to 41 in one villa, 67 across all five) are rare near the temple. Tour operators selling Ujjain packages and corporates sending teams are the buyers who need exactly this.'],
+      ['Peaks are predictable', 'Shravan, Mahashivratri, New Year and Simhastha 2028 move demand far more than ads do. Partners and campaigns should be lined up 3–6 weeks before each one.'],
+      ['Trust and rules decide reach', 'Google reviews and a complete Business Profile drive local clicks; WhatsApp and email need opt-in or one-to-one outreach with an opt-out, so the engines here stay personal and capped.'],
     ];
-    body.innerHTML = '<div class="fo-card"><h3>Growth plan <small>free first, paid only by your decision</small></h3>' + table(['Step', 'Where it stands / how', 'Who'], steps.map(function (s) { return ['<b>' + esc(s[0]) + '</b>', '<small>' + esc(s[1]) + '</small>', badge(s[2], s[2] === 'you' ? 'gold' : s[2] === 'your decision' ? 'warn' : '')]; }), '') +
-      '<p class="fo-hint">Figures on this page come from your ledger, Trends & events and the partner list; the advice is general practice, not a forecast.</p></div>';
+    var steps = [
+      ['1', 'Google Business Profile + free booking links', 'Complete both villas\' profiles, weekly posts (Campaign starter writes them), review QR card in each villa; ask Google Hotel Center about free booking links.', 'you', 'Website clicks from Google, reviews'],
+      ['2', 'B2B: tour operators who already sell Ujjain', 'Add the starter list, find people, send 3–5 personal proposals a day, follow-ups from the Outreach queue. Target: first 3 partners before Mahashivratri.', 'here', nP == null ? 'Partners won' : nWon + ' won · ' + nC + ' contacted of ' + nP],
+      ['3', 'Corporate & institution stays', 'Write your corporate terms (GST invoice, billing) in Proposal settings, then approach IIM Indore, universities and industry bodies in the list.', 'here', 'Corporate bookings'],
+      ['4', 'MP Tourism channels', 'Use your MP Tourism registration: ask about MPTB listing and promotion support, and register for MP Travel Mart 2026 to meet tour-operator buyers.', 'you', 'Buyer meetings'],
+      ['5', 'Peak-date campaigns', up.length ? 'Start 3 weeks before: ' + up.slice(0, 4).map(function (e) { return e.name + ' (' + dm(e.start) + ')'; }).join(', ') + '. Build kits in Campaign starter; paid ads only with your cap.' : 'Build kits in Campaign starter 3 weeks before each festival.', 'your decision', 'Enquiries per campaign'],
+      ['6', 'Search content that books stays', 'Search keywords shows real queries; stay searches in positions 4–20 become blog topics in SEO & marketing.', 'here', 'Stay-search clicks'],
+      ['7', 'Past guests, with opt-in', 'Ask guests at check-out if they want festival updates on WhatsApp; message only those who say yes.', 'you', 'Repeat guests'],
+      ['8', 'Simhastha 2028 readiness', 'Once dates are notified, agree B2B blocks and rates with partners 9–12 months ahead.', 'your decision', 'Nights pre-sold'],
+    ];
+    var who = { you: 'gold', here: '', 'your decision': 'warn' };
+    body.innerHTML = '<div class="fo-note" style="margin-bottom:14px"><b>How this plan was made:</b> research first (sources below, checked 21 Dec 2026), then what it means for AP Villas using your own ledger, then the steps, each with where it is done and what to measure.</div>' +
+      card('1 · Analysis', 'what the research means for AP Villas', '<ul style="line-height:1.7;padding-left:18px">' + analysis.map(function (a) { return '<li><b>' + esc(a[0]) + ':</b> ' + esc(a[1]) + '</li>'; }).join('') + '</ul>') +
+      '<div style="margin-top:14px"></div>' + card('2 · Plan', 'in order of payoff for effort', table(['#', 'Step', 'How', 'Who', 'Measure'], steps.map(function (x) { return [x[0], '<b>' + esc(x[1]) + '</b>', '<small>' + esc(x[2]) + '</small>', badge(x[3], who[x[3]]), '<small>' + esc(x[4]) + '</small>']; }), '')) +
+      '<div style="margin-top:14px"></div>' + card('3 · Research', RESEARCH.length + ' facts with sources', table(['Area', 'Finding', 'Source'], RESEARCH.map(function (x) { return [esc(x[0]), '<small>' + esc(x[1]) + '</small>', ext(x[2], 'source')]; }), '') +
+        '<p class="fo-hint">Not found from any reliable source: where Ujjain visitors come from by state, official OTA commission rates in India, typical travel-agent commission. Those numbers are left out rather than guessed.</p>');
   }
 
   U.VIEWS.growth = viewGrowth;

@@ -107,6 +107,8 @@ const FO_TABS = {
   Partners: ['partner_id', 'org', 'kind', 'city', 'website', 'email', 'phone', 'poc_name', 'poc_role', 'source_url', 'verified_at', 'why', 'stage', 'next_step', 'next_date', 'notes', 'last_contact', 'origin', 'created_at', 'updated_at', 'updated_by'],
   AdStats: ['row_id', 'platform', 'date', 'campaign', 'spend', 'impressions', 'clicks', 'conversions', 'conv_value', 'source', 'imported_at'],
   KeywordVolumes: ['keyword', 'avg_monthly_searches', 'competition', 'low_bid', 'high_bid', 'source', 'imported_at'],
+  PartnerContacts: ['contact_id', 'partner_id', 'name', 'role', 'email', 'phone', 'source_url', 'found_at', 'is_main', 'created_at', 'updated_at', 'updated_by'],
+  PartnerLog: ['log_id', 'partner_id', 'at', 'kind', 'summary', 'outcome', 'next_step', 'next_date', 'by'],
   Jobs: ['job', 'started', 'finished', 'status', 'detail'],
 };
 
