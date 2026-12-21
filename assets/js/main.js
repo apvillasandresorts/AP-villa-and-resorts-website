@@ -41,52 +41,6 @@ const io = new IntersectionObserver((entries) => {
 }, { threshold: 0.12 });
 document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => io.observe(el));
 
-// ====== Cursor Spotlight (mouse-follow radial gradient) ======
-const isTouch = window.matchMedia('(hover: none)').matches;
-
-if (!isTouch) {
-  const cursorDot = document.createElement('div');
-  cursorDot.className = 'cursor-dot';
-  document.body.appendChild(cursorDot);
-  const cursorRing = document.createElement('div');
-  cursorRing.className = 'cursor-ring';
-  document.body.appendChild(cursorRing);
-
-  let mx = window.innerWidth / 2, my = window.innerHeight / 2;
-  let rx = mx, ry = my;
-  document.addEventListener('mousemove', (e) => {
-    mx = e.clientX; my = e.clientY;
-    cursorDot.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
-    document.documentElement.style.setProperty('--mouse-x', mx + 'px');
-    document.documentElement.style.setProperty('--mouse-y', my + 'px');
-  });
-  // Smooth ring follow
-  function loop() {
-    rx += (mx - rx) * 0.18;
-    ry += (my - ry) * 0.18;
-    cursorRing.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
-    requestAnimationFrame(loop);
-  }
-  loop();
-  // Click: soft gold glow (restart the animation on every click)
-  document.addEventListener('mousedown', () => {
-    [cursorRing, cursorDot].forEach(el => { el.classList.remove('click'); void el.offsetWidth; el.classList.add('click'); });
-  });
-  [cursorRing, cursorDot].forEach(el => el.addEventListener('animationend', () => el.classList.remove('click')));
-  // Hover state
-  document.querySelectorAll('a, button, .villa-card, .blog-card, .review-card, .cat-card, .amenity, .car-card, .stat-card, .contact-card, .nav__menu a, .fab, .chatbot-toggle').forEach(el => {
-    el.addEventListener('mouseenter', () => cursorRing.classList.add('hover'));
-    el.addEventListener('mouseleave', () => cursorRing.classList.remove('hover'));
-  });
-}
-
-// ====== Frame border scroll-reactive glow ======
-window.addEventListener('scroll', () => {
-  const max = document.body.scrollHeight - window.innerHeight;
-  const pct = Math.min(1, window.scrollY / Math.max(1, max));
-  document.documentElement.style.setProperty('--scroll-glow', (pct * 50) + 'px');
-  document.documentElement.style.setProperty('--scroll-glow-opacity', (pct * 0.15));
-});
 
 // ====== Card mouse-pos for amenity hover gradient ======
 document.querySelectorAll('.amenity').forEach(card => {
