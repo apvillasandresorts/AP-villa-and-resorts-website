@@ -1109,7 +1109,7 @@
       }).join('');
       var loose = live.filter(function (b) { return !unitOf(b); });
       return '<div class="fo-card" style="margin-top:14px"><h3>' + esc(p.name) + ': suites this week</h3><div class="fo-tablewrap"><table class="fo-table"><tr><th>Suite</th><th>Staying now</th><th>Arriving by ' + dm(until) + '</th></tr>' + rows + '</table></div>' +
-        (loose.length ? '<div class="fo-note" style="margin-top:10px;border-color:#E2C27A"><b>' + loose.length + ' stay' + (loose.length > 1 ? 's' : '') + ' still need a suite</b><br>' + loose.map(who).join('<br>') + '<br><small class="fo-hint">Open a stay and pick Classic, Deluxe or Supreme.</small></div>' : '') + '</div>';
+        (loose.length ? '<div class="fo-note" style="margin-top:10px;border-color:#E2C27A"><b>' + loose.length + (loose.length > 1 ? ' stays still need' : ' stay still needs') + ' a suite</b><br>' + loose.map(who).join('<br>') + '<br><small class="fo-hint">Open a stay and pick Classic, Deluxe or Supreme.</small></div>' : '') + '</div>';
     }).join('');
   }
 
