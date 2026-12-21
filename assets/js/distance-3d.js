@@ -106,12 +106,13 @@
 .d3__btn:hover{transform:translateY(-2px)}
 .d3__btn:focus-visible{outline:2px solid #B88A2C;outline-offset:3px}
 .d3__hint{font-size:13px;color:#5C5C5C}
-.d3__flat{display:none;gap:10px;margin-top:14px}
+.d3__flat{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.d3__panels3d{display:none}
 .d3__flat .d3__panel{position:relative;width:auto;box-shadow:0 8px 22px rgba(18,48,31,.08)}
+.d3__flat .d3__panel{padding:18px 20px}.d3__flat .d3__list li{font-size:13.5px}.d3__flat .d3__chips span{font-size:12.5px;padding:7px 11px}
 .d3__note{font-size:11.5px;color:#5C5C5C;text-align:center;margin-top:8px}
 .d3--compact .d3__stage{aspect-ratio:1/0.95}
-.d3--compact .d3__panels3d{display:none}
-.d3--compact .d3__flat{display:grid}
+.d3--compact .d3__flat{grid-template-columns:1fr}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -322,17 +323,17 @@
   const cur = { rx: 50, rz: -14, ex: reduce ? 1 : 0 }, tgt = { rx: 50, rz: -14, ex: 1 };
   let dragging = false, lastX = 0, lastY = 0, lastDrag = -1e9, visible = false, raf = 0, t0 = performance.now(), introDone = reduce;
 
-  function layout() { W = stage.clientWidth; const was = compact; compact = W < 640; fig.classList.toggle('d3--compact', compact); if (!compact && (was || !plate)) stackPanels(); }
+  function layout() { W = stage.clientWidth; const was = compact; compact = W < 640; fig.classList.toggle('d3--compact', compact); }
   const ro = 'ResizeObserver' in window ? new ResizeObserver(() => { layout(); draw(performance.now()); }) : null;
   if (ro) ro.observe(stage); else addEventListener('resize', layout);
   layout();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!compact) stackPanels(); draw(performance.now()); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw(performance.now()));
 
   const carLen = carPath.getTotalLength();
   function draw(now) {
     const H = stage.clientHeight;
-    const contentW = compact ? BW : PX + PW, contentH = compact ? BH : Math.max(BH, panelsH + 24);
-    const sc = compact ? Math.min(W / 640, H / 500) : Math.min(W / (contentW + 120), H / (contentH + 190));
+    const contentW = BW;
+    const sc = Math.min(W / 640, H / 500);
     root.style.transform = `scale(${sc.toFixed(4)}) rotateX(${cur.rx}deg) rotateZ(${cur.rz}deg) translate(${-contentW / 2}px,${-BH / 2}px)`;
     const e = cur.ex;
     Lroute.style.transform = `translateZ(${SLAB + 1 + e * 24}px)`;

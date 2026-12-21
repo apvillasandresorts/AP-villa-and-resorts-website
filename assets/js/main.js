@@ -637,7 +637,7 @@ document.addEventListener('click', e => {
 // ====== 3D distance map on the AP Suite + Rudrangan Suites pages (lazy) ======
 (function () {
   if (!/\/villas\/(ap-suite|rudrangan-suites)(\.html)?\/?$/.test(location.pathname)) return;
-  const D3_VER = '22ce1a56';
+  const D3_VER = 'f65e963b';
   const h = [...document.querySelectorAll('.vp-block h2')].find(x => /^\s*location\s*$/i.test(x.textContent));
   const me = document.querySelector('script[src*="assets/js/main.js"]');
   if (!h || !me) return;
@@ -665,10 +665,10 @@ document.addEventListener('click', e => {
 .mpt-seal b{font:600 15px/1 'Cormorant Garamond',Georgia,serif;color:#1F4D3A;letter-spacing:.5px}
 .mpt-seal i{font:600 5.6px/1 Inter,system-ui,sans-serif;font-style:normal;letter-spacing:1.1px;color:#8C6512;margin-top:2px}
 .mpt-top{display:flex;align-items:center;gap:10px;margin-right:auto;margin-left:6px;text-decoration:none}
-.mpt-top__txt{display:flex;flex-direction:column;line-height:1.15}
+.mpt-top__txt{display:flex;flex-direction:column;line-height:1.15;white-space:nowrap}
 .mpt-top__txt small{font:600 9px/1.2 Inter,system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#8C6512}
 .mpt-top__txt span{font:600 15px/1.2 'Cormorant Garamond',Georgia,serif;color:#1F4D3A}
-@media (max-width:1280px){.mpt-top__txt{display:none}}
+@media (max-width:1439px){.mpt-top__txt{display:none}}
 @media (max-width:600px){.mpt-top .mpt-seal{width:34px;height:34px}.mpt-top .mpt-seal b{font-size:12px}.mpt-top .mpt-seal i{font-size:4.6px;letter-spacing:.8px}.mpt-top{margin-left:2px;gap:0}}
 .partners{position:relative;padding:72px 0 64px;background:linear-gradient(180deg,#FAF6EE 0%,#F4EBD8 100%);text-align:center;overflow:hidden}
 .partners::before,.partners::after{content:'';position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#B88A2C 20%,#DCBE7B 50%,#B88A2C 80%,transparent)}
@@ -700,6 +700,7 @@ document.addEventListener('click', e => {
     b.className = 'mpt-top';
     b.setAttribute('role', 'note');
     b.setAttribute('aria-label', 'In partnership with MP Tourism');
+    b.title = 'In partnership with MP Tourism';
     b.innerHTML = seal() + '<span class="mpt-top__txt"><small>In partnership with</small><span>MP Tourism</span></span>';
     const brand = nav.querySelector('.nav__brand');
     brand ? brand.after(b) : nav.prepend(b);
