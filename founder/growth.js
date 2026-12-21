@@ -478,7 +478,10 @@
             '<div class="full"><div class="fo-msg" id="pc-msg"></div><button class="btn btn--primary" type="submit">Add to record book</button></div></form>' : '')) +
         (ed ? '<div class="fo-toolbar" style="margin-top:10px"><button class="btn" id="pc-prop"' + (p.email && p.stage !== 'do_not_contact' ? '' : ' disabled') + '>Write a proposal</button><button class="btn" id="pc-edit">Edit details</button></div>' : ''));
       if (!ed) return;
-      $('#pc-prop', d).onclick = function () { d.parentNode.remove(); proposal(body, p); };
+      $('#pc-prop', d).onclick = function () {   // already written to: the button writes the next follow-up instead of a second proposal
+        var sent = (g.messages || []).filter(function (m) { return m.contact_id === p.partner_id && m.direction === 'out' && /^sent/.test(m.status); }).map(function (m) { return String(m.at).slice(0, 10); }).sort();
+        d.parentNode.remove(); proposal(body, p, sent.length && sent.length <= 2 ? { n: sent.length, last: sent[sent.length - 1] } : null);
+      };
       $('#pc-edit', d).onclick = function () { d.parentNode.remove(); partnerForm(body, p); };
       $$('[data-main]', d).forEach(function (b) { b.onclick = function () { var c = cs.filter(function (x) { return x.contact_id === b.dataset.main; })[0]; U.api('f.growth.contact.save', { record: Object.assign({}, c, { is_main: 'yes' }) }).then(function (j) { if (!j.ok) return toast(j.error, true); toast(c.name + ' is now the main contact'); d.parentNode.remove(); getGrowth(true).then(function () { partnerCard(body, id); }); }); }; });
       $('#pc-log', d).onsubmit = function (e) {
@@ -562,12 +565,12 @@
   function plan(body) {
     var up = I ? I.allEvents(S.data.events).filter(function (e) { return e.start >= today() && e.start <= M.addDays(today(), 120); }).slice(0, 8) : [];
     var g = S.growth, r = U.currentRange(), list = ledger(r), direct = list.filter(function (b) { return M.isDirect(b.channel, S.data.channels); }).length;
-    var com = list.reduce(function (s2, b) { return s2 + M.commissionOf(b, S.data.channels).amount; }, 0);
+    var com = 0, unk = 0; list.forEach(function (b) { var c = M.commissionOf(b, S.data.channels); com += c.amount; if (c.basis === 'unknown') unk++; });
     var nP = g ? g.partners.length : null, nC = g ? g.partners.filter(function (p) { return ['contacted', 'replied', 'meeting', 'partner'].indexOf(p.stage) >= 0; }).length : null, nWon = g ? g.partners.filter(function (p) { return p.stage === 'partner'; }).length : null;
     var analysis = [
       ['Demand is not the problem', 'Ujjain drew about 8 crore visits in 2025 and the temple 1.5–2 lakh people a day. With 5 villas, growth comes from capturing a bigger share and a higher rate on peak days, not from creating demand.'],
-      ['Commission is the leak', list.length ? 'In the selected date range ' + pc(direct / list.length, 0) + ' of bookings were direct and OTAs took ' + inr(com) + ' (recorded or from your Settings rates). Each booking moved to WhatsApp, Google free links or a B2B partner keeps that money.' : 'No bookings in the selected date range yet; the scorecard fills as bookings come in.'],
-      ['Groups are the edge', 'Whole villas for families and yatra groups (up to 41 in one villa, 67 across all five) are rare near the temple. Tour operators selling Ujjain packages and corporates sending teams are the buyers who need exactly this.'],
+      ['Commission is the leak', list.length ? 'In the selected date range ' + pc(direct / list.length, 0) + ' of bookings were direct and OTAs took ' + inr(com) + (unk ? ' plus ' + unk + ' booking(s) at a commission rate not yet set in Settings' : ' (recorded or from your Settings rates)') + '. Each booking moved to WhatsApp, Google free links or a B2B partner keeps that money.' : 'No bookings in the selected date range yet; the scorecard fills as bookings come in.'],
+      ['Groups are the edge', 'Whole villas for families and yatra groups (up to 41 in one villa, 67 across all five) fit buyers who move groups: tour operators selling Ujjain packages, yatra organisers and corporates sending teams.'],
       ['Peaks are predictable', 'Shravan, Mahashivratri, New Year and Simhastha 2028 move demand far more than ads do. Partners and campaigns should be lined up 3–6 weeks before each one.'],
       ['Trust and rules decide reach', 'Google reviews and a complete Business Profile drive local clicks; WhatsApp and email need opt-in or one-to-one outreach with an opt-out, so the engines here stay personal and capped.'],
     ];
