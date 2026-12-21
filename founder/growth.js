@@ -13,6 +13,23 @@
   function n0(v) { return Math.round(Number(v) || 0).toLocaleString('en-IN'); }
   function pc(v, d) { return v == null || !isFinite(v) ? '—' : (Math.round(v * Math.pow(10, 2 + (d == null ? 1 : d))) / Math.pow(10, d == null ? 1 : d)) + '%'; }
   function kpi(label, value, cmp) { return '<div class="fo-card"><div class="fo-kpi__label">' + esc(label) + '</div><div class="fo-kpi__value">' + value + '</div><div class="fo-kpi__cmp">' + (cmp || '') + '</div></div>'; }
+  /** A row of KPI cards that always fills its width evenly (5 cards = 5 columns; phones: 2 a row, an odd last card spans both). */
+  function kpis(cards) { return '<div class="fo-grid fo-grid--kpi gr-kpis" style="--n:' + cards.length + '">' + cards.join('') + '</div>'; }
+  /** Pipeline strip: one step per open stage with its count and share; a click opens B2B partners filtered to that stage. */
+  function funnel(partners) {
+    var st = {}, total = partners.length; partners.forEach(function (p) { st[p.stage] = (st[p.stage] || 0) + 1; });
+    var shut = (st.not_a_fit || 0) + (st.do_not_contact || 0);
+    return '<div class="gr-funnel" role="list">' + STAGES.slice(0, 6).map(function (s, i) {
+      var n = st[s[0]] || 0, w = total ? Math.max(n ? 6 : 0, Math.round(n / total * 100)) : 0;
+      return '<button type="button" role="listitem" class="gr-funnel__step' + (n ? '' : ' is-zero') + (i === 5 && n ? ' is-won' : '') + '" data-stage="' + s[0] + '" title="Show ' + esc(s[1].toLowerCase()) + ' in Partners">' +
+        '<span class="gr-funnel__n">' + n + '</span><span class="gr-funnel__l">' + esc(s[1]) + '</span><span class="gr-funnel__bar"><i style="width:' + w + '%"></i></span></button>';
+    }).join('') + '</div>' + (shut ? '<p class="fo-hint gr-funnel__note">' + shut + ' closed (not a fit or do not contact), left out above.</p>' : '');
+  }
+  function wireFunnel(root) {
+    $$('.gr-funnel__step', root).forEach(function (b) { b.onclick = function () { S.growthFilter = { kind: '', stage: b.dataset.stage, q: '' }; location.hash = '#/growth/partners'; }; });
+  }
+  /** Festival label: the main day, and when the festivities start if that is earlier (e.g. Mahashivratri 6 Mar, from 25 Feb). */
+  function eventDay(e) { return e.peak && e.peak !== e.start ? dm(e.peak) + ', from ' + dm(e.start) : dm(e.start); }
   function card(title, sub, body, tools) { return '<div class="fo-card"><h3>' + esc(title) + (sub ? ' <small>' + esc(sub) + '</small>' : '') + (tools ? '<span class="fo-card__tools">' + tools + '</span>' : '') + '</h3>' + body + '</div>'; }
   function table(head, rows, empty, numCols) {
     if (!rows.length) return '<div class="fo-empty">' + esc(empty || 'Nothing yet.') + '</div>';
@@ -56,7 +73,7 @@
 
   // ------------------------------------------------------------ view ------------------------------------------------------------
   function viewGrowth(page) {
-    var T = U.tabs('growth', [['overview', 'Scorecard'], ['partners', 'B2B partners'], ['queue', 'Outreach queue'], ['book', 'Record book'], ['ads', 'Ad campaigns'], ['starter', 'Campaign starter'], ['keywords', 'Search keywords'], ['plan', 'Plan & research']]);
+    var T = U.tabs('growth', [['overview', 'Scorecard'], ['partners', 'Partners'], ['queue', 'Outreach'], ['book', 'Record book'], ['ads', 'Ads'], ['starter', 'Campaign kits'], ['keywords', 'Keywords'], ['plan', 'Plan']]);
     page.innerHTML = U.hello('Growth & strategy', 'Where bookings come from, who to partner with, what ads and searches bring, and what to do next. Real data only; nothing is sent, published or paid for unless you click it yourself.') + T.html + '<div id="gr"></div>';
     U.wireTabs(page, 'growth');
     ({ overview: overview, partners: partners, queue: queue, book: book, ads: ads, starter: starter, keywords: keywords, plan: plan }[T.cur] || overview)($('#gr'));
@@ -77,9 +94,9 @@
     });
     (S.data.bookings || []).forEach(function (b) { if (b.status !== 'void' && b.guest_id) guests[b.guest_id] = (guests[b.guest_id] || 0) + 1; });
     var repeat = Object.keys(guests).filter(function (g) { return guests[g] > 1; }).length, gcount = Object.keys(guests).length;
-    body.innerHTML = '<div class="fo-grid fo-grid--kpi">' + kpi('Bookings made', String(list.length), esc(dmy(r.from)) + ' – ' + esc(dmy(r.to))) + kpi('Direct share', list.length ? pc(direct.length / list.length, 0) : '—', 'of bookings (WhatsApp, phone, website, walk-in)') +
-      kpi('Net booking value', inr(net)) + kpi('Commission to OTAs', inr(com), unknown ? '<span class="down">' + unknown + ' with unknown rate</span>' : 'recorded or from your rates') +
-      kpi('Repeat guests', gcount ? String(repeat) : '—', gcount ? pc(repeat / gcount, 0) + ' of all guests, all time' : '') + '</div>' +
+    body.innerHTML = kpis([kpi('Bookings made', String(list.length), esc(dmy(r.from)) + ' – ' + esc(dmy(r.to))), kpi('Direct share', list.length ? pc(direct.length / list.length, 0) : '—', 'of bookings (WhatsApp, phone, website, walk-in)'),
+      kpi('Net booking value', inr(net), 'after discounts and taxes'), kpi('Commission to OTAs', inr(com), unknown ? '<span class="down">' + unknown + ' with unknown rate</span>' : 'recorded or from your rates'),
+      kpi('Repeat guests', gcount ? String(repeat) : '—', gcount ? pc(repeat / gcount, 0) + ' of all guests, all time' : '')]) +
       '<div class="fo-grid fo-grid--2" style="margin-top:14px">' + card('Bookings by channel', 'your ledger', table(['Channel', 'Bookings', 'Net value', 'Commission'], Object.keys(byCh).sort(function (a, b) { return byCh[b].net - byCh[a].net; }).map(function (k) { var x = byCh[k]; return [esc(k) + (M.isDirect(k, ch) ? ' ' + badge('direct') : ''), x.n, inr(x.net), x.unk ? '<span class="fo-hint">' + inr(x.com) + ' + ' + x.unk + ' unknown</span>' : inr(x.com)]; }), 'No bookings made in this period.', [1, 2, 3]) +
         '<p class="fo-hint">Every booking moved from an OTA to WhatsApp keeps that commission. Commission rates are the ones you set in Settings; blank rates show as unknown, never guessed.</p>') +
       card('How guests found you', '“Found us via” on each booking', table(['Answer', 'Bookings'], Object.keys(bySrc).sort(function (a, b) { return bySrc[b] - bySrc[a]; }).map(function (k) { return [esc(k), bySrc[k]]; }), 'Nothing recorded yet.', [1]) +
@@ -88,12 +105,13 @@
     getGrowth().then(function (g) {
       var st = {}; g.partners.forEach(function (p) { st[p.stage] = (st[p.stage] || 0) + 1; });
       var due = g.partners.filter(function (p) { return p.next_date && p.next_date <= today() && ['partner', 'not_a_fit', 'do_not_contact'].indexOf(p.stage) < 0; });
-      $('#gr-eng').innerHTML = '<div class="fo-grid fo-grid--2">' + card('B2B pipeline', g.partners.length + ' organisations', table(['Stage', 'Count'], STAGES.filter(function (s) { return st[s[0]]; }).map(function (s) { return [esc(s[1]), st[s[0]]]; }), 'No partners yet. Open B2B partners to add the researched starter list.', [1]) +
-          (due.length ? '<p><b>' + due.length + ' follow-up' + (due.length > 1 ? 's' : '') + ' due:</b> ' + due.slice(0, 5).map(function (p) { return esc(p.org); }).join(', ') + '</p>' : '') + '<p><a href="#/growth/partners">Open B2B partners →</a></p>') +
+      $('#gr-eng').innerHTML = '<div class="fo-grid fo-grid--2">' + card('B2B pipeline', g.partners.length + ' organisations', (g.partners.length ? funnel(g.partners) : '<div class="fo-empty">No partners yet. Open Partners to add the researched starter list.</div>') +
+          (due.length ? '<p><b>' + due.length + ' follow-up' + (due.length > 1 ? 's' : '') + ' due:</b> ' + due.slice(0, 5).map(function (p) { return esc(p.org); }).join(', ') + '</p>' : '') + '<p><a href="#/growth/partners">Open Partners →</a></p>') +
         card('Engines', 'what feeds this tab', table(['Engine', 'State'], [
-          ['Booking ledger (scorecard)', badge('live')], ['Search Console (search keywords)', '<a href="#/growth/keywords">check</a>'],
+          ['Booking ledger (scorecard)', badge('live')], ['Search Console (keywords)', '<a href="#/growth/keywords" class="fo-badge fo-badge--gold">open</a>'],
           ['Meta ads (live read)', g.meta_connected ? badge('connected') : badge('not connected', 'muted')], ['Google Ads (report import)', g.ad_stats.filter(function (a) { return a.platform === 'google_ads'; }).length ? badge('rows imported') : badge('no import yet', 'muted')],
           ['Keyword Planner volumes', g.kw_volumes.length ? badge(g.kw_volumes.length + ' keywords') : badge('no import yet', 'muted')], ['Partner finder (OpenStreetMap)', badge('ready')], ['Proposals sent today', g.sends_today + ' of ' + g.sends_per_day]], '')) + '</div>';
+    wireFunnel($('#gr-eng'));
     }).catch(function (e) { var b = $('#gr-eng'); if (b) b.innerHTML = setupCard(e.message); });
   }
 
@@ -112,6 +130,7 @@
     body.innerHTML = '<div class="fo-note" style="margin-bottom:14px"><b>How this works:</b> find organisations (OpenStreetMap finder or the researched starter list), check their contacts on their <i>own</i> website, then write one proposal at a time. ' +
       'Each proposal goes to one address you confirm, from your AP Villas account, with an easy opt-out; at most ' + g.sends_per_day + ' a day (' + g.sends_today + ' sent today). Contact details always keep the page they came from.</div>' +
       (ed ? '<div class="fo-toolbar"><button class="btn btn--primary" id="pt-find">Find partners</button><button class="btn" id="pt-seed">Add researched starter list</button><button class="btn" id="pt-add">+ Add one</button>' + (isFounder() ? '<button class="btn" id="pt-offer">Proposal settings</button>' : '') + '</div>' : '') +
+      (g.partners.length ? funnel(g.partners) : '') +
       '<div class="fo-toolbar">' + U.sel('pt-k', [['', 'All kinds']].concat(KINDS), f.kind) + U.sel('pt-s', [['', 'All stages']].concat(STAGES), f.stage) + '<input class="fo-input" id="pt-q" placeholder="Search name or city" value="' + esc(f.q) + '"><span class="fo-hint">' + rows.length + ' of ' + g.partners.length + '</span><button class="btn btn--sm" id="pt-csv">CSV</button></div>' +
       '<div class="fo-card">' + table(['Organisation', 'Kind', 'Contact (from their own pages)', 'Stage', 'Next', ''], rows.map(function (p) {
         return ['<button class="fo-linkbtn" data-open-p="' + esc(p.partner_id) + '"><b>' + esc(p.org) + '</b></button><br><small class="fo-hint">' + esc(p.city || '') + (p.website ? ' · ' + ext(p.website) : '') + '</small>' + (p.why ? '<br><small>' + esc(p.why) + '</small>' : ''),
@@ -122,6 +141,7 @@
           ed ? '<button class="btn btn--sm" data-prop="' + esc(p.partner_id) + '"' + (p.stage === 'do_not_contact' ? ' disabled' : '') + '>Proposal</button> <button class="btn btn--sm" data-edit="' + esc(p.partner_id) + '">Edit</button>' : ''];
       }), g.partners.length ? 'Nothing matches these filters.' : 'No partners yet. Start with “Add researched starter list” (20 organisations with contacts checked on their own sites on 21 Dec 2026) or “Find partners”.') + '</div>';
     function refilter() { S.growthFilter = { kind: $('#pt-k').value, stage: $('#pt-s').value, q: $('#pt-q').value }; drawPartners(body, g); }
+    $$('.gr-funnel__step', body).forEach(function (b) { if (f.stage === b.dataset.stage) b.classList.add('is-on'); b.onclick = function () { S.growthFilter = { kind: f.kind, stage: f.stage === b.dataset.stage ? '' : b.dataset.stage, q: f.q }; drawPartners(body, g); }; });
     $('#pt-k').onchange = refilter; $('#pt-s').onchange = refilter; $('#pt-q').onchange = refilter;
     $('#pt-csv').onclick = function () { U.csvDownload('ap-villas-partners', ['Organisation', 'Kind', 'City', 'Website', 'Email', 'Phone', 'Contact person', 'Role', 'Source', 'Checked', 'Stage', 'Next step', 'Next date', 'Last contact'], rows.map(function (p) { return [p.org, label(KINDS, p.kind), p.city, p.website, p.email, p.phone, p.poc_name, p.poc_role, p.source_url, p.verified_at, label(STAGES, p.stage), p.next_step, p.next_date, p.last_contact]; })); };
     if (!ed) { $$('[data-open-p]', body).forEach(function (b) { b.onclick = function () { partnerCard(body, b.dataset.openP); }; }); return; }
@@ -299,8 +319,8 @@
       var T = rows.reduce(function (s, x) { s.spend += x.spend; s.impressions += x.impressions; s.clicks += x.clicks; s.conversions += x.conversions; return s; }, { spend: 0, impressions: 0, clicks: 0, conversions: 0 });
       var adBookings = ledger(r).filter(function (b) { return /google ad|ads|facebook|instagram|meta/i.test(b.acquisition_source || ''); });
       var planned = (S.data.campaigns || []).filter(function (c) { return c.channel === 'google_ads' || /meta|facebook|instagram/i.test(c.channel + ' ' + c.name); });
-      box.innerHTML = '<div class="fo-grid fo-grid--kpi">' + kpi('Ad spend', rows.length ? inr(T.spend) : '—', 'platform figures') + kpi('Impressions', rows.length ? n0(T.impressions) : '—') + kpi('Clicks', rows.length ? n0(T.clicks) : '—', T.impressions ? 'CTR ' + pc(T.clicks / T.impressions) : '') +
-        kpi('Cost per click', T.clicks ? inr(T.spend / T.clicks) : '—') + kpi('Conversions (platform)', rows.length ? n0(T.conversions) : '—', T.conversions ? inr(T.spend / T.conversions) + ' each' : 'leads, calls, messages') + kpi('Bookings via Instagram / Facebook / ads', String(adBookings.length), '“found us via” in your ledger; includes unpaid posts') + '</div>' +
+      box.innerHTML = kpis([kpi('Ad spend', rows.length ? inr(T.spend) : '—', 'platform figures'), kpi('Impressions', rows.length ? n0(T.impressions) : '—'), kpi('Clicks', rows.length ? n0(T.clicks) : '—', T.impressions ? 'CTR ' + pc(T.clicks / T.impressions) : ''),
+        kpi('Cost per click', T.clicks ? inr(T.spend / T.clicks) : '—'), kpi('Conversions (platform)', rows.length ? n0(T.conversions) : '—', T.conversions ? inr(T.spend / T.conversions) + ' each' : 'leads, calls, messages'), kpi('Bookings from social & ads', String(adBookings.length), '“found us via” in your ledger; includes unpaid posts')]) +
         '<div class="fo-card" style="margin-top:14px"><h3>Campaigns <small>' + esc(dmy(r.from)) + ' – ' + esc(dmy(r.to)) + ' (top date range)</small></h3>' +
         table(['Platform', 'Campaign', 'Spend', 'Impressions', 'Clicks', 'CTR', 'CPC', 'Conversions', 'Cost / conversion'], rows.sort(function (x, y) { return y.spend - x.spend; }).map(function (x) {
           return [esc(x.platform), esc(x.campaign), inr(x.spend), n0(x.impressions), n0(x.clicks), x.impressions ? pc(x.clicks / x.impressions) : '—', x.clicks ? inr(x.spend / x.clicks) : '—', n0(x.conversions), x.conversions ? inr(x.spend / x.conversions) : '—'];
@@ -355,9 +375,9 @@
   var LANDING = [['https://www.apvillasandresorts.in/', 'Home page'], ['https://www.apvillasandresorts.in/villas.html', 'All villas'], ['https://www.apvillasandresorts.in/villas/rudrangan-suites.html', 'Rudrangan Suites'], ['https://www.apvillasandresorts.in/aarti-packages.html', 'Aarti packages'], ['https://www.apvillasandresorts.in/contact.html', 'Contact']];
   function starter(body) {
     var up = I ? I.allEvents(S.data.events).filter(function (e) { return e.end >= today() && e.start <= M.addDays(today(), 120); }).slice(0, 12) : [];
-    body.innerHTML = '<div class="fo-note" style="margin-bottom:14px"><b>Campaign starter:</b> pick a goal and a platform and get a ready kit: tracked link, ad text written only from your business facts, keyword ideas from your real Google searches and the upcoming dates. ' +
+    body.innerHTML = '<div class="fo-note" style="margin-bottom:14px"><b>Campaign kits:</b> pick a goal and a platform and get a ready kit: tracked link, ad text written only from your business facts, keyword ideas from your real Google searches and the upcoming dates. ' +
       'Launching stays yours: you paste the kit into Google Ads or Meta and set the budget there. Nothing here spends money.</div>' +
-      '<div class="fo-card"><form class="fo-form" id="st-form" novalidate>' + fields([['goal', 'Goal', GOALS], ['platform', 'Platform', PLATFORMS], ['event', 'Date it is for', [['', '— none —']].concat(up.map(function (e) { return [e.start + '|' + e.end + '|' + e.name, e.name + ' (' + dm(e.start) + ')']; }))], ['landing', 'Landing page', LANDING], ['start', 'Start', 'date'], ['end', 'End', 'date'], ['budget', 'Your total budget cap ₹ (blank for free channels)', 'number']], { goal: 'festival', platform: 'google_search', start: today(), end: M.addDays(today(), 14) }) +
+      '<div class="fo-card"><form class="fo-form" id="st-form" novalidate>' + fields([['goal', 'Goal', GOALS], ['platform', 'Platform', PLATFORMS], ['event', 'Date it is for', [['', '— none —']].concat(up.map(function (e) { return [e.start + '|' + e.end + '|' + e.name, e.name + ' (' + eventDay(e) + ')']; }))], ['landing', 'Landing page', LANDING], ['start', 'Start', 'date'], ['end', 'End', 'date'], ['budget', 'Your total budget cap ₹ (blank for free channels)', 'number']], { goal: 'festival', platform: 'google_search', start: today(), end: M.addDays(today(), 14) }) +
       '<div class="full"><button class="btn btn--primary" type="submit">Build the kit</button></div></form></div><div id="st-kit" style="margin-top:14px"></div>';
     var form = $('#st-form');
     form.event.onchange = function () { var v = this.value.split('|'); if (v[0]) { form.start.value = M.addDays(v[0], -21) < today() ? today() : M.addDays(v[0], -21); form.end.value = v[1] || v[0]; } };
@@ -388,7 +408,7 @@
         '<p>' + esc(dmy(o.start)) + ' → ' + esc(dmy(o.end)) + (ev ? ' · for ' + esc(ev) : '') + '</p>' + (paid ? '<p>' + (o.budget ? 'Your budget cap: <b>' + inr(Number(o.budget)) + '</b> total' + (o.start && o.end ? ' ≈ ' + inr(Number(o.budget) / Math.max(1, M.days(o.start, o.end) + 1)) + ' a day' : '') + '. Set it as the campaign budget in the ad platform.' : '<span class="down">Set a budget cap before you launch.</span>') + '</p>' : '<p class="fo-hint">Free channel: no budget needed.</p>') +
         '<div class="fo-toolbar">' + (canEdit() ? '<button class="btn btn--primary" id="kit-save">Save as planned campaign</button>' : '') + (launch ? '<a class="btn" href="' + launch[1] + '" target="_blank" rel="noopener noreferrer">' + esc(launch[0]) + '</a>' : '') + '</div>' +
         '<p class="fo-hint">Saving adds it to SEO & marketing → Campaigns with status “planned”, so its visits and enquiries are tracked. Launching and paying happen only in the ad platform, by you.</p>') + '</div>' +
-      (o.platform === 'google_search' ? '<div class="fo-grid fo-grid--2" style="margin-top:14px">' + card('Keyword ideas', 'from your real Google searches, watchlist and Keyword Planner', (ideas.length ? table(['Keyword', 'Monthly searches'], ideas.slice(0, 25).map(function (k) { return [esc(k), volOf[k] != null && volOf[k] !== '' ? n0(volOf[k]) : '<span class="fo-hint">import Keyword Planner</span>']; }), '', [1]) : '<div class="fo-empty">No stay-related searches yet (Search Console not connected or no data). Add keywords in SEO & marketing → Keywords, or import Keyword Planner in Search keywords.</div>') +
+      (o.platform === 'google_search' ? '<div class="fo-grid fo-grid--2" style="margin-top:14px">' + card('Keyword ideas', 'from your real Google searches, watchlist and Keyword Planner', (ideas.length ? table(['Keyword', 'Monthly searches'], ideas.slice(0, 25).map(function (k) { return [esc(k), volOf[k] != null && volOf[k] !== '' ? n0(volOf[k]) : '<span class="fo-hint">import Keyword Planner</span>']; }), '', [1]) : '<div class="fo-empty">No stay-related searches yet (Search Console not connected or no data). Add keywords in SEO & marketing → Keywords, or import Keyword Planner in Keywords.</div>') +
         '<p class="fo-hint">Use phrase match (“villa near mahakal”) and start with the stay keywords, not temple-information searches.</p>') +
         card('Negative keywords', 'stop paying for the wrong searches', '<p>' + negatives.map(esc).join(', ') + '</p><p class="fo-hint">These searches want free information, not a stay.</p>') + '</div>' : '');
     $$('[data-copy]', kit).forEach(function (i) { i.onclick = function () { i.select(); try { navigator.clipboard.writeText(i.value).then(function () { toast('Link copied'); }); } catch (e) {} }; });
@@ -400,9 +420,11 @@
   }
 
   // ------------------------------------------------------------ search keywords (top 200) ------------------------------------------------------------
-  var INTENTS = [['stay', 'Stay / booking', /hotel|stay|villa|room|homestay|home stay|resort|accommodation|lodg|dharamshala|dharmshala|guest ?house|airbnb|booking\.com|oyo|near mahakal|suite|rudrangan|ap villa|ap suite/i],
-    ['aarti', 'Aarti / darshan', /bhasma|aarti|arti|darshan|ticket|vip|online booking|timing|time table|niyam/i], ['event', 'Festival / date', /mela|simhastha|kumbh|shivratri|sawan|shravan|navratri|diwali|holi|new year|31 dec|2026|2027|date|calendar|amavasya|purnima|ekadashi|nag panchami|hari har/i],
-    ['plan', 'Trip planning', /how to|reach|distance|km|itinerary|plan|trip|tour|places|visit|things to do|omkareshwar|indore|train|bus|flight|weather|best time/i]];
+  // whole-word matches (so "kartik" is not read as "arti"); festivals are checked before aarti so "kartik mela date" is a festival search; Hindi words too
+  var INTENTS = [['stay', 'Stay / booking', /\b(hotels?|stay|villas?|rooms?|homestay|home stay|resorts?|accommodation|lodges?|lodging|dharamshala|dharmshala|guest ?house|airbnb|booking\.com|oyo|near mahakal|suites?|rudrangan|ap villas?|ap suite)\b|होटल|धर्मशाला|रूम|कमरा|विला|ठहर|रुकने/i],
+    ['event', 'Festival / date', /\b(mela|simhastha|kumbh|shivratri|shivaratri|sawan|shravan|navratri|diwali|holi|new year|31 dec|2026|2027|2028|dates?|calendar|amavasya|purnima|ekadashi|nag panchami|hari har|kartik|savari|sawari)\b|मेला|सिंहस्थ|कुंभ|शिवरात्रि|सावन|श्रावण|नवरात्रि|दिवाली|होली|तारीख|सवारी/i],
+    ['aarti', 'Aarti / darshan', /\b(bhasma|aarti|arti|darshan|tickets?|vip|online booking|timings?|time table|niyam)\b|आरती|दर्शन|भस्म|टाइमिंग|टिकट|समय/i],
+    ['plan', 'Trip planning', /\b(how to|reach|distance|km|itinerary|plan|trip|tours?|places|visit|things to do|omkareshwar|indore|train|bus|flights?|weather|best time)\b|कैसे|दूरी|यात्रा|ट्रेन|घूमने|ओंकारेश्वर/i]];
   function intent(q) { for (var i = 0; i < INTENTS.length; i++) if (INTENTS[i][2].test(q)) return INTENTS[i][0]; return 'other'; }
   function gscQueries(days) {
     days = days || S.kwDays || 28; var to = M.addDays(today(), -1), from = M.addDays(to, -(days - 1)), key = from + to;
@@ -421,8 +443,8 @@
       var q = g.queries || [], tot = q.reduce(function (s, x) { s.c += x.clicks; s.i += x.impressions; return s; }, { c: 0, i: 0 }), by = {};
       q.forEach(function (x) { var k = intent(x.query), o = by[k] || (by[k] = { n: 0, c: 0, i: 0 }); o.n++; o.c += x.clicks; o.i += x.impressions; });
       var stay = by.stay || { n: 0, c: 0, i: 0 };
-      box.innerHTML = '<div class="fo-grid fo-grid--kpi">' + kpi('Different searches', n0(g.query_count), 'that showed your site') + kpi('Shown here', String(q.length), 'top ' + q.length + ' by clicks') + kpi('Clicks from Google', n0(g.totals.clicks), 'all searches') +
-        kpi('Stay / booking searches', String(stay.n), n0(stay.c) + ' clicks · ' + n0(stay.i) + ' impressions') + kpi('Average position', String(g.totals.position || '—')) + '</div>' +
+      box.innerHTML = kpis([kpi('Different searches', n0(g.query_count), 'that showed your site'), kpi('Shown here', String(q.length), 'top ' + q.length + ' by clicks'), kpi('Clicks from Google', n0(g.totals.clicks), 'all searches'),
+        kpi('Stay / booking searches', String(stay.n), n0(stay.c) + ' clicks · ' + n0(stay.i) + ' impressions'), kpi('Average position', String(g.totals.position || '—'), 'lower is better')]) +
         '<div class="fo-card" style="margin-top:14px"><h3>What people searched <small>' + esc(dmy(g.from)) + ' – ' + esc(dmy(g.to)) + '</small><span class="fo-card__tools"><button class="btn btn--sm" id="kw-csv">CSV</button></span></h3>' +
         '<div class="fo-toolbar">' + INTENTS.concat([['other', 'Other']]).map(function (t) { var o = by[t[0]] || { n: 0, c: 0 }; return badge(t[1] + ': ' + o.n + ' searches, ' + n0(o.c) + ' clicks', t[0] === 'stay' ? 'gold' : 'muted'); }).join(' ') + '</div>' +
         table(['#', 'Search', 'Kind', 'Clicks', 'Impressions', 'CTR', 'Position', 'Monthly searches'], q.map(function (x, i) {
@@ -451,7 +473,7 @@
       var fl = $('#kw-file').files[0], m = $('#kw-msg'); if (!fl) { m.textContent = 'Choose the file first.'; return; }
       var rd = new FileReader(); rd.onload = function () {
         var rows = parseKwCsv(String(rd.result)); if (!rows.length) { m.textContent = 'No “Keyword” and “Avg. monthly searches” columns were found in this file.'; return; }
-        U.api('f.growth.kw.import', { rows: rows }).then(function (j) { if (!j.ok) { m.textContent = serverMissing(j.error) ? 'The server update for Growth & strategy is not installed yet (see Growth & strategy → B2B partners).' : j.error; return; } toast(j.result.imported + ' keywords imported'); getGrowth(true).then(function () { keywords(body); }); });
+        U.api('f.growth.kw.import', { rows: rows }).then(function (j) { if (!j.ok) { m.textContent = serverMissing(j.error) ? 'The server update for Growth & strategy is not installed yet (see Growth & strategy → Partners).' : j.error; return; } toast(j.result.imported + ' keywords imported'); getGrowth(true).then(function () { keywords(body); }); });
       };
       // Keyword Planner exports are UTF-16 tab-separated; read as UTF-16 when the file starts with its byte-order mark
       var head = new FileReader(); head.onload = function () { var b = new Uint8Array(head.result); rd.readAsText(fl, b[0] === 0xFF && b[1] === 0xFE ? 'utf-16le' : 'utf-8'); }; head.readAsArrayBuffer(fl.slice(0, 2));
@@ -491,7 +513,7 @@
       if ($('#pc-find', d)) $('#pc-find', d).onclick = function () {
         var res = $('#pc-res', d); res.innerHTML = loading('Reading their team, leadership and contact pages…');
         U.api('f.growth.people', { website: p.website }).then(function (j) {
-          if (!j.ok) { res.innerHTML = '<div class="fo-empty">' + esc(serverMissing(j.error) ? 'The server update is not installed yet (see B2B partners).' : j.error) + '</div>'; return; }
+          if (!j.ok) { res.innerHTML = '<div class="fo-empty">' + esc(serverMissing(j.error) ? 'The server update is not installed yet (see Partners).' : j.error) + '</div>'; return; }
           var r = j.people;
           res.innerHTML = '<p class="fo-hint">' + r.pages.length + ' page(s) read on ' + esc(r.host) + '. Only names printed next to a role are shown; check each one on its page before writing.</p>' +
             table(['Name', 'Role', 'Email on the page', ''], r.people.map(function (x, i) { return [esc(x.name), esc(x.role), esc(x.email || '—') + '<br><small>' + ext(x.page, 'page') + '</small>', '<button class="btn btn--sm" data-save-c="' + i + '">Save</button> <button class="btn btn--sm" data-main-c="' + i + '">Save as main</button>']; }), 'No named people with a role on these pages. Many small agencies list only a general email: use that, or call.') +
@@ -515,9 +537,9 @@
     body.innerHTML = '<div class="fo-note" style="margin-bottom:14px"><b>Follow-up engine:</b> after each email with no reply, a follow-up comes due after ' + g.sequence[0] + ' days, then a last one after ' + g.sequence[1] + ' more days; then it stops. A reply, a meeting or “not a fit” stops it at once. ' +
       'Each email is written for you and sent by your tap, one address at a time (' + left + ' of ' + g.sends_per_day + ' left today). Nothing is sent on its own: unasked automatic email is treated as spam and can get your AP Villas Gmail blocked.</div>' +
       (canEdit() ? '<div class="fo-toolbar"><button class="btn" id="q-replies">Check Gmail for replies</button><span class="fo-hint">Reads your inbox for mail from contacted partners and records each reply.</span></div>' : '') +
-      '<div class="fo-grid fo-grid--kpi">' + kpi('Follow-ups due', String(fus.length)) + kpi('First proposals ready', String(first.length), 'prospects with a checked email') + kpi('Sent today', String(g.sends_today), 'of ' + g.sends_per_day) + '</div>' +
+      kpis([kpi('Follow-ups due', String(fus.length), 'today'), kpi('First proposals ready', String(first.length), 'prospects with a checked email'), kpi('Sent today', String(g.sends_today), 'of ' + g.sends_per_day + ' a day')]) +
       card('Follow-ups due today', '', table(['Partner', 'To', 'Email', ''], fus.map(row), 'No follow-ups due today.')) +
-      '<div style="margin-top:14px"></div>' + card('Ready for a first proposal', '“To contact” first, then prospects', table(['Partner', 'To', 'Email', ''], first.slice(0, 40).map(row), 'No prospects with a checked email. Use Check contacts or Find people in B2B partners.'));
+      '<div style="margin-top:14px"></div>' + card('Ready for a first proposal', '“To contact” first, then prospects', table(['Partner', 'To', 'Email', ''], first.slice(0, 40).map(row), 'No prospects with a checked email. Use Check contacts or Find people in Partners.'));
     $$('[data-open-p]', body).forEach(function (b) { b.onclick = function () { partnerCard(body, b.dataset.openP); }; });
     $$('[data-q]', body).forEach(function (b) { b.onclick = function () { var x = q.filter(function (y) { return y.partner_id === b.dataset.q; })[0], p = g.partners.filter(function (y) { return y.partner_id === x.partner_id; })[0]; proposal(body, p, x.kind === 'follow_up' ? { n: x.n, last: x.last_sent } : null, drawQueue); }; });
     if ($('#q-replies')) $('#q-replies').onclick = function () {
@@ -535,9 +557,10 @@
       all.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
       var st = {}; g.partners.forEach(function (p) { st[p.stage] = (st[p.stage] || 0) + 1; });
       var due = g.partners.filter(function (p) { return p.next_date && p.next_date <= M.addDays(today(), 7) && ['not_a_fit', 'do_not_contact'].indexOf(p.stage) < 0; }).sort(function (a, b) { return a.next_date < b.next_date ? -1 : 1; });
-      body.innerHTML = '<div class="fo-grid fo-grid--kpi">' + STAGES.slice(0, 6).map(function (s) { return kpi(s[1], String(st[s[0]] || 0)); }).join('') + '</div>' +
+      body.innerHTML = funnel(g.partners) +
         '<div style="margin-top:14px"></div>' + card('Next steps in the coming 7 days', '', table(['Partner', 'Next step', 'Date'], due.map(function (p) { return ['<button class="fo-linkbtn" data-open-p="' + esc(p.partner_id) + '">' + esc(p.org) + '</button>', esc(p.next_step), esc(dm(p.next_date)) + (p.next_date < today() ? ' ' + badge('overdue', 'warn') : '')]; }), 'Nothing planned for the next 7 days.')) +
         '<div style="margin-top:14px"></div>' + card('Every contact, newest first', all.length + ' entries', table(['When', 'Partner', 'What', 'Details', 'Next'], all.slice(0, 300).map(function (x) { return [esc(dmy(x.at)), '<button class="fo-linkbtn" data-open-p="' + esc(x.id) + '">' + esc(x.org) + '</button>', esc(x.kind), esc(x.text), esc(x.next)]; }), 'Nothing recorded yet. Open a partner to log a call, WhatsApp or meeting.'), '<button class="btn btn--sm" id="bk-csv">CSV</button>');
+      wireFunnel(body);
       $('#bk-csv').onclick = function () { U.csvDownload('ap-villas-partner-record-book', ['When', 'Partner', 'What', 'Details', 'Next', 'By'], all.map(function (x) { return [x.at, x.org, x.kind, x.text, x.next, x.by]; })); };
       $$('[data-open-p]', body).forEach(function (b) { b.onclick = function () { partnerCard(body, b.dataset.openP); }; });
     }).catch(function (e) { body.innerHTML = setupCard(e.message); });
@@ -575,12 +598,12 @@
       ['Trust and rules decide reach', 'Google reviews and a complete Business Profile drive local clicks; WhatsApp and email need opt-in or one-to-one outreach with an opt-out, so the engines here stay personal and capped.'],
     ];
     var steps = [
-      ['1', 'Google Business Profile + free booking links', 'Complete both villas\' profiles, weekly posts (Campaign starter writes them), review QR card in each villa; ask Google Hotel Center about free booking links.', 'you', 'Website clicks from Google, reviews'],
-      ['2', 'B2B: tour operators who already sell Ujjain', 'Add the starter list, find people, send 3–5 personal proposals a day, follow-ups from the Outreach queue. Target: first 3 partners before Mahashivratri.', 'here', nP == null ? 'Partners won' : nWon + ' won · ' + nC + ' contacted of ' + nP],
+      ['1', 'Google Business Profile + free booking links', 'Complete both villas\' profiles, weekly posts (Campaign kits writes them), review QR card in each villa; ask Google Hotel Center about free booking links.', 'you', 'Website clicks from Google, reviews'],
+      ['2', 'B2B: tour operators who already sell Ujjain', 'Add the starter list, find people, send 3–5 personal proposals a day, follow-ups from the Outreach tab. Target: first 3 partners before Mahashivratri.', 'here', nP == null ? 'Partners won' : nWon + ' won · ' + nC + ' contacted of ' + nP],
       ['3', 'Corporate & institution stays', 'Write your corporate terms (GST invoice, billing) in Proposal settings, then approach IIM Indore, universities and industry bodies in the list.', 'here', 'Corporate bookings'],
       ['4', 'MP Tourism channels', 'Use your MP Tourism registration: ask about MPTB listing and promotion support, and register for MP Travel Mart 2026 to meet tour-operator buyers.', 'you', 'Buyer meetings'],
-      ['5', 'Peak-date campaigns', up.length ? 'Start 3 weeks before: ' + up.slice(0, 4).map(function (e) { return e.name + ' (' + dm(e.start) + ')'; }).join(', ') + '. Build kits in Campaign starter; paid ads only with your cap.' : 'Build kits in Campaign starter 3 weeks before each festival.', 'your decision', 'Enquiries per campaign'],
-      ['6', 'Search content that books stays', 'Search keywords shows real queries; stay searches in positions 4–20 become blog topics in SEO & marketing.', 'here', 'Stay-search clicks'],
+      ['5', 'Peak-date campaigns', up.length ? 'Start 3 weeks before: ' + up.slice(0, 4).map(function (e) { return e.name + ' (' + eventDay(e) + ')'; }).join(', ') + '. Build kits in Campaign kits; paid ads only with your cap.' : 'Build kits in Campaign kits 3 weeks before each festival.', 'your decision', 'Enquiries per campaign'],
+      ['6', 'Search content that books stays', 'Keywords shows real queries; stay searches in positions 4–20 become blog topics in SEO & marketing.', 'here', 'Stay-search clicks'],
       ['7', 'Past guests, with opt-in', 'Ask guests at check-out if they want festival updates on WhatsApp; message only those who say yes.', 'you', 'Repeat guests'],
       ['8', 'Simhastha 2028 readiness', 'Once dates are notified, agree B2B blocks and rates with partners 9–12 months ahead.', 'your decision', 'Nights pre-sold'],
     ];

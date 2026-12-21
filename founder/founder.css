@@ -597,3 +597,43 @@ table.fo-table { width: 100%; border-collapse: collapse; font-size: 13px; backgr
 .fo-cal tr.sub--loose th.villa { color: #7A5A12; }
 .fo-cal td.bk b { font-size: 11px; }
 @media (max-width: 600px) { .fo-seg__btn { min-width: calc(50% - 3px); } }
+
+/* ---------- Growth & Strategy (founder/growth.js) ---------- */
+/* KPI rows fill the line evenly whatever the number of cards: no lone card on a second row */
+.fo-grid.gr-kpis { display: flex; flex-wrap: wrap; gap: 14px; }
+.gr-kpis > .fo-card { flex: 1 1 170px; min-width: 0; }
+/* pipeline strip: one step per stage, count, label and share of all partners; each step filters the partner list */
+.gr-funnel { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin: 0 0 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); overflow: hidden; }
+.gr-funnel__step { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px 14px 18px; border: 0; background: none; color: var(--ink); cursor: pointer; text-align: left; font: inherit; min-width: 0; transition: background .18s; }
+.gr-funnel__step + .gr-funnel__step { border-left: 1px solid var(--line); }
+.gr-funnel__step + .gr-funnel__step::before { content: ''; position: absolute; left: -6px; top: 50%; width: 10px; height: 10px; margin-top: -5px; background: var(--card); border-top: 1px solid var(--line); border-right: 1px solid var(--line); transform: rotate(45deg); z-index: 1; }
+.gr-funnel__step:hover, .gr-funnel__step.is-on { background: var(--em-soft); }
+.gr-funnel__step.is-on::after { content: ''; position: absolute; inset: auto 0 0 0; height: 3px; background: var(--gold-2); }
+.gr-funnel__n { font-size: 22px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.gr-funnel__l { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.gr-funnel__bar { display: block; width: 100%; height: 4px; margin-top: 6px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.gr-funnel__bar i { display: block; height: 100%; border-radius: 4px; background: var(--em-3); }
+.gr-funnel__step.is-zero .gr-funnel__n { color: var(--muted); font-weight: 600; }
+.gr-funnel__step.is-won .gr-funnel__n { color: var(--gold); }
+.gr-funnel__step.is-won .gr-funnel__bar i { background: var(--gold-2); }
+.gr-funnel__note { margin: -8px 0 14px; }
+.fo-card .gr-funnel { margin-bottom: 10px; box-shadow: none; }
+:root[data-theme="dark"] .gr-funnel__step.is-on::after { background: var(--gold-2); }
+/* names in tables are buttons: keep them left-aligned like text */
+#gr .fo-table .fo-linkbtn { text-align: left; }
+/* card headings: subtitle sits after the title, tools on the right */
+#gr .fo-card h3 { justify-content: flex-start; flex-wrap: wrap; }
+#gr .fo-card h3 .fo-card__tools { margin-left: auto; }
+/* file pickers (report and keyword imports) look like the other buttons */
+#gr input[type="file"] { font: inherit; font-size: 12.5px; color: var(--muted); max-width: 100%; }
+#gr input[type="file"]::file-selector-button { font: inherit; font-size: 12.5px; font-weight: 600; margin-right: 10px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; }
+#gr input[type="file"]::file-selector-button:hover { border-color: var(--em-3); }
+@media (max-width: 760px) {
+  .gr-funnel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gr-funnel__step:nth-child(4) { border-left: 0; }
+  .gr-funnel__step:nth-child(n+4) { border-top: 1px solid var(--line); }
+  .gr-funnel__step:nth-child(4)::before { display: none; }
+  .gr-funnel__step { padding: 10px 10px 12px 14px; }
+  .gr-funnel__n { font-size: 19px; }
+  .gr-kpis > .fo-card { flex-basis: 140px; }
+}
