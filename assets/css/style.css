@@ -2090,3 +2090,82 @@ html.sd-locked { overflow: hidden; }
 @media (min-width: 901px) and (max-width: 1100px) { .amen-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .sdrawer__panel { overflow-x: hidden; }
 .steps li::before { text-align: center; }
+
+/* ============================================================
+   ABOUT PAGE: facts strip, mission & vision, values, journey, CTA
+   ============================================================ */
+.about-facts { list-style: none; padding: 0; margin: 32px auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 760px; }
+.about-facts li { padding: 9px 18px; border-radius: 999px; background: white; box-shadow: var(--shadow-sm); border: 1px solid rgba(184,138,44,.18); font-size: 14px; color: var(--navy); }
+.about-facts li b { color: var(--saffron); font-weight: 600; }
+
+.mv { padding-top: 40px; background: var(--paper); overflow: hidden; }
+.mv__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; position: relative; z-index: 1; }
+.mv-card { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r-lg); padding: 48px 44px 44px; transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
+.mv-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--gold-soft), var(--gold), var(--saffron-soft), var(--gold-soft)); background-size: 200% 100%; animation: mvShine 6s linear infinite; }
+@keyframes mvShine { to { background-position: -200% 0; } }
+.mv-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.mv-card--mission { background: var(--cream); border: 1px solid rgba(184,138,44,.22); box-shadow: var(--shadow-sm); }
+.mv-card--vision { background: var(--navy); color: white; box-shadow: var(--shadow-md); }
+.mv-card--vision::after { content: ''; position: absolute; z-index: -1; top: -160px; right: -160px; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle, rgba(184,138,44,.28), transparent 70%); animation: floaty 16s ease-in-out infinite alternate; }
+.mv-card__icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 24px; background: rgba(184,138,44,.12); color: var(--gold-deep); }
+.mv-card--vision .mv-card__icon { background: rgba(220,190,123,.14); color: var(--gold-soft); }
+.mv-card__label { display: block; font-size: 14px; font-weight: 600; color: var(--saffron); margin-bottom: 12px; }
+.mv-card--vision .mv-card__label { color: var(--gold-soft); }
+.mv-card h3 { font-family: var(--font-display); font-size: clamp(26px, 2.6vw, 36px); line-height: 1.2; font-weight: 500; margin-bottom: 18px; }
+.mv-card--vision h3 { color: white; }
+.mv-card p { font-size: 16.5px; line-height: 1.8; color: var(--ink); margin-bottom: 26px; }
+.mv-card--vision p { color: rgba(255,255,255,.88); }
+.mv-card__points { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.mv-card__points li { font-size: 13.5px; padding: 7px 14px; border-radius: 999px; background: white; border: 1px solid rgba(184,138,44,.35); color: var(--gold-deep); }
+.mv-card--vision .mv-card__points li { background: rgba(255,255,255,.05); border-color: rgba(220,190,123,.4); color: var(--gold-soft); }
+
+.values { background: var(--paper-warm); }
+.values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.value-card { padding: 34px; }
+.value-card strong { font-size: 32px; }
+.value-card h3 { font-size: 22px; margin: 10px 0; }
+.value-card p { color: var(--muted); font-size: 15px; line-height: 1.7; margin: 0; }
+
+.journey { background: var(--paper); }
+.journey .section-head { margin-bottom: 64px; }
+.journey__list { list-style: none; padding: 0; margin: 0; position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
+.journey__list::before { content: ''; position: absolute; top: 11px; left: 10%; right: 10%; height: 2px; background: linear-gradient(90deg, var(--gold-soft), var(--gold), var(--saffron-soft)); }
+.journey__step { position: relative; text-align: center; padding: 0 6px; }
+.journey__dot { display: block; width: 24px; height: 24px; margin: 0 auto 22px; border-radius: 50%; background: white; border: 2px solid var(--gold); position: relative; z-index: 1; box-shadow: 0 0 0 6px var(--paper); }
+.journey__dot::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--gold); }
+.journey__step--now .journey__dot { border-color: var(--saffron); animation: journeyPulse 2.4s ease-out infinite; }
+.journey__step--now .journey__dot::after { background: var(--saffron); }
+.journey__step--next .journey__dot { border-style: dashed; }
+.journey__step--next .journey__dot::after { background: transparent; }
+@keyframes journeyPulse { 0% { box-shadow: 0 0 0 6px var(--paper), 0 0 0 6px rgba(181,83,42,.35); } 100% { box-shadow: 0 0 0 6px var(--paper), 0 0 0 20px rgba(181,83,42,0); } }
+.journey__year { display: block; font-family: var(--font-display); font-size: 28px; color: var(--saffron); margin-bottom: 6px; }
+.journey__step h3 { font-size: 20px; margin-bottom: 8px; }
+.journey__step p { color: var(--muted); font-size: 14.5px; line-height: 1.7; margin: 0; }
+
+.about-cta { background: linear-gradient(135deg, var(--navy-deep), var(--navy)); color: white; text-align: center; padding: 100px 0; overflow: hidden; }
+.about-cta::before { content: ''; position: absolute; bottom: -220px; left: 50%; width: 560px; height: 560px; margin-left: -280px; border-radius: 50%; background: radial-gradient(circle, rgba(184,138,44,.22), transparent 70%); animation: floaty 18s ease-in-out infinite alternate; }
+.about-cta .container { position: relative; z-index: 1; }
+.about-cta h2 { color: white; font-size: clamp(32px, 4.4vw, 54px); margin-bottom: 16px; }
+.about-cta h2 em { font-style: italic; color: var(--gold-soft); }
+.about-cta p { color: rgba(255,255,255,.86); max-width: 600px; margin: 0 auto 32px; font-size: 17px; line-height: 1.75; }
+.about-cta__actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+/* Home About block: mission line */
+.about-mission { padding: 14px 18px; border-left: 3px solid var(--gold); background: rgba(184,138,44,.07); border-radius: 0 var(--r-sm) var(--r-sm) 0; font-size: 16px !important; }
+.about-mission b { color: var(--navy); }
+.about-mission a { color: var(--saffron); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .mv { padding-top: 24px; }
+  .mv__grid { grid-template-columns: 1fr; gap: 22px; }
+  .mv-card { padding: 36px 26px 30px; }
+  .values-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .journey__list { grid-template-columns: 1fr; gap: 30px; }
+  .journey__list::before { top: 6px; bottom: 6px; left: 11px; right: auto; width: 2px; height: auto; background: linear-gradient(180deg, var(--gold-soft), var(--gold), var(--saffron-soft)); }
+  .journey__step { text-align: left; padding: 0 0 0 48px; }
+  .journey__dot { position: absolute; left: 0; top: 4px; margin: 0; }
+  .journey__year { font-size: 24px; }
+  .about-cta { padding: 72px 0; }
+}
+@media (max-width: 600px) { .values-grid { grid-template-columns: 1fr; } .value-card { padding: 26px; } .about-facts li { font-size: 13px; padding: 8px 14px; } }
+@media (prefers-reduced-motion: reduce) { .mv-card::before, .mv-card--vision::after, .journey__step--now .journey__dot, .about-cta::before { animation: none !important; } }
