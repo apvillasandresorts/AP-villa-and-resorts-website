@@ -216,13 +216,14 @@
   function included(f) { var l = (f.shared_facts && f.shared_facts.included_in_every_villa) || []; return l.slice(0, 8).join(', '); }
   function draftFor(p, f, offer) {
     var b = f.business || {}, sf = f.shared_facts || {}, gc = f.group_capacity || {}, kind = p.kind, greet = p.poc_name ? 'Dear ' + p.poc_name + ',' : 'Dear ' + p.org + ' team,';
-    var intro = 'I am Apoorv, founder of ' + b.name + ' in Ujjain. We run ' + (b.villa_count || 'five') + ' owner-operated villas: ' + String(sf.distance_to_mahakaleshwar || '').replace(/\s*\(owner confirmed[^)]*\)/, '') + '.';
+    var dist = String(sf.distance_to_mahakaleshwar || '').replace(/\s*\(owner confirmed[^)]*\)/, '').replace(/\.\s*$/, '');
+    var intro = 'I am Apoorv, founder of ' + b.name + ' in Ujjain. We run ' + (b.villa_count || 'five') + ' owner-operated villas near Mahakaleshwar Jyotirlinga.' + (dist ? ' ' + dist + '.' : '');
     var what = 'What every stay includes: ' + included(f) + '. ' + (sf.mahakal_shuttle ? sf.mahakal_shuttle + '. ' : '') + (sf.bhasma_aarti_help ? 'Our caretaker helps guests with the Bhasma Aarti booking process and the early-morning drop.' : '');
     var cap = gc.largest_single_villa_sleeps ? 'For groups, our largest villa sleeps up to ' + gc.largest_single_villa_sleeps + ' guests, and all five together sleep ' + gc.all_five_villas_combined_sleeps + '.' : '';
     var terms, subject, ask;
     if (kind === 'travel_agency' || kind === 'tour_operator') {
       subject = 'Stay partner for your Ujjain–Mahakal packages: ' + b.name;
-      ask = 'I saw that you ' + (p.why ? lc(p.why) : 'arrange trips to Ujjain') + '. We would like to be a stay option for your Ujjain guests, especially families and groups who want a whole villa near the temple.';
+      ask = 'I saw that ' + p.org + ' arranges trips that include Ujjain. We would like to be a stay option for your Ujjain guests, especially families and groups who want a whole villa near the temple.';
       terms = offer.agent_terms || '[[fill in your agent terms in Proposal settings: commission or net rates, how you confirm bookings]]';
     } else if (kind === 'corporate' || kind === 'institution' || kind === 'association') {
       subject = 'Corporate stays near Mahakaleshwar, Ujjain: ' + b.name;
@@ -237,7 +238,6 @@
       '\n\nPhotos, villa details and reviews: ' + b.website + '\nWhatsApp: ' + b.whatsapp_number + '\n\nWould you be open to a short call this week?\n\nWarm regards,\n' + (offer.signature || 'Apoorv Singh, Founder, ' + b.name) + '\n' + b.name + ', Ujjain · ' + b.whatsapp_number + ' · ' + b.website;
     return { subject: subject, body: bodyTxt, template: 'growth_' + kind };
   }
-  function lc(s) { s = String(s || '').trim(); return s ? s.charAt(0).toLowerCase() + s.slice(1).replace(/[.;]\s*$/, '') : s; }
   function proposal(body, p) {
     var d = U.drawer(head('Proposal to ' + p.org) + loading('Writing the draft from your business facts…'));
     Promise.all([getFacts(), getGrowth()]).then(function (a) {
