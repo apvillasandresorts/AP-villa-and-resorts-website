@@ -383,7 +383,16 @@ function foGrowthQueue_(today) {
   return out.sort((a, c) => a.priority - c.priority || (a.due < c.due ? -1 : 1));
 }
 /** Reply detector: looks in the AP Villas Gmail inbox for mail from each contacted partner's address (or domain) since the
- * first email. A reply is logged in the record book and stops the follow-ups. Reads only; needs Gmail read permission. */
+ * first email. A reply is logged in the record book and stops the follow-ups. Reads only, through the Gmail API with the
+ * read-only scope gmail.readonly (never full Gmail access). Setup: add that scope to appsscript.json, run foGrowthAuthorize. */
+const FO_GMAIL_API = 'https://gmail.googleapis.com/gmail/v1/users/me/';
+function foGrowthGmail_(path) {
+  const r = UrlFetchApp.fetch(FO_GMAIL_API + path, { muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } });
+  const code = r.getResponseCode(), body = String(r.getContentText() || '');
+  if (code === 401 || code === 403) throw new Error('permission: ' + body.slice(0, 120));
+  if (code !== 200) throw new Error('Gmail API ' + code);
+  return JSON.parse(body);
+}
 function foGrowthReplies_(b, user) {
   const msgs = foRows_('CrmMessages').filter(m => m.contact_type === 'partner' && m.direction === 'out' && /^sent/.test(m.status));
   const targets = foRows_('Partners').filter(p => p.email && ['contacted', 'to_contact', 'prospect'].indexOf(p.stage) >= 0 && msgs.some(m => m.contact_id === p.partner_id)).slice(0, 40);
@@ -394,19 +403,21 @@ function foGrowthReplies_(b, user) {
       const first = msgs.filter(m => m.contact_id === p.partner_id).map(m => String(m.at).slice(0, 10)).sort()[0], dom = p.email.split('@')[1];
       const free = /^(gmail|yahoo|hotmail|outlook|rediffmail|live|icloud)\./i.test(dom);
       const q = 'in:inbox from:(' + (free ? p.email : dom) + ') after:' + first.replace(/-/g, '/');
-      const th = GmailApp.search(q, 0, 1);
-      if (th.length) {
-        const m = th[0].getMessages().pop(), when = Utilities.formatDate(m.getDate(), FO.TZ, "yyyy-MM-dd'T'HH:mm:ss");
+      const list = foGrowthGmail_('messages?maxResults=1&q=' + encodeURIComponent(q));
+      if (list.messages && list.messages.length) {
+        const m = foGrowthGmail_('messages/' + encodeURIComponent(list.messages[0].id) + '?format=metadata&metadataHeaders=Subject');
+        const subj = ((m.payload && m.payload.headers) || []).filter(h => /^subject$/i.test(h.name)).map(h => h.value)[0] || '';
+        const when = Utilities.formatDate(new Date(Number(m.internalDate)), FO.TZ, "yyyy-MM-dd'T'HH:mm:ss");
         if (!foRows_('PartnerLog').some(l => l.partner_id === p.partner_id && l.kind === 'email_in' && l.at === when))
-          foGrowthLog_({ record: { partner_id: p.partner_id, kind: 'email_in', at: when, summary: 'Reply received: ' + foClean_(m.getSubject(), 150) } }, user);
+          foGrowthLog_({ record: { partner_id: p.partner_id, kind: 'email_in', at: when, summary: 'Reply received: ' + foClean_(subj, 150) } }, user);
         found.push({ partner_id: p.partner_id, org: p.org, at: when });
       }
     });
   } catch (e) {
     const msg = String(e && e.message || e);
-    return { ok: false, error: /permission|authoriz|scope/i.test(msg) ? 'Reply check needs Gmail read permission: in Apps Script run foGrowthAuthorize once and approve, then deploy a new version.' : 'Gmail search failed: ' + msg.slice(0, 120) };
+    return { ok: false, error: /permission|authoriz|scope|insufficient/i.test(msg) ? 'Reply check needs read-only Gmail access: add "https://www.googleapis.com/auth/gmail.readonly" to oauthScopes in appsscript.json, run foGrowthAuthorize once and approve, then deploy a new version.' : 'Gmail check failed: ' + msg.slice(0, 120) };
   }
   return { result: { checked: targets.length, replies: found.length, found } };
 }
-/** Run once from the Apps Script editor to approve Gmail read access for the reply detector. */
-function foGrowthAuthorize() { GmailApp.search('in:inbox', 0, 1); Logger.log('Gmail read access is approved for the reply detector.'); }
+/** Run once from the Apps Script editor (after adding the gmail.readonly scope to appsscript.json) to approve read-only Gmail access. */
+function foGrowthAuthorize() { const p = foGrowthGmail_('profile'); Logger.log('Read-only Gmail access works for ' + p.emailAddress + '.'); }

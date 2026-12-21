@@ -41,7 +41,7 @@
   function setupCard(msg) {
     if (!serverMissing(msg)) return '<div class="fo-empty">' + esc(msg) + '</div>';
     return '<div class="fo-card"><h3>One server update is needed for this section</h3><p>The portal part is live; the server part waits for you to paste it into Apps Script (about two minutes, once).</p><ol class="fo-hint" style="line-height:1.8">' +
-      '<li>Open the Apps Script project <b>“AP Villas E-Check-in”</b>.</li><li>Replace the file <b>FoCore</b> with <code>docs/founder-os/FoCore.gs</code> from GitHub (it adds 3 sheet tabs and the new routes).</li>' +
+      '<li>Open the Apps Script project <b>“AP Villas E-Check-in”</b>.</li><li>Replace the file <b>FoCore</b> with <code>docs/founder-os/FoCore.gs</code> from GitHub (it adds 5 sheet tabs and the new routes).</li>' +
       '<li>Add a new script file named <b>FoGrowth</b> with <code>docs/founder-os/FoGrowth.gs</code>.</li><li>Deploy → Manage deployments → edit → <b>New version</b> → Deploy (same URL).</li>' +
       '<li>Reload this page. Optional: add <code>FO_META_TOKEN</code> and <code>FO_META_AD_ACCOUNT</code> in Script Properties for live Meta ads results.</li></ol></div>';
   }

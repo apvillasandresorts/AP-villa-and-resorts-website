@@ -53,7 +53,8 @@ Tab "Growth & Strategy" (Analytics group). Real data only; nothing is sent, publ
   AP Villas inbox for mail from each contacted partner's domain (exact address for Gmail/Yahoo etc.) since the first email and logs it; it only reads.
 - **Plan & research:** analysis of the market from 15 sourced facts (checked 21 Dec 2026), a prioritised 8-step plan with who does it and what to measure, live counts.
 - **Install:** replace `FoCore` (5 new tabs + routes hook) and add the file `FoGrowth` = `docs/founder-os/FoGrowth.gs`, then Deploy → New version. For the reply check,
-  run `foGrowthAuthorize` once in the Apps Script editor and approve Gmail read access, then deploy again. Until then the scorecard, search keywords, plan and campaign
+  add `"https://www.googleapis.com/auth/gmail.readonly"` to `oauthScopes` in appsscript.json, run `foGrowthAuthorize` once in the editor and approve
+  read-only Gmail access, then deploy again (the check uses the Gmail API with that read-only scope, never full Gmail access). Until then the scorecard, search keywords, plan and campaign
   starter work and the other sections show these steps.
 
 ## Security

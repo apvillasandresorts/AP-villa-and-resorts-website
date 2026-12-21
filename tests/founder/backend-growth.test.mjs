@@ -150,11 +150,14 @@ test('follow-up engine: first proposal due now, follow-ups at +5 and +12 days, s
   assert.equal(env.api({ action: 'f.growth.data', token }).growth.queue.length, 0, 'a reply stops the follow-ups');
 });
 
-test('reply detector: logs a Gmail reply once; without Gmail permission it says how to approve', async () => {
-  const msg = { getDate: () => new Date('2026-10-17T05:00:00Z'), getSubject: () => 'Re: Stay partnership' };
+test('reply detector: logs a Gmail reply once (read-only Gmail API); without the scope it says how to approve', async () => {
   const queries = [];
-  const gmail = { search: (q) => { queries.push(q); return [{ getMessages: () => [msg] }]; } };
-  const { env, token, id } = await withPartner({ gmail });
+  const http = r => {
+    if (/gmail\.googleapis\.com\/gmail\/v1\/users\/me\/messages\?/.test(r.url)) { queries.push(decodeURIComponent(r.url)); return { code: 200, body: JSON.stringify({ messages: [{ id: 'm1' }] }) }; }
+    if (/messages\/m1\?format=metadata/.test(r.url)) return { code: 200, body: JSON.stringify({ id: 'm1', internalDate: String(Date.parse('2026-10-17T05:00:00Z')), payload: { headers: [{ name: 'Subject', value: 'Re: Stay partnership' }] } }) };
+    return { code: 404, body: '' };
+  };
+  const { env, token, id } = await withPartner({ http });
   env.api({ action: 'f.growth.proposal.send', token, partner_id: id, subject: 'Stay partnership', body: 'Hello', confirm_to: P.email });
   let r = env.api({ action: 'f.growth.replies', token });
   assert.equal(r.result.replies, 1); assert.match(queries[0], /from:\(example-travels\.in\)/);
@@ -163,8 +166,8 @@ test('reply detector: logs a Gmail reply once; without Gmail permission it says 
   assert.equal(d.log.filter(l => l.kind === 'email_in').length, 1, 'same reply not logged twice');
   assert.equal(d.partners[0].stage, 'replied');
 
-  const denied = await withPartner({ gmail: { search: () => { throw new Error('You do not have permission to call GmailApp.search'); } } });
+  const denied = await withPartner({ http: r2 => /gmail\.googleapis/.test(r2.url) ? { code: 403, body: '{"error":{"message":"Request had insufficient authentication scopes."}}' } : { code: 404, body: '' } });
   denied.env.api({ action: 'f.growth.proposal.send', token: denied.token, partner_id: denied.id, subject: 's', body: 'b', confirm_to: P.email });
   r = denied.env.api({ action: 'f.growth.replies', token: denied.token });
-  assert.equal(r.ok, false); assert.match(r.error, /foGrowthAuthorize/);
+  assert.equal(r.ok, false); assert.match(r.error, /gmail\.readonly/); assert.match(r.error, /foGrowthAuthorize/);
 });
