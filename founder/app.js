@@ -224,6 +224,7 @@
     { id: 'guests', label: 'Guest Intelligence', ic: 'guest' },
     { id: 'website', label: 'Website Analytics', ic: 'web' },
     { id: 'seo', label: 'SEO & Marketing', ic: 'search' },
+    { id: 'growth', label: 'Growth & Strategy', ic: 'invest' },
     { id: 'trends', label: 'Trends & Events', ic: 'trend' },
     { id: 'forecast', label: 'Forecasting & Scenarios', ic: 'forecast' },
     { g: 'Decisions & reports' },

@@ -103,6 +103,10 @@ const FO_TABS = {
   BrainLog: ['asked_at', 'user', 'question', 'provider', 'model', 'ms', 'ok', 'error'],
   News: ['news_id', 'published_at', 'fetched_at', 'title', 'source', 'url', 'lang', 'category', 'categories', 'impact', 'direction', 'score', 'summary', 'query', 'alerted'],
   Campaigns: ['campaign_id', 'name', 'channel', 'utm_campaign', 'utm_source', 'utm_medium', 'landing_url', 'start', 'end', 'budget', 'spent', 'notes', 'status', 'created_at', 'updated_at', 'updated_by'],
+  // growth & strategy (FoGrowth.gs)
+  Partners: ['partner_id', 'org', 'kind', 'city', 'website', 'email', 'phone', 'poc_name', 'poc_role', 'source_url', 'verified_at', 'why', 'stage', 'next_step', 'next_date', 'notes', 'last_contact', 'origin', 'created_at', 'updated_at', 'updated_by'],
+  AdStats: ['row_id', 'platform', 'date', 'campaign', 'spend', 'impressions', 'clicks', 'conversions', 'conv_value', 'source', 'imported_at'],
+  KeywordVolumes: ['keyword', 'avg_monthly_searches', 'competition', 'low_bid', 'high_bid', 'source', 'imported_at'],
   Jobs: ['job', 'started', 'finished', 'status', 'detail'],
 };
 
@@ -550,6 +554,7 @@ function foRoutes_() {
     'f.seo.keyword.save': [foSeoKeywordSave_, 'manager'], 'f.seo.keyword.delete': [(b, u) => foDelete_('SeoKeywords', 'keyword_id', b.id, u), 'manager'],
     'f.seo.topic.save': [foSeoTopicSave_, 'manager'], 'f.blog.suggest': [b => ({ result: foBlogSuggest_(foToday_()) }), 'manager'], 'f.blog.accept': [foBlogAccept_, 'founder'], 'f.blog.skip': [foBlogSkip_, 'manager'], 'f.blog.status': [() => ({ result: foBlogStatus_() }), 'viewer'], 'f.seo.topic.delete': [(b, u) => foDelete_('SeoTopics', 'topic_id', b.id, u), 'manager'],
     'f.campaign.save': [foCampaignSave_, 'manager'], 'f.campaign.delete': [(b, u) => foDelete_('Campaigns', 'campaign_id', b.id, u), 'manager'],
+    ...(typeof foGrowthRoutes_ === 'function' ? foGrowthRoutes_() : {}),   // Growth & Strategy (FoGrowth.gs)
   };
 }
 /** A saved booking or block closes / re-opens the villa's other channels straight away (AP Channel Manager), not just on the hourly run. */

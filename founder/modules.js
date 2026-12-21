@@ -280,12 +280,13 @@
 
   // ============================================================ Website analytics + GA4 reconciliation (phases 6–7) ============================================================
   function viewWebsite(page) {
-    var r = range(), T = U.tabs('website', [['overview', 'Traffic'], ['visits', 'Visit log'], ['funnel', 'Booking funnel'], ['recon', 'GA4 vs bookings']]);
+    var r = range(), T = U.tabs('website', [['overview', 'Traffic'], ['visits', 'Visit log'], ['funnel', 'Booking funnel'], ['recon', 'GA4 vs bookings'], ['keywords', 'Search keywords (top 200)']]);
     page.innerHTML = U.hello('Website analytics', 'Google Analytics 4, read on the server for ' + esc(dmy(r.from)) + ' – ' + esc(dmy(r.to)) + '. Only www.apvillasandresorts.in traffic is counted (no local tests).') + T.html + '<div id="wb"><div class="fo-loading"><div class="fo-spin"></div><div>Asking Google Analytics…</div></div></div>';
     U.wireTabs(page, 'website');
     var to = r.to > today() ? today() : r.to, from = r.from > to ? to : r.from, key = from + to;   // GA4 has no future data
     if (r.from > today()) { $('#wb').innerHTML = '<div class="fo-empty">Website analytics only covers past dates. Choose a range up to today.</div>'; return; }
     if (T.cur === 'visits') { visitLog(from, to); return; }
+    if (T.cur === 'keywords' && U.growthKeywords) { U.growthKeywords($('#wb')); return; }   // shared with Growth & strategy (founder/growth.js)
     var go = S.gaKey === key && S.ga ? Promise.resolve({ ok: true, ga: S.ga }) : U.api('f.ga4', { from: from, to: to });
     go.then(function (j) {
       var body = $('#wb'); if (!body) return;

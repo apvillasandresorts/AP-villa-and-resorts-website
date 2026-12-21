@@ -27,6 +27,24 @@ Rudrangan Suites is let as three separate suites (content/business-facts.json �
 - **Install:** paste the new FoCore.gs, FoData.gs and FoBrain.gs, then Deploy → Manage deployments → edit → New version. Until then the portal shows the
   toggle but saving says the server update is needed.
 
+## Growth & Strategy (front end `founder/growth.js`, back end `docs/founder-os/FoGrowth.gs`)
+Tab "Growth & Strategy" (Analytics group). Real data only; nothing is sent, published or paid for without the founder's own click.
+- **Scorecard:** bookings made, direct share, net value, OTA commission (recorded / from Settings rates / "unknown", never guessed), "found us via", repeat guests, partner pipeline, engine states.
+- **B2B partners** (tab `Partners`): travel agencies, tour operators, tourism/government bodies, corporates, institutions, associations, event planners.
+  Finder = OpenStreetMap via Overpass (`f.growth.partner.find`, cached 6 h, each row links its OSM record). Contact checker (`f.growth.partner.check`) reads the
+  organisation's own home + contact/about pages and returns only printed emails/phones with the page they are on. Saving contact details requires a source page.
+  Researched starter list: `founder/growth-seed.json` (20 organisations, checked 21 Dec 2026). Proposals are written from content/business-facts.json + the founder's own
+  terms (Proposal settings, Settings key `growth_offer`); `[[fill in]]` marks block sending. Send = ONE confirmed recipient per click (`f.growth.proposal.send`, founder only,
+  max 20 a day, never to "do not contact", opt-out line added, logged in CrmMessages with contact_type `partner`), or "Open in Gmail" + "I sent it from Gmail".
+- **Ad campaigns:** Meta Ads insights read live with Script Properties `FO_META_TOKEN` (system-user token with only `ads_read`) + `FO_META_AD_ACCOUNT` (number without `act_`);
+  Google Ads via campaign report CSV import (tab `AdStats`; re-import replaces the same day + campaign). Bookings whose "found us via" mentions an ad are counted from the ledger.
+- **Campaign starter:** builds a kit (tracked UTM link, ad text from business facts within Google's 30/90-character limits, keyword ideas from Search Console + watchlist +
+  Keyword Planner, negative keywords, start-by dates from Trends & events) and can save it as a *planned* campaign. It never creates or pays for an ad.
+- **Search keywords (top 200):** Search Console's top 200 queries (also in Website analytics → Search keywords), labelled by kind (stay, aarti, festival, planning), CSV export,
+  Keyword Planner volumes (tab `KeywordVolumes`, CSV import, UTF-16 handled). OTAs do not publish the searches behind bookings; the page says so instead of estimating.
+- **Install:** replace `FoCore` (3 new tabs + routes hook) and add the file `FoGrowth` = `docs/founder-os/FoGrowth.gs`, then Deploy → New version. Until then the
+  scorecard, search keywords and campaign starter work and the other sections show these steps.
+
 ## Security
 - Factor 1: passphrase (PBKDF2-HMAC-SHA256, per-user salt, server-side pepper in Script Properties). First sign-in: email code, then choose a passphrase.
 - Factor 2: 6-digit email code every sign-in, secure random, stored only as an HMAC digest in the server cache; 5-minute expiry, one-time, 5 tries, 60 s resend cooldown, max 6 codes/hour, never in logs or URLs.
@@ -38,7 +56,7 @@ Rudrangan Suites is let as three separate suites (content/business-facts.json �
 
 ## Install / update (Apps Script editor, project "AP Villas E-Check-in")
 1. Project Settings → Script properties → add `FO_FOUNDER_EMAIL` = the founder's login email.
-2. Add script files `FoCore`, `FoData`, `FoMetrics`, `FoInsightsLib`, `FoDesk`, `FoInsights`, `FoMarket`, `FoSearch`, `FoSignals` with the contents of `docs/founder-os/FoCore.gs`, `docs/founder-os/FoData.gs`, `founder/metrics.js`, `founder/insights.js`, `founder/desk.js`, and `docs/founder-os/FoInsights.gs`, `FoMarket.gs`, `FoSearch.gs`, `FoSignals.gs` (keep this order: libraries before the files that use them).
+2. Add script files `FoCore`, `FoData`, `FoMetrics`, `FoInsightsLib`, `FoDesk`, `FoInsights`, `FoMarket`, `FoSearch`, `FoSignals` with the contents of `docs/founder-os/FoCore.gs`, `docs/founder-os/FoData.gs`, `founder/metrics.js`, `founder/insights.js`, `founder/desk.js`, and `docs/founder-os/FoInsights.gs`, `FoMarket.gs`, `FoSearch.gs`, `FoSignals.gs` (later also `FoGrowth.gs` as `FoGrowth`) (keep this order: libraries before the files that use them).
 3. In `Code.gs` `doPost`, right after `const body = JSON.parse(e.postData.contents);` add
    `if (String(body.action || '').indexOf('f.') === 0) return json_(foApi_(body));`
 4. Save, run `foSetup` once (creates the data sheet, founder user, villas, channels, hourly trigger, first sync).
