@@ -2156,3 +2156,19 @@ html.sd-locked { overflow: hidden; }
 }
 @media (max-width: 640px) { .ap-grid { grid-template-columns: 1fr; } .ap-eco__list { grid-template-columns: 1fr; } .ap-orbit__ring li span { font-size: 10.5px; padding: 6px 9px; } .ap-hero__credit { position: static; padding: 0 20px; margin-top: 18px; } }
 @media (prefers-reduced-motion: reduce) { .ap-hero__bg img, .ap-hero__embers i, .ap-orbit__ring, .ap-orbit__ring li span, .ap-orbit__core, .ap-diya__flame, .aarti-teaser__flame span { animation: none !important; } .ap-step { opacity: 1; transform: none; } }
+
+/* Fix (site-wide): primary buttons hid their own label on hover, because the hover layer covered bare text */
+.btn--primary { isolation: isolate; }
+.btn--primary::before { z-index: -1; }
+/* Aarti page: white menu over its dark hero, like the homepage */
+body:has(.ap-hero) .nav:not(.scrolled) .nav__menu a { color: #FFFFFF; text-shadow: 0 1px 8px rgba(0,0,0,0.45); }
+body:has(.ap-hero) .nav:not(.scrolled) .nav__menu a.active, body:has(.ap-hero) .nav:not(.scrolled) .nav__menu a.nav__aarti { color: #F2CF86; }
+body:has(.ap-hero) .nav:not(.scrolled) .nav__menu a::after { background: #E8C77A; }
+body:has(.ap-hero) .nav:not(.scrolled) .nav__menu a.nav__checkin { border-color: #E8C77A; color: #E8C77A; }
+.ap-hero__bg::after { z-index: 1; background: linear-gradient(100deg, rgba(24,10,3,.94) 0%, rgba(30,12,4,.84) 42%, rgba(40,16,6,.55) 72%, rgba(40,16,6,.4) 100%), radial-gradient(circle at 82% 85%, rgba(255,160,60,.22), transparent 50%); }
+.ap-hero__bg img { filter: saturate(.85); }
+.why-clock { display: flex; margin: 0 0 6px; }
+.why-tile--night .why-tile__body { padding-bottom: 34px; }
+.why-night__temple { width: 96px; right: 16px; opacity: .8; }
+@media (min-width: 1101px) { .amen-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 901px) and (max-width: 1100px) { .amen-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
