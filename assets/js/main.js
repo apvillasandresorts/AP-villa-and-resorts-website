@@ -147,7 +147,7 @@ function animateCounter(el) {
   const decimals = parseInt(el.dataset.decimals || '0');
   const start = performance.now();
   function step(now) {
-    const t = Math.min(1, (now - start) / dur);
+    const t = Math.max(0, Math.min(1, (now - start) / dur));
     const eased = 1 - Math.pow(1 - t, 3);
     const v = target * eased;
     el.textContent = decimals > 0 ? v.toFixed(decimals) : Math.round(v).toLocaleString('en-IN');
