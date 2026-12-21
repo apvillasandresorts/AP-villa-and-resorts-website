@@ -60,7 +60,17 @@
     "_amenities_note": "Pets, wheelchair access, lift, power backup, AC, geysers and kitchen details were confirmed by the owner on 2026-10-10 as applying to the collection.",
     "advance_payment": "TODO",
     "id_policy": "TODO",
-    "prices_include_gst": "TODO"
+    "prices_include_gst": "TODO",
+    "ota_partners": "Listed on MakeMyTrip, Goibibo, Airbnb, Booking.com and Agoda (owner stated 2026-12-21)",
+    "mp_tourism_partnership": "In partnership with MP Tourism (owner stated 2026-12-21). The website shows this as a text badge; no official MP Tourism logo file is in the repo or Drive.",
+    "guest_types_hosted": [
+      "Government officials",
+      "IAS officers",
+      "IPS officers",
+      "Commissioners",
+      "Large families"
+    ],
+    "_partners_note": "ota_partners, mp_tourism_partnership and guest_types_hosted were stated by the owner on 2026-12-21. No counts were given for them, so none may be stated."
   },
   "villas": [
     {
