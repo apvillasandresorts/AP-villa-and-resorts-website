@@ -24,9 +24,9 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
-<link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=ceb0d30a">
+<link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=47d7db41">
 <style>
 .menu-section { background: var(--paper-warm); padding: 60px 0; }
 .menu-header { text-align: center; margin-bottom: 50px; }
@@ -38,8 +38,7 @@
   padding: 14px 28px; border-radius: 999px;
   background: white; color: var(--navy);
   border: 1.5px solid var(--line);
-  font-size: 13px; font-weight: 600; letter-spacing: 1.5px;
-  text-transform: uppercase; cursor: pointer;
+  font-size: 13px; font-weight: 600; cursor: pointer;
   transition: all 0.4s var(--ease);
 }
 .menu-tab:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
@@ -50,7 +49,7 @@
 .menu-category { margin-bottom: 40px; display: none; }
 .menu-category.active { display: block; }
 .menu-category h2 {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display);
   font-size: 36px; color: var(--saffron);
   margin-bottom: 8px;
 }
@@ -78,12 +77,12 @@
   gap: 16px; margin-bottom: 8px;
 }
 .menu-item__name {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display);
   font-size: 22px; font-weight: 600; color: var(--navy);
   line-height: 1.2;
 }
 .menu-item__price {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display);
   font-size: 22px; font-weight: 600; color: var(--saffron);
   white-space: nowrap;
 }
@@ -96,7 +95,7 @@
   display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px;
 }
 .menu-tag {
-  font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+  font-size: 12px;
   padding: 4px 10px; border-radius: 999px; font-weight: 600;
 }
 .menu-tag--veg { background: #E2EFDA; color: #3D7A4D; }
@@ -109,7 +108,7 @@
   display: inline-flex; align-items: center; justify-content: center;
   gap: 6px; padding: 10px 18px; border-radius: 999px;
   background: #177A40; color: white;
-  font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  font-size: 13.5px; font-weight: 600;
   text-decoration: none;
   transition: all 0.3s var(--ease);
   align-self: flex-start;
@@ -128,7 +127,7 @@
   align-items: center;
 }
 .timing-strip strong {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display);
   font-size: 16px; color: var(--navy);
 }
 .timing-strip span { font-size: 13px; color: var(--muted); }
@@ -299,7 +298,7 @@
 <footer class="footer">
   <div class="container">
     <img class="footer__logo-full" src="assets/brand/logo-full-400.webp" srcset="assets/brand/logo-full-400.webp 400w, assets/brand/logo-full-720.webp 720w" sizes="(max-width: 600px) 200px, 260px" alt="AP Villas &amp; Resorts" width="720" height="181" loading="lazy">
-    <div class="footer__tag">⸻ WHERE DEVOTION FEELS AT HOME ⸻</div>
+    <div class="footer__tag">⸻ Where devotion feels at home ⸻</div>
     <div class="footer__links">
       <a href="index.html">Home</a><a href="villas.html">Villas</a>
       <a href="gallery.html">Explore Ujjain</a>

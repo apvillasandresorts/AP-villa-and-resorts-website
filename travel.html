@@ -23,13 +23,13 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
-<link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=ceb0d30a">
+<link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=47d7db41">
 <style>
 .travel-section { background: var(--paper-warm); padding: 60px 0; }
 .travel-cat-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display);
   font-size: 30px; font-weight: 600; color: var(--saffron);
   margin-top: 40px; margin-bottom: 18px;
   display: flex; align-items: center; gap: 14px;
@@ -62,22 +62,20 @@
   gap: 16px; margin-bottom: 6px;
 }
 .service-card__name {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display);
   font-size: 22px; font-weight: 600; color: var(--navy);
   line-height: 1.2;
 }
 .service-card__price {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display);
   font-size: 22px; font-weight: 600; color: var(--saffron);
   white-space: nowrap;
 }
 .service-card__price-unit {
-  font-size: 11px; color: var(--muted); text-transform: uppercase;
-  letter-spacing: 1px; font-weight: 500; display: block;
+  font-size: 13px; color: var(--muted); font-weight: 500; display: block;
 }
 .service-card__capacity {
   font-size: 12px; color: var(--gold); font-weight: 600;
-  letter-spacing: 1px; text-transform: uppercase;
   margin-bottom: 14px;
 }
 .service-card__desc {
@@ -94,7 +92,7 @@
   display: inline-flex; align-items: center; justify-content: center;
   gap: 6px; padding: 11px 20px; border-radius: 999px;
   background: #177A40; color: white;
-  font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  font-size: 13.5px; font-weight: 600;
   text-decoration: none;
   transition: all 0.3s var(--ease);
   align-self: flex-start;
@@ -116,7 +114,7 @@
 }
 .travel-feature__icon { font-size: 32px; margin-bottom: 10px; }
 .travel-feature__title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display);
   font-size: 17px; font-weight: 600; color: var(--navy);
   margin-bottom: 4px;
 }
@@ -316,7 +314,7 @@
 <footer class="footer">
   <div class="container">
     <img class="footer__logo-full" src="assets/brand/logo-full-400.webp" srcset="assets/brand/logo-full-400.webp 400w, assets/brand/logo-full-720.webp 720w" sizes="(max-width: 600px) 200px, 260px" alt="AP Villas &amp; Resorts" width="720" height="181" loading="lazy">
-    <div class="footer__tag">⸻ WHERE DEVOTION FEELS AT HOME ⸻</div>
+    <div class="footer__tag">⸻ Where devotion feels at home ⸻</div>
     <div class="footer__links">
       <a href="index.html">Home</a><a href="villas.html">Villas</a>
       <a href="gallery.html">Explore Ujjain</a>
