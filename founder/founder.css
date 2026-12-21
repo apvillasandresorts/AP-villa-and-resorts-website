@@ -575,3 +575,25 @@ table.fo-table { width: 100%; border-collapse: collapse; font-size: 13px; backgr
 .bl-now b { font-size: 22px; color: var(--em-3); margin-right: 4px; } .bl-now small { display: block; color: var(--muted); }
 .bl-srcs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .bl-src { font-size: 12px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); }
 .bl-src.is-ok { color: var(--good); border-color: var(--good); } .bl-src.is-bad { color: #B5121B; border-color: #B5121B; }
+
+/* Suite allotment (Rudrangan: Classic / Deluxe / Supreme), 21 Dec 2026 */
+.fo-badge--unit { background: var(--em-2); color: #fff; }
+.fo-seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+.fo-seg__btn { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 92px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; cursor: pointer; font: inherit; text-align: left; }
+.fo-seg__btn b { font-size: 13px; }
+.fo-seg__btn small { font-size: 10.5px; color: var(--muted); }
+.fo-seg__btn:hover:not(:disabled) { border-color: var(--em-3); }
+.fo-seg__btn.is-on { background: var(--em-2); border-color: var(--em-2); color: #fff; }
+.fo-seg__btn.is-on small { color: rgba(255,255,255,.82); }
+.fo-seg__btn.is-taken:not(.is-on) { border-style: dashed; }
+.fo-seg__btn.is-taken:not(.is-on) small { color: var(--bad); }
+.fo-seg__btn--none.is-on { background: var(--gold-soft); border-color: var(--gold); color: #7A5A12; }
+.fo-seg__btn--none.is-on small { color: #7A5A12; }
+.fo-seg__btn:disabled { cursor: default; opacity: .75; }
+.fo-cal tr.grp th.villa { font-weight: 700; }
+.fo-cal tr.grp td small { font-size: 10px; color: var(--muted); }
+.fo-cal tr.sub th.villa { padding-left: 22px; font-weight: 500; font-size: 11px; line-height: 1.15; }
+.fo-cal tr.sub th.villa small { display: block; color: var(--muted); font-size: 10px; }
+.fo-cal tr.sub--loose th.villa { color: #7A5A12; }
+.fo-cal td.bk b { font-size: 11px; }
+@media (max-width: 600px) { .fo-seg__btn { min-width: calc(50% - 3px); } }
