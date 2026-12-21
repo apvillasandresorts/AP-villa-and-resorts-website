@@ -16,6 +16,17 @@ The website has no booking engine or payment gateway code; bookings arrive by Wh
 OTA live APIs are not connected (partner-only). OTA data comes in through **CSV import** (idempotent).
 GA4 tag is installed on the site; GA4 *reporting* is not connected yet (phase 6).
 
+## Suites inside a villa (Rudrangan: Classic / Deluxe / Supreme)
+Rudrangan Suites is let as three separate suites (content/business-facts.json → units). Each Rudrangan booking can be allotted to one suite
+(Bookings tab, last column `unit`: '' = not allotted yet, or `classic` / `deluxe` / `supreme`; keys in `FO_UNITS`, FoData.gs and founder/app.js).
+- **Where:** booking drawer (suite toggle), All bookings (suite badge + "Any suite" filter, CSV column), Calendar (one row per suite + "Suite not allotted"),
+  Operations center ("suites this week" board), Today actions (stays in the next 2 weeks without a suite), search, AP Brain (`update_booking` with `unit`).
+- **Action:** `f.booking.unit` (manager): sets only the suite, refuses a suite already held by an overlapping stay, writes History `unit_allotted`.
+- **Overlaps:** for a villa with suites, two stays clash only in the same suite, or when all three suites are taken that night; a maintenance block closes every suite.
+  E-check-in / OTA imports arrive unallotted; the hourly sync never clears an allotment.
+- **Install:** paste the new FoCore.gs, FoData.gs and FoBrain.gs, then Deploy → Manage deployments → edit → New version. Until then the portal shows the
+  toggle but saving says the server update is needed.
+
 ## Security
 - Factor 1: passphrase (PBKDF2-HMAC-SHA256, per-user salt, server-side pepper in Script Properties). First sign-in: email code, then choose a passphrase.
 - Factor 2: 6-digit email code every sign-in, secure random, stored only as an HMAC digest in the server cache; 5-minute expiry, one-time, 5 tries, 60 s resend cooldown, max 6 codes/hour, never in logs or URLs.
