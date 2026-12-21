@@ -18,7 +18,7 @@ test('partners: contact details need a source; duplicates refused; import skips 
   assert.equal(d.partners.length, 2); assert.equal(d.meta_connected, false); assert.equal(d.sends_today, 0);
 });
 
-test('proposal: one recipient per click, must confirm the address, opt-out added, stage moves, do-not-contact refused, daily cap', async () => {
+test('proposal: one recipient per click, must confirm the address, opt-out added, stage moves, do-not-contact refused', async () => {
   const { env, token } = await ready();
   const id = env.api({ action: 'f.growth.partner.save', token, record: P }).record.partner_id;
   let r = env.api({ action: 'f.growth.proposal.send', token, partner_id: id, subject: 'Stay partnership', body: 'Hello', confirm_to: 'other@x.com' });
@@ -76,4 +76,11 @@ test('viewer cannot send proposals', async () => {
   env.setUserRole('viewer');
   const r = env.api({ action: 'f.growth.proposal.send', token, partner_id: 'x' });
   assert.equal(r.ok, false); assert.match(r.error, /role/);
+});
+
+test('business facts for proposals come from the public repo file, cached', async () => {
+  let calls = 0;
+  const { env, token } = await ready(r => { if (/raw\.githubusercontent\.com\/.*business-facts\.json$/.test(r.url)) { calls++; return { code: 200, body: JSON.stringify({ business: { name: 'AP Villas & Resorts' } }) }; } return { code: 404, body: '' }; });
+  assert.equal(env.api({ action: 'f.growth.facts', token }).facts.business.name, 'AP Villas & Resorts');
+  env.api({ action: 'f.growth.facts', token }); assert.equal(calls, 1);
 });

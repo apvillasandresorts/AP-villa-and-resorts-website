@@ -33,6 +33,7 @@ const FO_GROWTH_KIND_OF = { travel: 'travel_agency', tourism: 'tourism_body', co
 function foGrowthRoutes_() {
   return {
     'f.growth.data': [foGrowthData_, 'viewer'],
+    'f.growth.facts': [foGrowthFacts_, 'viewer'],
     'f.growth.partner.save': [foGrowthPartnerSave_, 'manager'],
     'f.growth.partner.import': [foGrowthPartnerImport_, 'manager'],
     'f.growth.partner.delete': [(b, u) => foDelete_('Partners', 'partner_id', b.id, u), 'founder'],
@@ -45,6 +46,17 @@ function foGrowthRoutes_() {
     'f.growth.kw.import': [foGrowthKwImport_, 'manager'],
     'f.growth.offer.save': [foGrowthOfferSave_, 'founder'],
   };
+}
+
+// ---------------------------------------------------------------- business facts (proposals and ad text are written only from these) ----------------
+const FO_GROWTH_FACTS_URL = 'https://raw.githubusercontent.com/apvillasandresorts/AP-villa-and-resorts-website/main/content/business-facts.json';
+function foGrowthFacts_() {
+  const hit = foCacheGet_('FO_GROWTH_FACTS'); if (hit) return { facts: hit };
+  let r; try { r = UrlFetchApp.fetch(FO_GROWTH_FACTS_URL, { muteHttpExceptions: true }); } catch (e) { return { ok: false, error: 'Could not read the business facts from GitHub.' }; }
+  if (r.getResponseCode() !== 200) return { ok: false, error: 'Could not read the business facts from GitHub (HTTP ' + r.getResponseCode() + ').' };
+  let f; try { f = JSON.parse(r.getContentText()); } catch (e) { return { ok: false, error: 'The business facts file is not valid JSON.' }; }
+  foCachePut_('FO_GROWTH_FACTS', f, 3600);
+  return { facts: f };
 }
 
 // ---------------------------------------------------------------- bundle ----------------

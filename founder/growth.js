@@ -46,7 +46,13 @@
       '<li>Reload this page. Optional: add <code>FO_META_TOKEN</code> and <code>FO_META_AD_ACCOUNT</code> in Script Properties for live Meta ads results.</li></ol></div>';
   }
   var FACTS = null;
-  function getFacts() { if (FACTS) return Promise.resolve(FACTS); return fetch('/content/business-facts.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('facts ' + r.status); return r.json(); }).then(function (f) { FACTS = f; return f; }); }
+  // content/ is not deployed, so the server reads business-facts.json from the public GitHub repo (main); local previews read the file itself
+  function getFacts() {
+    if (FACTS) return Promise.resolve(FACTS);
+    return fetch('/content/business-facts.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('no local file'); return r.json(); })
+      .catch(function () { return U.api('f.growth.facts', {}).then(function (j) { if (!j.ok) throw new Error(j.error); return j.facts; }); })
+      .then(function (f) { FACTS = f; return f; });
+  }
 
   // ------------------------------------------------------------ view ------------------------------------------------------------
   function viewGrowth(page) {
