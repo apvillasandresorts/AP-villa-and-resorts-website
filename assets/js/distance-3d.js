@@ -67,6 +67,9 @@
 .d3 .win i:nth-child(2n){animation-delay:-1.3s}.d3 .win i:nth-child(3n){animation-delay:-2.6s;opacity:.85}
 @keyframes d3glow{50%{filter:brightness(1.2)}}
 .d3 .rail-glass{position:absolute;inset:0;background:linear-gradient(rgba(220,190,123,.6),rgba(220,190,123,.15));border-top:2px solid #D4AE5A}
+.d3 .rail-glass--w{background:linear-gradient(rgba(214,232,236,.75),rgba(214,232,236,.25));border-top:1.5px solid #FFFFFF}
+.d3 .win--glass{inset:14% 5% 18%;background:linear-gradient(#3A4246,#22282B);border-radius:2px;padding:0 4%;box-shadow:inset 0 0 0 1.5px #C9A045}
+.d3 .win--glass i{width:16%;opacity:.95}
 .d3 .arches{position:absolute;inset:30% 5% 0;display:flex;justify-content:space-evenly;align-items:flex-end}
 .d3 .arches i{display:block;width:9%;height:78%;border-radius:40px 40px 0 0;background:#7A2A1E;box-shadow:inset 0 0 0 2px #E7C58C}
 .d3 .clock{position:absolute;left:50%;top:14%;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:#FFF8E8;box-shadow:0 0 0 2px #8C6512}
@@ -203,27 +206,38 @@
     ${dot([798, 112], '#B88A2C')}${dot([938, 154], '#B5532A')}${traced ? dot(trunk[0], '#1F4D3A', 6) : ''}</svg>`;
   const carPath = Lroute.querySelector('.rt--car');
 
-  // ----- Villa (modern villa: dark stone base, ivory floors, gold bands, balconies, terrace garden) -----
+  // ----- Villa: white, premium (owner: both AP Suite and Rudrangan are white villas). Rudrangan G+2, AP Suite G+1. -----
   const V = el('div', 'p3'); V.style.cssText = `left:${P.villa[0] - 60}px;top:${P.villa[1] - 44}px;width:120px;height:88px;transform:scale3d(.84,.84,.84)`;
-  const cream = { top: '#F5EEE1', front: 'linear-gradient(#FBF5EA,#EADFCB)', side: 'linear-gradient(90deg,#DCCDB2,#C7B38E)' };
-  const gold = { top: '#F7F0E4', front: 'linear-gradient(#E8C978,#B88A2C)', side: '#9E7526' };
-  V.appendChild(box(-26, -10, 172, 116, 2, { top: 'radial-gradient(circle at 40% 40%,#9CC287,#7FA66C)', front: '#6E9460', side: '#6E9460' }));
-  V.appendChild(box(50, 92, 20, 14, 2.5, { top: '#EFE4D0', front: '#D5C6A8' }, { z: 2 }));
-  V.appendChild(box(0, 0, 120, 88, 34, { top: '#E9DDC8', front: 'linear-gradient(#3F3A33,#26221E)', side: '#24201C' }, { z: 2, frontHTML: wins(5) }));
-  V.appendChild(box(-4, -4, 128, 96, 3, gold, { z: 36 }));
-  V.appendChild(box(0, 0, 120, 84, 30, cream, { z: 39, frontHTML: wins(4) }));
-  V.appendChild(box(-2, 84, 124, 16, 2.5, { top: '#EFE6D6', front: '#CFC2A6' }, { z: 39 }));
-  V.appendChild(box(-2, 98, 124, 2, 10, { front: 'transparent', top: '#C9A045', side: 'rgba(220,190,123,.35)' }, { z: 41.5, frontHTML: '<div class="rail-glass"></div>' }));
-  V.appendChild(box(-4, -4, 128, 92, 3, gold, { z: 69 }));
-  V.appendChild(box(0, 0, 120, 80, 28, cream, { z: 72, frontHTML: wins(4) }));
-  V.appendChild(box(-2, 80, 124, 14, 2.5, { top: '#EFE6D6', front: '#CFC2A6' }, { z: 72 }));
-  V.appendChild(box(-2, 92, 124, 2, 10, { front: 'transparent', top: '#C9A045', side: 'rgba(220,190,123,.35)' }, { z: 74.5, frontHTML: '<div class="rail-glass"></div>' }));
-  V.appendChild(box(-4, -4, 128, 88, 4, { top: 'radial-gradient(circle at 30% 30%,#A6C891,#86AD72)', front: 'linear-gradient(#E8C978,#B88A2C)', side: '#9E7526' }, { z: 100 }));
-  [[8, 6], [8, 56], [96, 56]].forEach(([x, y]) => V.appendChild(box(x, y, 14, 14, 2, { top: '#D4AE5A', front: '#B88A2C' }, { z: 104 })));
-  V.appendChild(box(54, 8, 46, 28, 18, { top: 'repeating-linear-gradient(90deg,#D4AE5A 0 3px,transparent 3px 9px)', front: 'transparent', side: 'transparent' }, { z: 104, noBack: true }));
-  [[-14, 4], [-16, 70], [138, 70], [138, 2]].forEach(([x, y]) => {
-    V.appendChild(box(x + 4, y + 4, 4, 4, 10, { front: '#6B4A2A' }, { z: 2 }));
-    V.appendChild(box(x, y, 12, 12, 14, { top: '#5E8F55', front: 'linear-gradient(#6FA163,#4E7C47)', side: '#4A7543' }, { z: 12, radius: '4px' }));
+  const white = { top: '#FFFFFF', front: 'linear-gradient(#FFFFFF,#EDEFEE)', side: 'linear-gradient(90deg,#E6E8E6,#D2D6D3)' };
+  const slab = { top: '#FBFAF7', front: 'linear-gradient(#FFFFFF 0 62%,#D9B865 62% 78%,#F4F2EC 78%)', side: '#D9D6CE' };
+  const glass = n => '<div class="win win--glass">' + '<i></i>'.repeat(n) + '</div>';
+  const FL = traced ? 3 : 2, FH = 30;
+  // lawn, marble forecourt and steps
+  V.appendChild(box(-26, -10, 172, 120, 2, { top: 'radial-gradient(circle at 40% 40%,#A9CC93,#8DB57A)', front: '#7EA56C', side: '#7EA56C' }));
+  V.appendChild(box(-8, 86, 136, 22, 2.5, { top: 'linear-gradient(135deg,#F7F5F0,#E9E5DC)', front: '#D9D4C8', side: '#D9D4C8' }, { z: 2 }));
+  V.appendChild(box(46, 100, 28, 10, 4, { top: '#F3F0E8', front: '#DCD6C9' }, { z: 2 }));
+  // floors
+  for (let i = 0; i < FL; i++) {
+    const z = 2 + i * (FH + 3), inset = i === 0 ? 0 : 2;
+    V.appendChild(box(inset, inset, 120 - inset * 2, 84 - inset, FH, white, { z, frontHTML: glass(i === 0 ? 3 : 4) }));
+    V.appendChild(box(-5, -5, 130, 96 - inset, 3, slab, { z: z + FH }));                 // projecting slab with brass band
+    if (i > 0) V.appendChild(box(-3, 88 - inset, 126, 2, 9, { front: 'transparent', top: '#E3E5E4', side: 'rgba(255,255,255,.5)' }, { z: z + 0.5, frontHTML: '<div class="rail-glass rail-glass--w"></div>' }));
+  }
+  const roofZ = 2 + FL * (FH + 3);
+  // entrance canopy + door glow on the ground floor
+  V.appendChild(box(40, 84, 40, 14, 2.5, slab, { z: 24 }));
+  V.appendChild(box(50, 83.5, 20, 1, 20, { front: 'linear-gradient(#F6D79A,#D9A84B)' }, { z: 2 }));
+  // vertical white fins at the corners (modern look)
+  [[-5, 84], [119, 84]].forEach(([x, y]) => V.appendChild(box(x, y, 6, 6, roofZ - 2, white, { z: 2 })));
+  // roof terrace: white parapet, deck, brass pergola
+  V.appendChild(box(0, 0, 120, 86, 2, { top: 'repeating-linear-gradient(90deg,#E9DCC2 0 6px,#E0D0B2 6px 7px)', front: '#F4F2EC' }, { z: roofZ }));
+  [[0, 0, 120, 3], [0, 83, 120, 3], [0, 0, 3, 86], [117, 0, 3, 86]].forEach(([x, y, w, d]) => V.appendChild(box(x, y, w, d, 8, white, { z: roofZ })));
+  V.appendChild(box(58, 10, 46, 30, 18, { top: 'repeating-linear-gradient(90deg,#D4AE5A 0 3px,transparent 3px 9px)', front: 'transparent', side: 'transparent' }, { z: roofZ + 2, noBack: true }));
+  [[58, 10], [100, 10], [58, 36], [100, 36]].forEach(([x, y]) => V.appendChild(box(x, y, 3, 3, 18, { front: '#C9A045', side: '#A8832F' }, { z: roofZ + 2 })));
+  // white planters with clipped greens along the front
+  [[-14, 92], [128, 92], [-14, 30], [128, 30]].forEach(([x, y]) => {
+    V.appendChild(box(x, y, 10, 10, 7, white, { z: 2 }));
+    V.appendChild(box(x + 1, y + 1, 8, 8, 9, { top: '#6FA163', front: 'linear-gradient(#7BAE6E,#5A8C50)', side: '#56864C' }, { z: 9, radius: '4px' }));
   });
   Lmodels.appendChild(V);
 
