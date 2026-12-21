@@ -8,25 +8,66 @@ if (nav) {
   });
 }
 
-// ====== Mobile menu (☰) ======
+// ====== Header: call button + side menu (collapsible drawer, all screen sizes) ======
 if (nav) {
   const inner = nav.querySelector('.nav__inner'), menu = nav.querySelector('.nav__menu');
-  if (inner && menu && !nav.querySelector('.nav__toggle')) {
-    const b = document.createElement('button');
-    b.className = 'nav__toggle'; b.type = 'button';
-    b.setAttribute('aria-label', 'Open menu'); b.setAttribute('aria-expanded', 'false');
-    menu.id = menu.id || 'nav-menu'; b.setAttribute('aria-controls', menu.id);
-    b.innerHTML = '<span></span><span></span><span></span>';
-    inner.appendChild(b);
-    const setOpen = open => {
-      nav.classList.toggle('nav--open', open);
-      document.documentElement.classList.toggle('nav-locked', open);
-      b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  const book = inner && inner.querySelector(':scope > .btn');
+  if (inner && menu && !nav.querySelector('.nav__actions')) {
+    const home = menu.querySelector('a[href$="index.html"], a[href="/"]');
+    const pre = home ? home.getAttribute('href').replace(/index\.html$/, '') : '';
+    const phoneSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>';
+    const actions = document.createElement('div');
+    actions.className = 'nav__actions';
+    actions.innerHTML = '<a class="nav__call" href="tel:+918999061598" aria-label="Call AP Villas on +91 89990 61598"><span class="nav__call-ic">' + phoneSvg + '</span><span class="nav__call-txt"><small>Call the host</small><b>+91 89990 61598</b></span></a>';
+    if (book) actions.appendChild(book);
+    const more = document.createElement('button');
+    more.type = 'button'; more.className = 'nav__more';
+    more.setAttribute('aria-label', 'Open menu'); more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-controls', 'side-menu');
+    more.innerHTML = '<span></span><span></span><span></span>';
+    actions.appendChild(more);
+    inner.appendChild(actions);
+
+    const I = d => '<span class="sd-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg></span>';
+    const ic = {
+      home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/>',
+      villa: '<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
+      group: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      diya: '<path d="M3 13h18l-2 4a4 4 0 0 1-3.6 2.3H8.6A4 4 0 0 1 5 17Z"/><path d="M12 3c1.6 2 2.4 3.5 2.4 4.8a2.4 2.4 0 0 1-4.8 0C9.6 6.5 10.4 5 12 3Z"/>',
+      temple: '<path d="M12 2l2 4h-4z"/><path d="M8 10h8l1 4H7z"/><path d="M5 21h14"/><path d="M7 14v7M17 14v7M10 6l-2 4M14 6l2 4"/>',
+      book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2Z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7Z"/>',
+      food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+      car: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+      info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+      mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+      check: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+      doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>'
     };
-    b.addEventListener('click', () => setOpen(!nav.classList.contains('nav--open')));
-    menu.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
-    addEventListener('resize', () => { if (innerWidth > 900) setOpen(false); });
+    const G = [
+      ['Stay', [['index.html', 'Home', 'Five villas near Mahakal', 'home'], ['villas.html', 'Villas', 'Compare all five, with prices', 'villa'], ['groups.html', 'Group stays', 'Book several villas together', 'group']]],
+      ['Aarti &amp; darshan', [['aarti-packages.html', 'Aarti Packages', 'Rudrabhishek, Kaal Sarp puja and more', 'diya', 1], ['gallery.html', 'Explore Ujjain', 'Temples, ghats and what to see', 'temple'], ['blog.html', 'Journal', 'Darshan timings and trip guides', 'book']]],
+      ['Food &amp; travel', [['menu.html', 'Dining', 'Breakfast, thalis and a cook on request', 'food'], ['travel.html', 'Travel', 'Cars and day trips at fixed prices', 'car']]],
+      ['Help', [['about.html', 'About us', 'The family behind AP Villas', 'info'], ['contact.html', 'Contact', 'WhatsApp, call or email', 'mail'], ['checkin.html', 'E-Check-in', 'Register your guests before arrival', 'check'], ['policies.html', 'Policies', 'Cancellation and house rules', 'doc']]]
+    ];
+    const here = location.pathname.split('/').pop() || 'index.html';
+    let d = 0;
+    const groups = G.map(([h, links]) => '<div class="sdrawer__group"><h4>' + h + '</h4>' + links.map(([href, t, sub, k, hot]) =>
+      '<a class="sdrawer__link' + (hot ? ' sdrawer__link--hot' : '') + (here === href ? ' is-current' : '') + '" style="--d:' + (d++) + '" href="' + pre + href + '"' + (here === href ? ' aria-current="page"' : '') + '>' + I(ic[k]) + '<span><b>' + t + '</b><small>' + sub + '</small></span></a>').join('') + '</div>').join('');
+    const drawer = document.createElement('div');
+    drawer.className = 'sdrawer'; drawer.id = 'side-menu';
+    drawer.innerHTML = '<div class="sdrawer__scrim" data-close></div><div class="sdrawer__panel" role="dialog" aria-modal="true" aria-label="Menu">' +
+      '<div class="sdrawer__head"><img src="' + pre + 'assets/brand/logo-full-400.webp" alt="AP Villas &amp; Resorts" width="160" height="40"><button type="button" class="sdrawer__close" data-close aria-label="Close menu">×</button></div>' + groups +
+      '<div class="sdrawer__cta"><a class="btn btn--ghost" href="tel:+918999061598">Call us</a><a class="btn btn--primary" href="https://wa.me/918999061598?text=Hi%20Apoorv%2C%20I%27d%20like%20to%20enquire%20about%20AP%20Villas." target="_blank" rel="noopener">WhatsApp</a></div></div>';
+    drawer.inert = true;
+    document.body.appendChild(drawer);
+    const setOpen = open => {
+      drawer.classList.toggle('is-open', open); drawer.inert = !open;
+      document.documentElement.classList.toggle('sd-locked', open);
+      more.setAttribute('aria-expanded', String(open));
+      if (open) drawer.querySelector('.sdrawer__close').focus({ preventScroll: true }); else if (drawer.contains(document.activeElement)) more.focus({ preventScroll: true });
+    };
+    more.addEventListener('click', () => setOpen(true));
+    drawer.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target.closest('a')) setOpen(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('is-open')) setOpen(false); });
   }
 }
 
@@ -379,6 +420,7 @@ window.waLink = waLink;
 function ctaPlace(a) {
   if (a.closest('.hero')) return 'hero';
   if (a.closest('.nav')) return 'nav';
+  if (a.closest('.sdrawer')) return 'menu';
   if (a.closest('.villa-card')) return 'card';
   if (a.closest('.m-bar')) return 'bar';
   if (a.closest('.fab, .book-bar')) return 'float';
@@ -633,3 +675,63 @@ document.addEventListener('click', e => {
   const foot = document.querySelector('footer.footer .container');
   if (foot && !foot.querySelector('.rt')) { const copy = foot.querySelector('.footer__copy'); foot.insertBefore(build('rt--footer'), copy || null); }
 })();
+
+
+// ====== Homepage: Bhasma Aarti ride (car follows the road as you scroll) ======
+(function () {
+  const sec = document.querySelector('[data-darshan]');
+  const svg = sec && sec.querySelector('.ride__svg');
+  const road = svg && svg.querySelector('#rideRoad');
+  if (!road || !road.getTotalLength) return;
+  const ride = sec.querySelector('.ride'), car = svg.querySelector('.ride__car'), trail = svg.querySelector('.ride__trail');
+  const clock = sec.querySelector('.ride__clock'), label = sec.querySelector('.ride__time-label'), steps = [...sec.querySelectorAll('.steps li')];
+  const L = road.getTotalLength();
+  let last = -1, ticking = false;
+  function draw(q) {
+    const p = Math.max(0, Math.min(1, q));
+    if (Math.abs(p - last) < 0.002 && q <= 1) return;
+    last = p;
+    const a = road.getPointAtLength(p * L), b = road.getPointAtLength(Math.min(L, p * L + 2));
+    const deg = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    car.setAttribute('transform', 'translate(' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')');
+    trail.style.setProperty('--ride-off', (1 - p).toFixed(3));
+    svg.style.setProperty('--ride-p', p.toFixed(3));
+    clock.textContent = '3:' + String(15 + Math.round(p * 15)).padStart(2, '0') + ' AM';
+    label.textContent = p < 0.06 ? 'Leaving the villa' : p < 0.97 ? 'On the way to Mahakal' : 'At the temple gate';
+    const on = q < 0.1 ? 0 : q < 1.12 ? 1 : 2;
+    steps.forEach((li, i) => li.classList.toggle('is-lit', i === on));
+  }
+  function update() {
+    ticking = false;
+    const r = ride.getBoundingClientRect(), vh = innerHeight;
+    draw((vh * 0.88 - r.top) / (vh * 0.62));
+  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { draw(1); return; }
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  new IntersectionObserver(es => es.forEach(e => {
+    sec.classList.toggle('is-riding', e.isIntersecting);
+    if (e.isIntersecting) { addEventListener('scroll', onScroll, { passive: true }); update(); } else removeEventListener('scroll', onScroll);
+  }), { rootMargin: '0px 0px -10% 0px' }).observe(sec);
+  draw(0);
+})();
+
+// ====== Amenity / package filters (homepage amenities and aarti catalogue) ======
+document.querySelectorAll('.amen-filter').forEach(bar => {
+  const list = bar.nextElementSibling;
+  if (!list) return;
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button[data-f]');
+    if (!b) return;
+    bar.querySelectorAll('button').forEach(x => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
+    const f = b.dataset.f;
+    list.querySelectorAll('[data-cat]').forEach(el => el.classList.toggle('is-hidden', f !== 'all' && el.dataset.cat !== f));
+    track('filter_click', { page_path: location.pathname, filter: f });
+  });
+});
+document.querySelectorAll('.amen-grid').forEach(g => {
+  if (!('IntersectionObserver' in window)) { g.classList.add('in'); return; }
+  const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { g.classList.add('in'); o.disconnect(); } }), { threshold: 0.12 });
+  o.observe(g);
+});
+// "about ₹690 per person" counts up when it scrolls into view
+document.querySelectorAll('.why-value__count').forEach(el => { el.dataset.target = el.dataset.to; el.dataset.duration = '1600'; counterObserver.observe(el); });
