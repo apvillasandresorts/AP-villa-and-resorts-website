@@ -40,7 +40,7 @@ const FO_TABS = {
     'created_at', 'created_basis', 'checkin', 'checkout', 'nights', 'adults', 'children', 'status',
     'gross_amount', 'discount', 'taxes', 'commission', 'commission_basis', 'retained_amount',
     'acquisition_source', 'payment_channel', 'comms_channel', 'origin', 'origin_ref', 'source_hash',
-    'synced_at', 'updated_at', 'updated_by', 'version', 'notes'],
+    'synced_at', 'updated_at', 'updated_by', 'version', 'notes', 'unit'],   // unit: suite allotted inside a multi-suite villa (Rudrangan), added 21 Dec 2026 as the last column
   Payments: ['payment_id', 'booking_id', 'date', 'type', 'amount', 'method', 'reference', 'origin', 'origin_ref', 'created_at', 'created_by'],
   History: ['ts', 'booking_id', 'actor', 'action', 'detail'],
   Exceptions: ['exception_id', 'type', 'severity', 'booking_id', 'origin_ref', 'detail', 'data', 'status', 'created_at', 'resolved_at', 'resolved_by', 'resolution'],
@@ -504,7 +504,7 @@ function foRoutes_() {
   return {
     'f.logout': [foLogout_, 'viewer'], 'f.logout.all': [foLogoutAll_, 'viewer'], 'f.sessions': [foSessionsList_, 'viewer'], 'f.passphrase': [foChangePass_, 'viewer'],
     'f.data': [foDataLoad_, 'viewer'], 'f.audit': [foAuditList_, 'founder'],
-    'f.sync': [foSyncNow_, 'manager'], 'f.booking.save': [foCmAfter_(foBookingSave_), 'manager'], 'f.booking.note': [foBookingNote_, 'manager'],
+    'f.sync': [foSyncNow_, 'manager'], 'f.booking.save': [foCmAfter_(foBookingSave_), 'manager'], 'f.booking.note': [foBookingNote_, 'manager'], 'f.booking.unit': [foBookingUnit_, 'manager'],
     'f.booking.history': [foBookingHistory_, 'viewer'], 'f.bookings.delete.request': [foBookingsDeleteRequest_, 'founder'], 'f.bookings.delete.confirm': [foBookingsDeleteConfirm_, 'founder'], 'f.payment.add': [foPaymentAdd_, 'manager'], 'f.payment.settle': [foPaymentSettle_, 'manager'],
     'f.block.save': [foCmAfter_(foBlockSave_), 'manager'], 'f.block.delete': [foCmAfter_(foBlockDelete_), 'manager'],
     'f.exception.resolve': [foExceptionResolve_, 'manager'], 'f.import.rows': [foImportRows_, 'manager'],

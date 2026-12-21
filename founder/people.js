@@ -262,7 +262,7 @@
     var bks = (D().bookings || []).filter(function (b) { return x.id ? b.guest_id === x.id : b.guest_name === x.name; }).sort(function (a, b) { return a.checkin < b.checkin ? 1 : -1; });
     var msgs = (D().crm_messages || []).filter(function (m) { return m.contact_type === 'guest' && ((x.id && m.contact_id === x.id) || (x.email && m.to === x.email) || (x.phone && String(m.to).replace(/\D/g, '').slice(-10) === String(x.phone).replace(/\D/g, '').slice(-10))); }).reverse();
     U.drawer(head(x.name, esc([x.phone, x.email, x.city].filter(Boolean).join(' · '))) + '<h3 style="margin:6px 0 8px">Stays</h3>' +
-      table(['Check-in', 'Villa', 'Nights', 'Channel', 'Status', 'Value'], bks.map(function (b) { return ['<a href="#" onclick="return false" data-bk="' + esc(b.booking_id) + '">' + dmy(b.checkin) + '</a>', esc(U.propName(b.property_id)), esc(b.nights), esc(b.channel), esc(b.status), inr(num(b.gross_amount) - num(b.discount))]; }), 'No stays.', [2, 5]) +
+      table(['Check-in', 'Villa', 'Nights', 'Channel', 'Status', 'Value'], bks.map(function (b) { return ['<a href="#" onclick="return false" data-bk="' + esc(b.booking_id) + '">' + dmy(b.checkin) + '</a>', esc(U.propName(b.property_id)) + (U.unitName && U.unitName(b) ? ' · ' + esc(U.unitName(b)) : ''), esc(b.nights), esc(b.channel), esc(b.status), inr(num(b.gross_amount) - num(b.discount))]; }), 'No stays.', [2, 5]) +
       '<h3 style="margin:16px 0 8px">Messages</h3>' + table(['When', 'Channel', 'Message'], msgs.map(function (m) { return [when(m.at), esc(m.channel), esc((m.subject ? m.subject + ' · ' : '') + String(m.body).slice(0, 160))]; }), 'No messages logged yet.'));
     $$('[data-bk]').forEach(function (a) { a.onclick = function () { U.openBooking(a.dataset.bk); }; });
   }
