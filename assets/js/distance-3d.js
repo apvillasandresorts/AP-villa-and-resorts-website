@@ -58,8 +58,8 @@
 .d3 .tag{display:flex;flex-direction:column;align-items:center}
 .d3 .tag__card{background:linear-gradient(180deg,rgba(255,253,247,.97),rgba(250,243,228,.97));border:1px solid rgba(184,138,44,.6);border-radius:12px;padding:6px 13px 7px;
   box-shadow:0 12px 30px rgba(10,30,20,.32),inset 0 1px 0 #fff;text-align:center}
-.d3 .tag__name{font-family:'Cormorant Garamond','Cormorant Fallback',Georgia,serif;font-style:italic;font-weight:600;font-size:18px;color:#1F4D3A;line-height:1.1}
-.d3 .tag__sub{font:600 9px/1.4 Inter,'Inter Fallback',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8C6512}
+.d3 .tag__name{font-family:var(--font-display,'Cormorant Garamond',Georgia,serif);font-weight:600;font-size:18px;color:#1F4D3A;line-height:1.1}
+.d3 .tag__sub{font:600 9px/1.4 var(--font-body,Inter,sans-serif);letter-spacing:.02em;color:#8C6512}
 .d3 .tag__sub b{color:#1F4D3A;font-weight:700}
 .d3 .tag__stem{width:1px;height:28px;background:linear-gradient(#C9A045,rgba(201,160,69,0))}
 .d3 .win{position:absolute;display:flex;justify-content:space-evenly;align-items:center;inset:18% 6% 26%}
@@ -86,25 +86,25 @@
 .d3 .diya{width:6px;height:6px;border-radius:50%;background:#FFD27A;box-shadow:0 0 10px 3px rgba(255,180,70,.85);animation:d3glow 2.2s ease-in-out infinite}
 .d3 .shadow{position:absolute;border-radius:50%;background:rgba(31,40,30,.24);filter:blur(7px)}
 .d3__panel{position:absolute;width:282px;border-radius:16px;background:linear-gradient(180deg,#FFFDF8,#FBF5EA);border:1px solid rgba(184,138,44,.42);
-  box-shadow:0 20px 44px rgba(10,30,20,.3),inset 0 1px 0 #fff;padding:14px 16px 15px;font-family:Inter,'Inter Fallback',sans-serif;color:#1A1A1A}
+  box-shadow:0 20px 44px rgba(10,30,20,.3),inset 0 1px 0 #fff;padding:14px 16px 15px;font-family:var(--font-body,Inter,sans-serif);color:#1A1A1A}
 .d3__panel::before{content:"";position:absolute;left:16px;right:16px;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#C9A045,transparent)}
-.d3__eyebrow{font:600 9.5px/1.3 Inter,'Inter Fallback',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#8C6512}
-.d3__title{font-family:'Cormorant Garamond','Cormorant Fallback',Georgia,serif;font-style:italic;font-weight:600;font-size:23px;line-height:1.1;color:#1F4D3A;margin:4px 0 5px}
+.d3__eyebrow{font:600 9.5px/1.3 var(--font-body,Inter,sans-serif);letter-spacing:.02em;color:#8C6512}
+.d3__title{font-family:var(--font-display,'Cormorant Garamond',Georgia,serif);font-weight:600;font-size:23px;line-height:1.1;color:#1F4D3A;margin:4px 0 5px}
 .d3__muted{font-size:11.5px;line-height:1.45;color:#5C5C5C;margin:0}
 .d3__dist{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .d3__dist>div{border-left:2px solid #C9A045;padding-left:10px}
 .d3__dist>div+div{border-left-color:#B5532A}
-.d3__name{font-family:'Cormorant Garamond','Cormorant Fallback',Georgia,serif;font-style:italic;font-weight:600;font-size:16.5px;line-height:1.15;color:#1F4D3A}
-.d3__km{font-family:'Cormorant Garamond','Cormorant Fallback',Georgia,serif;font-weight:600;font-size:34px;line-height:1;color:#1A1A1A;margin:5px 0 3px}
-.d3__km small{font:500 11px/1 Inter,'Inter Fallback',sans-serif;color:#5C5C5C;margin-left:3px}
-.d3__km em{display:block;font:600 9px/1.2 Inter,'Inter Fallback',sans-serif;font-style:normal;color:#8C6512;letter-spacing:.14em;text-transform:uppercase;margin-bottom:3px}
+.d3__name{font-family:var(--font-display,'Cormorant Garamond',Georgia,serif);font-weight:600;font-size:16.5px;line-height:1.15;color:#1F4D3A}
+.d3__km{font-family:var(--font-display,'Cormorant Garamond',Georgia,serif);font-weight:600;font-size:34px;line-height:1;color:#1A1A1A;margin:5px 0 3px}
+.d3__km small{font:500 11px/1 var(--font-body,Inter,sans-serif);color:#5C5C5C;margin-left:3px}
+.d3__km em{display:block;font:600 9px/1.2 var(--font-body,Inter,sans-serif);font-style:normal;color:#8C6512;letter-spacing:.02em;margin-bottom:3px}
 .d3__list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .d3__list li{position:relative;padding-left:16px;font-size:12px;line-height:1.45;color:#2B2B2B}
 .d3__list li::before{content:"✦";position:absolute;left:0;top:0;color:#B88A2C;font-size:10px}
 .d3__chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .d3__chips span{font-size:11px;line-height:1;padding:6px 9px;border-radius:999px;background:#fff;border:1px solid rgba(184,138,44,.45);color:#1F4D3A;white-space:nowrap}
 .d3__bar{display:flex;align-items:center;gap:14px;justify-content:center;margin-top:14px;flex-wrap:wrap}
-.d3__btn{background:linear-gradient(180deg,#245a45,#1F4D3A);color:#fff;border-radius:999px;padding:11px 22px;font:600 13.5px/1 Inter,'Inter Fallback',sans-serif;letter-spacing:.02em;
+.d3__btn{background:linear-gradient(180deg,#245a45,#1F4D3A);color:#fff;border-radius:999px;padding:11px 22px;font:600 13.5px/1 var(--font-body,Inter,sans-serif);letter-spacing:.02em;
   box-shadow:0 10px 24px rgba(31,77,58,.3),inset 0 0 0 1px rgba(220,190,123,.5);transition:transform .3s var(--ease,ease)}
 .d3__btn:hover{transform:translateY(-2px)}
 .d3__btn:focus-visible{outline:2px solid #B88A2C;outline-offset:3px}
@@ -185,8 +185,8 @@
     <g font-family="Inter, Arial, sans-serif" font-size="8.5" letter-spacing="2" fill="#9C8B6A">
       <text transform="translate(205 236) rotate(-27)">INDORE ROAD</text>
       <text transform="translate(150 232) rotate(-58)">RING ROAD</text></g>
-    <text transform="translate(170 178) rotate(-21)" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="15" fill="#4E7E86">Shipra river</text>
-    <text x="438" y="128" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="11" fill="#4E7E86">Rudra Sagar</text>
+    <text transform="translate(170 178) rotate(-21)" font-family="Georgia, serif" font-style="italic" font-size="15" fill="#4E7E86">Shipra river</text>
+    <text x="438" y="128" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="11" fill="#4E7E86">Rudra Sagar</text>
     ${traced ? '' : `<circle cx="${P.temple[0]}" cy="${P.temple[1]}" r="210" fill="rgba(201,160,69,.07)" stroke="#C9A045" stroke-width="1.6" stroke-dasharray="6 7"/><text x="${P.temple[0] - 150}" y="${P.temple[1] + 175}" font-family="Inter, Arial" font-size="9" letter-spacing="1.5" fill="#8C6512">2 KM AROUND THE TEMPLE</text>`}
     <g transform="translate(${ctx} ${cty})"><circle r="17" fill="#fff" stroke="#C9A045"/><circle r="12.5" fill="none" stroke="#EAD9B2"/><path d="M 12 0 L -3 5 L 0 0 L -3 -5 Z" fill="#B88A2C"/><text x="21" y="3.5" font-family="Inter, Arial" font-size="9" font-weight="700" fill="#8C6512">N</text></g>
     <text x="${BW - 14}" y="${BH - 10}" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="8.5" fill="#A08D68">${traced ? 'Roads traced from Google Maps · simplified' : 'Simplified drawing'}</text>
