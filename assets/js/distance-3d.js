@@ -293,12 +293,13 @@
   const pEls = panelHTML.map(h => { const p = el('div', 'd3__panel', h); p.style.left = PX + 'px'; panels3d.appendChild(p); return p; });
   let plate = null, panelsH = BH;
 
-  const flat = el('div', 'd3__flat'); panelHTML.forEach(h => flat.appendChild(el('div', 'd3__panel', h))); fig.appendChild(flat);
+  const flat = el('div', 'd3__flat'); panelHTML.forEach(h => flat.appendChild(el('div', 'd3__panel', h)));
   const bar = el('div', 'd3__bar');
   const btn = el('button', 'd3__btn', 'Put it back together'); btn.type = 'button';
   bar.appendChild(btn); bar.appendChild(el('span', 'd3__hint', 'Drag to turn the map.'));
   fig.appendChild(bar);
   fig.appendChild(el('p', 'd3__note', traced ? 'Road shapes follow Google Maps; the drawing is simplified.' : 'The drawing is simplified.'));
+  fig.appendChild(flat);
 
   // ---------- mount: inside the Location section ----------
   const loc = [...document.querySelectorAll('.vp-block h2')].find(hh => /^\s*location\s*$/i.test(hh.textContent));
@@ -333,8 +334,8 @@
   function draw(now) {
     const H = stage.clientHeight;
     const contentW = BW;
-    const sc = Math.min(W / 640, H / 500);
-    root.style.transform = `scale(${sc.toFixed(4)}) rotateX(${cur.rx}deg) rotateZ(${cur.rz}deg) translate(${-contentW / 2}px,${-BH / 2}px)`;
+    const sc = Math.min(W / 660, H / 560);
+    root.style.transform = `translateY(${(H * 0.05).toFixed(1)}px) scale(${sc.toFixed(4)}) rotateX(${cur.rx}deg) rotateZ(${cur.rz}deg) translate(${-contentW / 2}px,${-BH / 2}px)`;
     const e = cur.ex;
     Lroute.style.transform = `translateZ(${SLAB + 1 + e * 24}px)`;
     Lmodels.style.transform = `translateZ(${SLAB + e * 50}px)`;
