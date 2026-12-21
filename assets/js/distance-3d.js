@@ -2,10 +2,10 @@
    Loaded lazily by main.js when the page's Location section comes near the screen.
    Pure CSS 3D (no WebGL, no libraries). Drag to turn; the layers pull apart and back.
    Words come only from content/business-facts.json (shared_facts, included_in_every_villa,
-   transport prices). Road shapes for Rudrangan Suites are traced from Google Maps driving
-   directions (Dec 2026): north on Indore Rd, then west to Mahakal or north-east to Ujjain Junction.
-   AP Suite has no confirmed address in business-facts.json, so its map shows the 2 km circle
-   around the temple instead of a road from the villa. */
+   transport prices). Road shapes are traced from Google Maps driving directions (Dec 2026):
+   north on Indore Rd, then west to Mahakal or north-east to Ujjain Junction. Rudrangan Suites
+   starts by Hotel Anjushree; AP Suite starts at its Google Maps listing "A.P. Residency
+   (Full Villa)", Vrindawan Dham Colony (owner confirmed the pin, 21 Dec 2026). */
 (function () {
   if (window.__d3dist) return; window.__d3dist = true;
 
@@ -25,7 +25,8 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const h1 = document.querySelector('.vp-hero h1');
   const villaName = h1 ? h1.textContent.trim() : 'Your villa';
-  const traced = /rudrangan/i.test(location.pathname); // only Rudrangan's address is confirmed
+  const isRud = /rudrangan/i.test(location.pathname);
+  const traced = true; // both villas' routes are traced from Google Maps
 
   // ---------- styles ----------
   const css = `
@@ -139,18 +140,20 @@
   // ---------- geography ----------
   // Points read off Google Maps' driving route (screen pixels at one zoom), turned so north points right.
   const G = ([x, y]) => [+(30 + (700 - y) * 0.8).toFixed(1), +(50 + (x - 760) * 0.8).toFixed(1)];
-  const trunk = [[1062, 646], [1048, 605], [1030, 540], [1000, 495], [918, 370], [880, 300], [858, 265], [850, 230], [845, 205]];
+  const trunkFull = [[1062, 646], [1048, 605], [1030, 540], [1000, 495], [918, 370], [880, 300], [858, 265], [850, 230], [845, 205]];
+  // AP Suite (A.P. Residency pin) joins the same Indore Rd trunk further north.
+  const trunk = isRud ? trunkFull : [[984, 474]].concat(trunkFull.slice(4));
   const toTemple = [[838, 195], [827, 186], [807, 186], [797, 192], [798, 150], [798, 112]];
   const toStation = [[858, 195], [880, 180], [912, 160], [938, 154]];
   const d = pts => 'M ' + pts.map(G).map(p => p.join(' ')).join(' L ');
   const BW = 580, BH = 400, SLAB = 16;
-  const P = { temple: G([798, 100]), station: G([944, 152]), villa: traced ? [70, 322] : [345, 30] };
+  const P = { temple: G([798, 100]), station: G([944, 152]), villa: isRud ? [70, 322] : [207, 262] };
   const ROUTE_T = d(trunk.concat(toTemple));
   const ROUTE_S = d(trunk.concat(toStation));
   const ROUTE_TS = d(toTemple.slice().reverse().concat([[845, 205]], toStation)); // Mahakal <-> station road
   const road = pts => `<path d="${d(pts)}"/>`;
   const RIVER = [[690, 60], [760, 200], [812, 240], [840, 300], [880, 420], [930, 560], [1000, 700], [1040, 760]];
-  const ROADS = [[[640, 255], [760, 240], [850, 235], [1000, 250], [1170, 300]], [[700, 380], [860, 430], [1040, 600], [1300, 530]], [[1062, 646], [1085, 720], [1100, 800]], trunk, toTemple.slice(0, 5), toStation];
+  const ROADS = [[[640, 255], [760, 240], [850, 235], [1000, 250], [1170, 300]], [[700, 380], [860, 430], [1040, 600], [1300, 530]], [[1062, 646], [1085, 720], [1100, 800]], trunkFull, toTemple.slice(0, 5), toStation];
 
   // ---------- markup ----------
   const fig = el('figure', 'd3');
@@ -211,7 +214,7 @@
   const white = { top: '#FFFFFF', front: 'linear-gradient(#FFFFFF,#EDEFEE)', side: 'linear-gradient(90deg,#E6E8E6,#D2D6D3)' };
   const slab = { top: '#FBFAF7', front: 'linear-gradient(#FFFFFF 0 62%,#D9B865 62% 78%,#F4F2EC 78%)', side: '#D9D6CE' };
   const glass = n => '<div class="win win--glass">' + '<i></i>'.repeat(n) + '</div>';
-  const FL = traced ? 3 : 2, FH = 30;
+  const FL = isRud ? 3 : 2, FH = 30;
   // lawn, marble forecourt and steps
   V.appendChild(box(-26, -10, 172, 120, 2, { top: 'radial-gradient(circle at 40% 40%,#A9CC93,#8DB57A)', front: '#7EA56C', side: '#7EA56C' }));
   V.appendChild(box(-8, 86, 136, 22, 2.5, { top: 'linear-gradient(135deg,#F7F5F0,#E9E5DC)', front: '#D9D4C8', side: '#D9D4C8' }, { z: 2 }));
