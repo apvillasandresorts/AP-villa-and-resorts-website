@@ -637,7 +637,7 @@ document.addEventListener('click', e => {
 // ====== 3D distance map on the AP Suite + Rudrangan Suites pages (lazy) ======
 (function () {
   if (!/\/villas\/(ap-suite|rudrangan-suites)(\.html)?\/?$/.test(location.pathname)) return;
-  const D3_VER = '30dcd27f';
+  const D3_VER = '29f882d4';
   const h = [...document.querySelectorAll('.vp-block h2')].find(x => /^\s*location\s*$/i.test(x.textContent));
   const me = document.querySelector('script[src*="assets/js/main.js"]');
   if (!h || !me) return;

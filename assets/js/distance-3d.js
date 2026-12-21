@@ -280,6 +280,7 @@
   bb('tag', tag(villaName, 'Your stay'), P.villa[0], P.villa[1] - 8, 104, Llabels);
   bb('tag', tag('Mahakaleshwar', `<b>${FACTS.mahakal.pre} ${FACTS.mahakal.km} km</b> · Jyotirlinga`), tx, ty - 6, tz + 34, Llabels);
   bb('tag', tag('Ujjain Junction', `<b>${FACTS.station.pre} ${FACTS.station.km} km</b> · Station`), P.station[0], P.station[1] - 12, 60, Llabels);
+  bbs[bbs.length - 1].off = '14%,-40%';  // sit beside the station so it doesn't cover the temple
 
   // ---------- written part (3D cards on wide screens, flat cards on phones) ----------
   const panelHTML = [
