@@ -19,7 +19,7 @@
   var S = {
     token: ss('get', 'fo_t'), user: JSON.parse(ss('get', 'fo_u') || 'null'), data: null, loadedAt: null,
     view: 'overview', tab: {}, range: 'last30', from: '', to: '', property: 'all', grain: 'month',
-    list: { q: '', status: 'active', channel: 'all', mode: 'all', from: '', to: '', sort: 'checkin', dir: -1, page: 0 },
+    list: { q: '', status: 'active', channel: 'all', unit: 'all', mode: 'all', from: '', to: '', sort: 'checkin', dir: -1, page: 0 },
     exFilter: 'open', calMonth: '', lastActive: Date.now(),
   };
   // session keys (fo_t token, fo_u user) live in localStorage so a device stays signed in for the day; old tab-only sessions move over once
@@ -47,6 +47,15 @@
   function ago(ts) { var t = Date.parse(ts); if (!t) return 'never'; var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; }
   function toast(msg, bad, ms) { var t = document.createElement('div'); t.className = 'fo-toast' + (bad ? ' bad' : ''); t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || (bad ? 6000 : 3200)); }
   function propName(id) { var p = (S.data.properties || []).filter(function (x) { return x.property_id === id; })[0]; return p ? p.name : (id ? id : 'No villa set'); }
+  // Suites let separately inside a villa (content/business-facts.json → units). Same keys as FO_UNITS in docs/founder-os/FoData.gs.
+  var FO_UNITS = { 'rudrangan-suites': [['classic', 'Classic', 'Classic Suite', '400 sq ft · 2 bedrooms · up to 8 guests', 8], ['deluxe', 'Deluxe', 'Deluxe Suite', '700 sq ft · 1 bedroom + big hall · up to 15 guests', 15], ['supreme', 'Supreme', 'Supreme Suite', '1,200 sq ft · 1 bedroom + double hall · up to 18 guests', 18]] };
+  function unitsOf(pid) { return FO_UNITS[pid] || []; }
+  function unitOf(b) { return unitsOf(b.property_id).filter(function (u) { return u[0] === b.unit; })[0] || null; }
+  function unitName(b, long) { var u = unitOf(b); return u ? u[long ? 2 : 1] : ''; }
+  function liveStay(b) { return ['confirmed', 'tentative'].indexOf(b.status) >= 0; }
+  function needsUnit(b) { return unitsOf(b.property_id).length && !unitOf(b) && liveStay(b) && b.checkout > today(); }
+  function unitBadge(b) { var u = unitOf(b); return !unitsOf(b.property_id).length ? '' : u ? ' <span class="fo-badge fo-badge--unit">' + esc(u[1]) + '</span>' : needsUnit(b) ? ' <span class="fo-badge fo-badge--warn">Suite not allotted</span>' : ''; }
+  function unitApiError(j) { return j && j.error === 'Unknown action.' ? 'Suite allotment needs the Founder OS server update: paste the new FoCore.gs and FoData.gs into Apps Script and deploy a new version.' : (j && j.error) || 'Could not save.'; }
   function today() { return S.data && S.data.today || new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10); }
   function icon(name) {
     var P = {
@@ -311,9 +320,9 @@
       var guests = {}; S.data.guests.forEach(function (g) { guests[g.guest_id] = g; });
       var hits = S.data.bookings.filter(function (b) {
         var g = guests[b.guest_id] || {};
-        return [b.booking_id, b.external_id, b.guest_name, g.phone, g.email, propName(b.property_id), b.channel].join(' ').toLowerCase().indexOf(s) >= 0;
+        return [b.booking_id, b.external_id, b.guest_name, g.phone, g.email, propName(b.property_id), unitName(b, true), b.channel].join(' ').toLowerCase().indexOf(s) >= 0;
       }).slice(0, 12);
-      res.innerHTML = hits.length ? hits.map(function (b) { return '<button data-id="' + esc(b.booking_id) + '"><b>' + esc(b.guest_name || 'Guest') + '</b> · ' + esc(propName(b.property_id)) + '<br><small class="fo-hint">' + esc(b.booking_id) + ' · ' + esc(b.channel) + ' · ' + dm(b.checkin) + ' → ' + dm(b.checkout) + '</small></button>'; }).join('') : '<div style="padding:12px" class="fo-hint">No bookings match.</div>';
+      res.innerHTML = hits.length ? hits.map(function (b) { return '<button data-id="' + esc(b.booking_id) + '"><b>' + esc(b.guest_name || 'Guest') + '</b> · ' + esc(propName(b.property_id)) + (unitName(b) ? ' · ' + esc(unitName(b)) : '') + '<br><small class="fo-hint">' + esc(b.booking_id) + ' · ' + esc(b.channel) + ' · ' + dm(b.checkin) + ' → ' + dm(b.checkout) + '</small></button>'; }).join('') : '<div style="padding:12px" class="fo-hint">No bookings match.</div>';
       res.hidden = false;
       $$('button', res).forEach(function (b) { b.onclick = function () { res.hidden = true; q.value = ''; openBooking(b.dataset.id); }; });
     };
@@ -460,6 +469,8 @@
     var unknownCom = S.data.channels.filter(function (c) { return c.kind === 'ota' && !has(c.commission_pct); }).filter(function (c) { return bk.some(function (b) { return b.channel === c.channel && !has(b.commission); }); });
     var actions = [];
     if (exHigh.length) actions.push(['Resolve ' + exHigh.length + ' high-priority data issue' + (exHigh.length > 1 ? 's' : ''), 'Unmatched villas, overlapping stays or possible duplicates make occupancy and revenue unreliable until fixed.', '#/bookings/reconcile']);
+    var noSuite = S.data.bookings.filter(function (b) { return needsUnit(b) && b.checkin <= M.addDays(today(), 14) && (S.property === 'all' || b.property_id === S.property); });
+    if (noSuite.length) actions.push(['Allot a suite to ' + noSuite.length + ' Rudrangan stay' + (noSuite.length > 1 ? 's' : '') + ' in the next 2 weeks', noSuite.slice(0, 3).map(function (b) { return (b.guest_name || 'Guest') + ' (' + dm(b.checkin) + ')'; }).join(' · ') + '. Your team then knows which suite to get ready.', '#/ops']);
     if (overdue.length) actions.push(['Collect ' + inr(overdue.reduce(function (s, o) { return s + o.x.balance; }, 0)) + ' still due from ' + overdue.length + ' stay' + (overdue.length > 1 ? 's' : '') + ' that already started', overdue.slice(0, 3).map(function (o) { return o.b.guest_name + ' (' + dm(o.b.checkin) + ', ' + inr(o.x.balance) + ')'; }).join(' · ') + '. If it was paid, record the payment so the books match.', '#/bookings/list']);
     if (soonDue.length) actions.push(['Collect ' + inr(soonDue.reduce(function (s, o) { return s + o.x.balance; }, 0)) + ' from ' + soonDue.length + ' guest' + (soonDue.length > 1 ? 's' : '') + ' arriving within 7 days', soonDue.slice(0, 3).map(function (o) { return o.b.guest_name + ' (' + dm(o.b.checkin) + ', ' + inr(o.x.balance) + ')'; }).join(' · '), '#/ops']);
     if (unknownCom.length) actions.push(['Enter commission rates for ' + unknownCom.map(function (c) { return c.channel; }).join(', '), 'Without them, channel profitability shows commission as "unknown" instead of guessing.', '#/settings/channels']);
@@ -536,6 +547,7 @@
     body.innerHTML = '<div class="fo-toolbar"><input class="fo-input" id="bl-q" placeholder="Filter by guest, ID, villa…" value="' + esc(L2.q) + '">' +
       sel('bl-status', [['active', 'Active (not cancelled/void)'], ['all', 'All statuses'], ['upcoming', 'Upcoming'], ['in house', 'In house'], ['completed', 'Completed'], ['tentative', 'Tentative'], ['cancelled', 'Cancelled'], ['no_show', 'No-show'], ['void', 'Void']], L2.status) +
       sel('bl-channel', [['all', 'All channels']].concat(channels.map(function (c) { return [c, c]; })), L2.channel) +
+      (D.properties.some(function (p) { return unitsOf(p.property_id).length && (S.property === 'all' || S.property === p.property_id); }) ? sel('bl-unit', [['all', 'Any suite'], ['none', 'Rudrangan: suite not allotted']].concat(unitsOf('rudrangan-suites').map(function (u) { return [u[0], 'Rudrangan: ' + u[2]]; })), L2.unit || 'all') : '') +
       sel('bl-mode', [['all', 'Any dates'], ['stay', 'Staying between'], ['made', 'Booked between']], L2.mode) +
       '<span id="bl-dates"' + (L2.mode === 'all' ? ' hidden' : '') + '><input type="date" id="bl-from" class="fo-input" style="width:auto" value="' + esc(L2.from) + '"> – <input type="date" id="bl-to" class="fo-input" style="width:auto" value="' + esc(L2.to) + '"></span>' +
       '<button class="btn" id="bl-csv">Export CSV</button><button class="btn btn--primary" id="bl-new">+ New booking</button>' + (isFounder() ? '<button class="btn btn--danger" id="bl-del" hidden>Delete selected</button>' : '') + '</div><div id="bl-table"></div>';
@@ -548,9 +560,11 @@
         if (L2.status === 'active' && ['cancelled', 'void', 'no_show'].indexOf(b.status) >= 0) return false;
         if (['all', 'active'].indexOf(L2.status) < 0 && st !== L2.status) return false;
         if (L2.channel !== 'all' && b.channel !== L2.channel) return false;
+        if (L2.unit === 'none' && !(unitsOf(b.property_id).length && !unitOf(b))) return false;
+        if (L2.unit && ['all', 'none'].indexOf(L2.unit) < 0 && b.unit !== L2.unit) return false;
         if (L2.mode === 'stay' && L2.from && L2.to && !(b.checkin <= L2.to && b.checkout > L2.from)) return false;
         if (L2.mode === 'made' && L2.from && L2.to) { var d = M.dateOf(b.created_at); if (!(d >= L2.from && d <= L2.to)) return false; }
-        if (q && [b.booking_id, b.external_id, b.guest_name, propName(b.property_id), b.channel, b.notes].join(' ').toLowerCase().indexOf(q) < 0) return false;
+        if (q && [b.booking_id, b.external_id, b.guest_name, propName(b.property_id), unitName(b, true), b.channel, b.notes].join(' ').toLowerCase().indexOf(q) < 0) return false;
         return true;
       }).map(function (b) { var x = balanceOf(b, pi); return { b: b, paid: x.net, balance: x.balance }; });
     }
@@ -558,8 +572,8 @@
     function draw() {
       var r = rows(), key = L2.sort, dir = L2.dir;
       r.sort(function (a, c) {
-        var va = key === 'property' ? propName(a.b.property_id) : key === 'paid' || key === 'balance' ? (a[key] || 0) : key === 'gross_amount' ? num(a.b.gross_amount) : a.b[key] || '';
-        var vc = key === 'property' ? propName(c.b.property_id) : key === 'paid' || key === 'balance' ? (c[key] || 0) : key === 'gross_amount' ? num(c.b.gross_amount) : c.b[key] || '';
+        var va = key === 'property' ? propName(a.b.property_id) + unitName(a.b) : key === 'paid' || key === 'balance' ? (a[key] || 0) : key === 'gross_amount' ? num(a.b.gross_amount) : a.b[key] || '';
+        var vc = key === 'property' ? propName(c.b.property_id) + unitName(c.b) : key === 'paid' || key === 'balance' ? (c[key] || 0) : key === 'gross_amount' ? num(c.b.gross_amount) : c.b[key] || '';
         return (va < vc ? -1 : va > vc ? 1 : 0) * dir;
       });
       var per = 25, pages = Math.max(1, Math.ceil(r.length / per)); if (L2.page >= pages) L2.page = 0;
@@ -568,7 +582,7 @@
         slice.map(function (o) {
           var b = o.b, flags = openEx().filter(function (e) { return e.booking_id === b.booking_id; }).length;
           return '<tr class="fo-row" data-id="' + esc(b.booking_id) + '">' + (isFounder() ? '<td class="fo-chk"><input type="checkbox" data-sel="' + esc(b.booking_id) + '"' + (SEL[b.booking_id] ? ' checked' : '') + ' aria-label="Select ' + esc(b.booking_id) + '"></td>' : '') + '<td><b>' + esc(b.booking_id) + '</b>' + (b.external_id ? '<br><small class="fo-hint">' + esc(b.external_id) + '</small>' : '') + (flags ? ' <span class="fo-badge fo-badge--warn" title="Open data issues">⚑ ' + flags + '</span>' : '') + '</td>' +
-            '<td>' + esc(b.guest_name || '—') + '</td><td>' + esc(propName(b.property_id)) + '</td><td>' + esc(b.channel) + '</td><td class="nw">' + dm(b.checkin) + ' → ' + dm(b.checkout) + '<br><small class="fo-hint">' + esc(b.nights) + ' nights</small></td>' +
+            '<td>' + esc(b.guest_name || '—') + '</td><td>' + esc(propName(b.property_id)) + (unitsOf(b.property_id).length ? '<br>' + unitBadge(b).trim() : '') + '</td><td>' + esc(b.channel) + '</td><td class="nw">' + dm(b.checkin) + ' → ' + dm(b.checkout) + '<br><small class="fo-hint">' + esc(b.nights) + ' nights</small></td>' +
             '<td>' + statusBadge(b) + '</td><td class="num">' + (has(b.gross_amount) ? inr(num(b.gross_amount)) : '<span class="fo-hint">not set</span>') + '</td><td class="num">' + inr(o.paid) + '</td><td class="num">' + (o.balance == null ? '—' : o.balance > 0.5 ? '<b>' + inr(o.balance) + '</b>' : inr(o.balance)) + '</td>' +
             '<td>' + dmy(M.dateOf(b.created_at)) + (/proxy/.test(b.created_basis) ? '<br><small class="fo-hint" title="Real booking date not on the check-in form">≈ e-check-in</small>' : '') + '</td></tr>';
         }).join('') + '</tbody></table></div><div class="fo-pager">' + r.length + ' bookings · page ' + (L2.page + 1) + ' of ' + pages + ' <button class="btn btn--sm" id="bl-prev"' + (L2.page ? '' : ' disabled') + '>‹ Prev</button><button class="btn btn--sm" id="bl-next"' + (L2.page < pages - 1 ? '' : ' disabled') + '>Next ›</button></div>'
@@ -586,13 +600,14 @@
     $('#bl-q').oninput = function () { L2.q = this.value; L2.page = 0; draw(); };
     $('#bl-status').onchange = function () { L2.status = this.value; L2.page = 0; draw(); };
     $('#bl-channel').onchange = function () { L2.channel = this.value; L2.page = 0; draw(); };
+    if ($('#bl-unit')) $('#bl-unit').onchange = function () { L2.unit = this.value; L2.page = 0; draw(); };
     $('#bl-mode').onchange = function () { L2.mode = this.value; $('#bl-dates').hidden = L2.mode === 'all'; if (L2.mode !== 'all' && !L2.from) { var r = currentRange(); L2.from = r.from; L2.to = r.to; $('#bl-from').value = r.from; $('#bl-to').value = r.to; } draw(); };
     $('#bl-from').onchange = function () { L2.from = this.value; draw(); }; $('#bl-to').onchange = function () { L2.to = this.value; draw(); };
     $('#bl-new').onclick = function () { bookingForm(null); };
     $('#bl-csv').onclick = function () {
       var r = rows(), guests = {}; D.guests.forEach(function (g) { guests[g.guest_id] = g; });
-      csvDownload('ap-villas-bookings-' + today(), ['booking_id', 'external_id', 'channel', 'source_account', 'villa', 'guest', 'checkin', 'checkout', 'nights', 'adults', 'children', 'status', 'stage', 'gross_amount', 'discount', 'taxes', 'commission', 'collected_net', 'balance', 'booked_on', 'booked_on_basis', 'acquisition_source', 'payment_channel', 'comms_channel', 'origin', 'origin_ref'],
-        r.map(function (o) { var b = o.b; return [b.booking_id, b.external_id, b.channel, b.source_account, propName(b.property_id), b.guest_name, b.checkin, b.checkout, b.nights, b.adults, b.children, b.status, stage(b), b.gross_amount, b.discount, b.taxes, b.commission, o.paid, o.balance == null ? '' : o.balance, M.dateOf(b.created_at), b.created_basis, b.acquisition_source, b.payment_channel, b.comms_channel, b.origin, b.origin_ref]; }));
+      csvDownload('ap-villas-bookings-' + today(), ['booking_id', 'external_id', 'channel', 'source_account', 'villa', 'suite', 'guest', 'checkin', 'checkout', 'nights', 'adults', 'children', 'status', 'stage', 'gross_amount', 'discount', 'taxes', 'commission', 'collected_net', 'balance', 'booked_on', 'booked_on_basis', 'acquisition_source', 'payment_channel', 'comms_channel', 'origin', 'origin_ref'],
+        r.map(function (o) { var b = o.b; return [b.booking_id, b.external_id, b.channel, b.source_account, propName(b.property_id), unitName(b, true), b.guest_name, b.checkin, b.checkout, b.nights, b.adults, b.children, b.status, stage(b), b.gross_amount, b.discount, b.taxes, b.commission, o.paid, o.balance == null ? '' : o.balance, M.dateOf(b.created_at), b.created_basis, b.acquisition_source, b.payment_channel, b.comms_channel, b.origin, b.origin_ref]; }));
     };
   }
   function sel(id, opts, cur) { return '<select id="' + id + '">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; }
@@ -703,7 +718,7 @@
     var com = M.commissionOf(b, S.data.channels);
     var p = drawer('<div class="fo-drawer__head"><div><h2 class="serif" style="font-size:24px">' + esc(b.guest_name || 'Guest') + '</h2><div class="fo-hint">' + esc(b.booking_id) + (b.external_id ? ' · ' + esc(b.channel) + ' #' + esc(b.external_id) : '') + ' · ' + statusBadge(b) + '</div></div><button class="fo-iconbtn" data-close aria-label="Close">' + icon('x') + '</button></div>' +
       (ex.length ? '<div class="fo-note" style="margin-bottom:14px;border-color:#E2C27A"><b>Open data issues</b><ul style="margin:6px 0 0;padding-left:18px">' + ex.map(function (e) { return '<li>' + esc(exLabel(e.type)) + ': ' + esc(e.detail) + '</li>'; }).join('') + '</ul><a href="#/bookings/reconcile" data-close>Resolve in the reconciliation center →</a></div>' : '') +
-      '<dl class="fo-dl"><dt>Villa</dt><dd>' + esc(propName(b.property_id)) + '</dd><dt>Stay</dt><dd>' + dmy(b.checkin) + ' → ' + dmy(b.checkout) + ' · ' + esc(b.nights) + ' nights</dd><dt>Guests</dt><dd>' + esc(b.adults || '?') + ' adults' + (num(b.children) ? ', ' + esc(b.children) + ' children' : '') + '</dd>' +
+      '<dl class="fo-dl"><dt>Villa</dt><dd>' + esc(propName(b.property_id)) + '</dd>' + unitPicker(b) + '<dt>Stay</dt><dd>' + dmy(b.checkin) + ' → ' + dmy(b.checkout) + ' · ' + esc(b.nights) + ' nights</dd><dt>Guests</dt><dd>' + esc(b.adults || '?') + ' adults' + (num(b.children) ? ', ' + esc(b.children) + ' children' : '') + '</dd>' +
       '<dt>Contact</dt><dd>' + esc(g.phone || '—') + (g.email ? ' · ' + esc(g.email) : '') + (g.city ? ' · ' + esc(g.city) : '') + '</dd>' +
       '<dt>Booking channel</dt><dd>' + esc(b.channel) + (b.source_account ? ' (' + esc(b.source_account) + ')' : '') + '</dd><dt>Found us via</dt><dd>' + esc(b.acquisition_source || 'not recorded') + '</dd>' +
       '<dt>Paid through</dt><dd>' + esc(b.payment_channel || 'not recorded') + '</dd><dt>Talked on</dt><dd>' + esc(b.comms_channel || 'not recorded') + '</dd>' +
@@ -717,6 +732,7 @@
       '<div id="bd-payform"></div><h3 style="margin:16px 0 8px">Payments</h3><div id="bd-pays" class="fo-hint">Loading…</div>' +
       '<h3 style="margin:18px 0 8px">History &amp; notes</h3><div class="fo-toolbar"><input class="fo-input" id="bd-note" placeholder="Add an internal note…" maxlength="1000"><button class="btn" id="bd-addnote">Add note</button></div><ul class="fo-timeline" id="bd-hist"><li class="fo-hint">Loading…</li></ul>');
     $('#bd-edit', p).onclick = function () { p.parentNode.remove(); bookingForm(b); };
+    $$('[data-unit]', p).forEach(function (btn) { btn.onclick = function () { allotUnit(b, btn.dataset.unit, p); }; });
     $('#bd-pay', p).onclick = function () { payForm(p, b, 'payment'); };
     $('#bd-ref', p).onclick = function () { payForm(p, b, 'refund'); };
     $('#bd-addnote', p).onclick = function () {
@@ -732,6 +748,33 @@
       });
     }
     history();
+  }
+  /** Suite allotment toggle (Classic / Deluxe / Supreme / not allotted) for villas let as separate suites. */
+  function unitPicker(b) {
+    var units = unitsOf(b.property_id); if (!units.length) return '';
+    var cur = unitOf(b), canEdit = S.user && S.user.role !== 'viewer', guests = num(b.adults) + num(b.children);
+    var others = S.data.bookings.filter(function (x) { return x.booking_id !== b.booking_id && x.property_id === b.property_id && liveStay(x) && x.checkin < b.checkout && b.checkin < x.checkout && x.unit; });
+    var takenBy = function (k) { return others.filter(function (x) { return x.unit === k; })[0]; };
+    var btns = units.map(function (u) {
+      var t = takenBy(u[0]), on = cur && cur[0] === u[0];
+      return '<button type="button" class="fo-seg__btn' + (on ? ' is-on' : '') + (t ? ' is-taken' : '') + '" data-unit="' + u[0] + '" aria-pressed="' + on + '"' + (canEdit ? '' : ' disabled') + ' title="' + esc(u[3] + (t ? ' · taken by ' + (t.guest_name || 'another guest') + ' (' + dm(t.checkin) + ' → ' + dm(t.checkout) + ')' : '')) + '"><b>' + esc(u[1]) + '</b><small>' + (t ? 'taken · ' + esc((t.guest_name || 'guest').split(' ')[0]) : esc(u[3].split(' · ')[0])) + '</small></button>';
+    }).join('') + '<button type="button" class="fo-seg__btn fo-seg__btn--none' + (!cur ? ' is-on' : '') + '" data-unit="" aria-pressed="' + !cur + '"' + (canEdit ? '' : ' disabled') + '><b>Not allotted</b><small>decide later</small></button>';
+    var big = cur && guests > cur[4] ? '<div class="fo-hint" style="color:#7A5A12">' + guests + ' guests is more than ' + esc(cur[2]) + ' sleeps (' + cur[4] + ').</div>' : '';
+    return '<dt>Suite</dt><dd><div class="fo-seg" role="group" aria-label="Allot a suite">' + btns + '</div>' +
+      '<div class="fo-hint">' + (cur ? esc(cur[2] + ' · ' + cur[3]) : 'Pick the suite this group stays in so the team knows where to take them.') + '</div>' + big + '<div class="fo-msg" id="bd-unitmsg"></div></dd>';
+  }
+  function allotUnit(b, unit, p) {
+    if ((b.unit || '') === unit) return;
+    var msg = $('#bd-unitmsg', p); $$('[data-unit]', p).forEach(function (x) { x.disabled = true; }); if (msg) msg.textContent = 'Saving…';
+    api('f.booking.unit', { booking_id: b.booking_id, unit: unit, version: b.version }).then(function (j) {
+      if (!j.ok) {
+        $$('[data-unit]', p).forEach(function (x) { x.disabled = false; });
+        if (msg) msg.innerHTML = esc(unitApiError(j)) + (j.conflicts ? '<br>' + j.conflicts.map(function (c) { return esc(c.guest || c.id) + ' · ' + dm(c.from) + ' → ' + dm(c.to); }).join('<br>') : '');
+        return;
+      }
+      var u = unitOf(j.booking); toast(u ? (b.guest_name || 'Guest') + ' → ' + u[2] : 'Suite allotment removed');
+      p.parentNode.remove(); load(true).then(function () { openBooking(b.booking_id); });
+    }).catch(function (err) { $$('[data-unit]', p).forEach(function (x) { x.disabled = false; }); if (msg) msg.textContent = err.message; });
   }
   function prettyDetail(d) {
     try { var o = JSON.parse(d); if (typeof o !== 'object') return String(o);
@@ -763,6 +806,7 @@
       f('guest_name', 'Guest name', 'text', b.guest_name, { extra: 'maxlength="80" required' }) +
       (isNew ? f('guest_phone', 'Guest mobile', 'tel', b.guest_phone || '', { extra: 'maxlength="20"' }) + f('guest_email', 'Guest email', 'email', b.guest_email || '', { extra: 'maxlength="120"' }) : '') +
       s('property_id', 'Villa', [['', 'Choose a villa']].concat(props.map(function (x) { return [x.property_id, x.name]; })), b.property_id) +
+      '<label class="fo-field" id="bf-unitwrap"' + (unitsOf(b.property_id).length ? '' : ' hidden') + '>Suite<select name="unit"></select></label>' +
       f('checkin', 'Check-in', 'date', b.checkin) + f('checkout', 'Check-out', 'date', b.checkout) +
       f('adults', 'Adults', 'number', b.adults, { extra: 'min="0" max="40"' }) + f('children', 'Children', 'number', b.children, { extra: 'min="0" max="40"' }) +
       s('status', 'Status', [['tentative', 'Tentative (held, not confirmed)'], ['confirmed', 'Confirmed'], ['cancelled', 'Cancelled'], ['no_show', 'No-show'], ['void', 'Void (test or duplicate: excluded from all figures)']], b.status) +
@@ -777,11 +821,17 @@
       '<label class="fo-field full">Notes<textarea name="notes" rows="3" maxlength="1000">' + esc(b.notes || '') + '</textarea></label>' +
       '<div class="full"><div class="fo-msg" id="bf-msg"></div><button class="btn btn--primary" type="submit">' + (isNew ? 'Create booking' : 'Save changes') + '</button> <button class="btn" type="button" data-close>Cancel</button>' +
       '<p class="fo-hint">The villa is checked for overlapping bookings and maintenance blocks before saving. Every change is kept in the booking history.</p></div></form>');
-    var form = $('form', p);
+    var form = $('form', p), pSel = $('select[name=property_id]', form), uSel = $('select[name=unit]', form);
+    function fillUnits() {
+      var us = unitsOf(pSel.value); $('#bf-unitwrap', form).hidden = !us.length;
+      uSel.innerHTML = [['', 'Not allotted yet']].concat(us.map(function (u) { return [u[0], u[2] + ' (' + u[3].split(' · ').pop() + ')']; })).map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(b.unit || '') === o[0] && pSel.value === b.property_id ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
+    }
+    fillUnits(); pSel.onchange = fillUnits;
     form.onsubmit = function (e) {
       e.preventDefault();
       var o = {}; $$('input,select,textarea', form).forEach(function (el) { o[el.name] = el.value; });
       if (!o.guest_name.trim()) return ($('#bf-msg').textContent = 'Enter the guest name.');
+      if (!unitsOf(o.property_id).length) o.unit = '';
       if (!isNew) { o.booking_id = b.booking_id; o.version = b.version; delete o.guest_phone; delete o.guest_email; }
       var btn = $('button[type=submit]', form); btn.disabled = true;
       api('f.booking.save', { booking: o }).then(function (j) {
@@ -790,7 +840,9 @@
           $('#bf-msg').innerHTML = esc(j.error) + (j.conflicts ? '<br>' + j.conflicts.map(function (c) { return c.kind === 'block' ? 'Blocked ' + dm(c.from) + ' → ' + dm(c.to) + ' (' + esc(c.reason) + ')' : esc(c.guest || c.id) + ' · ' + esc(c.channel) + ' · ' + dm(c.from) + ' → ' + dm(c.to); }).join('<br>') : '');
           return;
         }
-        toast(j.unchanged ? 'No changes' : isNew ? 'Booking created' : 'Booking saved'); p.parentNode.remove();
+        if (o.unit && j.booking && j.booking.unit === undefined) toast(unitApiError({ error: 'Unknown action.' }), true);
+        else toast(j.unchanged ? 'No changes' : isNew ? 'Booking created' : 'Booking saved');
+        p.parentNode.remove();
         load(true).then(function () { openBooking(j.booking.booking_id); });
       }).catch(function (err) { btn.disabled = false; $('#bf-msg').textContent = err.message; });
     };
@@ -805,21 +857,31 @@
     var label = new Date(first + 'T00:00:00Z').toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
     var occ = M.compute(S.data, first, last, filt());
     body.innerHTML = '<div class="fo-toolbar"><button class="btn" id="cal-prev">‹</button><b style="min-width:150px;text-align:center">' + esc(label) + '</b><button class="btn" id="cal-next">›</button><button class="btn btn--sm" id="cal-today">This month</button>' +
-      '<span class="fo-hint">Occupancy ' + pct(occ.occupancy, 0) + ' · ' + occ.occupied_nights + '/' + occ.available_nights + ' villa-nights · <span class="fo-badge">direct</span> <span class="fo-badge" style="background:#5B7F95;color:#fff">OTA</span> <span class="fo-badge fo-badge--gold">tentative</span> ▨ blocked</span></div>' +
+      '<span class="fo-hint">Occupancy ' + pct(occ.occupancy, 0) + ' · ' + occ.occupied_nights + '/' + occ.available_nights + ' villa-nights · Rudrangan shows one row per suite · <span class="fo-badge">direct</span> <span class="fo-badge" style="background:#5B7F95;color:#fff">OTA</span> <span class="fo-badge fo-badge--gold">tentative</span> ▨ blocked</span></div>' +
       '<div class="fo-cal"><table><thead><tr><th class="villa">Villa</th>' + dates.map(function (d) { var w = new Date(d + 'T00:00:00Z').getUTCDay(); return '<th class="' + (w === 5 || w === 6 ? 'we' : '') + '" title="' + dmy(d) + '">' + Number(d.slice(8)) + '<br><small>' + 'SMTWTFS'[w] + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
       props.map(function (p) {
-        return '<tr><th class="villa">' + esc(p.name) + '</th>' + dates.map(function (d) {
-          var b = S.data.bookings.filter(function (x) { return x.property_id === p.property_id && ['confirmed', 'tentative'].indexOf(x.status) >= 0 && x.checkin <= d && x.checkout > d; })[0];
-          var bl = S.data.blocks.filter(function (x) { return x.property_id === p.property_id && x.start <= d && x.end > d; })[0];
-          var cls = (d === t ? 'today ' : '');
-          if (b) return '<td class="' + cls + 'bk' + (M.isDirect(b.channel, S.data.channels) ? '' : ' ota') + (b.status === 'tentative' ? ' tent' : '') + '" data-id="' + esc(b.booking_id) + '" title="' + esc((b.guest_name || 'Guest') + ' · ' + b.channel + ' · ' + b.checkin + ' → ' + b.checkout) + '">' + (b.checkin === d ? esc((b.guest_name || '•').split(' ')[0].slice(0, 4)) : '') + '</td>';
+        var units = unitsOf(p.property_id), live = S.data.bookings.filter(function (x) { return x.property_id === p.property_id && liveStay(x) && x.checkin <= last && x.checkout > first; });
+        var blk = function (d) { return S.data.blocks.filter(function (x) { return x.property_id === p.property_id && x.start <= d && x.end > d; })[0]; };
+        var cell = function (list, d) {
+          var on = list.filter(function (x) { return x.checkin <= d && x.checkout > d; }), b = on[0], bl = blk(d), cls = (d === t ? 'today ' : '');
+          if (b) return '<td class="' + cls + 'bk' + (M.isDirect(b.channel, S.data.channels) ? '' : ' ota') + (b.status === 'tentative' ? ' tent' : '') + '" data-id="' + esc(b.booking_id) + '" title="' + esc(on.map(function (x) { return (x.guest_name || 'Guest') + ' · ' + x.channel + ' · ' + x.checkin + ' → ' + x.checkout + (unitName(x, true) ? ' · ' + unitName(x, true) : ''); }).join('\n')) + '">' + (on.length > 1 ? '<b>' + on.length + '</b>' : b.checkin === d ? esc((b.guest_name || '•').split(' ')[0].slice(0, 4)) : '') + '</td>';
           if (bl) return '<td class="' + cls + 'blk" title="' + esc(bl.reason) + '"></td>';
           return '<td class="' + cls + '"></td>';
-        }).join('') + '</tr>';
+        };
+        if (!units.length) return '<tr><th class="villa">' + esc(p.name) + '</th>' + dates.map(function (d) { return cell(live, d); }).join('') + '</tr>';
+        // villa let as separate suites: one row per suite, plus stays still waiting for a suite
+        var loose = live.filter(function (x) { return !unitOf(x); });
+        return '<tr class="grp"><th class="villa">' + esc(p.name) + '</th>' + dates.map(function (d) {
+            var n = live.filter(function (x) { return x.checkin <= d && x.checkout > d; }).length, cls = (d === t ? 'today ' : '') + (blk(d) ? 'blk' : '');
+            return '<td class="' + cls + '" title="' + n + ' of ' + units.length + ' suites booked">' + (n ? '<small>' + n + '/' + units.length + '</small>' : '') + '</td>';
+          }).join('') + '</tr>' +
+          units.map(function (u) { return '<tr class="sub"><th class="villa">' + esc(u[2]) + '<small>' + esc(u[3].split(' · ').pop()) + '</small></th>' + dates.map(function (d) { return cell(live.filter(function (x) { return x.unit === u[0]; }), d); }).join('') + '</tr>'; }).join('') +
+          (loose.length ? '<tr class="sub sub--loose"><th class="villa">Suite not allotted<small>tap a stay to allot</small></th>' + dates.map(function (d) { return cell(loose, d); }).join('') + '</tr>' : '');
       }).join('') + '</tbody></table></div><p class="fo-hint">Click a booking to open it. Cancelled and void bookings are not shown.</p>';
     function shift(m) { var d = new Date(S.calMonth + '-01T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + m); S.calMonth = d.toISOString().slice(0, 7); bookingCalendar(body); }
     $('#cal-prev').onclick = function () { shift(-1); }; $('#cal-next').onclick = function () { shift(1); }; $('#cal-today').onclick = function () { S.calMonth = t.slice(0, 7); bookingCalendar(body); };
     $$('td[data-id]', body).forEach(function (td) { td.onclick = function () { openBooking(td.dataset.id); }; });
+    var wrap = $('.fo-cal', body), now = $('td.today', body); if (wrap && now && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = Math.max(0, now.offsetLeft - 190);   // phones: start at today
   }
 
   // ---------- reconciliation ----------
@@ -1025,14 +1087,30 @@
     var days = []; for (var i = 0; i < 7; i++) days.push(M.addDays(t, i));
     var inHouse = bk.filter(function (b) { return b.checkin <= t && b.checkout > t; });
     page.innerHTML = hello('Operations center', 'Next 7 days · arrivals, departures, balances to collect and villa readiness') +
-      '<div class="fo-grid fo-grid--kpi">' + [['In house now', inHouse.length + ' villas'], ['Arrivals next 7 days', bk.filter(function (b) { return b.checkin >= t && b.checkin <= days[6]; }).length], ['Departures next 7 days', bk.filter(function (b) { return b.checkout >= t && b.checkout <= days[6]; }).length], ['Open data issues', openEx().length]].map(function (k) { return '<div class="fo-card"><div class="fo-kpi__label">' + esc(k[0]) + '</div><div class="fo-kpi__value">' + esc(k[1]) + '</div></div>'; }).join('') + '</div>' +
+      '<div class="fo-grid fo-grid--kpi">' + [['In house now', inHouse.length + ' stay' + (inHouse.length === 1 ? '' : 's')], ['Arrivals next 7 days', bk.filter(function (b) { return b.checkin >= t && b.checkin <= days[6]; }).length], ['Departures next 7 days', bk.filter(function (b) { return b.checkout >= t && b.checkout <= days[6]; }).length], ['Open data issues', openEx().length]].map(function (k) { return '<div class="fo-card"><div class="fo-kpi__label">' + esc(k[0]) + '</div><div class="fo-kpi__value">' + esc(k[1]) + '</div></div>'; }).join('') + '</div>' +
       '<div class="fo-card" style="margin-top:14px"><h3>Day by day</h3><div class="fo-tablewrap"><table class="fo-table"><tr><th>Day</th><th>Arrivals</th><th>Departures</th><th>Occupied</th></tr>' + days.map(function (d) {
         var a = bk.filter(function (b) { return b.checkin === d; }), dep = bk.filter(function (b) { return b.checkout === d; }), occ = bk.filter(function (b) { return b.checkin <= d && b.checkout > d; }).length;
-        var line = function (b) { var x = balanceOf(b, pi); return '<button class="fo-linkbtn" data-open="' + esc(b.booking_id) + '">' + esc(b.guest_name || 'Guest') + '</button> · ' + esc(propName(b.property_id)) + (x.balance > 0.5 ? ' <span class="fo-badge fo-badge--warn">collect ' + inr(x.balance) + '</span>' : ''); };
-        return '<tr><td><b>' + (d === t ? 'Today' : new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })) + '</b></td><td>' + (a.map(line).join('<br>') || '<span class="fo-hint">—</span>') + '</td><td>' + (dep.map(function (b) { return esc(b.guest_name || 'Guest') + ' · ' + esc(propName(b.property_id)); }).join('<br>') || '<span class="fo-hint">—</span>') + '</td><td>' + occ + ' / ' + S.data.properties.length + '</td></tr>';
-      }).join('') + '</table></div></div>' +
+        var line = function (b) { var x = balanceOf(b, pi); return '<button class="fo-linkbtn" data-open="' + esc(b.booking_id) + '">' + esc(b.guest_name || 'Guest') + '</button> · ' + esc(propName(b.property_id)) + unitBadge(b) + (x.balance > 0.5 ? ' <span class="fo-badge fo-badge--warn">collect ' + inr(x.balance) + '</span>' : ''); };
+        return '<tr><td><b>' + (d === t ? 'Today' : new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })) + '</b></td><td>' + (a.map(line).join('<br>') || '<span class="fo-hint">—</span>') + '</td><td>' + (dep.map(function (b) { return esc(b.guest_name || 'Guest') + ' · ' + esc(propName(b.property_id)) + (unitName(b) ? ' <span class="fo-badge fo-badge--unit">' + esc(unitName(b)) + '</span>' : ''); }).join('<br>') || '<span class="fo-hint">—</span>') + '</td><td>' + occ + ' / ' + S.data.properties.length + '</td></tr>';
+      }).join('') + '</table></div></div>' + suiteBoard(t, days[6]) +
       '<div class="fo-card" style="margin-top:14px"><h3>Upcoming maintenance blocks</h3>' + (D.blocks.filter(function (b) { return b.end > t; }).map(function (b) { return '<div class="fo-kv"><span>' + esc(propName(b.property_id)) + '</span><span>' + dm(b.start) + ' → ' + dm(b.end) + ' · ' + esc(b.reason) + '</span></div>'; }).join('') || '<p class="fo-hint">None. <a href="#/bookings/blocks">Add a block</a></p>') + '</div>';
     $$('[data-open]', page).forEach(function (b) { b.onclick = function () { openBooking(b.dataset.open); }; });
+  }
+
+  /** Who is in which suite today, who arrives into it this week, and stays still waiting for a suite (for the team on site). */
+  function suiteBoard(t, until) {
+    var D = S.data;
+    return D.properties.filter(function (p) { return unitsOf(p.property_id).length && (S.property === 'all' || S.property === p.property_id); }).map(function (p) {
+      var live = D.bookings.filter(function (b) { return b.property_id === p.property_id && liveStay(b) && b.checkout > t && b.checkin <= until; }).sort(function (a, b) { return a.checkin < b.checkin ? -1 : 1; });
+      var who = function (b) { return '<button class="fo-linkbtn" data-open="' + esc(b.booking_id) + '">' + esc(b.guest_name || 'Guest') + '</button> <small class="fo-hint">' + dm(b.checkin) + ' → ' + dm(b.checkout) + (num(b.adults) ? ' · ' + (num(b.adults) + num(b.children)) + ' guests' : '') + (b.status === 'tentative' ? ' · tentative' : '') + '</small>'; };
+      var rows = unitsOf(p.property_id).map(function (u) {
+        var mine = live.filter(function (b) { return b.unit === u[0]; }), now = mine.filter(function (b) { return b.checkin <= t; }), next = mine.filter(function (b) { return b.checkin > t; });
+        return '<tr><td><b>' + esc(u[2]) + '</b><br><small class="fo-hint">' + esc(u[3]) + '</small></td><td>' + (now.map(who).join('<br>') || '<span class="fo-badge fo-badge--ok">Free today</span>') + '</td><td>' + (next.map(who).join('<br>') || '<span class="fo-hint">—</span>') + '</td></tr>';
+      }).join('');
+      var loose = live.filter(function (b) { return !unitOf(b); });
+      return '<div class="fo-card" style="margin-top:14px"><h3>' + esc(p.name) + ': suites this week</h3><div class="fo-tablewrap"><table class="fo-table"><tr><th>Suite</th><th>Staying now</th><th>Arriving by ' + dm(until) + '</th></tr>' + rows + '</table></div>' +
+        (loose.length ? '<div class="fo-note" style="margin-top:10px;border-color:#E2C27A"><b>' + loose.length + (loose.length > 1 ? ' stays still need' : ' stay still needs') + ' a suite</b><br>' + loose.map(who).join('<br>') + '<br><small class="fo-hint">Open a stay and pick Classic, Deluxe or Supreme.</small></div>' : '') + '</div>';
+    }).join('');
   }
 
   // ------------------------------------------------------------ Reports & exports ------------------------------------------------------------
@@ -1145,7 +1223,7 @@
   window.FoUI = {
     S: S, M: M, C: C, api: api, load: load, render: render, renderPage: renderPage, hello: hello, tabs: tabs, wireTabs: wireTabs, chartCard: chartCard, kv: kv,
     esc: esc, $: $, $$: $$, inr: inr, pct: pct, n1: n1, dmy: dmy, dm: dm, when: when, ago: ago, toast: toast, sel: sel, uniq: uniq, drill: drill, bucketRange: bucketRange,
-    currentRange: currentRange, filt: filt, propName: propName, today: today, csvDownload: csvDownload, drawer: drawer, icon: icon, openBooking: openBooking, bookingForm: bookingForm,
+    currentRange: currentRange, filt: filt, propName: propName, unitsOf: unitsOf, unitName: unitName, unitBadge: unitBadge, today: today, csvDownload: csvDownload, drawer: drawer, icon: icon, openBooking: openBooking, bookingForm: bookingForm,
     channelTable: channelTable, openEx: openEx, MODULES: MODULES, VIEWS: VIEWS, PLANNED: PLANNED, settingsExtra: {}, savePrefs: savePrefs,
     start: function () { render(); },
   };

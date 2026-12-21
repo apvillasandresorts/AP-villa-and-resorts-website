@@ -952,6 +952,86 @@
       "intent": "travel",
       "cluster": "getting-there",
       "status": "published"
+    },
+    {
+      "slug": "mahakal-crowd-today-new-year-2027",
+      "title": "Mahakal Crowd Today: Darshan Waiting Time, 25 Dec to 5 Jan",
+      "keyword": "mahakal crowd today",
+      "intent": "informational",
+      "cluster": "mahakal-darshan",
+      "status": "published"
+    },
+    {
+      "slug": "bhasma-aarti-without-booking",
+      "title": "Bhasma Aarti Without Booking: Chalit Darshan, New Year 2027",
+      "keyword": "bhasma aarti without booking",
+      "intent": "informational",
+      "cluster": "mahakal-darshan",
+      "status": "published"
+    },
+    {
+      "slug": "ujjain-new-year-celebration-2027",
+      "title": "Ujjain New Year Celebration 2027: How to Spend 31 Dec and 1 Jan",
+      "keyword": "ujjain new year celebration",
+      "intent": "informational",
+      "cluster": "festivals",
+      "status": "published"
+    },
+    {
+      "slug": "omkareshwar-darshan-booking-crowd",
+      "title": "Omkareshwar Darshan Booking and Crowd: New Year Week 2026",
+      "keyword": "omkareshwar darshan booking",
+      "intent": "informational",
+      "cluster": "day-trips",
+      "status": "published"
+    },
+    {
+      "slug": "ujjain-trip-plan-4-days",
+      "title": "Ujjain Trip Plan for 4 Days: Christmas to New Year Route",
+      "keyword": "ujjain trip plan for 4 days",
+      "intent": "informational",
+      "cluster": "itineraries",
+      "status": "published"
+    },
+    {
+      "slug": "surat-to-ujjain",
+      "title": "Surat to Ujjain: Trains, Bus and Road Route for Mahakal",
+      "keyword": "surat to ujjain",
+      "intent": "informational",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "vadodara-to-ujjain",
+      "title": "Vadodara to Ujjain: Trains, Bus and Drive for Mahakal Darshan",
+      "keyword": "vadodara to ujjain",
+      "intent": "informational",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "kota-to-ujjain",
+      "title": "Kota to Ujjain: Trains, MEMU, Bus and Road to Mahakal",
+      "keyword": "kota to ujjain",
+      "intent": "informational",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "udaipur-to-ujjain",
+      "title": "Udaipur to Ujjain: Train, Bus, Car and Flight Options",
+      "keyword": "udaipur to ujjain",
+      "intent": "informational",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "gwalior-to-ujjain",
+      "title": "Gwalior to Ujjain: Trains, Bus and Road Route for Mahakal",
+      "keyword": "gwalior to ujjain",
+      "intent": "informational",
+      "cluster": "how-to-reach",
+      "status": "published"
     }
   ]
 }

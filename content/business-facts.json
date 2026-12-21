@@ -169,11 +169,12 @@
       "page": "villas.html",
       "tagline": "A new chapter: refined suites for the discerning pilgrim.",
       "bedrooms": 4,
-      "sleeps": 20,
+      "sleeps": 41,
       "from_price_inr_per_night": 5500,
       "highlights": [
         "Newly opened in 2026",
         "Three suites: Classic, Deluxe and Supreme",
+        "Supreme suite with 3 big balconies and a terrace",
         "Designer finishes",
         "Garden seating",
         "Premium linens"
@@ -185,41 +186,48 @@
       "address_note": "Address taken from the Google Maps listing on 2026-10-10",
       "page_slug": "rudrangan-suites",
       "hero_photo": "villas/rudrangan/rudrangan-2026-04.jpg",
-      "best_for": "Families who want one suite, and groups of up to 20 who book all three",
+      "best_for": "Families who want one suite, and groups of up to 41 who book all three",
       "bathrooms": 6,
-      "beds": "TODO",
+      "beds": "7 king beds and 3 single beds across the three suites, plus up to 24 extra mattresses",
       "floor_and_lift": "TODO",
-      "area_sqft": "TODO",
+      "area_sqft": "400 to 1,200 sq ft per suite (2,300 sq ft in all)",
       "house_rules": "TODO",
       "max_price_inr_per_night": 15000,
-      "units_note": "Three suites, booked one at a time or together (owner, 17 and 19 Dec 2026). Price depends on the suite and the group size: from ₹5,500 a night up to ₹15,000 a night for all three suites with up to 20 guests. Separate Deluxe and Supreme prices are not set: confirm on WhatsApp.",
+      "units_note": "Three suites, booked one at a time or together (owner, 17 and 19 Dec 2026). Sizes, rooms, beds and mattresses updated by the owner on 21 Dec 2026. Price depends on the suite and the group size: from ₹5,500 a night up to ₹15,000 a night for all three suites. Separate Deluxe and Supreme prices are not set: confirm on WhatsApp.",
       "units": [
         {
           "name": "Classic Suite",
-          "layout": "2 bedrooms with king beds, 2 bathrooms, kitchenette",
-          "max_guests": 4,
+          "area_sqft": 400,
+          "layout": "400 sq ft apartment: 2 bedrooms, kitchenette, 2 washrooms",
+          "beds": "2 king beds + 4 extra mattresses",
+          "max_guests": 8,
           "price": "From ₹5,500 a night"
         },
         {
           "name": "Deluxe Suite",
-          "layout": "A hall with a double bed and a single bed, 1 bedroom with a king bed, kitchen, 2 bathrooms",
-          "max_guests": 5,
+          "area_sqft": 700,
+          "layout": "700 sq ft apartment: 1 bedroom, 1 big hall, separate kitchen, 2 washrooms",
+          "beds": "2 king beds and 1 single bed + up to 10 extra mattresses",
+          "max_guests": 15,
           "price": "Price for your dates on WhatsApp"
         },
         {
           "name": "Supreme Suite",
-          "layout": "A big hall with 2 double beds and a single bed, 1 bedroom with a king bed, big kitchen, 2 big balconies, terrace, 2 bathrooms",
-          "max_guests": 10,
+          "area_sqft": 1200,
+          "layout": "1,200 sq ft apartment: 1 bedroom, 1 double hall, kitchen, 2 washrooms, 3 big balconies and a terrace",
+          "beds": "3 king beds and 2 single beds + up to 10 extra mattresses",
+          "max_guests": 18,
           "price": "Price for your dates on WhatsApp"
         },
         {
           "name": "All three suites together",
           "layout": "Classic + Deluxe + Supreme for one group",
-          "max_guests": 20,
+          "beds": "7 king beds and 3 single beds + up to 24 extra mattresses",
+          "max_guests": 41,
           "price": "Up to ₹15,000 a night"
         }
       ],
-      "max_guests_note": "Guest counts include extra mattresses (owner, 17 Dec 2026)."
+      "max_guests_note": "Guest counts include the extra mattresses: 2 guests per king bed, 1 per single bed and 1 per mattress (owner bed and mattress list, 21 Dec 2026; totals counted by us, owner to confirm)."
     }
   ],
   "transport_indicative_prices_2026": {
@@ -235,8 +243,8 @@
     "mandu_day_trip": 6500
   },
   "group_capacity": {
-    "largest_single_villa_sleeps": 20,
-    "all_five_villas_combined_sleeps": 46,
-    "_note": "Combined figure is the sum of the five 'sleeps' values on villas.html. Large-group bookings across villas: say 'WhatsApp us to check availability'. Updated 19 Dec 2026: Rudrangan Suites sleeps up to 20 (three suites, owner), so the five together sleep 46."
+    "largest_single_villa_sleeps": 41,
+    "all_five_villas_combined_sleeps": 67,
+    "_note": "Combined figure is the sum of the five 'sleeps' values. Large-group bookings across villas: say 'WhatsApp us to check availability'. Updated 21 Dec 2026: Rudrangan Suites sleeps up to 41 (Classic 8, Deluxe 15, Supreme 18, from the owner's bed and mattress list), so the five together sleep 67."
   }
 }
