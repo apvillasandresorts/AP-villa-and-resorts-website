@@ -657,19 +657,19 @@ document.addEventListener('click', e => {
   if (!nav && !foot) return;
   const OTAS = ['MakeMyTrip', 'Goibibo', 'Airbnb', 'Booking.com', 'Agoda'];
   const GUESTS = ['IAS officers', 'IPS officers', 'Commissioners', 'Government officials', 'Large families'];
-  const seal = cls => '<span class="mpt-seal ' + (cls || '') + '" aria-hidden="true"><b>MP</b><i>TOURISM</i></span>';
+  const me = document.querySelector('script[src*="assets/js/main.js"]');
+  const base = me ? me.src.replace(/assets\/js\/main\.js.*$/, '') : '/';
+  // MP Tourism's official logo (from mptourism.com); owner: registered with MP Tourism, certifications held.
+  const seal = cls => '<img class="mpt-logo ' + (cls || '') + '" src="' + base + 'assets/brand/partners/mp-tourism-logo.webp" width="258" height="323" alt="" decoding="async">';
   const css = document.createElement('style');
   css.textContent = `
-.mpt-seal{position:relative;flex:none;width:42px;height:42px;border-radius:50%;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
- background:radial-gradient(circle at 35% 30%,#fffaf0,#f3e6c8);border:1.5px solid #B88A2C;box-shadow:0 0 0 3px rgba(255,250,240,.9),0 0 0 4px rgba(184,138,44,.55),0 6px 16px rgba(140,101,18,.25);line-height:1}
-.mpt-seal b{font:600 15px/1 'Cormorant Garamond',Georgia,serif;color:#1F4D3A;letter-spacing:.5px}
-.mpt-seal i{font:600 5.6px/1 Inter,system-ui,sans-serif;font-style:normal;letter-spacing:1.1px;color:#8C6512;margin-top:2px}
+.mpt-logo{display:block;flex:none;height:46px;width:auto;border-radius:4px;box-shadow:0 4px 12px rgba(120,0,40,.25)}
 .mpt-top{display:flex;align-items:center;gap:10px;margin-right:auto;margin-left:6px;text-decoration:none}
 .mpt-top__txt{display:flex;flex-direction:column;line-height:1.15;white-space:nowrap}
 .mpt-top__txt small{font:600 9px/1.2 Inter,system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#8C6512}
 .mpt-top__txt span{font:600 15px/1.2 'Cormorant Garamond',Georgia,serif;color:#1F4D3A}
 @media (max-width:1439px){.mpt-top__txt{display:none}}
-@media (max-width:600px){.mpt-top .mpt-seal{width:34px;height:34px}.mpt-top .mpt-seal b{font-size:12px}.mpt-top .mpt-seal i{font-size:4.6px;letter-spacing:.8px}.mpt-top{margin-left:2px;gap:0}}
+@media (max-width:600px){.mpt-top .mpt-logo{height:38px}.mpt-top{margin-left:2px;gap:0}}
 .partners{position:relative;padding:72px 0 64px;background:linear-gradient(180deg,#FAF6EE 0%,#F4EBD8 100%);text-align:center;overflow:hidden}
 .partners::before,.partners::after{content:'';position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#B88A2C 20%,#DCBE7B 50%,#B88A2C 80%,transparent)}
 .partners::before{top:0}.partners::after{bottom:0}
@@ -678,7 +678,7 @@ document.addEventListener('click', e => {
 .partners h2 em{color:#B88A2C}
 .partners__lede{color:#5b6b63;font-size:15px;max-width:560px;margin:0 auto 34px}
 .partners__mpt{display:inline-flex;align-items:center;gap:16px;padding:14px 26px 14px 16px;margin:0 auto 30px;border-radius:999px;background:linear-gradient(135deg,#1F4D3A,#14392a);box-shadow:0 14px 34px rgba(20,57,42,.28),inset 0 0 0 1px rgba(220,190,123,.5);text-align:left}
-.partners__mpt .mpt-seal{width:54px;height:54px}.partners__mpt .mpt-seal b{font-size:19px}.partners__mpt .mpt-seal i{font-size:7px}
+.partners__mpt .mpt-logo{height:64px;box-shadow:0 0 0 2px rgba(220,190,123,.6)}
 .partners__mpt small{display:block;font:600 10px/1.3 Inter,system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#DCBE7B}
 .partners__mpt strong{display:block;font:500 22px/1.2 'Cormorant Garamond',Georgia,serif;color:#FAF6EE}
 .partners__row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;max-width:1000px;margin:0 auto}
@@ -699,9 +699,9 @@ document.addEventListener('click', e => {
     const b = document.createElement('div');
     b.className = 'mpt-top';
     b.setAttribute('role', 'note');
-    b.setAttribute('aria-label', 'In partnership with MP Tourism');
-    b.title = 'In partnership with MP Tourism';
-    b.innerHTML = seal() + '<span class="mpt-top__txt"><small>In partnership with</small><span>MP Tourism</span></span>';
+    b.setAttribute('aria-label', 'Registered with MP Tourism');
+    b.title = 'Registered with MP Tourism';
+    b.innerHTML = seal() + '<span class="mpt-top__txt"><small>Registered with</small><span>MP Tourism</span></span>';
     const brand = nav.querySelector('.nav__brand');
     brand ? brand.after(b) : nav.prepend(b);
   }
@@ -713,7 +713,7 @@ document.addEventListener('click', e => {
       '<span class="partners__eyebrow">Our partners</span>' +
       '<h2 id="partners-title">Trusted by travellers, <em>listed where you book.</em></h2>' +
       '<p class="partners__lede">Find AP Villas on India\'s leading travel platforms, or book with us directly on WhatsApp.</p>' +
-      '<div class="partners__mpt">' + seal() + '<div><small>In partnership with</small><strong>MP Tourism</strong></div></div>' +
+      '<div class="partners__mpt">' + seal() + '<div><small>Registered with</small><strong>MP Tourism</strong></div></div>' +
       '<div class="partners__row">' + OTAS.map(n => '<div class="partners__ota"><div><span>' + n + '</span><small>Listed on</small></div></div>').join('') + '</div>' +
       '<div class="partners__guests"><h3>Guests we regularly host</h3><div class="partners__chips">' + GUESTS.map(g => '<span>' + g + '</span>').join('') + '</div></div>' +
       '</div>';
