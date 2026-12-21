@@ -663,13 +663,16 @@ document.addEventListener('click', e => {
   const seal = cls => '<img class="mpt-logo ' + (cls || '') + '" src="' + base + 'assets/brand/partners/mp-tourism-logo.webp" width="258" height="323" alt="" decoding="async">';
   const css = document.createElement('style');
   css.textContent = `
-.mpt-logo{display:block;flex:none;height:46px;width:auto;border-radius:4px;box-shadow:0 4px 12px rgba(120,0,40,.25)}
+.mpt-logo{display:block;flex:none;height:46px;width:auto;max-width:none;aspect-ratio:258/323;border-radius:4px;box-shadow:0 4px 12px rgba(120,0,40,.25)}
 .mpt-top{display:flex;align-items:center;gap:10px;margin-right:auto;margin-left:6px;text-decoration:none}
 .mpt-top__txt{display:flex;flex-direction:column;line-height:1.15;white-space:nowrap}
 .mpt-top__txt small{font:600 9px/1.2 Inter,system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#8C6512}
 .mpt-top__txt span{font:600 15px/1.2 'Cormorant Garamond',Georgia,serif;color:#1F4D3A}
 @media (max-width:1439px){.mpt-top__txt{display:none}}
-@media (max-width:600px){.mpt-top .mpt-logo{height:38px}.mpt-top{margin-left:2px;gap:0}}
+@media (max-width:900px){.nav__brand,.nav__logo-full,.mpt-top{flex-shrink:0}}
+@media (max-width:600px){.mpt-top .mpt-logo{height:30px}.mpt-top{margin-left:0;gap:0}.nav__inner{gap:6px}.nav__toggle{margin-left:0}.nav__logo-full{height:38px}}
+@media (max-width:400px){.mpt-top .mpt-logo{height:26px}.nav .btn{padding:9px 10px}.nav__logo-full{height:36px}}
+@media (max-width:380px){.nav__inner{gap:4px}.nav .btn{padding:8px 8px}}
 .partners{position:relative;padding:72px 0 64px;background:linear-gradient(180deg,#FAF6EE 0%,#F4EBD8 100%);text-align:center;overflow:hidden}
 .partners::before,.partners::after{content:'';position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#B88A2C 20%,#DCBE7B 50%,#B88A2C 80%,transparent)}
 .partners::before{top:0}.partners::after{bottom:0}
