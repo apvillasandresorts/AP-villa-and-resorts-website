@@ -144,7 +144,7 @@
   const toStation = [[858, 195], [880, 180], [912, 160], [938, 154]];
   const d = pts => 'M ' + pts.map(G).map(p => p.join(' ')).join(' L ');
   const BW = 580, BH = 400, SLAB = 16;
-  const P = { temple: G([798, 100]), station: G([944, 152]), villa: traced ? [70, 322] : [318, 262] };
+  const P = { temple: G([798, 100]), station: G([944, 152]), villa: traced ? [70, 322] : [330, 150] };
   const ROUTE_T = d(trunk.concat(toTemple));
   const ROUTE_S = d(trunk.concat(toStation));
   const ROUTE_TS = d(toTemple.slice().reverse().concat([[845, 205]], toStation)); // Mahakal <-> station road
