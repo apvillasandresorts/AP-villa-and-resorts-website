@@ -180,7 +180,7 @@
       "tagline": "A new chapter: refined suites for the discerning pilgrim.",
       "bedrooms": 4,
       "sleeps": 41,
-      "from_price_inr_per_night": 5500,
+      "from_price_inr_per_night": 5100,
       "highlights": [
         "Newly opened in 2026",
         "Three suites: Classic, Deluxe and Supreme",
@@ -202,8 +202,8 @@
       "floor_and_lift": "TODO",
       "area_sqft": "400 to 1,200 sq ft per suite (2,300 sq ft in all)",
       "house_rules": "TODO",
-      "max_price_inr_per_night": 15000,
-      "units_note": "Three suites, booked one at a time or together (owner, 17 and 19 Dec 2026). Sizes, rooms, beds and mattresses updated by the owner on 21 Dec 2026. Price depends on the suite and the group size: from ₹5,500 a night up to ₹15,000 a night for all three suites. Separate Deluxe and Supreme prices are not set: confirm on WhatsApp.",
+      "max_price_inr_per_night": 36700,
+      "units_note": "Three suites, booked one at a time or together (owner, 17 and 19 Dec 2026). Sizes, rooms, beds and mattresses updated by the owner on 21 Dec 2026. Rates set by the owner on 22 Dec 2026: Classic from ₹5,100, Deluxe from ₹6,500, Supreme from ₹10,100 a night, each up to ₹5,000 more depending on the number of guests; all three together are the sum (₹21,700 to ₹36,700 a night).",
       "units": [
         {
           "name": "Classic Suite",
@@ -211,7 +211,7 @@
           "layout": "400 sq ft apartment: 2 bedrooms, kitchenette, 2 washrooms",
           "beds": "2 king beds + 4 extra mattresses",
           "max_guests": 8,
-          "price": "From ₹5,500 a night"
+          "price": "From ₹5,100 to ₹10,100 a night, depending on guests"
         },
         {
           "name": "Deluxe Suite",
@@ -219,7 +219,7 @@
           "layout": "700 sq ft apartment: 1 bedroom, 1 big hall, separate kitchen, 2 washrooms",
           "beds": "2 king beds and 1 single bed + up to 10 extra mattresses",
           "max_guests": 15,
-          "price": "Price for your dates on WhatsApp"
+          "price": "From ₹6,500 to ₹11,500 a night, depending on guests"
         },
         {
           "name": "Supreme Suite",
@@ -227,14 +227,14 @@
           "layout": "1,200 sq ft apartment: 1 bedroom, 1 double hall, kitchen, 2 washrooms, 3 big balconies and a terrace",
           "beds": "3 king beds and 2 single beds + up to 10 extra mattresses",
           "max_guests": 18,
-          "price": "Price for your dates on WhatsApp"
+          "price": "From ₹10,100 to ₹15,100 a night, depending on guests"
         },
         {
           "name": "All three suites together",
           "layout": "Classic + Deluxe + Supreme for one group",
           "beds": "7 king beds and 3 single beds + up to 24 extra mattresses",
           "max_guests": 41,
-          "price": "Up to ₹15,000 a night"
+          "price": "From ₹21,700 to ₹36,700 a night, depending on guests"
         }
       ],
       "max_guests_note": "Guest counts include the extra mattresses: 2 guests per king bed, 1 per single bed and 1 per mattress (owner bed and mattress list, 21 Dec 2026; totals counted by us, owner to confirm)."

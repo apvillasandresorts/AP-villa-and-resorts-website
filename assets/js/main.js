@@ -275,10 +275,10 @@ const KB = [
     answer: 'Namaste! 🙏 Welcome to AP Villas & Resorts. I can help with availability, prices, shuttle service, amenities, and Mahakal darshan tips. What would you like to know?',
     quick: ['Show villas','Price per night','Mahakal distance','Shuttle service','Book now'] },
   { keys: ['villa','show villa','room','property','accommodation'],
-    answer: 'We have <b>5 curated villas</b> in Ujjain:<br>◆ <b>Divinestay</b> — 3BR · sleeps 8 · from ₹5,500/night<br>◆ <b>AP Suite</b> — 2BR · sleeps 4 · from ₹4,200/night<br>◆ <b>Om Shanti Stay</b> — 2BR · sleeps 6 · from ₹4,500/night<br>◆ <b>Villa Aranya</b> — 3BR · sleeps 8 · from ₹5,800/night<br>◆ <b>Rudrangan Suites</b> (NEW) — 3 suites · up to 41 guests · ₹5,500–₹15,000/night<br><br>All include kitchen, shuttle, and 24-hour caretaker.',
+    answer: 'We have <b>5 curated villas</b> in Ujjain:<br>◆ <b>Divinestay</b> — 3BR · sleeps 8 · from ₹5,500/night<br>◆ <b>AP Suite</b> — 2BR · sleeps 4 · from ₹4,200/night<br>◆ <b>Om Shanti Stay</b> — 2BR · sleeps 6 · from ₹4,500/night<br>◆ <b>Villa Aranya</b> — 3BR · sleeps 8 · from ₹5,800/night<br>◆ <b>Rudrangan Suites</b> (NEW) — 3 suites · up to 41 guests · ₹5,100–₹36,700/night<br><br>All include kitchen, shuttle, and 24-hour caretaker.',
     quick: ['Check availability','Book on WhatsApp'] },
   { keys: ['rudrangan','new villa','newest'],
-    answer: '<b>Rudrangan Suites</b> is our newest property — three suites: <b>Classic</b> (400 sq ft, 2 bedrooms, up to 8 guests, from ₹5,500/night), <b>Deluxe</b> (700 sq ft, up to 15) and <b>Supreme</b> (1,200 sq ft with 3 balconies and a terrace, up to 18), or all three together for groups of up to 41 (up to ₹15,000/night). Designer finishes, within 2 km of Mahakaleshwar.',
+    answer: '<b>Rudrangan Suites</b> is our newest property — three suites: <b>Classic</b> (400 sq ft, 2 bedrooms, up to 8 guests, ₹5,100–₹10,100/night), <b>Deluxe</b> (700 sq ft, up to 15, ₹6,500–₹11,500/night) and <b>Supreme</b> (1,200 sq ft with 3 balconies and a terrace, up to 18, ₹10,100–₹15,100/night), or all three together for groups of up to 41 (₹21,700–₹36,700/night). Rates depend on the number of guests. Designer finishes, within 2 km of Mahakaleshwar.',
     quick: ['Book Rudrangan','See all villas'] },
   { keys: ['price','cost','rate','tariff','charge','how much','per night'],
     answer: 'Rates start at <b>₹4,200/night</b> for AP Suite and go up to <b>₹14,000+</b> on peak dates like Mahashivratri. For an exact quote on your dates, share them on WhatsApp — usually replied within 5 minutes.',
@@ -475,7 +475,7 @@ document.addEventListener('click', e => {
 
 // ====== "Check dates & price" engine → opens WhatsApp with every detail filled in ======
 const VILLA_SLEEPS = { 'Divinestay': 8, 'AP Suite': 4, 'Om Shanti Stay': 6, 'Villa Aranya': 8, 'Rudrangan Suites': 41 };
-const VILLA_FROM = { 'Divinestay': 5500, 'AP Suite': 4200, 'Om Shanti Stay': 4500, 'Villa Aranya': 5800, 'Rudrangan Suites': 5500 };   // from content/business-facts.json
+const VILLA_FROM = { 'Divinestay': 5500, 'AP Suite': 4200, 'Om Shanti Stay': 4500, 'Villa Aranya': 5800, 'Rudrangan Suites': 5100 };   // from content/business-facts.json
 const inr = n => '₹' + n.toLocaleString('en-IN');
 const ENQ_EXTRAS = ['Airport / railway pickup', 'Bhasma Aarti guidance', 'Meals in the villa', 'Early check-in', 'Omkareshwar trip'];
 function isoDate(d) { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 10); }
@@ -507,7 +507,7 @@ function mountEnquiry(host) {
       <label class="enq-wide" for="${id}-villa"><span class="enq-label">Villa</span>
         <select id="${id}-villa" name="villa">
           <option value="">Help me choose</option>
-          ${Object.keys(VILLA_CODES).map(v => `<option value="${v}"${v === preset ? ' selected' : ''}>${v} (sleeps ${VILLA_SLEEPS[v]})</option>`).join('')}
+          ${Object.keys(VILLA_CODES).map(v => `<option value="${v}"${v === preset ? ' selected' : ''}>${v}</option>`).join('')}
         </select></label>
       <label for="${id}-in"><span class="enq-label">Check-in</span>
         <input id="${id}-in" name="checkin" type="date" min="${today}"></label>
