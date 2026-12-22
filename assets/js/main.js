@@ -68,6 +68,30 @@ if (nav) {
     more.addEventListener('click', () => setOpen(true));
     drawer.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target.closest('a')) setOpen(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('is-open')) setOpen(false); });
+
+    // Short "Book" label for small phones (full words kept for screen readers).
+    if (book && book.textContent.trim() === 'Book on WhatsApp') {
+      book.setAttribute('aria-label', 'Book on WhatsApp');
+      book.innerHTML = 'Book<span class="nav__book-more"> on WhatsApp</span>';
+    }
+
+    // Keep the whole header on one line at every screen width: if it doesn't fit,
+    // fold the least important items away step by step (all of them stay in the
+    // side menu). The menu button and the Book button never leave the screen.
+    const FIT = 13;
+    const fitNav = () => {
+      for (let i = 1; i <= FIT; i++) nav.classList.remove('fit' + i);
+      nav.classList.add('nav--measure'); // reserves 24px so the cream logo plate on the homepage hero always fits
+      let i = 0;
+      while (i < FIT && inner.scrollWidth > inner.clientWidth + 1) nav.classList.add('fit' + (++i));
+      nav.classList.remove('nav--measure');
+    };
+    let fitQueued = false;
+    const queueFit = () => { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; fitNav(); }); };
+    queueFit();
+    window.addEventListener('resize', queueFit);
+    window.addEventListener('load', queueFit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFit);
   }
 }
 

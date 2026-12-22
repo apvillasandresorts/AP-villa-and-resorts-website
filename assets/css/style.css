@@ -1897,6 +1897,27 @@ body:has(.hero) .nav:not(.scrolled) .nav__menu a.nav__aarti { color: #F2CF86; }
 }
 @media (max-width: 420px) { .nav__actions .btn { padding: 10px 12px; font-size: 12px; } .nav__call { width: 38px; height: 38px; } .nav__call-ic { width: 30px; height: 30px; } .nav__more { width: 38px; height: 38px; } }
 @media (max-width: 360px) { .nav__actions .btn { padding: 9px 9px; font-size: 11px; } }
+/* Header fit: main.js adds fit1, fit2... one by one until the header fits on one line */
+.nav__menu, .nav__actions .btn, .nav__more { flex-shrink: 0; }
+.nav__actions .btn { white-space: nowrap; }
+.nav--measure .nav__brand { margin-right: 24px; }
+.nav.fit1 .mpt-top__txt { display: none; }
+@media (min-width: 901px) {
+  .nav.fit2 .nav__call { padding: 0; width: 46px; justify-content: center; }
+  .nav.fit3 .nav__menu, .nav.fit3 .nav__inner { gap: 16px; }
+}
+.nav.fit2 .nav__call-txt { display: none; }
+.nav.fit4 .nav__menu a.nav__checkin,
+.nav.fit5 .nav__menu a[href$="contact.html"],
+.nav.fit6 .nav__menu a[href$="about.html"],
+.nav.fit7 .nav__menu a[href$="travel.html"],
+.nav.fit8 .nav__menu a[href$="blog.html"],
+.nav.fit9 .nav__menu a[href$="gallery.html"],
+.nav.fit10 .nav__menu a[href$="index.html"] { display: none; }
+.nav.fit11 .nav__book-more { display: none; }
+.nav.fit12 .nav__call { display: none; }
+.nav.fit13 .nav__logo-full { height: 30px !important; }
+.nav.fit13 .nav__inner { gap: 8px; }
 
 /* ---- Side menu (collapsible drawer) ---- */
 .sdrawer { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
