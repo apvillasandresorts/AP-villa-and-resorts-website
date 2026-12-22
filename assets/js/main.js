@@ -701,11 +701,11 @@ document.addEventListener('click', e => {
   const GUESTS = ['IAS officers', 'IPS officers', 'Commissioners', 'Government officials', 'Large families'];
   const me = document.querySelector('script[src*="assets/js/main.js"]');
   const base = me ? me.src.replace(/assets\/js\/main\.js.*$/, '') : '/';
-  // MP Tourism's official logo (from mptourism.com); owner: registered with MP Tourism, certifications held.
-  const seal = cls => '<img class="mpt-logo ' + (cls || '') + '" src="' + base + 'assets/brand/partners/mp-tourism-logo.webp" width="258" height="323" alt="" decoding="async">';
+  // MP Tourism Home Stay seal: the logo the owner gave for the homestay menu card (2026-12-22); owner: registered with MP Tourism.
+  const seal = cls => '<img class="mpt-logo ' + (cls || '') + '" src="' + base + 'assets/brand/partners/mp-tourism-homestay.webp" width="320" height="320" alt="" decoding="async">';
   const css = document.createElement('style');
   css.textContent = `
-.mpt-logo{display:block;flex:none;height:46px;width:auto;max-width:none;aspect-ratio:258/323;border-radius:4px;box-shadow:0 4px 12px rgba(120,0,40,.25)}
+.mpt-logo{display:block;flex:none;height:46px;width:auto;max-width:none;aspect-ratio:1/1;border-radius:50%;box-shadow:0 4px 12px rgba(80,40,20,.25)}
 .mpt-top{display:flex;align-items:center;gap:10px;margin-right:auto;margin-left:6px;text-decoration:none}
 .mpt-top__txt{display:flex;flex-direction:column;line-height:1.15;white-space:nowrap}
 .mpt-top__txt small{font:600 9px/1.2 var(--font-body,Inter,system-ui,sans-serif);letter-spacing:.2px;text-transform:none;color:#8C6512}
