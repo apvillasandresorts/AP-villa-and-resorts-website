@@ -72,7 +72,7 @@ if (nav) {
     // Short "Book" label for small phones (full words kept for screen readers).
     if (book && book.textContent.trim() === 'Book on WhatsApp') {
       book.setAttribute('aria-label', 'Book on WhatsApp');
-      book.innerHTML = 'Book<span class="nav__book-more"> on WhatsApp</span>';
+      book.innerHTML = '<span>Book<span class="nav__book-more"> on WhatsApp</span></span>';
     }
 
     // Keep the whole header on one line at every screen width: if it doesn't fit,
