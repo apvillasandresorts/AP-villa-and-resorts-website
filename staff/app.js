@@ -73,14 +73,26 @@
   function wireLang(el) { $$('[data-lang]', el).forEach(function (b) { b.onclick = function () { S.lang = b.dataset.lang; set('st_lang', S.lang); document.documentElement.lang = S.lang; if (S.token && !DEMO) api('f.st.lang', { lang: S.lang }); render(); }; }); }
   function renderLogin(msg) {
     document.documentElement.lang = S.lang;
-    root.innerHTML = '<main class="st-login"><div class="st-login__card">' + langSwitch() +
-      '<img src="/assets/brand/logo-emblem-512.webp" alt="" width="84" height="84" class="st-login__logo">' +
-      '<h1>' + esc(t('login_title')) + '</h1><p class="st-muted">' + esc(t('brand')) + ' · ' + esc(t('login_sub')) + '</p>' +
-      '<form id="st-lf" novalidate><label class="st-field">' + esc(t('mobile')) + '<input id="st-id" type="tel" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="98XXXXXXXX" value="' + esc(S.staff ? S.staff.login_id : '') + '"></label>' +
-      '<label class="st-field">' + esc(t('pin')) + '<input id="st-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" pattern="[0-9]*"></label>' +
+    var h = new Date().getHours(), greet = t(h >= 4 && h < 12 ? 'greet_morning' : h < 17 ? 'greet_day' : h < 21 ? 'greet_evening' : 'greet_night');
+    var dateTxt = ''; try { dateTxt = new Date().toLocaleDateString(S.lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) {}
+    var diyas = ''; for (var i = 0; i < 7; i++) diyas += '<span class="st-diya" style="--x:' + (8 + i * 14) + '%;--d:' + (i * 1.7).toFixed(1) + 's;--s:' + (0.7 + (i % 3) * 0.2).toFixed(1) + '"></span>';
+    root.innerHTML = '<main class="st-login">' +
+      '<div class="st-login__sky" aria-hidden="true"><div class="st-login__sun"></div>' + diyas +
+        '<svg class="st-login__temple" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice"><path d="M0 120V96h40l10-14h18l8-20h10l8 20h18l10 14h40V78l14-16 10-30 6-18 4-14 4 14 6 18 10 30 14 16v18h40l10-14h18l8-20h10l8 20h18l10 14h40v24z"/><path class="st-login__flag" d="M200 0v-6l14 5-14 5z"/></svg></div>' +
+      '<div class="st-login__card">' + langSwitch() +
+      '<div class="st-login__logo-wrap"><span class="st-login__halo"></span><img src="/assets/brand/logo-emblem-512.webp" alt="" width="84" height="84" class="st-login__logo"></div>' +
+      '<p class="st-login__greet">' + esc(greet) + '</p>' +
+      '<h1>' + esc(t('login_title')) + '</h1><p class="st-muted">' + esc(t('brand')) + ' · ' + esc(t('login_sub')) + '</p>' + (dateTxt ? '<p class="st-login__date">' + esc(dateTxt) + '</p>' : '') +
+      '<form id="st-lf" novalidate><label class="st-field st-field--ic"><span class="st-field__lbl">' + esc(t('mobile')) + '</span><span class="st-field__box"><svg class="st-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><input id="st-id" type="tel" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="98XXXXXXXX" value="' + esc(S.staff ? S.staff.login_id : '') + '"></span></label>' +
+      '<label class="st-field st-field--ic"><span class="st-field__lbl">' + esc(t('pin')) + '</span><span class="st-field__box"><svg class="st-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="st-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" pattern="[0-9]*"></span>' +
+        '<span class="st-pindots" id="st-dots" aria-hidden="true"></span></label>' +
       '<label class="st-check"><input type="checkbox" id="st-show"> ' + esc(t('show_pin')) + '</label>' +
-      '<div class="st-err" id="st-err" role="alert">' + esc(msg || '') + '</div><button class="st-btn st-btn--primary st-btn--big" type="submit">' + esc(t('login_btn')) + '</button></form>' +
+      '<div class="st-err" id="st-err" role="alert">' + esc(msg || '') + '</div><button class="st-btn st-btn--primary st-btn--big st-btn--shine" type="submit">' + esc(t('login_btn')) + '</button></form>' +
       '<p class="st-muted st-small">' + esc(t('login_help')) + '</p></div></main>';
+    var dots = $('#st-dots'), pinEl = $('#st-pin');
+    function paintDots() { var n = pinEl.value.length, o = ''; for (var k = 0; k < Math.max(6, n); k++) o += '<i' + (k < n ? ' class="on"' : '') + '></i>'; dots.innerHTML = o; }
+    pinEl.addEventListener('input', paintDots); paintDots();
+    if (msg) { var card = $('.st-login__card'); card.classList.add('st-shake'); setTimeout(function () { card.classList.remove('st-shake'); }, 600); }
     wireLang(root);
     $('#st-show').onchange = function () { $('#st-pin').type = this.checked ? 'text' : 'password'; };
     $('#st-lf').onsubmit = function (e) {
@@ -89,7 +101,7 @@
       if (id.length < 10 || !pin) { err.textContent = t('e_bad'); return; }
       err.textContent = '';
       api('f.st.login', { login_id: id, pin: pin }).then(function (j) {
-        if (!j.ok) { err.textContent = errText(j); $('#st-pin').value = ''; return; }
+        if (!j.ok) { err.textContent = errText(j); $('#st-pin').value = ''; paintDots(); var c = $('.st-login__card'); c.classList.remove('st-shake'); void c.offsetWidth; c.classList.add('st-shake'); return; }
         S.token = j.token; S.staff = j.staff; set('st_t', j.token); set('st_s', JSON.stringify(j.staff));
         if (!get('st_lang')) { S.lang = j.staff.lang || 'hi'; }
         S.data = null; load();

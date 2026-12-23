@@ -40,9 +40,46 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .st-grid3 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 
 /* login */
-.st-login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 20% 0%, #2A6049, var(--g2) 70%); }
-.st-login__card { width: 100%; max-width: 420px; background: #fff; border-radius: 24px; padding: 26px 22px; box-shadow: 0 20px 50px rgba(0,0,0,.25); text-align: center; }
-.st-login__logo { display: block; margin: 8px auto 6px; }
+.st-login { position: relative; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px 16px 140px; overflow: hidden;
+  background: radial-gradient(120% 70% at 50% 110%, #C98F2E 0%, #7A4E1C 22%, transparent 55%), radial-gradient(circle at 20% 0%, #2A6049, var(--g2) 70%); }
+.st-login__sky { position: absolute; inset: 0; pointer-events: none; }
+.st-login__sun { position: absolute; left: 50%; bottom: 70px; width: 180px; height: 180px; margin-left: -90px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,214,140,.55), rgba(255,184,77,.15) 55%, transparent 70%); animation: stGlow 6s ease-in-out infinite; }
+.st-login__temple { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 130px; fill: #0B2017; opacity: .92; }
+.st-login__flag { fill: #E8892B; transform-origin: 200px 0; animation: stFlag 2.4s ease-in-out infinite; }
+.st-diya { position: absolute; left: var(--x); bottom: -20px; width: 10px; height: 14px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 50% 70%, #FFF3C4, #FFB347 45%, rgba(255,120,30,0) 72%); filter: blur(.3px); transform: scale(var(--s));
+  animation: stRise 11s linear var(--d) infinite; opacity: 0; }
+.st-login__card { position: relative; z-index: 1; width: 100%; max-width: 420px; background: rgba(255,255,255,.97); border-radius: 26px; padding: 22px 22px 20px; text-align: center;
+  box-shadow: 0 24px 60px rgba(0,0,0,.35), 0 0 0 1px rgba(184,138,44,.25); animation: stUp .6s cubic-bezier(.2,.8,.2,1) both; }
+.st-login__logo-wrap { position: relative; width: 96px; height: 96px; margin: 10px auto 2px; display: grid; place-items: center; }
+.st-login__halo { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(184,138,44,.0), rgba(184,138,44,.55), rgba(184,138,44,.0) 60%); animation: stSpin 8s linear infinite;
+  -webkit-mask: radial-gradient(circle, transparent 56%, #000 58%); mask: radial-gradient(circle, transparent 56%, #000 58%); }
+.st-login__logo { display: block; margin: 0; position: relative; }
+.st-login__greet { margin: 6px 0 2px; color: var(--gold); font-weight: 700; font-size: 18px; animation: stFade .8s .25s both; }
+.st-login__date { margin: 2px 0 0; color: var(--mut); font-size: 15px; }
+.st-field__lbl { display: block; }
+.st-field__box { position: relative; display: block; }
+.st-field--ic .st-ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gold); pointer-events: none; }
+.st-field--ic input { padding-left: 46px; }
+.st-pindots { display: flex; gap: 8px; justify-content: center; margin-top: 8px; min-height: 12px; }
+.st-pindots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--line); transition: background .15s, border-color .15s, transform .15s; }
+.st-pindots i.on { background: var(--g); border-color: var(--g); transform: scale(1.12); }
+.st-btn--shine { position: relative; overflow: hidden; }
+.st-btn--shine::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-15deg); animation: stShine 3.6s ease-in-out 1s infinite; }
+.st-shake { animation: stShake .45s ease both; }
+@keyframes stUp { from { opacity: 0; transform: translateY(26px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes stFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes stGlow { 0%, 100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes stSpin { to { transform: rotate(360deg); } }
+@keyframes stFlag { 0%, 100% { transform: skewY(0); } 50% { transform: skewY(-8deg); } }
+@keyframes stRise { 0% { transform: translateY(0) scale(var(--s)); opacity: 0; } 10% { opacity: .9; } 80% { opacity: .5; } 100% { transform: translateY(-95vh) translateX(14px) scale(var(--s)); opacity: 0; } }
+@keyframes stShine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+@keyframes stShake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+@media (prefers-reduced-motion: reduce) {
+  .st-login__card, .st-login__greet, .st-login__sun, .st-login__halo, .st-login__flag, .st-btn--shine::after, .st-shake { animation: none !important; }
+  .st-diya { display: none; }
+}
 .st-login h1 { font-size: 28px; color: var(--g); }
 .st-login form { text-align: left; margin-top: 18px; }
 .st-field { display: grid; gap: 6px; font-weight: 600; margin: 12px 0; font-size: 16px; }

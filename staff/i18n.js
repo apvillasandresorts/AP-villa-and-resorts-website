@@ -7,7 +7,7 @@
   var LANGS = [['hi', 'हिन्दी'], ['en', 'English']];
   var T = {
     hi: {
-      app: 'स्टाफ ऐप', brand: 'AP Villas & Resorts', login_title: 'स्टाफ लॉगिन', login_sub: 'केयरटेकर और स्टाफ के लिए',
+      app: 'स्टाफ ऐप', greet_morning: 'शुभ प्रभात', greet_day: 'नमस्ते', greet_evening: 'शुभ संध्या', greet_night: 'शुभ रात्रि', brand: 'AP Villas & Resorts', login_title: 'स्टाफ लॉगिन', login_sub: 'केयरटेकर और स्टाफ के लिए',
       mobile: 'मोबाइल नंबर', pin: 'पिन', login_btn: 'लॉगिन करें', login_help: 'पिन भूल गए? मैनेजर से नया पिन लें।', show_pin: 'पिन दिखाएं',
       e_bad: 'मोबाइल नंबर या पिन सही नहीं है।', e_locked: 'कई बार गलत पिन डाला गया। 15 मिनट रुकें या मैनेजर से बात करें।', e_paused: 'अभी स्टाफ लॉगिन रुका हुआ है। मैनेजर से बात करें।',
       e_net: 'इंटरनेट नहीं मिल रहा। दोबारा कोशिश करें।', e_server: 'सर्वर अभी अपडेट नहीं हुआ है। मैनेजर को बताएं।', e_signed_out: 'आप लॉग आउट हो गए हैं। फिर से लॉगिन करें।', e_generic: 'कुछ गड़बड़ हुई। दोबारा कोशिश करें।',
@@ -61,7 +61,7 @@
       chk_title: 'कमरे की तैयारी', chk_status: 'कमरे की तैयारी: {done}/{total}', chk_done: 'कमरे की तैयारी पूरी ✓', chk_incomplete: 'कमरे की तैयारी अधूरी है ({done}/{total})। पहले चेकलिस्ट पूरी करें, या फिर भी मेहमान आ गए दर्ज करें?', chk_yes: 'फिर भी दर्ज करें', chk_open: 'चेकलिस्ट खोलें',
     },
     en: {
-      app: 'Staff app', brand: 'AP Villas & Resorts', login_title: 'Staff login', login_sub: 'For caretakers and staff',
+      app: 'Staff app', greet_morning: 'Good morning', greet_day: 'Namaste', greet_evening: 'Good evening', greet_night: 'Good night', brand: 'AP Villas & Resorts', login_title: 'Staff login', login_sub: 'For caretakers and staff',
       mobile: 'Mobile number', pin: 'PIN', login_btn: 'Sign in', login_help: 'Forgot the PIN? Ask the manager for a new one.', show_pin: 'Show PIN',
       e_bad: 'Mobile number or PIN is not right.', e_locked: 'Too many wrong PINs. Wait 15 minutes or ask the manager.', e_paused: 'Staff sign-in is paused for now. Ask the manager.',
       e_net: 'No internet connection. Try again.', e_server: 'The server has not been updated yet. Tell the manager.', e_signed_out: 'You were signed out. Please sign in again.', e_generic: 'Something went wrong. Try again.',

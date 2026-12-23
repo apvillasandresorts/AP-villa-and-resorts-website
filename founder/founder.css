@@ -632,3 +632,17 @@ table.fo-table { width: 100%; border-collapse: collapse; font-size: 13px; backgr
 .fo-pk-btn { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .fo-pk-btn .ic { width: 20px; height: 20px; }
 .fo-pk-btn[disabled] { opacity: .55; }
+
+/* sign-in screen polish (23 Dec 2026): passphrase eye, Caps Lock hint, "or" divider, trust line */
+.fo-pass { position: relative; display: block; }
+.fo-pass input { width: 100%; padding-right: 46px; }
+.fo-pass__eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border: 0; background: none; color: var(--muted); border-radius: 10px; cursor: pointer; display: grid; place-items: center; }
+.fo-pass__eye[aria-pressed="true"] { color: var(--gold); }
+.fo-pass__eye .ic { width: 20px; height: 20px; }
+.fo-caps { margin: -4px 0 8px; font-size: 12.5px; color: #B7791F; }
+.fo-or { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; color: var(--muted); font-size: 12px; text-transform: lowercase; }
+.fo-or::before, .fo-or::after { content: ''; flex: 1; height: 1px; background: var(--line, rgba(0,0,0,.12)); }
+.fo-login__trust { display: flex; gap: 8px; align-items: flex-start; }
+.fo-login__trust .ic { width: 18px; height: 18px; flex: none; color: var(--gold); margin-top: 1px; }
+.fo-login__card h1 { animation: fx-rise .6s .12s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .fo-login__card h1 { animation: none !important; } }

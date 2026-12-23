@@ -157,21 +157,23 @@
           '<div class="fo-msg" role="alert">' + esc(msg || '') + '</div>' +
           '<button class="btn btn--primary btn--block" type="submit">Verify and sign in</button>' +
           '<p class="fo-hint" style="display:flex;justify-content:space-between;margin-top:14px"><button type="button" class="fo-linkbtn" id="fo-back">← Start again</button><button type="button" class="fo-linkbtn" id="fo-resend">Send a new code</button></p>'
-        : '<h1>Welcome back, Apoorv.</h1><p class="sub">Sign in to the AP Villas command center.</p>' +
-          '<label class="fo-field">Email<input type="email" name="email" autocomplete="username" required value="' + esc(L.email) + '"></label>' +
-          '<label class="fo-field">Passphrase<input type="password" name="pass" autocomplete="current-password"></label>' +
+        : '<h1>' + (function () { var h = new Date().getHours(); return h >= 4 && h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; })() + ', Apoorv.</h1><p class="sub">Sign in to the AP Villas command center.</p>' +
+          '<label class="fo-field">Email<input type="email" name="email" autocomplete="username webauthn" required value="' + esc(L.email || ls('get', 'fo_email') || '') + '"></label>' +
+          '<label class="fo-field">Passphrase<span class="fo-pass"><input type="password" name="pass" autocomplete="current-password webauthn"><button type="button" class="fo-pass__eye" id="fo-eye" aria-label="Show passphrase" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>' +
+          '<p class="fo-caps" id="fo-caps" hidden>Caps Lock is on.</p>' +
           '<p class="fo-hint">First time here? Leave the passphrase empty: we will email you a code and you will choose one.</p>' +
           '<p class="fo-hint"><button type="button" class="fo-linkbtn" id="fo-forgot">Forgot your passphrase?</button></p>' +
           '<div class="fo-msg" role="alert">' + esc(msg || '') + '</div>' +
           '<button class="btn btn--primary btn--block" type="submit">Continue</button>' +
-          (window.FoAccount ? FoAccount.loginButton() : '') +
-          '<p class="fo-hint" style="margin-top:14px">A new device needs your passphrase and a code sent to your email; after that this device stays signed in for a day. <a href="/">← Back to the website</a></p>') +
+          (window.FoAccount && FoAccount.supported() ? '<div class="fo-or"><span>or</span></div>' + FoAccount.loginButton() : '') +
+          '<p class="fo-hint fo-login__trust" style="margin-top:14px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg><span>A new device needs your passphrase and a code sent to your email, or Face ID / fingerprint once you have added a passkey. <a href="/">← Back to the website</a></span></p>') +
       '</form></div>';
     var f = $('form', root), m = $('.fo-msg', root);
     function busy(on) { var b = $('button[type=submit]', f); b.disabled = on; b.textContent = on ? 'Please wait…' : (otp ? 'Verify and sign in' : 'Continue'); }
     function signedIn(j) {
       S.token = j.token; S.user = j.user; ss('set', 'fo_t', j.token); ss('set', 'fo_u', JSON.stringify(j.user)); S.lastActive = Date.now();
-      if (j.device) ls('set', 'fo_dev', j.device);   // this browser is trusted for 24 hours: the next sign-in needs no email code
+      if (j.device) ls('set', 'fo_dev', j.device);
+      if (j.user && j.user.email) ls('set', 'fo_email', j.user.email);   // only the email is remembered, to fill the form next time   // this browser is trusted for 24 hours: the next sign-in needs no email code
       L = { step: 'cred', email: L.email }; load();
     }
     function begin(j) { if (f.pass) f.pass.value = ''; if (!j.ok) { busy(false); m.textContent = j.error; return; } if (j.token) return signedIn(j); L.step = 'otp'; L.challenge = j.challenge; L.purpose = j.purpose; L.to = j.to; L.resendAt = Date.now() + 60000; renderLogin(); }
@@ -200,10 +202,13 @@
       }
     };
     if (otp) {
+      if (!newPass) f.otp.addEventListener('input', function () { var v = f.otp.value.replace(/\D/g, ''); if (v !== f.otp.value) f.otp.value = v; if (v.length === 6 && !$('button[type=submit]', f).disabled) f.requestSubmit ? f.requestSubmit() : f.onsubmit(new Event('submit')); });
       var rs = $('#fo-resend'); var tick = function () { var s = Math.ceil((L.resendAt - Date.now()) / 1000); if (!document.body.contains(rs)) return; rs.disabled = s > 0; rs.textContent = s > 0 ? 'New code in ' + s + 's' : 'Send a new code'; if (s > 0) setTimeout(tick, 1000); }; tick();
       rs.onclick = function () { rs.disabled = true; api('f.login.resend', { challenge: L.challenge }).then(function (j) { if (!j.ok) { m.textContent = j.error; if (!j.wait) { L.step = 'cred'; renderLogin(j.error); } return; } L.challenge = j.challenge; L.resendAt = Date.now() + 60000; m.className = 'fo-msg ok'; m.textContent = 'A new code is on its way. The old one no longer works.'; tick(); }); };
       $('#fo-back').onclick = function () { L.step = 'cred'; renderLogin(); };
     } else {
+      var eye = $('#fo-eye'); if (eye) eye.onclick = function () { var on = f.pass.type === 'password'; f.pass.type = on ? 'text' : 'password'; eye.setAttribute('aria-pressed', String(on)); eye.setAttribute('aria-label', on ? 'Hide passphrase' : 'Show passphrase'); f.pass.focus(); };
+      var caps = $('#fo-caps'); f.pass.addEventListener('keyup', function (e) { if (e.getModifierState) caps.hidden = !e.getModifierState('CapsLock'); });
       var pkb = $('#fo-pk-login');
       if (pkb) pkb.onclick = function () {
         m.className = 'fo-msg'; m.textContent = ''; pkb.disabled = true;
