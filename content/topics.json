@@ -191,7 +191,7 @@
       "keyword": "maheshwar omkareshwar trip",
       "intent": "informational",
       "cluster": "omkareshwar-nearby",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "mandu-day-trip-from-ujjain",
