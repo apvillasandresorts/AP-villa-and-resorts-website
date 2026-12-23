@@ -23,9 +23,17 @@ for (const p of pages) {
 // Founder portal (/founder/): its own files, linked relatively from founder/index.html
 if (existsSync('founder/index.html')) {
   let f = readFileSync('founder/index.html', 'utf8'); const o = f;
-  for (const a of ['founder.css', 'fx.js', 'metrics.js', 'charts.js', 'insights.js', 'desk.js', 'accounts.js', 'app.js', 'pricing.js', 'seo.js', 'people.js', 'channels-calendar.js', 'channels-prices.js', 'channels.js', 'invest-calc.js', 'invest-academy.js', 'invest.js', 'growth.js', 'modules.js']) {
+  for (const a of ['founder.css', 'fx.js', 'metrics.js', 'charts.js', 'insights.js', 'desk.js', 'accounts.js', 'app.js', 'pricing.js', 'seo.js', 'people.js', 'channels-calendar.js', 'channels-prices.js', 'channels.js', 'invest-calc.js', 'invest-academy.js', 'invest.js', 'growth.js', 'staff-admin.js', 'modules.js']) {
     f = f.replace(new RegExp(`(${a.replace('.', '\\.')})(\\?v=[0-9a-f]+)?"`, 'g'), `$1?v=${hash('founder/' + a)}"`);
   }
   if (f !== o) { writeFileSync('founder/index.html', f); changed++; }
+}
+// Staff portal (/staff/): its own files, linked relatively from staff/index.html
+if (existsSync('staff/index.html')) {
+  let f = readFileSync('staff/index.html', 'utf8'); const o = f;
+  for (const a of ['staff.css', 'i18n.js', 'menu.js', 'bill.js', 'app.js']) {
+    f = f.replace(new RegExp(`"(${a.replace('.', '\\.')})(\\?v=[0-9a-f]+)?"`, 'g'), `"$1?v=${hash('staff/' + a)}"`);
+  }
+  if (f !== o) { writeFileSync('staff/index.html', f); changed++; }
 }
 console.log('asset versions', ver, 'pages updated', changed);

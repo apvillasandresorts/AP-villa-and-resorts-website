@@ -1,0 +1,450 @@
+/**
+ * AP Villas staff app (www.apvillasandresorts.in/staff/), Hindi first. Back end: docs/founder-os/FoStaff.gs (actions f.st.*).
+ * The phone keeps only a staff session token (7 days, ended by the server) and the screen language. Every action is checked on the
+ * server, which sends the staff only what they may see: what is left to collect (never totals) and a guest's number from the day before check-in.
+ * ?demo=1 shows the app with sample data (staff/demo.js), nothing is sent or saved.
+ */
+(function () {
+  'use strict';
+  var DIRECT = 'https://script.google.com/macros/s/AKfycbzmtIwOzGohnjEOfp7RZ1cU8JtwkCb6mEZiHEa8j_gknh-zkVbHz4oEV1Mu5xTaNpo7/exec';
+  var API = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? DIRECT : '/api/fo';
+  if (location.hostname === 'localhost' && location.port === '3100') API = '/api';   // tests/founder/dev-server.mjs
+  var I = window.StaffI18n, MENU = window.StaffMenu || [], DEMO = /[?&]demo=1\b/.test(location.search);
+  var root = document.getElementById('st-root');
+  var S = { token: get('st_t'), staff: JSON.parse(get('st_s') || 'null'), lang: get('st_lang') || 'hi', data: null, tab: (location.hash.replace('#', '') || 'today'), loadedAt: 0, thumbs: {}, busy: 0 };
+  if (DEMO) { S.token = 'demo'; S.staff = null; }
+
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function t(k, o) { return I.t(S.lang, k, o); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(s, el) { return (el || document).querySelector(s); }
+  function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+  function inr(n) { return Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+  function loc() { return I.locale(S.lang); }
+  function dm(d, wd) { var x = new Date(String(d).slice(0, 10) + 'T00:00:00Z'); return isNaN(x) ? d : x.toLocaleDateString(loc(), Object.assign({ day: 'numeric', month: 'short', timeZone: 'UTC' }, wd ? { weekday: 'short' } : {})); }
+  function hm(ts) { var x = new Date(ts); return isNaN(x) ? '' : x.toLocaleTimeString(loc(), { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }); }
+  function addDays(d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
+  function today() { return S.data ? S.data.today : new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 10); }
+  function waNum(p) { var d = String(p || '').replace(/\D/g, ''); if (d.length === 10) d = '91' + d; return d.length >= 11 ? d : ''; }
+  function toast(msg, bad) { var x = document.createElement('div'); x.className = 'st-toast' + (bad ? ' bad' : ''); x.setAttribute('role', 'status'); x.textContent = msg; document.body.appendChild(x); setTimeout(function () { x.remove(); }, bad ? 6000 : 3000); }
+  function errText(j) { if (!j) return t('e_generic'); var k = 'e_' + (j.code || ''); var s = I.t(S.lang, k); return s !== k ? s : (j.error || t('e_generic')); }
+  function busy(on) { S.busy += on ? 1 : -1; document.documentElement.classList.toggle('st-busy', S.busy > 0); }
+  var IC = {
+    phone: 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z',
+    wa: 'M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21zM9 8.5c0 3 2.5 6.5 6.5 6.5l1-1.5-2-1-1 1c-1-.5-2.5-2-3-3l1-1-1-2L9 8.5z',
+    cam: 'M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+    today: 'M4 5h16v15H4zM4 9h16M8 3v4M16 3v4', cal: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2',
+    bill: 'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4', menu: 'M12 5h.01M12 12h.01M12 19h.01', check: 'M5 12l5 5L20 7', rupee: 'M6 4h12M6 9h12M6 4c6 0 8 2 8 5s-2 5-8 5l8 6',
+    door: 'M14 4H5v16h9M10 12h11M18 9l3 3-3 3', share: 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', x: 'M18 6 6 18M6 6l12 12', refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
+  };
+  function icon(n) { return '<svg class="st-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '"/></svg>'; }
+
+  // ------------------------------------------------------------ server ------------------------------------------------------------
+  function api(action, body) {
+    if (DEMO) return window.StaffDemo.api(action, body || {});
+    var payload = Object.assign({ action: action }, body || {});
+    if (S.token && action !== 'f.st.login') payload.token = S.token;
+    var opts = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' };
+    busy(true);
+    return fetch(API, opts).catch(function () { return API === DIRECT ? Promise.reject(new Error('net')) : fetch(DIRECT, opts); })
+      .then(function (r) { if (!r.ok) throw new Error('net'); return r.json(); })
+      .then(function (j) {
+        busy(false);
+        if (j.auth === false && action === 'f.st.login') return { ok: false, code: 'server' };   // the server does not have the staff portal yet
+        if (j.auth === false) { signOut(t('e_signed_out')); throw new Error('signed out'); }
+        if (j.ok === false && j.error === 'Unknown action.') j.code = 'server';
+        return j;
+      }, function (e) { busy(false); if (e && e.message === 'signed out') throw e; return { ok: false, code: 'net' }; });
+  }
+  function load(quiet) {
+    if (!quiet && !S.data) root.innerHTML = '<div class="st-loading"><div class="st-spin"></div></div>';
+    return api('f.st.home').then(function (j) {
+      if (!j.ok) { if (!S.data) root.innerHTML = '<div class="st-loading"><p>' + esc(errText(j)) + '</p><button class="st-btn st-btn--primary" id="st-retry">' + esc(t('refresh')) + '</button></div>', $('#st-retry').onclick = function () { load(); }; else toast(errText(j), true); return; }
+      S.data = j; S.loadedAt = Date.now();
+      if (j.staff) { S.staff = j.staff; if (!get('st_lang') && j.staff.lang) S.lang = j.staff.lang; if (!DEMO) set('st_s', JSON.stringify(j.staff)); }
+      render();
+    }).catch(function () {});
+  }
+  function signOut(msg) { if (!DEMO) { set('st_t', null); set('st_s', null); } S.token = null; S.data = null; renderLogin(msg); }
+
+  // ------------------------------------------------------------ sign-in ------------------------------------------------------------
+  function langSwitch() { return '<div class="st-lang" role="group" aria-label="' + esc(t('language')) + '">' + I.LANGS.map(function (l) { return '<button type="button" data-lang="' + l[0] + '" aria-pressed="' + (S.lang === l[0]) + '">' + esc(l[1]) + '</button>'; }).join('') + '</div>'; }
+  function wireLang(el) { $$('[data-lang]', el).forEach(function (b) { b.onclick = function () { S.lang = b.dataset.lang; set('st_lang', S.lang); document.documentElement.lang = S.lang; if (S.token && !DEMO) api('f.st.lang', { lang: S.lang }); render(); }; }); }
+  function renderLogin(msg) {
+    document.documentElement.lang = S.lang;
+    root.innerHTML = '<main class="st-login"><div class="st-login__card">' + langSwitch() +
+      '<img src="/assets/brand/logo-emblem-512.webp" alt="" width="84" height="84" class="st-login__logo">' +
+      '<h1>' + esc(t('login_title')) + '</h1><p class="st-muted">' + esc(t('brand')) + ' · ' + esc(t('login_sub')) + '</p>' +
+      '<form id="st-lf" novalidate><label class="st-field">' + esc(t('mobile')) + '<input id="st-id" type="tel" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="98XXXXXXXX" value="' + esc(S.staff ? S.staff.login_id : '') + '"></label>' +
+      '<label class="st-field">' + esc(t('pin')) + '<input id="st-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" pattern="[0-9]*"></label>' +
+      '<label class="st-check"><input type="checkbox" id="st-show"> ' + esc(t('show_pin')) + '</label>' +
+      '<div class="st-err" id="st-err" role="alert">' + esc(msg || '') + '</div><button class="st-btn st-btn--primary st-btn--big" type="submit">' + esc(t('login_btn')) + '</button></form>' +
+      '<p class="st-muted st-small">' + esc(t('login_help')) + '</p></div></main>';
+    wireLang(root);
+    $('#st-show').onchange = function () { $('#st-pin').type = this.checked ? 'text' : 'password'; };
+    $('#st-lf').onsubmit = function (e) {
+      e.preventDefault();
+      var id = $('#st-id').value.replace(/\D/g, ''), pin = $('#st-pin').value.trim(), err = $('#st-err');
+      if (id.length < 10 || !pin) { err.textContent = t('e_bad'); return; }
+      err.textContent = '';
+      api('f.st.login', { login_id: id, pin: pin }).then(function (j) {
+        if (!j.ok) { err.textContent = errText(j); $('#st-pin').value = ''; return; }
+        S.token = j.token; S.staff = j.staff; set('st_t', j.token); set('st_s', JSON.stringify(j.staff));
+        if (!get('st_lang')) { S.lang = j.staff.lang || 'hi'; }
+        S.data = null; load();
+      });
+    };
+  }
+
+  // ------------------------------------------------------------ shell ------------------------------------------------------------
+  var TABS = [['today', 'today', 'tab_today'], ['cal', 'cal', 'tab_cal'], ['photos', 'cam', 'tab_photos'], ['bills', 'bill', 'tab_bills']];
+  function render() {
+    document.documentElement.lang = S.lang;
+    if (!S.token) return renderLogin();
+    if (!S.data) return load();
+    if (!TABS.some(function (x) { return x[0] === S.tab; })) S.tab = 'today';
+    var d = S.data, mins = Math.round((Date.now() - S.loadedAt) / 6e4);
+    root.innerHTML = (DEMO ? '<div class="st-demo">' + esc(t('demo_banner')) + '</div>' : '') +
+      '<header class="st-head"><img src="/assets/brand/logo-emblem-96.webp" alt="" width="40" height="40"><div class="st-head__txt"><b>' + esc(t('hello', { name: (S.staff && S.staff.name) || '' })) + '</b><span>' + esc(dm(d.today, true)) + ' · ' + esc(t('updated', { when: mins < 1 ? t('just_now') : t('min_ago', { n: mins }) })) + '</span></div>' +
+      '<button class="st-iconbtn" id="st-reload" aria-label="' + esc(t('refresh')) + '">' + icon('refresh') + '</button><button class="st-iconbtn" id="st-more" aria-label="' + esc(t('language')) + '">' + icon('menu') + '</button></header>' +
+      '<main class="st-main" id="st-view"></main>' +
+      '<nav class="st-nav">' + TABS.map(function (x) { return '<button data-tab="' + x[0] + '" aria-current="' + (S.tab === x[0] ? 'page' : 'false') + '">' + icon(x[1]) + '<span>' + esc(t(x[2])) + '</span>' + badgeFor(x[0]) + '</button>'; }).join('') + '</nav>';
+    $$('[data-tab]').forEach(function (b) { b.onclick = function () { S.tab = b.dataset.tab; history.replaceState(null, '', (DEMO ? '?demo=1' : location.pathname) + '#' + S.tab); render(); window.scrollTo(0, 0); }; });
+    $('#st-reload').onclick = function () { load(true).then(function () { toast(t('updated', { when: t('just_now') })); }); };
+    $('#st-more').onclick = moreSheet;
+    ({ today: viewToday, cal: viewCal, photos: viewPhotos, bills: viewBills })[S.tab]($('#st-view'));
+  }
+  function badgeFor(tab) {
+    if (tab === 'photos') { var left = placesStatus().filter(function (p) { return !p.done; }).length; return left ? '<i class="st-dot">' + left + '</i>' : ''; }
+    if (tab === 'today') { var n = S.data.bookings.filter(function (b) { return b.checkin === today() && !b.arrived; }).length; return n ? '<i class="st-dot">' + n + '</i>' : ''; }
+    return '';
+  }
+  function moreSheet() {
+    var p = sheet('<h2>' + esc(t('language')) + '</h2>' + langSwitch() + '<div class="st-stack"><button class="st-btn" id="st-m-ref">' + icon('refresh') + esc(t('refresh')) + '</button>' +
+      (DEMO ? '' : '<button class="st-btn st-btn--danger" id="st-m-out">' + icon('door') + esc(t('logout')) + '</button>') + '</div><p class="st-muted st-small">' + esc(t('install_hint')) + '</p>');
+    wireLang(p); $('#st-m-ref', p).onclick = function () { close(p); load(true); };
+    var o = $('#st-m-out', p); if (o) o.onclick = function () { close(p); api('f.st.logout').then(function () { signOut(); }); };
+  }
+  function sheet(html, cls) {
+    var w = document.createElement('div'); w.className = 'st-sheet-wrap';
+    w.innerHTML = '<div class="st-sheet ' + (cls || '') + '" role="dialog" aria-modal="true"><button class="st-sheet__x st-iconbtn" data-x aria-label="' + esc(t('cancel')) + '">' + icon('x') + '</button>' + html + '</div>';
+    document.body.appendChild(w); document.body.classList.add('st-noscroll');
+    w.addEventListener('click', function (e) { if (e.target === w || e.target.closest('[data-x]')) close(w); });
+    var f = $('input, button.st-btn', w); if (f && f.tagName === 'INPUT') setTimeout(function () { f.focus(); }, 60);
+    return w;
+  }
+  function close(w) { if (w && w.parentNode) w.remove(); if (!$('.st-sheet-wrap')) document.body.classList.remove('st-noscroll'); }
+
+  // ------------------------------------------------------------ today ------------------------------------------------------------
+  function collectPill(b) {
+    var c = b.collect || {}, cls = { due: 'due', paid: 'ok', online: 'ok', ask: 'warn' }[c.state] || 'warn';
+    var txt = c.state === 'due' ? t('c_due', { amt: inr(c.amount) }) : c.state === 'paid' ? t('c_paid') : c.state === 'online' ? t('c_online') : t('c_ask');
+    return '<span class="st-pill st-pill--' + cls + '">' + esc(txt) + '</span>';
+  }
+  function placeName(b) { return b.villa_name + (b.unit_name ? ' · ' + b.unit_name : ''); }
+  function bookingCard(b) {
+    var td = today(), st = placesStatus().filter(function (p) { return p.key === b.place; })[0];
+    var who = [t('adults', { n: b.adults || 0 })].concat(b.children ? [t('children', { n: b.children })] : []).join(', ');
+    var phone = b.phone ? '<div class="st-row">' + '<a class="st-btn st-btn--soft" href="tel:' + esc(String(b.phone).replace(/[^\d+]/g, '')) + '">' + icon('phone') + esc(t('call')) + '</a>' +
+      (waNum(b.phone) ? '<a class="st-btn st-btn--wa" href="https://wa.me/' + waNum(b.phone) + '" target="_blank" rel="noopener">' + icon('wa') + esc(t('whatsapp')) + '</a>' : '') + '<span class="st-phone">' + esc(b.phone) + '</span></div>'
+      : '<div class="st-hint">' + esc(td >= b.phone_from ? t('no_phone') : t('phone_later', { date: dm(b.phone_from) })) + '</div>';
+    var acts = [];
+    if (!b.arrived && td >= addDays(b.checkin, -1)) acts.push('<button class="st-btn st-btn--primary" data-mark="arrived" data-id="' + esc(b.id) + '">' + icon('check') + esc(t('arrived_btn')) + '</button>');
+    if (b.arrived && !b.left) acts.push('<button class="st-btn" data-mark="left" data-id="' + esc(b.id) + '">' + icon('door') + esc(t('left_btn')) + '</button>');
+    if ((b.collect && b.collect.state === 'due') || b.bills_due > 0) acts.push('<button class="st-btn st-btn--gold" data-pay="' + esc(b.id) + '">' + icon('rupee') + esc(t('pay_btn')) + '</button>');
+    if (b.phone) acts.push('<button class="st-btn" data-intro="' + esc(b.id) + '">' + icon('wa') + esc(t('intro_btn')) + '</button>');
+    if (b.phone && !b.arrived) acts.push('<button class="st-btn" data-eci="' + esc(b.id) + '">' + icon('wa') + esc(t('echeckin_btn')) + '</button>');
+    if (td >= b.checkin || b.arrived) acts.push('<button class="st-btn" data-bill="' + esc(b.id) + '">' + icon('bill') + esc(t('bill_btn')) + '</button>');
+    var marks = (b.arrived ? '<span class="st-mark">' + icon('check') + esc(t('arrived_at', { time: hm(b.arrived) })) + (!b.left && String(b.arrived).slice(0, 10) === td ? ' <button class="st-link" data-mark="arrived_undo" data-id="' + esc(b.id) + '">' + esc(t('undo')) + '</button>' : '') + '</span>' : '') +
+      (b.left ? '<span class="st-mark">' + icon('door') + esc(t('left_at', { time: hm(b.left) })) + (String(b.left).slice(0, 10) === td ? ' <button class="st-link" data-mark="left_undo" data-id="' + esc(b.id) + '">' + esc(t('undo')) + '</button>' : '') + '</span>' : '');
+    var ph = st && !b.arrived && b.checkin <= addDays(td, 1) ? '<button class="st-photo-line ' + (st.done ? 'ok' : '') + '" data-goto="photos">' + icon('cam') + esc(st.done ? t('photo_status_ok') : t('photo_status', { done: st.got, total: st.total }) + ' · ' + t('photo_before')) + '</button>' : '';
+    return '<article class="st-card st-bk">' +
+      '<div class="st-bk__top"><div><h3>' + esc(b.guest || '—') + '</h3><div class="st-muted">' + esc(placeName(b)) + '</div></div>' + collectPill(b) + '</div>' +
+      '<div class="st-bk__dates"><b>' + esc(dm(b.checkin, true)) + '</b> → <b>' + esc(dm(b.checkout, true)) + '</b> · ' + esc(t('nights', { n: b.nights })) + ' · ' + esc(who) + (b.channel ? ' · <span class="st-muted">' + esc(t('via', { ch: b.channel })) + '</span>' : '') + '</div>' +
+      (b.tentative ? '<div class="st-warnline">' + esc(t('tentative')) + '</div>' : '') +
+      (b.bills_due > 0 ? '<div class="st-warnline">' + esc(t('bills_due', { amt: inr(b.bills_due) })) + '</div>' : '') +
+      (marks ? '<div class="st-marks">' + marks + '</div>' : '') + phone + ph +
+      (acts.length ? '<div class="st-actions">' + acts.join('') + '</div>' : '') + '</article>';
+  }
+  function section(title, list, empty, open) {
+    if (!list.length && !empty) return '';
+    return '<section class="st-sec"><h2>' + esc(title) + ' <small>' + list.length + '</small></h2>' + (list.length ? list.map(bookingCard).join('') : '<p class="st-empty">' + esc(empty) + '</p>') + '</section>';
+  }
+  function viewToday(el) {
+    var td = today(), tm = addDays(td, 1), bk = S.data.bookings;
+    var arrive = bk.filter(function (b) { return b.checkin === td; }), stay = bk.filter(function (b) { return b.checkin < td && b.checkout > td; }),
+      leave = bk.filter(function (b) { return b.checkout === td; }), tomorrow = bk.filter(function (b) { return b.checkin === tm; }), later = bk.filter(function (b) { return b.checkin > tm; });
+    var ps = placesStatus(), done = ps.filter(function (p) { return p.done; }).length;
+    el.innerHTML = '<div class="st-summary">' +
+      sum(arrive.length, t('s_arrive_today')) + sum(stay.length + arrive.filter(function (b) { return b.arrived; }).length, t('s_in_house')) + sum(leave.length, t('s_leave_today')) +
+      '<button class="st-sum ' + (done === ps.length ? 'ok' : 'todo') + '" data-goto="photos"><b>' + done + '/' + ps.length + '</b><span>' + esc(t('tab_photos')) + '</span></button></div>' +
+      (S.data.blocks.filter(function (x) { return x.start <= td && x.end > td; }).map(function (x) { return '<div class="st-warnline">' + esc(x.villa_name + ' · ' + t('block_reason', { r: x.reason })) + '</div>'; }).join('')) +
+      section(t('s_arrive_today'), arrive, t('none_today')) + section(t('s_leave_today'), leave) + section(t('s_in_house'), stay) + section(t('s_tomorrow'), tomorrow) +
+      section(t('s_upcoming'), later.slice(0, 25), t('none_upcoming'));
+    wireCards(el);
+    function sum(n, label) { return '<div class="st-sum"><b>' + n + '</b><span>' + esc(label) + '</span></div>'; }
+  }
+  function byId(id) { return S.data.bookings.filter(function (b) { return b.id === id; })[0]; }
+  function wireCards(el) {
+    $$('[data-mark]', el).forEach(function (x) { x.onclick = function () { mark(x.dataset.id, x.dataset.mark); }; });
+    $$('[data-pay]', el).forEach(function (x) { x.onclick = function () { var b = byId(x.dataset.pay); if (b.collect.state === 'due') payStay(b); else billsFor(b); }; });
+    $$('[data-intro]', el).forEach(function (x) { x.onclick = function () { guestMsg(byId(x.dataset.intro), 'intro'); }; });
+    $$('[data-eci]', el).forEach(function (x) { x.onclick = function () { guestMsg(byId(x.dataset.eci), 'echeckin'); }; });
+    $$('[data-bill]', el).forEach(function (x) { x.onclick = function () { billForm(byId(x.dataset.bill)); }; });
+    $$('[data-goto]', el).forEach(function (x) { x.onclick = function () { S.tab = x.dataset.goto; render(); window.scrollTo(0, 0); }; });
+  }
+  function mark(id, what) {
+    api('f.st.mark', { booking_id: id, what: what }).then(function (j) {
+      if (!j.ok) return toast(errText(j), true);
+      var b = byId(id), k = what.replace('_undo', ''); b[k] = /_undo$/.test(what) ? '' : j.at; toast(t('mark_saved')); render();
+    });
+  }
+  function payStay(b) {
+    var due = b.collect.amount, m = 'cash';
+    var p = sheet('<h2>' + esc(t('pay_title', { guest: b.guest })) + '</h2><p class="st-muted">' + esc(placeName(b)) + ' · <b>' + esc(t('pay_left', { amt: inr(due) })) + '</b></p>' +
+      '<label class="st-field">' + esc(t('pay_amount')) + '<input id="pp-a" type="number" inputmode="numeric" min="1" max="' + due + '" value="' + due + '"></label>' + methodPick() +
+      '<label class="st-field" id="pp-rf" hidden>' + esc(t('pay_ref')) + '<input id="pp-r" maxlength="40"></label>' +
+      '<div class="st-err" id="pp-e"></div><div class="st-row"><button class="st-btn" data-x>' + esc(t('cancel')) + '</button><button class="st-btn st-btn--primary st-btn--grow" id="pp-go">' + esc(t('save')) + '</button></div>');
+    wireMethod(p, function (v) { m = v; $('#pp-rf', p).hidden = v !== 'upi'; });
+    $('#pp-go', p).onclick = function () {
+      var a = Number($('#pp-a', p).value); if (!(a > 0)) { $('#pp-e', p).textContent = t('e_amount'); return; }
+      if (a > due + 1) { $('#pp-e', p).textContent = t('e_too_much'); return; }
+      this.disabled = true;
+      api('f.st.pay', { booking_id: b.id, amount: a, method: m, ref: $('#pp-r', p).value }).then(function (j) {
+        if (!j.ok) { $('#pp-go', p).disabled = false; $('#pp-e', p).textContent = errText(j); return; }
+        b.collect = j.collect; close(p); toast(t('pay_saved', { amt: inr(a) })); render();
+      });
+    };
+  }
+  function methodPick() { return '<div class="st-seg" role="group"><button type="button" data-m="cash" aria-pressed="true">' + esc(t('cash')) + '</button><button type="button" data-m="upi" aria-pressed="false">' + esc(t('upi')) + '</button></div>'; }
+  function wireMethod(p, cb) { $$('[data-m]', p).forEach(function (x) { x.onclick = function () { $$('[data-m]', p).forEach(function (y) { y.setAttribute('aria-pressed', y === x); }); cb(x.dataset.m); }; }); }
+  function billsFor(b) { S.tab = 'bills'; S.billFilter = b.id; render(); }
+  function guestMsg(b, kind) {
+    var gl = S.lang === 'en' ? 'en' : 'hi';
+    function text() { return I.g(gl, kind, { guest: String(b.guest || '').split(' ')[0] || '', staff: (S.staff && S.staff.name) || '', villa: placeName(b), phone: (S.staff && S.staff.phone) || '' }); }
+    var p = sheet('<h2>' + esc(t(kind === 'intro' ? 'intro_title' : 'echeckin_btn')) + '</h2><p class="st-muted">' + esc(b.guest + ' · ' + b.phone) + '</p>' +
+      '<div class="st-field">' + esc(t('msg_lang')) + '<div class="st-seg" role="group"><button type="button" data-gl="hi" aria-pressed="' + (gl === 'hi') + '">हिन्दी</button><button type="button" data-gl="en" aria-pressed="' + (gl === 'en') + '">English</button></div></div>' +
+      '<textarea id="gm-t" rows="10" class="st-textarea"></textarea><div class="st-row"><button class="st-btn" id="gm-c">' + esc(t('copy')) + '</button><a class="st-btn st-btn--wa st-btn--grow" id="gm-go" target="_blank" rel="noopener">' + icon('wa') + esc(t('open_wa')) + '</a></div>');
+    var ta = $('#gm-t', p), go = $('#gm-go', p);
+    function upd() { go.href = 'https://wa.me/' + waNum(b.phone) + '?text=' + encodeURIComponent(ta.value); }
+    function fillT() { ta.value = text(); upd(); }
+    $$('[data-gl]', p).forEach(function (x) { x.onclick = function () { gl = x.dataset.gl; $$('[data-gl]', p).forEach(function (y) { y.setAttribute('aria-pressed', y === x); }); fillT(); }; });
+    ta.oninput = upd; fillT();
+    $('#gm-c', p).onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(function () { toast(t('copied')); }, function () { ta.select(); }); };
+    go.addEventListener('click', function () { setTimeout(function () { close(p); }, 300); });
+  }
+
+  // ------------------------------------------------------------ calendar (same ledger as Founder OS) ------------------------------------------------------------
+  function viewCal(el) {
+    var td = today(), days = []; for (var i = 0; i < 30; i++) days.push(addDays(td, i));
+    var rows = S.data.places.map(function (p) { return { key: p.key, name: p.name, villa: p.villa }; });
+    S.data.bookings.forEach(function (b) { if (!rows.some(function (r) { return r.key === b.place; })) rows.push({ key: b.place, name: b.villa_name + ' · ?', villa: b.villa }); });
+    var head = '<tr><th class="st-cal__name"></th>' + days.map(function (d) { var x = new Date(d + 'T00:00:00Z'), w = x.getUTCDay(); return '<th class="' + (w === 0 || w === 6 ? 'we' : '') + (d === td ? ' td' : '') + '" data-day="' + d + '"><span>' + esc(x.toLocaleDateString(loc(), { weekday: 'narrow', timeZone: 'UTC' })) + '</span>' + x.getUTCDate() + '</th>'; }).join('') + '</tr>';
+    var body = rows.map(function (r) {
+      return '<tr><th class="st-cal__name">' + esc(r.name) + '</th>' + days.map(function (d) {
+        var on = S.data.bookings.filter(function (b) { return b.place === r.key && b.checkin <= d && d < b.checkout; }), arr = on.filter(function (b) { return b.checkin === d; });
+        var blk = S.data.blocks.some(function (x) { return x.villa === r.villa && x.start <= d && d < x.end; });
+        var cls = blk ? 'blk' : arr.length ? 'arr' : on.length ? 'stay' : '', lbl = arr.length ? esc(String(arr[0].guest || '?').trim().charAt(0)) + (on.length > 1 ? '+' : '') : on.length > 1 ? on.length : '';
+        return '<td class="' + cls + (d === td ? ' td' : '') + '" data-cell="' + esc(r.key) + '|' + d + '">' + lbl + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    el.innerHTML = '<section class="st-sec"><h2>' + esc(t('cal_title')) + '</h2><div class="st-legend"><span class="arr"></span>' + esc(t('cal_legend_arrive')) + '<span class="stay"></span>' + esc(t('cal_legend_stay')) + '<span class="blk"></span>' + esc(t('cal_legend_block')) + '</div>' +
+      '<div class="st-cal"><table>' + head + body + '</table></div><p class="st-muted st-small">' + esc(t('cal_tap')) + '</p><div id="st-day"></div></section>';
+    function showDay(d, key) {
+      var list = S.data.bookings.filter(function (b) { return (!key || b.place === key) && b.checkin <= d && d <= b.checkout; });
+      var blk = S.data.blocks.filter(function (x) { return x.start <= d && d < x.end; });
+      $('#st-day', el).innerHTML = '<h2>' + esc(t('day_list', { date: dm(d, true) })) + '</h2>' + blk.map(function (x) { return '<div class="st-warnline">' + esc(x.villa_name + ' · ' + t('block_reason', { r: x.reason })) + '</div>'; }).join('') +
+        (list.length ? list.map(bookingCard).join('') : '<p class="st-empty">' + esc(t('cal_free')) + '</p>');
+      wireCards($('#st-day', el)); $('#st-day', el).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    $$('[data-cell]', el).forEach(function (c) { c.onclick = function () { var k = c.dataset.cell.split('|'); showDay(k.pop(), k.join('|')); }; });
+    $$('[data-day]', el).forEach(function (c) { c.onclick = function () { showDay(c.dataset.day); }; });
+    var sc = $('.st-cal', el); if (sc) sc.scrollLeft = 0;
+  }
+
+  // ------------------------------------------------------------ cleaning photos ------------------------------------------------------------
+  var AREAS = ['room', 'bathroom', 'kitchen'];
+  function counts(photo) { return photo.review !== 'redo' && (photo.clean === 'clean' || photo.clean === 'unchecked' || photo.review === 'ok'); }
+  function placesStatus() {
+    var td = today(), tm = addDays(td, 1);
+    return S.data.places.map(function (p) {
+      var ph = S.data.photos.filter(function (x) { return x.place === p.key; }), got = 0, total = 0, per = {};
+      AREAS.forEach(function (a) { var need = p.need[a] || 0, have = ph.filter(function (x) { return x.area === a && counts(x); }).length; per[a] = { need: need, have: Math.min(have, need) }; got += Math.min(have, need); total += need; });
+      var arriving = S.data.bookings.some(function (b) { return b.place === p.key && (b.checkin === td || b.checkin === tm) && !b.arrived; });
+      return { key: p.key, name: p.name, per: per, got: got, total: total, done: got >= total, arriving: arriving, photos: ph };
+    });
+  }
+  function verdict(x) {
+    var cls = x.review === 'redo' ? 'bad' : x.review === 'ok' || x.clean === 'clean' ? 'ok' : x.clean === 'not_clean' ? 'bad' : x.clean === 'unsure' ? 'warn' : 'muted';
+    var txt = x.review === 'redo' ? t('ph_redo') : x.review === 'ok' ? t('ph_ok_mgr') : x.clean === 'clean' ? t('ph_clean') : x.clean === 'not_clean' ? t('ph_not_clean') : x.clean === 'unsure' ? t('ph_unsure') : t('ph_unchecked');
+    var note = x.review === 'redo' && x.review_note ? x.review_note : S.lang === 'en' ? x.note_en : (x.note_hi || x.note_en);
+    return '<span class="st-pill st-pill--' + cls + '">' + esc(txt) + '</span>' + (note ? '<div class="st-note">' + esc(note) + '</div>' : '');
+  }
+  function viewPhotos(el) {
+    var ps = placesStatus().sort(function (a, b) { return (b.arriving - a.arriving) || (a.done - b.done); });
+    el.innerHTML = '<section class="st-sec"><h2>' + esc(t('ph_title')) + '</h2><p class="st-muted">' + esc(S.data.ai ? t('ph_help') : t('ph_help_noai')) + '</p>' +
+      ps.map(function (p) {
+        return '<article class="st-card st-place' + (p.done ? ' done' : '') + '"><div class="st-bk__top"><div><h3>' + esc(p.name) + '</h3>' + (p.arriving ? '<div class="st-warnline">' + esc(t('ph_arriving')) + '</div>' : '') + '</div>' +
+          '<span class="st-pill st-pill--' + (p.done ? 'ok' : 'due') + '">' + esc(p.done ? t('ph_done_place') : p.got + '/' + p.total) + '</span></div>' +
+          '<div class="st-areas">' + AREAS.filter(function (a) { return p.per[a].need; }).map(function (a) { var x = p.per[a]; return '<span class="st-area' + (x.have >= x.need ? ' ok' : '') + '">' + (x.have >= x.need ? icon('check') : '') + esc(t('a_' + a)) + ' ' + x.have + '/' + x.need + '</span>'; }).join('') + '</div>' +
+          (p.photos.length ? '<div class="st-thumbs">' + p.photos.slice().reverse().map(function (x) { return '<div class="st-thumb">' + (S.thumbs[x.photo_id] ? '<img src="' + S.thumbs[x.photo_id] + '" alt="">' : '<div class="st-thumb__ph">' + icon('cam') + '</div>') + '<div><b>' + esc(t('a_' + (x.area || 'unknown'))) + '</b> · <span class="st-muted">' + esc(hm(x.taken_at)) + '</span><br>' + verdict(x) + '</div></div>'; }).join('') + '</div>' : '') +
+          '<label class="st-btn st-btn--primary st-btn--big st-cam">' + icon('cam') + esc(t('ph_take')) + '<input type="file" accept="image/*" capture="environment" data-place="' + esc(p.key) + '" hidden></label></article>';
+      }).join('') + '</section>';
+    $$('input[data-place]', el).forEach(function (inp) { inp.onchange = function () { var f = inp.files && inp.files[0]; inp.value = ''; if (f) takePhoto(f, inp.dataset.place); }; });
+  }
+  /** Shrinks the photo on the phone (max 1280 px, JPEG), checks it is not too dark or blurry, then sends it. */
+  function takePhoto(file, place) {
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function () {
+      var max = 1280, sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth * sc); c.height = Math.round(im.naturalHeight * sc);
+      var ctx = c.getContext('2d'); ctx.drawImage(im, 0, 0, c.width, c.height);
+      var q = quality(c), data = c.toDataURL('image/jpeg', 0.72), thumb = thumbOf(c);
+      URL.revokeObjectURL(url);
+      var problem = q.light < 45 ? 'ph_dark' : q.sharp < 18 ? 'ph_blur' : '';
+      if (!problem) return send();
+      var p = sheet('<h2>' + esc(t(problem)) + '</h2><img class="st-preview" src="' + thumb + '" alt=""><div class="st-row"><button class="st-btn" id="tp-any">' + esc(t('ph_send_anyway')) + '</button><label class="st-btn st-btn--primary st-btn--grow">' + icon('cam') + esc(t('ph_retake')) + '<input type="file" accept="image/*" capture="environment" hidden id="tp-re"></label></div>');
+      $('#tp-any', p).onclick = function () { close(p); send(); };
+      $('#tp-re', p).onchange = function () { var f = this.files && this.files[0]; close(p); if (f) takePhoto(f, place); };
+      function send() {
+        var w = sheet('<div class="st-loading"><div class="st-spin"></div><p>' + esc(t('ph_sending')) + '<br>' + esc(S.data.ai ? t('ph_checking') : '') + '</p></div>');
+        api('f.st.photo', { place: place, image: data, w: c.width, h: c.height, sharp: q.sharp, light: q.light }).then(function (j) {
+          close(w);
+          if (!j.ok) return toast(errText(j), true);
+          S.thumbs[j.photo.photo_id] = thumb; S.data.photos.push(j.photo); render();
+          if (j.photo.area === 'unknown' || j.photo.area === 'other') askArea(j.photo, thumb); else toast(t('a_' + j.photo.area) + ': ' + (j.photo.clean === 'clean' ? t('ph_clean') : j.photo.clean === 'not_clean' ? t('ph_not_clean') : j.photo.clean === 'unsure' ? t('ph_unsure') : t('ph_unchecked')), j.photo.clean === 'not_clean');
+        });
+      }
+    };
+    im.onerror = function () { toast(t('e_image'), true); };
+    im.src = url;
+  }
+  function askArea(photo, thumb) {
+    var p = sheet('<h2>' + esc(t('ph_which')) + '</h2><img class="st-preview" src="' + thumb + '" alt=""><div class="st-grid3">' + ['room', 'bathroom', 'kitchen', 'other'].map(function (a) { return '<button class="st-btn st-btn--big" data-a="' + a + '">' + esc(t('a_' + a)) + '</button>'; }).join('') + '</div>');
+    $$('[data-a]', p).forEach(function (b) { b.onclick = function () { api('f.st.photo.area', { photo_id: photo.photo_id, area: b.dataset.a }).then(function (j) { close(p); if (!j.ok) return toast(errText(j), true); photo.area = j.photo.area; render(); }); }; });
+  }
+  function quality(c) {
+    var w = 160, h = Math.max(1, Math.round(c.height * w / c.width)), s = document.createElement('canvas'); s.width = w; s.height = h;
+    var x = s.getContext('2d'); x.drawImage(c, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h), sum = 0;
+    for (var i = 0; i < w * h; i++) { g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; sum += g[i]; }
+    var mean = sum / (w * h), lap = 0, lap2 = 0, n = 0;
+    for (var yy = 1; yy < h - 1; yy++) for (var xx = 1; xx < w - 1; xx++) { var k = yy * w + xx, v = 4 * g[k] - g[k - 1] - g[k + 1] - g[k - w] - g[k + w]; lap += v; lap2 += v * v; n++; }
+    var m = lap / n; return { light: Math.round(mean), sharp: Math.round(Math.sqrt(lap2 / n - m * m)) };
+  }
+  function thumbOf(c) { var s = document.createElement('canvas'), w = 240; s.width = w; s.height = Math.round(c.height * w / c.width); s.getContext('2d').drawImage(c, 0, 0, s.width, s.height); return s.toDataURL('image/jpeg', 0.7); }
+
+  // ------------------------------------------------------------ bills ------------------------------------------------------------
+  function viewBills(el) {
+    var bills = S.data.bills || [], f = S.billFilter; S.billFilter = null;
+    if (f) bills = bills.filter(function (x) { return x.booking_id === f; }).concat(bills.filter(function (x) { return x.booking_id !== f; }));
+    el.innerHTML = '<section class="st-sec"><button class="st-btn st-btn--primary st-btn--big" id="b-new">' + icon('plus') + esc(t('b_new')) + '</button>' +
+      '<h2>' + esc(t('b_recent')) + '</h2>' + (bills.length ? bills.map(function (x) {
+        return '<article class="st-card st-billrow"><div class="st-bk__top"><div><h3>' + esc(x.bill_no) + ' · ' + esc(x.guest_name) + '</h3><div class="st-muted">' + esc(x.place_name) + ' · ' + esc(dm(x.date)) + '</div></div>' +
+          '<div class="st-right"><b class="st-amt">₹' + inr(x.total) + '</b><br><span class="st-pill st-pill--' + (x.status === 'paid' ? 'ok' : 'due') + '">' + esc(x.status === 'paid' ? t('b_status_paid') : t('b_status_due')) + '</span></div></div>' +
+          '<div class="st-actions"><button class="st-btn" data-share="' + esc(x.bill_id) + '">' + icon('share') + esc(t('b_reshare')) + '</button>' + (x.status === 'due' ? '<button class="st-btn st-btn--gold" data-bpay="' + esc(x.bill_id) + '">' + icon('rupee') + esc(t('pay_btn')) + '</button>' : '') + '</div></article>';
+      }).join('') : '<p class="st-empty">' + esc(t('b_none')) + '</p>') + '</section>';
+    $('#b-new', el).onclick = function () { billForm(null); };
+    $$('[data-share]', el).forEach(function (b) { b.onclick = function () { billResult(findBill(b.dataset.share)); }; });
+    $$('[data-bpay]', el).forEach(function (b) { b.onclick = function () { payBill(findBill(b.dataset.bpay)); }; });
+  }
+  function findBill(id) { return (S.data.bills || []).filter(function (x) { return x.bill_id === id; })[0]; }
+  function payBill(x) {
+    var m = 'cash';
+    var p = sheet('<h2>' + esc(t('pay_bill_title', { no: x.bill_no })) + '</h2><p class="st-muted">' + esc(x.guest_name) + ' · <b>₹' + inr(x.total) + '</b></p>' + methodPick() +
+      '<label class="st-field" id="bp-rf" hidden>' + esc(t('pay_ref')) + '<input id="bp-r" maxlength="40"></label><div class="st-err" id="bp-e"></div>' +
+      '<div class="st-row"><button class="st-btn" data-x>' + esc(t('cancel')) + '</button><button class="st-btn st-btn--primary st-btn--grow" id="bp-go">' + esc(t('save')) + '</button></div>');
+    wireMethod(p, function (v) { m = v; $('#bp-rf', p).hidden = v !== 'upi'; });
+    $('#bp-go', p).onclick = function () {
+      this.disabled = true;
+      api('f.st.pay', { kind: 'bill', bill_id: x.bill_id, amount: x.total, method: m, ref: $('#bp-r', p).value }).then(function (j) {
+        if (!j.ok) { $('#bp-go', p).disabled = false; $('#bp-e', p).textContent = errText(j); return; }
+        Object.assign(x, j.bill); close(p); toast(t('pay_saved', { amt: inr(x.total) })); load(true);
+      });
+    };
+  }
+  function billForm(bk) {
+    var td = today(), stays = S.data.bookings.filter(function (b) { return b.checkin <= addDays(td, 1) && b.checkout >= td; });
+    var cart = [], pay = '', who = bk ? bk.id : (stays[0] ? stays[0].id : 'walkin'), q = '';
+    var p = sheet('<h2>' + esc(t('b_new')) + '</h2>' +
+      '<label class="st-field">' + esc(t('b_for')) + '<select id="bf-who">' + stays.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(b.guest + ' · ' + placeName(b)) + '</option>'; }).join('') + '<option value="walkin">' + esc(t('b_walkin')) + '</option></select></label>' +
+      '<div id="bf-walk" hidden><label class="st-field">' + esc(t('b_guest_name')) + '<input id="bf-name" maxlength="60"></label><label class="st-field">' + esc(t('b_phone')) + '<input id="bf-phone" type="tel" inputmode="numeric" maxlength="14"></label>' +
+      '<label class="st-field">' + esc(t('b_villa')) + '<select id="bf-place">' + S.data.places.map(function (x) { return '<option value="' + esc(x.key) + '">' + esc(x.name) + '</option>'; }).join('') + '</select></label></div>' +
+      '<input id="bf-q" class="st-search" type="search" placeholder="' + esc(t('b_search')) + '"><div id="bf-menu" class="st-menu"></div>' +
+      '<h3 class="st-h3">' + esc(t('b_items')) + '</h3><div id="bf-cart"></div>' +
+      '<details class="st-other"><summary>' + icon('plus') + esc(t('b_add_other')) + '</summary><div class="st-grid2"><label class="st-field">' + esc(t('b_item_name')) + '<input id="bf-on" maxlength="60"></label><label class="st-field">' + esc(t('b_rate')) + '<input id="bf-or" type="number" inputmode="decimal" min="0"></label>' +
+      '<label class="st-field">' + esc(t('b_qty')) + '<input id="bf-oq" type="number" inputmode="numeric" min="1" value="1"></label><label class="st-field">&nbsp;<select id="bf-oc">' + ['other', 'dining', 'aarti', 'travel', 'extra_stay', 'laundry'].map(function (c) { return '<option value="' + c + '">' + esc(t('cat_' + c)) + '</option>'; }).join('') + '</select></label></div><button class="st-btn" id="bf-oadd">' + icon('plus') + esc(t('b_add')) + '</button></details>' +
+      '<label class="st-field">' + esc(t('b_discount')) + '<input id="bf-disc" type="number" inputmode="decimal" min="0" value="0"></label>' +
+      '<div class="st-totals" id="bf-tot"></div>' +
+      '<div class="st-field">' + esc(t('b_pay_how')) + '<div class="st-grid2" id="bf-pay">' + [['cash', 'b_pay_cash'], ['upi', 'b_pay_upi'], ['villa', 'b_pay_villa'], ['unpaid', 'b_pay_later']].map(function (x) { return '<button type="button" class="st-btn" data-pay="' + x[0] + '" aria-pressed="false">' + esc(t(x[1])) + '</button>'; }).join('') + '</div></div>' +
+      '<label class="st-field" id="bf-rf" hidden>' + esc(t('pay_ref')) + '<input id="bf-ref" maxlength="40"></label>' +
+      '<div class="st-err" id="bf-e"></div><button class="st-btn st-btn--primary st-btn--big" id="bf-go">' + icon('bill') + esc(t('b_make')) + '</button>', 'st-sheet--full');
+    var whoSel = $('#bf-who', p); whoSel.value = who;
+    function syncWho() { who = whoSel.value; $('#bf-walk', p).hidden = who !== 'walkin'; }
+    whoSel.onchange = syncWho; syncWho();
+    function menuHtml() {
+      var s = q.trim().toLowerCase(), list = MENU.filter(function (m) { return !s || m.en.toLowerCase().indexOf(s) >= 0 || m.hi.indexOf(s) >= 0; }), secs = [];
+      list.forEach(function (m) { if (secs.indexOf(m.sec) < 0) secs.push(m.sec); });
+      return secs.map(function (sec) { return '<div class="st-menu__sec"><h4>' + esc(t('menu_' + sec)) + '</h4><div class="st-chips">' + list.filter(function (m) { return m.sec === sec; }).map(function (m) { var i = MENU.indexOf(m); return '<button type="button" class="st-chip" data-add="' + i + '">' + esc(S.lang === 'en' ? m.en : m.hi) + (m.rate ? ' <b>₹' + m.rate + '</b>' : '') + '</button>'; }).join('') + '</div></div>'; }).join('');
+    }
+    function drawMenu() { $('#bf-menu', p).innerHTML = menuHtml(); $$('[data-add]', p).forEach(function (b) { b.onclick = function () { var m = MENU[Number(b.dataset.add)], ex = cart.filter(function (c) { return c.en === m.en; })[0]; if (ex) ex.qty++; else cart.push({ en: m.en, hi: m.hi, qty: 1, rate: m.rate, cat: m.cat }); drawCart(!m.rate ? m.en : ''); }; }); }
+    function drawCart(focus) {
+      $('#bf-cart', p).innerHTML = cart.length ? cart.map(function (c, i) {
+        return '<div class="st-line"><div class="st-line__n"><b>' + esc(S.lang === 'en' ? c.en : (c.hi || c.en)) + '</b>' + (S.lang !== 'en' && c.hi ? '<small>' + esc(c.en) + '</small>' : '') + '</div>' +
+          '<div class="st-qty"><button type="button" data-q="' + i + '" data-d="-1" aria-label="-">' + icon('minus') + '</button><b>' + c.qty + '</b><button type="button" data-q="' + i + '" data-d="1" aria-label="+">' + icon('plus') + '</button></div>' +
+          '<input class="st-rate" type="number" inputmode="decimal" min="0" value="' + c.rate + '" data-r="' + i + '" aria-label="' + esc(t('b_rate')) + '"><b class="st-line__a">₹' + inr(c.qty * c.rate) + '</b></div>';
+      }).join('') : '<p class="st-empty">' + esc(t('b_empty')) + '</p>';
+      $$('[data-q]', p).forEach(function (b) { b.onclick = function () { var c = cart[Number(b.dataset.q)]; c.qty += Number(b.dataset.d); if (c.qty <= 0) cart.splice(Number(b.dataset.q), 1); drawCart(); }; });
+      $$('[data-r]', p).forEach(function (r) { r.oninput = function () { cart[Number(r.dataset.r)].rate = Math.max(0, Number(r.value) || 0); totals(); var a = r.parentNode.querySelector('.st-line__a'); var c = cart[Number(r.dataset.r)]; a.textContent = '₹' + inr(c.qty * c.rate); }; });
+      if (focus) { var idx = cart.map(function (c) { return c.en; }).indexOf(focus), r = $('[data-r="' + idx + '"]', p); if (r) { r.focus(); r.select(); } }
+      totals();
+    }
+    function sums() { var sub = cart.reduce(function (s, c) { return s + c.qty * c.rate; }, 0), d = Math.min(sub, Math.max(0, Number($('#bf-disc', p).value) || 0)); return { sub: sub, disc: d, total: sub - d }; }
+    function totals() { var s = sums(); $('#bf-tot', p).innerHTML = '<div><span>' + esc(t('b_subtotal')) + '</span><b>₹' + inr(s.sub) + '</b></div>' + (s.disc ? '<div><span>' + esc(t('b_discount')) + '</span><b>− ₹' + inr(s.disc) + '</b></div>' : '') + '<div class="big"><span>' + esc(t('b_total')) + '</span><b>₹' + inr(s.total) + '</b></div>'; }
+    $('#bf-q', p).oninput = function () { q = this.value; drawMenu(); };
+    $('#bf-disc', p).oninput = totals;
+    $('#bf-oadd', p).onclick = function () { var n = $('#bf-on', p).value.trim(), r = Number($('#bf-or', p).value) || 0, qn = Math.max(1, Number($('#bf-oq', p).value) || 1); if (!n) return $('#bf-on', p).focus(); cart.push({ en: n, hi: '', qty: qn, rate: r, cat: $('#bf-oc', p).value }); $('#bf-on', p).value = ''; $('#bf-or', p).value = ''; drawCart(); };
+    $$('[data-pay]', p).forEach(function (b) { b.onclick = function () { pay = b.dataset.pay; $$('[data-pay]', p).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); $('#bf-rf', p).hidden = pay !== 'upi'; }; });
+    drawMenu(); drawCart();
+    var clientId = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    $('#bf-go', p).onclick = function () {
+      var err = $('#bf-e', p), items = cart.filter(function (c) { return c.qty > 0; }), s = sums();
+      if (!items.length || !(s.total > 0)) { err.textContent = t('e_no_items'); return; }
+      if (!pay) { err.textContent = t('e_payment'); return; }
+      if (who === 'walkin' && !$('#bf-name', p).value.trim()) { err.textContent = t('e_guest'); return; }
+      if (who === 'walkin' && pay === 'villa') { err.textContent = t('e_villa_needs_booking'); return; }
+      var cats = []; items.forEach(function (c) { if (cats.indexOf(c.cat) < 0) cats.push(c.cat); });
+      var bill = { client_id: clientId, items: items.map(function (c) { return { name: c.en, name_hi: c.hi, qty: c.qty, rate: c.rate }; }), discount: s.disc, payment: pay, ref: $('#bf-ref', p).value, categories: cats };
+      if (who === 'walkin') { bill.place = $('#bf-place', p).value; bill.guest_name = $('#bf-name', p).value.trim(); bill.phone = $('#bf-phone', p).value; } else bill.booking_id = who;
+      var go = this; go.disabled = true; go.textContent = t('b_making');
+      api('f.st.bill.save', { bill: bill }).then(function (j) {
+        go.disabled = false; go.innerHTML = icon('bill') + esc(t('b_make'));
+        if (!j.ok) { err.textContent = errText(j); return; }
+        S.data.bills = [j.bill].concat((S.data.bills || []).filter(function (x) { return x.bill_id !== j.bill.bill_id; }));
+        var b = byId(j.bill.booking_id); if (b && j.bill.status === 'due' && !j.duplicate) b.bills_due = (b.bills_due || 0) + j.bill.total;
+        close(p); billResult(j.bill); if (S.tab === 'bills' || S.tab === 'today') render();
+      });
+    };
+  }
+  function billResult(x) {
+    var p = sheet('<h2>' + esc(t('b_made', { no: x.bill_no })) + '</h2><div class="st-loading"><div class="st-spin"></div></div>', 'st-sheet--full');
+    window.StaffBill.make(Object.assign({ staff_name: (S.staff && S.staff.name) || x.staff_name }, x)).then(function (r) {
+      var gl = S.lang === 'en' ? 'en' : 'hi', msg = I.g(gl, 'bill', { guest: String(x.guest_name || '').split(' ')[0], no: x.bill_no, total: inr(x.total), status: I.g(gl, x.status === 'paid' ? 'paid' : 'due'), items: x.items.map(function (i) { return '• ' + i.name + ' × ' + i.qty + ' = ₹' + inr(i.qty * i.rate); }).join('\n') });
+      var file = window.File ? new File([r.pdf], r.filename, { type: 'application/pdf' }) : null, canFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+      var dl = URL.createObjectURL(r.pdf), wa = waNum(x.phone);
+      $('.st-loading', p).outerHTML = '<img class="st-billimg" src="' + r.preview + '" alt="' + esc(x.bill_no) + '">' +
+        '<div class="st-stack">' + (canFile ? '<button class="st-btn st-btn--wa st-btn--big" id="br-share">' + icon('share') + esc(t('b_share')) + '</button>' : '') +
+        '<a class="st-btn' + (canFile ? '' : ' st-btn--primary st-btn--big') + '" href="' + dl + '" download="' + esc(r.filename) + '">' + esc(t('b_download')) + '</a>' +
+        (wa ? '<a class="st-btn" target="_blank" rel="noopener" href="https://wa.me/' + wa + '?text=' + encodeURIComponent(msg) + '">' + icon('wa') + esc(t('b_msg')) + '</a>' : '') +
+        '<button class="st-btn" data-x>' + esc(t('b_close')) + '</button></div>';
+      var sh = $('#br-share', p); if (sh) sh.onclick = function () { navigator.share({ files: [file], title: x.bill_no, text: msg }).catch(function (e) { if (!e || e.name !== 'AbortError') toast(t('b_share_fail'), true); }); };
+    }, function () { $('.st-loading', p).innerHTML = '<p>' + esc(t('e_generic')) + '</p>'; });
+  }
+
+  // ------------------------------------------------------------ start ------------------------------------------------------------
+  setInterval(function () { if (S.token && S.data && document.visibilityState === 'visible' && !$('.st-sheet-wrap') && Date.now() - S.loadedAt > 5 * 6e4) load(true); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.token && S.data && Date.now() - S.loadedAt > 2 * 6e4 && !$('.st-sheet-wrap')) load(true); });
+  if (DEMO) { var sc = document.createElement('script'); sc.src = '/staff/demo.js'; sc.onload = function () { render(); }; document.head.appendChild(sc); }
+  else render();
+})();

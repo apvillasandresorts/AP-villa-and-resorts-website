@@ -36,6 +36,29 @@ Rudrangan Suites is let as three separate suites (content/business-facts.json �
   is 2 or more gets units `1`…`N` (`foUnitsOf_` in FoData.gs, `unitsOf` in founder/app.js): two stays may then share a night, each can be allotted a unit.
   Units = 1 keeps the villa let whole. **Install:** paste the new FoData.gs and deploy a new version; until then a second overlapping stay in such a villa is refused and unit allotment says the server update is needed.
 
+## Staff portal (caretaker app, Hindi first) · `staff/` + `docs/founder-os/FoStaff.gs` + `founder/staff-admin.js` (Dec 2026)
+"Staff login" in every website footer, beside Admin → **www.apvillasandresorts.in/staff/**. Hindi by default, English with one tap (words in `staff/i18n.js`;
+add a language by copying the `en` block). `/staff/?demo=1` shows every screen with sample data and saves nothing.
+- **Sign-in:** mobile number + a 6–12 digit PIN that the founder types in Founder OS → Staff & Housekeeping → Logins & settings (stored as a PBKDF2 digest with
+  the server pepper, never in clear). Staff sessions are separate (`FO_SS_*` Script Properties), so a staff token can never open a founder route. 7 days per phone;
+  5 wrong PINs pause that login 15 minutes and email the founder; a new PIN or "turned off" signs the phone out.
+- **What staff see:** arrivals today, guests staying, departures, tomorrow and the next 60 days for their villas, and a 30-day calendar, all from the same
+  Bookings and Blocks tabs as Founder OS (so both calendars always match). Money: only "₹X to collect", "Paid" or "Paid online", never totals, rates or commission.
+  Guest phone: from one day before check-in until check-out (`FO_STAFF.PHONE_DAYS_BEFORE`).
+- **Staff actions:** guest arrived / left (booking History `staff_arrived` / `staff_left`, undo the same day); money received in cash or UPI (a normal Payments row,
+  `created_by` = `staff:<mobile> <name>`, never more than what is due); WhatsApp introduction and e-check-in link to the guest (opens on the staff phone, Hindi or
+  English, nothing is sent automatically); cleaning photos; bills.
+- **Cleaning photos:** every villa (each Rudrangan suite on its own) needs photos of its rooms, bathrooms and kitchen each day (counts in Settings). The phone shrinks
+  the photo and warns when it is dark or blurry; the server saves it to the Drive folder "AP Villas Staff Photos" and asks a vision model which area it shows and
+  whether it is clean (Gemini first, then Groq, the same free keys as AP Brain: `GEMINI_API_KEY` / `GROQ_API_KEY`; optional `GEMINI_VISION_MODEL`, `GROQ_VISION_MODEL`).
+  No key or AI off: the staff pick the area and the founder approves. Founder OS shows today's board, Approve / Redo (the staff see the note), and emails a not-clean photo.
+- **Bills:** menu from the Pure Veg menu card (`staff/menu.js`), services with a typed price, discount, paid by cash / UPI / on the villa bill / later. Numbered
+  E-0001… (Settings `staff_bill_seq`), tab `StaffBills`; the PDF is drawn on the phone over the A5 bill book template (`staff/bill-template.jpg`, `staff/bill.js`)
+  and shared to WhatsApp with the phone's share button. Bills on the villa bill show on the stay as "bills: ₹X to collect" until collected. Founder can open any bill's PDF or void it.
+- **Tabs:** StaffLogins, StaffPhotos, StaffBills (in `FO_TABS`, created on first use). Settings keys: `staff_ai`, `staff_alerts`, `staff_areas`, `staff_bill_seq`.
+- **Install:** paste the new `FoCore.gs` and a new file `FoStaff` = `docs/founder-os/FoStaff.gs` (after FoGrowth), then Deploy → Manage deployments → edit →
+  New version. Then Founder OS → Staff & Housekeeping → Logins & settings → Add staff login. Until then the staff app says the server is not updated yet.
+
 ## Growth & Strategy (front end `founder/growth.js`, back end `docs/founder-os/FoGrowth.gs`)
 Tab "Growth & Strategy" (Analytics group). Real data only; nothing is sent, published or paid for without the founder's own click.
 - **Scorecard:** bookings made, direct share, net value, OTA commission (recorded / from Settings rates / "unknown", never guessed), "found us via", repeat guests, partner pipeline, engine states.

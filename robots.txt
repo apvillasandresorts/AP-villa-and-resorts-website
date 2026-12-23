@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /founder/
+Disallow: /staff/
 
 Sitemap: https://www.apvillasandresorts.in/sitemap.xml
 

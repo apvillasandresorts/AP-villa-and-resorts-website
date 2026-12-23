@@ -1,0 +1,113 @@
+// Staff portal (FoStaff.gs): caretaker sign-in, what staff may see, payments, photos + AI check, bills. Real Apps Script code, in-memory Google.
+// node --test tests/founder/
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { makeEnv } from './gas-mock.mjs';
+
+// mock clock: 2026-10-16 12:00 IST
+const CHECKINS = [
+  { 'Submitted at': '2026-10-01T10:00:00', Reference: 'ECI-T1', 'Booked through': 'Direct (WhatsApp / phone / website)', Villa: 'AP Suite', 'Check-in': '2026-10-17', 'Check-out': '2026-10-19', Adults: 3, Children: 1, 'Main guest': 'Guest Tomorrow', Mobile: '9000000011', 'Payment status': 'Partly paid (advance)', 'Total ₹': 8400, 'Amount paid ₹': 3000, 'Balance due ₹': 5400, 'Paid through': 'UPI' },
+  { 'Submitted at': '2026-10-01T10:00:00', Reference: 'ECI-T2', 'Booked through': 'Booking.com', 'Booking ID': 'BC-77', Villa: 'Divinestay', 'Check-in': '2026-10-25', 'Check-out': '2026-10-27', Adults: 6, 'Main guest': 'Guest Later', Mobile: '9000000012', 'Payment status': 'Fully paid', 'Total ₹': 16500, 'Amount paid ₹': 16500, 'Balance due ₹': 0, 'Paid through': 'On the booking site' },
+  { 'Submitted at': '2026-10-01T10:00:00', Reference: 'ECI-T3', 'Booked through': 'Direct (WhatsApp / phone / website)', Villa: 'Villa Aranya', 'Check-in': '2026-10-16', 'Check-out': '2026-10-18', Adults: 5, 'Main guest': 'Guest Today', Mobile: '9000000013', 'Payment status': 'Fully paid', 'Total ₹': 11600, 'Amount paid ₹': 11600, 'Balance due ₹': 0, 'Paid through': 'Cash' },
+];
+const JPEG = '/9j/' + Buffer.from('fake jpeg bytes for the mock').toString('base64');
+async function ready(http) {
+  const env = makeEnv({ checkins: CHECKINS, http }); env.fo.foSetup();
+  const ft = await env.login();
+  const r = env.api({ action: 'f.staffadmin.login.save', token: ft, login: { login_id: '98765 43210', name: 'Ramesh', pin: '470215', lang: 'hi' } });
+  assert.equal(r.ok, true, r.error);
+  return { env, ft };
+}
+const stLogin = (env, pin = '470215') => env.api({ action: 'f.st.login', login_id: '9876543210', pin });
+
+test('staff sign in with mobile + PIN; wrong PINs pause the login and tell the founder; staff tokens never open founder routes', async () => {
+  const { env, ft } = await ready();
+  const ok = stLogin(env); assert.equal(ok.ok, true); assert.equal(ok.staff.name, 'Ramesh'); assert.equal(ok.staff.lang, 'hi');
+  assert.ok(!JSON.stringify(env.tab('StaffLogins')).includes('470215'), 'PIN never stored in clear');
+  // a staff token is not a founder session
+  const f = env.api({ action: 'f.data', token: ok.token }); assert.equal(f.ok, false); assert.equal(f.auth, false);
+  // and a founder token is not a staff session
+  assert.equal(env.api({ action: 'f.st.home', token: ft }).auth, false);
+  for (let i = 0; i < 5; i++) assert.equal(stLogin(env, '000000').code, 'bad');
+  assert.equal(stLogin(env).code, 'locked');
+  assert.ok(env.mails.some(m => /paused after wrong PINs/.test(m.subject)));
+  env.clock.advance(16 * 60000);
+  assert.equal(stLogin(env).ok, true);
+  // weak PINs refused; a new PIN signs the old phone out
+  assert.match(env.api({ action: 'f.staffadmin.login.save', token: await env.login(), login: { login_id: '9876543210', name: 'Ramesh', pin: '123456' } }).error, /harder to guess/);
+  const tok = stLogin(env).token;
+  assert.equal(env.api({ action: 'f.staffadmin.login.save', token: await env.login(), login: { login_id: '9876543210', name: 'Ramesh', pin: '582904' } }).ok, true);
+  assert.equal(env.api({ action: 'f.st.home', token: tok }).auth, false);
+});
+
+test('home: bookings with only what to collect, phone from one day before check-in, places to photograph', async () => {
+  const { env } = await ready();
+  const t = stLogin(env).token, h = env.api({ action: 'f.st.home', token: t });
+  assert.equal(h.ok, true, h.error); assert.equal(h.today, '2026-10-16');
+  const by = n => h.bookings.find(b => b.guest === n);
+  assert.deepEqual(by('Guest Tomorrow').collect, { state: 'due', amount: 5400 });
+  assert.equal(by('Guest Tomorrow').phone, '9000000011', 'arrives tomorrow: number shown');
+  assert.equal(by('Guest Later').phone, '', 'arrives in 9 days: no number yet');
+  assert.equal(by('Guest Later').collect.state, 'online');
+  assert.equal(by('Guest Today').collect.state, 'paid');
+  const s = JSON.stringify(h);
+  ['16500', '8400', '11600', 'gross', 'commission'].forEach(x => assert.ok(!s.includes(x), 'staff never see ' + x));
+  assert.ok(h.places.some(p => p.key === 'rudrangan-suites|deluxe' && p.need.bathroom === 2));
+  assert.equal(h.places.find(p => p.key === 'divinestay').need.room, 3);
+});
+
+test('mark arrived / left goes to booking history; collecting cash goes into Payments and never above what is due', async () => {
+  const { env, ft } = await ready();
+  const t = stLogin(env).token, b = env.api({ action: 'f.st.home', token: t }).bookings.find(x => x.guest === 'Guest Tomorrow');
+  assert.equal(env.api({ action: 'f.st.mark', token: t, booking_id: b.id, what: 'arrived' }).ok, true);
+  assert.equal(env.api({ action: 'f.st.home', token: t }).bookings.find(x => x.id === b.id).arrived !== '', true);
+  assert.equal(env.api({ action: 'f.st.pay', token: t, booking_id: b.id, amount: 9000, method: 'cash' }).code, 'too_much');
+  const p = env.api({ action: 'f.st.pay', token: t, booking_id: b.id, amount: 5400, method: 'upi', ref: 'UTR 123' });
+  assert.equal(p.ok, true, p.error); assert.equal(p.collect.state, 'online');
+  const pay = env.tab('Payments').find(x => x.payment_id === p.payment_id);
+  assert.equal(pay.method, 'UPI'); assert.match(pay.created_by, /^staff:9876543210/);
+  assert.equal(env.api({ action: 'f.st.pay', token: t, booking_id: b.id, amount: 10, method: 'cash' }).code, 'already_paid');
+  assert.ok(env.mails.some(m => /Staff collected ₹5,400/.test(m.subject)));
+  const hist = env.api({ action: 'f.booking.history', token: ft, booking_id: b.id }).history.map(x => x.action);
+  assert.ok(hist.includes('staff_arrived') && hist.includes('payment'));
+});
+
+test('photos: saved to Drive and checked by AI (Gemini), not-clean alerts the founder; without a key the staff choose the area', async () => {
+  const http = r => /generativelanguage/.test(r.url)
+    ? { code: 200, body: JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"area":"kitchen","clean":"not_clean","confidence":82,"issues_en":["dishes in sink"],"issues_hi":["सिंक में बर्तन"]}' }] } }] }) }
+    : { code: 404, body: '' };
+  const { env, ft } = await ready(http);
+  const t = stLogin(env).token;
+  assert.equal(env.api({ action: 'f.st.photo', token: t, place: 'ap-suite', image: JPEG }).ok, true, 'works with no key');
+  const p0 = env.tab('StaffPhotos')[0]; assert.equal(p0.area, 'unknown'); assert.equal(p0.clean, 'unchecked');
+  assert.equal(env.api({ action: 'f.st.photo.area', token: t, photo_id: p0.photo_id, area: 'bathroom' }).photo.area, 'bathroom');
+  env.props.set('GEMINI_API_KEY', 'test-key');
+  const r = env.api({ action: 'f.st.photo', token: t, place: 'rudrangan-suites|classic', image: JPEG });
+  assert.equal(r.ok, true, r.error); assert.equal(r.photo.area, 'kitchen'); assert.equal(r.photo.clean, 'not_clean'); assert.equal(r.photo.note_hi, 'सिंक में बर्तन');
+  assert.ok(env.mails.some(m => /does not look clean/.test(m.subject)));
+  assert.equal(env.api({ action: 'f.st.photo', token: t, place: 'nowhere', image: JPEG }).code, 'place');
+  assert.equal(env.api({ action: 'f.st.photo', token: t, place: 'ap-suite', image: 'not a jpeg' }).code, 'image');
+  // founder review + settings
+  const adm = env.api({ action: 'f.staffadmin.get', token: ft });
+  assert.equal(adm.photos.length, 2); assert.ok(adm.photos[0].file_id);
+  assert.equal(env.api({ action: 'f.staffadmin.photo.review', token: ft, photo_id: r.photo.photo_id, review: 'redo', note: 'Wash the dishes' }).photo.review, 'redo');
+  assert.equal(env.api({ action: 'f.st.home', token: t }).photos.find(x => x.photo_id === r.photo.photo_id).review, 'redo');
+  env.api({ action: 'f.staffadmin.settings', token: ft, ai: 'off', areas: { 'ap-suite': { room: 2, bathroom: 2, kitchen: 0 } } });
+  assert.equal(env.api({ action: 'f.st.home', token: t }).places.find(p => p.key === 'ap-suite').need.bathroom, 2);
+});
+
+test('bills: numbered E-0001…, a double tap saves once, villa-bill amounts show as due on the stay and can be collected', async () => {
+  const { env } = await ready();
+  const t = stLogin(env).token, b = env.api({ action: 'f.st.home', token: t }).bookings.find(x => x.guest === 'Guest Today');
+  const bill = { booking_id: b.id, items: [{ name: 'Indori Poha', qty: 2, rate: 75 }, { name: 'Masala Chai', qty: 3, rate: 39 }], discount: 10, payment: 'villa', categories: ['dining'], client_id: 'abc-1' };
+  const r = env.api({ action: 'f.st.bill.save', token: t, bill });
+  assert.equal(r.ok, true, r.error); assert.equal(r.bill.bill_no, 'E-0001'); assert.equal(r.bill.total, 257); assert.equal(r.bill.status, 'due');
+  assert.equal(r.bill.phone, '9000000013', 'guest in house: number on the bill');
+  assert.equal(env.api({ action: 'f.st.bill.save', token: t, bill }).bill.bill_no, 'E-0001', 'same client id = same bill');
+  assert.equal(env.api({ action: 'f.st.home', token: t }).bookings.find(x => x.id === b.id).bills_due, 257);
+  assert.equal(env.api({ action: 'f.st.bill.save', token: t, bill: { place: 'ap-suite', guest_name: 'Walk-in', items: [{ name: 'Thali', qty: 1, rate: 225 }], payment: 'cash' } }).bill.bill_no, 'E-0002');
+  assert.equal(env.api({ action: 'f.st.bill.save', token: t, bill: { place: 'ap-suite', guest_name: 'X', items: [{ name: 'Thali', qty: 1, rate: 225 }], payment: 'villa' } }).code, 'villa_needs_booking');
+  assert.equal(env.api({ action: 'f.st.pay', token: t, kind: 'bill', bill_id: r.bill.bill_id, amount: 100, method: 'cash' }).code, 'bill_amount');
+  assert.equal(env.api({ action: 'f.st.pay', token: t, kind: 'bill', bill_id: r.bill.bill_id, amount: 257, method: 'cash' }).bill.status, 'paid');
+  assert.equal(env.api({ action: 'f.st.home', token: t }).bookings.find(x => x.id === b.id).bills_due, 0);
+});

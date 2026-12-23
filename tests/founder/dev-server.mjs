@@ -104,6 +104,8 @@ env.fo.foSetup();
     inv('f.inv.ipo.save', { ipo: { name: 'SAMPLE Acme Engineering Ltd', type: 'mainboard', status: 'open', open: t0, close: addD(t0, 2), listing: addD(t0, 5), price_low: 285, price_high: 300, lot: 50, issue_size_cr: 1200, fresh_cr: 800, ofs_cr: 400, sub_qib: 45, sub_nii: 22, sub_retail: 6.5, sub_total: 24, pe_post: 34, peer_pe: 38, rev_cagr: 22, pat_cagr: 28, roe: 19, roce: 23, de: 0.4, gmp: [{ source: 'SAMPLE site A', gmp: 62 }, { source: 'SAMPLE site B', gmp: 55 }, { source: 'SAMPLE site C', gmp: 70 }] } });
     inv('f.inv.ipo.save', { ipo: { name: 'SAMPLE Tiny Traders (SME)', type: 'sme', status: 'upcoming', open: addD(t0, 4), close: addD(t0, 6), price_high: 90, lot: 1600, sub_qib: 1.1, sub_retail: 40, gmp: [{ source: 'SAMPLE site A', gmp: 60 }] } });
   }
+  // staff portal (local preview only): sign in at /staff/ with 9000000000 and PIN 482913
+  env.api({ action: 'f.staffadmin.login.save', token: await env.login('local preview only phrase'), login: { login_id: '9000000000', name: 'Ramesh (sample)', pin: '482913', lang: 'hi' } });
   env.fo.foHourly();
   env.api({ action: 'f.logout', token: tok });
 }

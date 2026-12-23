@@ -1,0 +1,443 @@
+/**
+ * AP Villas Founder OS · Staff portal back end (the caretaker app at www.apvillasandresorts.in/staff/, Hindi first).
+ * Added to the same Apps Script project as the other Fo*.gs files (paste as a new file "FoStaff" after FoGrowth).
+ *
+ * What staff can do (actions "f.st.*", their own sign-in, never the founder's routes):
+ *   - see upcoming arrivals, guests in house and departures for their villas, on a list and a calendar built from the SAME
+ *     Bookings and Blocks tabs as Founder OS, so their calendar always matches the founder's;
+ *   - see only what is still to collect ("₹5,400 to collect", "Paid", "Paid online"), never booking totals, commissions or rates;
+ *   - see a guest's phone number from one day before check-in until check-out (FO_STAFF.PHONE_DAYS_BEFORE);
+ *   - mark a guest arrived / left, record cash or UPI they collected (goes into the Payments ledger as a normal payment);
+ *   - photograph rooms, bathrooms and kitchens every day: each photo is saved to the private Drive folder "AP Villas Staff Photos"
+ *     and checked by AI (which area it shows, clean or not) with the FREE Gemini / Groq keys AP Brain already uses
+ *     (Script Properties GEMINI_API_KEY / GROQ_API_KEY). No key, or AI turned off in Settings: the manager reviews the photos;
+ *   - make restaurant / guest-service bills (numbered E-0001, E-0002 …). The PDF is drawn on the phone from the bill book template.
+ *
+ * Founder side (actions "f.staffadmin.*", normal Founder OS session and roles): staff logins (login ID = mobile number, PIN typed by
+ * the founder, stored only as a PBKDF2 digest with the server pepper), villas each login may see, today's cleaning board, photo review,
+ * bills, and settings (AI on/off, email alerts, how many rooms / bathrooms / kitchens each villa has).
+ *
+ * Security: staff sessions are separate Script Properties (FO_SS_*), so a staff token can never open a founder route; 7-day sessions
+ * (a caretaker's own phone), 5 wrong PINs on a login → 15-minute pause and an email to the founder; 40 wrong PINs an hour in all → pause.
+ */
+const FO_STAFF = {
+  SESSION_DAYS: 7, IDLE_DAYS: 3, PIN_MIN: 6, FAILS_PER_LOGIN: 5, FAILS_WINDOW_S: 900, FAILS_ALL_HOUR: 40,
+  PHONE_DAYS_BEFORE: 1, AHEAD_DAYS: 60, PHOTO_MAX_B64: 2800000, PHOTOS_PER_DAY: 200, BILL_ITEMS: 40, BILLS_SHOWN: 40,
+  FOLDER: 'AP Villas Staff Photos',
+};
+// Areas to photograph each day, per villa or per suite ("villa|suite"). Overridden by Settings key staff_areas (same shape, from Founder OS).
+// Bedroom counts from content/business-facts.json; bathroom counts there are TODO for most villas, so 1 is assumed until the founder sets it.
+const FO_STAFF_AREAS = {
+  'divinestay': { room: 3, bathroom: 1, kitchen: 1 },
+  'ap-suite': { room: 2, bathroom: 1, kitchen: 1 },
+  'om-shanti-stay': { room: 2, bathroom: 1, kitchen: 1 },
+  'villa-aranya': { room: 3, bathroom: 1, kitchen: 1 },
+  'rudrangan-suites|classic': { room: 2, bathroom: 2, kitchen: 1 },   // 2 bedrooms, kitchenette, 2 washrooms
+  'rudrangan-suites|deluxe': { room: 2, bathroom: 2, kitchen: 1 },    // 1 bedroom + big hall, kitchen, 2 washrooms
+  'rudrangan-suites|supreme': { room: 2, bathroom: 2, kitchen: 1 },   // 1 bedroom + double hall, kitchen, 2 washrooms
+};
+const FO_STAFF_AREA_KEYS = ['room', 'bathroom', 'kitchen', 'other'];
+const FO_STAFF_BILL_CATS = ['dining', 'aarti', 'travel', 'extra_stay', 'laundry', 'other'];
+const FO_STAFF_PAY = { cash: 'Cash', upi: 'UPI' };
+const FO_STAFF_ONLINE = /upi|card|bank|razorpay|online|booking site|net ?banking|transfer/i;
+
+// ---------------------------------------------------------------- helpers ----------------
+function foStaffId_(v) { const d = String(v == null ? '' : v).replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; }
+function foStaffSettings_() {
+  const s = typeof foSettings_ === 'function' ? foSettings_() : {};
+  let areas = {}; try { areas = JSON.parse(s.staff_areas || '{}') || {}; } catch (e) { areas = {}; }
+  return { ai: s.staff_ai === 'off' ? 'off' : 'on', alerts: s.staff_alerts === 'off' ? 'off' : 'on', areas };
+}
+function foStaffLite_(s) {
+  return { login_id: s.login_id, name: s.name, phone: s.phone || s.login_id, lang: s.lang === 'en' ? 'en' : 'hi', property_ids: String(s.property_ids || 'all'), status: s.status, emp_id: s.emp_id || '', last_login: s.last_login || '', pin_set: !!s.pin_hash };
+}
+function foStaffAllowed_(st, pid) { const ids = String(st.property_ids || 'all'); return ids === 'all' || ids.split(',').map(x => x.trim()).indexOf(pid) >= 0; }
+function foStaffActor_(st) { return 'staff:' + st.login_id + (st.name ? ' ' + String(st.name).slice(0, 40) : ''); }
+function foStaffAddDays_(d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10); }
+/** Every place the staff photograph: a villa, or each suite of a villa let as separate suites. */
+function foStaffPlaces_(st, settings) {
+  const set = settings || foStaffSettings_(), out = [];
+  foRows_('Properties').filter(p => p.active !== 'no' && (!st || foStaffAllowed_(st, p.property_id))).forEach(p => {
+    const suites = FO_UNITS[p.property_id] || [];
+    const one = (unit, name) => {
+      const key = p.property_id + (unit ? '|' + unit : ''), base = FO_STAFF_AREAS[key] || { room: Math.max(1, Math.round(foNum_(p.bedrooms)) || 1), bathroom: 1, kitchen: 1 };
+      const o = set.areas[key] || {}, need = {};
+      ['room', 'bathroom', 'kitchen'].forEach(a => { need[a] = o[a] !== undefined && isFinite(Number(o[a])) ? Math.max(0, Math.min(12, Math.round(Number(o[a])))) : base[a]; });
+      out.push({ key, villa: p.property_id, unit: unit || '', name, need });
+    };
+    if (suites.length) suites.forEach(u => one(u[0], p.name + ' · ' + u[1])); else one('', p.name);
+  });
+  return out;
+}
+/** What the staff may see about money for one stay: never the total, only what is left to collect or that it is paid. */
+function foStaffCollect_(bk, pays) {
+  const mine = pays.filter(p => p.booking_id === bk.booking_id), paidAny = mine.some(p => p.type === 'payment' && foNum_(p.amount) > 0);
+  const online = /booking site/i.test(bk.payment_channel || '') || mine.some(p => p.type === 'payment' && FO_STAFF_ONLINE.test(p.method || ''));
+  if (/booking site/i.test(bk.payment_channel || '') && !paidAny) return { state: 'online', amount: 0 };   // OTA collected it
+  if (!foHasNum_(bk.gross_amount)) return { state: 'ask', amount: 0 };   // amount not entered in Founder OS yet
+  const due = Math.round(foBookingDue_(bk, pays));
+  if (due > 0.5) return { state: 'due', amount: due };
+  return { state: online ? 'online' : 'paid', amount: 0 };
+}
+function foStaffAlert_(subject, body) {
+  if (foStaffSettings_().alerts === 'off') return;
+  const to = PropertiesService.getScriptProperties().getProperty('FO_FOUNDER_EMAIL'); if (!to) return;
+  try { MailApp.sendEmail({ to, name: 'AP Villas Staff portal', subject, body: body + '\n\nFounder OS → Staff & housekeeping: https://www.apvillasandresorts.in/founder/#/staffops\n(Turn these emails off there under Settings.)' }); } catch (e) {}
+}
+
+// ---------------------------------------------------------------- staff sign-in & sessions ----------------
+function foStaffSessionKey_(token) { return 'FO_SS_' + foHmac_('st:' + String(token)).slice(0, 40); }
+function foStaffLogin_(b) {
+  const id = foStaffId_(b.login_id), pin = String(b.pin || '').slice(0, 64);
+  const generic = { ok: false, code: 'bad', error: 'Mobile number or PIN is not right.' };
+  if (foCounterValue_('FO_STF_ALL') >= FO_STAFF.FAILS_ALL_HOUR) return { ok: false, code: 'paused', error: 'Staff sign-in is paused for a while. Please ask the manager.' };
+  if (id && foCounterValue_('FO_STF_' + id) >= FO_STAFF.FAILS_PER_LOGIN) return { ok: false, code: 'locked', error: 'Too many wrong PINs. Wait 15 minutes or ask the manager.' };
+  const s = id ? foRows_('StaffLogins').find(x => x.login_id === id && x.status === 'active') : null;
+  if (!s || !s.pin_hash) { foPbkdf2_(pin || 'x', 'decoy', FO.PASS_ROUNDS); foStaffFail_(id, s ? 'no PIN set' : 'unknown login'); return generic; }
+  if (!foSafeEqual_(foPbkdf2_(pin, s.pin_salt, FO.PASS_ROUNDS), s.pin_hash)) { foStaffFail_(id, 'wrong PIN', s); return generic; }
+  const token = foRandom_() + foRandom_(), now = Date.now();
+  PropertiesService.getScriptProperties().setProperty(foStaffSessionKey_(token), JSON.stringify({ login_id: s.login_id, created: now, last: now }));
+  s.last_login = foNow_(); foUpdate_('StaffLogins', s._row, s);
+  foAudit_(foStaffActor_(s), 'staff_login', '', 'ok');
+  foStaffPrune_();
+  return { ok: true, token, staff: foStaffLite_(s), days: FO_STAFF.SESSION_DAYS };
+}
+function foStaffFail_(id, why, s) {
+  const n = id ? foCounter_('FO_STF_' + id, FO_STAFF.FAILS_WINDOW_S) : 0;
+  foCounter_('FO_STF_ALL', 3600);
+  foAudit_('staff:' + (id || '(blank)'), 'staff_login_failed', why, 'denied');
+  if (s && n === FO_STAFF.FAILS_PER_LOGIN) foStaffAlert_('Staff portal: ' + (s.name || id) + ' paused after wrong PINs', FO_STAFF.FAILS_PER_LOGIN + ' wrong PINs were tried for the staff login ' + id + ' (' + (s.name || '') + '), so it is paused for 15 minutes.\nIf this was not your staff member, open Founder OS and give that login a new PIN.');
+}
+function foStaffAuth_(token) {
+  if (!token || String(token).length < 40) return { ok: false };
+  const p = PropertiesService.getScriptProperties(), key = foStaffSessionKey_(token), raw = p.getProperty(key);
+  if (!raw) return { ok: false };
+  const x = JSON.parse(raw), now = Date.now();
+  if (now - x.created > FO_STAFF.SESSION_DAYS * 86400000 || now - x.last > FO_STAFF.IDLE_DAYS * 86400000) { p.deleteProperty(key); return { ok: false }; }
+  const s = foRows_('StaffLogins').find(r => r.login_id === x.login_id && r.status === 'active');
+  if (!s) { p.deleteProperty(key); return { ok: false }; }
+  if (now - x.last > 60000) { x.last = now; p.setProperty(key, JSON.stringify(x)); }
+  return { ok: true, staff: s, key };
+}
+function foStaffSignOut_(login_id) {
+  const p = PropertiesService.getScriptProperties(), all = p.getProperties(); let n = 0;
+  Object.keys(all).filter(k => k.indexOf('FO_SS_') === 0).forEach(k => { const x = JSON.parse(all[k] || '{}'); if (!login_id || x.login_id === login_id) { p.deleteProperty(k); n++; } });
+  return n;
+}
+function foStaffPrune_() {
+  const p = PropertiesService.getScriptProperties(), all = p.getProperties(), now = Date.now();
+  Object.keys(all).filter(k => k.indexOf('FO_SS_') === 0).forEach(k => { const x = JSON.parse(all[k] || '{}'); if (now - x.created > FO_STAFF.SESSION_DAYS * 86400000 || now - x.last > FO_STAFF.IDLE_DAYS * 86400000) p.deleteProperty(k); });
+}
+
+/** Router for the staff app (called from foApi_ for actions starting "f.st."). */
+function foStaffApi_(b) {
+  const a = String(b.action || '');
+  if (a === 'f.st.login') return foStaffLogin_(b);
+  const sess = foStaffAuth_(b.token);
+  if (!sess.ok) return { ok: false, auth: false, code: 'signed_out', error: 'Please sign in again.' };
+  const st = sess.staff, routes = {
+    'f.st.home': foStaffHome_, 'f.st.mark': foStaffMark_, 'f.st.pay': foStaffPay_, 'f.st.photo': foStaffPhoto_, 'f.st.photo.area': foStaffPhotoArea_,
+    'f.st.bill.save': foStaffBillSave_, 'f.st.lang': foStaffLang_,
+    'f.st.logout': () => { PropertiesService.getScriptProperties().deleteProperty(sess.key); foAudit_(foStaffActor_(st), 'staff_logout', '', 'ok'); return {}; },
+  };
+  const fn = routes[a]; if (!fn) return { ok: false, code: 'unknown', error: 'Unknown action.' };
+  const out = fn(b, st) || {};
+  foFlush_();
+  if (out.ok === undefined) out.ok = true;
+  return out;
+}
+
+// ---------------------------------------------------------------- what the staff see ----------------
+function foStaffHome_(b, st) {
+  const today = foToday_(), until = foStaffAddDays_(today, FO_STAFF.AHEAD_DAYS), settings = foStaffSettings_();
+  const props = foRows_('Properties'), pays = foRows_('Payments'), guests = foRows_('Guests'), bills = foRows_('StaffBills');
+  const marks = {};
+  foRows_('History').forEach(h => { if (/^staff_(arrived|left)(_undo)?$/.test(h.action)) { const m = marks[h.booking_id] || (marks[h.booking_id] = {}), k = h.action.replace(/^staff_|_undo$/g, ''); m[k] = /_undo$/.test(h.action) ? '' : h.ts; } });
+  const pname = id => { const p = props.find(x => x.property_id === id); return p ? p.name : id; };
+  const bookings = foRows_('Bookings').filter(bk => FO_ACTIVE.indexOf(bk.status) >= 0 && foStaffAllowed_(st, bk.property_id) && bk.checkout >= today && bk.checkin <= until)
+    .sort((x, y) => x.checkin < y.checkin ? -1 : x.checkin > y.checkin ? 1 : 0)
+    .map(bk => {
+      const g = guests.find(x => x.guest_id === bk.guest_id) || {}, showPhone = foStaffAddDays_(bk.checkin, -FO_STAFF.PHONE_DAYS_BEFORE) <= today && today <= bk.checkout;
+      const billsDue = bills.filter(x => x.booking_id === bk.booking_id && x.status === 'due' && x.void !== 'yes').reduce((s, x) => s + foNum_(x.total), 0);
+      return { id: bk.booking_id, ref: bk.external_id || bk.booking_id, villa: bk.property_id, villa_name: pname(bk.property_id), unit: bk.unit || '', unit_name: foUnitName_(bk.property_id, bk.unit || ''),
+        place: bk.property_id + (FO_UNITS[bk.property_id] && bk.unit ? '|' + bk.unit : ''), guest: bk.guest_name || '', checkin: bk.checkin, checkout: bk.checkout, nights: foNum_(bk.nights) || foNights_(bk.checkin, bk.checkout),
+        adults: foNum_(bk.adults), children: foNum_(bk.children), tentative: bk.status === 'tentative', channel: bk.channel || '',
+        collect: foStaffCollect_(bk, pays), bills_due: billsDue, phone: showPhone ? (g.phone || '') : '', phone_from: foStaffAddDays_(bk.checkin, -FO_STAFF.PHONE_DAYS_BEFORE),
+        arrived: (marks[bk.booking_id] || {}).arrived || '', left: (marks[bk.booking_id] || {}).left || '' };
+    });
+  const blocks = foRows_('Blocks').filter(x => foStaffAllowed_(st, x.property_id) && x.end > today && x.start <= until).map(x => ({ villa: x.property_id, villa_name: pname(x.property_id), start: x.start, end: x.end, reason: x.reason }));
+  const photos = foRows_('StaffPhotos').filter(x => x.date === today && foStaffAllowed_(st, x.property_id)).map(foStaffPhotoLite_);
+  const myBills = bills.filter(x => foStaffAllowed_(st, x.property_id) && x.void !== 'yes' && x.date >= foStaffAddDays_(today, -14)).slice(-FO_STAFF.BILLS_SHOWN).reverse().map(foStaffBillLite_);
+  return { today, server_time: foNow_(), staff: foStaffLite_(st), places: foStaffPlaces_(st, settings), bookings, blocks, photos, bills: myBills,
+    ai: settings.ai === 'on' && foStaffAiReady_().any, villas: props.filter(p => p.active !== 'no' && foStaffAllowed_(st, p.property_id)).map(p => ({ id: p.property_id, name: p.name, units: (FO_UNITS[p.property_id] || []).map(u => ({ id: u[0], name: u[1] })) })) };
+}
+function foStaffPhotoLite_(x) { return { photo_id: x.photo_id, date: x.date, place: x.place, villa: x.property_id, unit: x.unit, area: x.area, area_source: x.area_source, clean: x.clean, confidence: foNum_(x.confidence), note_en: x.note_en, note_hi: x.note_hi, taken_at: x.taken_at, taken_by: x.taken_by, review: x.review, review_note: x.review_note }; }
+function foStaffBillLite_(x) {
+  let items = []; try { items = JSON.parse(x.items_json || '[]'); } catch (e) {}
+  return { bill_id: x.bill_id, bill_no: x.bill_no, date: x.date, booking_id: x.booking_id, ref: x.booking_ref, villa: x.property_id, unit: x.unit, place_name: x.place_name, guest_name: x.guest_name, phone: x.phone, items, categories: String(x.categories || '').split(',').filter(String),
+    subtotal: foNum_(x.subtotal), discount: foNum_(x.discount), total: foNum_(x.total), payment: x.payment, method_ref: x.method_ref, status: x.status, paid_at: x.paid_at, staff_name: x.staff_name, created_at: x.created_at, void: x.void === 'yes' };
+}
+function foStaffLang_(b, st) {
+  const lang = b.lang === 'en' ? 'en' : 'hi'; if (st.lang === lang) return { lang };
+  st.lang = lang; st.updated_at = foNow_(); foUpdate_('StaffLogins', st._row, st); return { lang };
+}
+
+/** Guest arrived / left (or undo, the same day). Written to the booking's History, so Founder OS shows it too. */
+function foStaffMark_(b, st) {
+  const what = String(b.what || ''), today = foToday_();
+  if (['arrived', 'left', 'arrived_undo', 'left_undo'].indexOf(what) < 0) return { ok: false, code: 'bad_request', error: 'Unknown step.' };
+  const bk = foRows_('Bookings').find(x => x.booking_id === b.booking_id);
+  if (!bk || !foStaffAllowed_(st, bk.property_id) || FO_ACTIVE.indexOf(bk.status) < 0) return { ok: false, code: 'not_found', error: 'Booking not found.' };
+  if (/^arrived/.test(what) && today < foStaffAddDays_(bk.checkin, -1)) return { ok: false, code: 'too_early', error: 'This guest arrives on ' + bk.checkin + '.' };
+  if (/^left/.test(what) && today < bk.checkin) return { ok: false, code: 'too_early', error: 'This guest has not arrived yet.' };
+  foHistory_(bk.booking_id, foStaffActor_(st), 'staff_' + what, { at: foNow_() });
+  foAudit_(foStaffActor_(st), 'staff_' + what, bk.booking_id, 'ok');
+  if (what === 'arrived' || what === 'left') {
+    const due = foStaffCollect_(bk, foRows_('Payments'));
+    foStaffAlert_('Staff: ' + (bk.guest_name || 'guest') + (what === 'arrived' ? ' checked in' : ' checked out') + ' · ' + bk.property_id,
+      (st.name || st.login_id) + ' marked ' + (bk.guest_name || 'the guest') + ' as ' + (what === 'arrived' ? 'arrived' : 'left') + ' (' + bk.property_id + (bk.unit ? ' · ' + bk.unit : '') + ', ' + bk.checkin + ' to ' + bk.checkout + ') at ' + Utilities.formatDate(new Date(), FO.TZ, 'd MMM, h:mm a') + ' IST.' +
+      (due.state === 'due' ? '\nStill to collect: ₹' + due.amount.toLocaleString('en-IN') + '.' : ''));
+  }
+  return { mark: what, at: foNow_() };
+}
+
+/** Cash / UPI the staff collected: for a stay (into Payments, like any payment) or for one of their bills. Never more than what is due. */
+function foStaffPay_(b, st) {
+  const amount = Math.round(foNum_(b.amount) * 100) / 100, method = FO_STAFF_PAY[String(b.method || '').toLowerCase()];
+  if (!method) return { ok: false, code: 'method', error: 'Choose cash or UPI.' };
+  if (!(amount > 0)) return { ok: false, code: 'amount', error: 'Enter the amount received.' };
+  const ref = foClean_(b.ref, 40).replace(/[^\w\s\-\/.]/g, '').trim();
+  if (b.kind === 'bill') {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const x = foRows_('StaffBills').find(r => r.bill_id === b.bill_id);
+      if (!x || !foStaffAllowed_(st, x.property_id) || x.void === 'yes') return { ok: false, code: 'not_found', error: 'Bill not found.' };
+      if (x.status !== 'due') return { ok: false, code: 'already_paid', error: 'This bill is already paid.' };
+      if (Math.abs(amount - foNum_(x.total)) > 1) return { ok: false, code: 'bill_amount', error: 'A bill is collected in full: ₹' + foNum_(x.total) + '.' };
+      x.status = 'paid'; x.paid_at = foNow_(); x.paid_method = method; x.paid_ref = ref; x.paid_by = foStaffActor_(st);
+      foUpdate_('StaffBills', x._row, x);
+      if (x.booking_id) foHistory_(x.booking_id, foStaffActor_(st), 'staff_bill_paid', { bill: x.bill_no, amount, method });
+      foAudit_(foStaffActor_(st), 'staff_bill_paid', x.bill_no + ' ₹' + amount + ' ' + method, 'ok');
+      foStaffAlert_('Staff collected ₹' + amount.toLocaleString('en-IN') + ' for bill ' + x.bill_no, (st.name || st.login_id) + ' collected ₹' + amount.toLocaleString('en-IN') + ' by ' + method + (ref ? ' (ref ' + ref + ')' : '') + ' for bill ' + x.bill_no + ' (' + (x.guest_name || 'guest') + ').');
+      return { bill: foStaffBillLite_(x) };
+    } finally { lock.releaseLock(); }
+  }
+  const bk = foRows_('Bookings').find(x => x.booking_id === b.booking_id);
+  if (!bk || !foStaffAllowed_(st, bk.property_id) || FO_ACTIVE.indexOf(bk.status) < 0) return { ok: false, code: 'not_found', error: 'Booking not found.' };
+  const before = foStaffCollect_(bk, foRows_('Payments'));
+  if (before.state !== 'due') return { ok: false, code: before.state === 'ask' ? 'ask' : 'already_paid', error: before.state === 'ask' ? 'The amount for this stay is not in Founder OS yet. Ask the manager.' : 'Nothing is left to collect for this stay.' };
+  if (amount > before.amount + 1) return { ok: false, code: 'too_much', error: 'More than what is left to collect (₹' + before.amount + ').' };
+  const r = foPaymentAdd_({ booking_id: bk.booking_id, amount, type: 'payment', date: foToday_(), method, reference: (ref ? ref + ' · ' : '') + 'collected by staff' }, { email: foStaffActor_(st) });
+  if (r.ok === false) return r;
+  const after = foStaffCollect_(bk, foRows_('Payments'));
+  foStaffAlert_('Staff collected ₹' + amount.toLocaleString('en-IN') + ' · ' + (bk.guest_name || bk.booking_id),
+    (st.name || st.login_id) + ' recorded ₹' + amount.toLocaleString('en-IN') + ' by ' + method + (ref ? ' (ref ' + ref + ')' : '') + ' from ' + (bk.guest_name || 'the guest') + ' (' + bk.property_id + ', ' + bk.checkin + ' to ' + bk.checkout + ').\n' +
+    (after.state === 'due' ? 'Still to collect: ₹' + after.amount.toLocaleString('en-IN') + '.' : 'Nothing is left to collect for this stay.') + '\nIt is saved in Payments as payment ' + r.payment.payment_id + '.');
+  return { collect: after, payment_id: r.payment.payment_id };
+}
+
+// ---------------------------------------------------------------- cleaning photos + AI check ----------------
+function foStaffFolder_() {
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty('FO_STAFF_FOLDER');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder(FO_STAFF.FOLDER); p.setProperty('FO_STAFF_FOLDER', f.getId()); return f;
+}
+function foStaffAiReady_() { const p = PropertiesService.getScriptProperties(), gemini = !!p.getProperty('GEMINI_API_KEY'), groq = !!p.getProperty('GROQ_API_KEY'); return { gemini, groq, any: gemini || groq }; }
+const FO_STAFF_VISION_PROMPT = [
+  'You check daily housekeeping photos for a holiday villa in Ujjain, India. Look at this ONE photo.',
+  'Reply with ONLY JSON: {"area":"bedroom|hall|bathroom|kitchen|balcony|other","clean":"clean|not_clean|unsure","confidence":0-100,"issues_en":["..."],"issues_hi":["..."]}',
+  'area: bedroom = beds; hall = living or sitting room; bathroom = toilet, washbasin, shower; kitchen = stove, sink with counter, utensils.',
+  'not_clean = anything a guest would complain about: dirt or dust, stains, hair, trash, unmade or creased bed, used towels or linen, dishes or food in the sink or on the counter, wet or dirty floor, clutter, a dirty toilet or basin.',
+  'unsure = too dark, blurry, too close, or not a room. If a person, an ID card, a document or a screen is visible, use area "other" and clean "unsure".',
+  'issues_en: up to 3 very short phrases naming what to fix (empty when clean). issues_hi: the same in simple Hindi (Devanagari) that a caretaker understands.',
+].join('\n');
+/** Which area a photo shows and whether it looks clean. Gemini first, then Groq; null when no key or both fail (the manager reviews). */
+function foStaffVision_(b64) {
+  const p = PropertiesService.getScriptProperties(), gem = p.getProperty('GEMINI_API_KEY'), groq = p.getProperty('GROQ_API_KEY'), tried = [];
+  const parse = t => { const m = String(t || '').match(/\{[\s\S]*\}/); if (!m) return null; try { return JSON.parse(m[0]); } catch (e) { return null; } };
+  const call = (url, headers, body, pick) => {
+    try {
+      const res = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers, payload: JSON.stringify(body), muteHttpExceptions: true });
+      if (res.getResponseCode() !== 200) return { error: 'HTTP ' + res.getResponseCode() };
+      return { j: parse(pick(JSON.parse(res.getContentText()))) };
+    } catch (e) { return { error: 'network' }; }
+  };
+  if (gem) {
+    const models = [p.getProperty('GEMINI_VISION_MODEL'), p.getProperty('GEMINI_MODEL_AUTO'), typeof FO_BRAIN !== 'undefined' ? FO_BRAIN.GEMINI_MODEL : '', 'gemini-2.5-flash'].filter((m, i, a) => m && a.indexOf(m) === i);
+    for (const model of models.slice(0, 3)) {
+      const r = call('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', { 'x-goog-api-key': gem },
+        { contents: [{ parts: [{ text: FO_STAFF_VISION_PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }], generationConfig: { temperature: 0, maxOutputTokens: 400, responseMimeType: 'application/json' } },
+        j => j.candidates && j.candidates[0] && j.candidates[0].content && (j.candidates[0].content.parts || []).map(x => x.text || '').join(''));
+      tried.push(model + ' ' + (r.j ? 'ok' : r.error || 'unreadable'));
+      if (r.j) return foStaffVisionClean_(r.j, 'Gemini', model);
+    }
+  }
+  if (groq) {
+    const models = [p.getProperty('GROQ_VISION_MODEL'), 'meta-llama/llama-4-scout-17b-16e-instruct', 'meta-llama/llama-4-maverick-17b-128e-instruct'].filter((m, i, a) => m && a.indexOf(m) === i);
+    for (const model of models.slice(0, 2)) {
+      const r = call('https://api.groq.com/openai/v1/chat/completions', { Authorization: 'Bearer ' + groq },
+        { model, temperature: 0, max_tokens: 400, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: [{ type: 'text', text: FO_STAFF_VISION_PROMPT }, { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + b64 } }] }] },
+        j => j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
+      tried.push(model + ' ' + (r.j ? 'ok' : r.error || 'unreadable'));
+      if (r.j) return foStaffVisionClean_(r.j, 'Groq', model);
+    }
+  }
+  if (tried.length) foAudit_('system', 'staff_photo_ai', tried.join(' · ').slice(0, 800), 'failed');
+  return null;
+}
+function foStaffVisionClean_(j, provider, model) {
+  const area = { bedroom: 'room', hall: 'room', room: 'room', living: 'room', bathroom: 'bathroom', washroom: 'bathroom', toilet: 'bathroom', kitchen: 'kitchen' }[String(j.area || '').toLowerCase()] || 'other';
+  const clean = ['clean', 'not_clean', 'unsure'].indexOf(String(j.clean)) >= 0 ? String(j.clean) : 'unsure';
+  const list = v => (Array.isArray(v) ? v : []).map(s => foClean_(s, 80).replace(/[<>]/g, '').trim()).filter(String).slice(0, 3).join('; ');
+  return { area, clean, confidence: Math.max(0, Math.min(100, Math.round(Number(j.confidence) || 0))), note_en: list(j.issues_en), note_hi: list(j.issues_hi), provider, model };
+}
+function foStaffPhoto_(b, st) {
+  const today = foToday_(), place = foStaffPlaces_(st).find(x => x.key === String(b.place || ''));
+  if (!place) return { ok: false, code: 'place', error: 'Choose a villa first.' };
+  const img = String(b.image || '').replace(/^data:image\/jpeg;base64,/, '');
+  if (!/^\/9j\//.test(img) || img.length > FO_STAFF.PHOTO_MAX_B64) return { ok: false, code: 'image', error: 'The photo could not be read. Please take it again.' };
+  if (foCounter_('FO_STF_PH_' + st.login_id + '_' + today, 86400) > FO_STAFF.PHOTOS_PER_DAY) return { ok: false, code: 'limit', error: 'Too many photos today.' };
+  const hint = FO_STAFF_AREA_KEYS.indexOf(b.area) >= 0 ? b.area : '';
+  const at = foNow_(), id = foId_('PH');
+  let fileId = '';
+  try {
+    const blob = Utilities.newBlob(Utilities.base64Decode(img), 'image/jpeg', today + ' ' + place.name.replace(/[^\w\s.-]/g, '') + ' ' + id + '.jpg');
+    fileId = foStaffFolder_().createFile(blob).getId();
+  } catch (e) { foAudit_(foStaffActor_(st), 'staff_photo', 'Drive save failed: ' + String(e && e.message || e).slice(0, 200), 'error'); return { ok: false, code: 'drive', error: 'The photo could not be saved. Try again.' }; }
+  const ai = foStaffSettings_().ai === 'on' ? foStaffVision_(img) : null;
+  const rec = { photo_id: id, date: today, property_id: place.villa, unit: place.unit, place: place.key, area: ai && ai.area !== 'other' ? ai.area : (hint || (ai ? 'other' : 'unknown')),
+    area_source: ai && ai.area !== 'other' ? 'ai' : hint ? 'staff' : ai ? 'ai' : '', clean: ai ? ai.clean : 'unchecked', confidence: ai ? ai.confidence : '', note_en: ai ? ai.note_en : '', note_hi: ai ? ai.note_hi : '',
+    provider: ai ? ai.provider + ' ' + ai.model : '', file_id: fileId, taken_at: at, taken_by: foStaffActor_(st), review: '', review_note: '', reviewed_by: '', reviewed_at: '',
+    width: Math.round(foNum_(b.w)) || '', height: Math.round(foNum_(b.h)) || '', sharp: Math.round(foNum_(b.sharp)) || '', light: Math.round(foNum_(b.light)) || '' };
+  foAppend_('StaffPhotos', rec);
+  if (rec.clean === 'not_clean') foStaffAlert_('Staff photo: ' + place.name + ' ' + rec.area + ' does not look clean', 'AI check of a photo taken by ' + (st.name || st.login_id) + ' at ' + Utilities.formatDate(new Date(), FO.TZ, 'h:mm a') + ': ' + (rec.note_en || 'not clean') + '.\nPhoto: https://drive.google.com/file/d/' + fileId + '/view');
+  return { photo: foStaffPhotoLite_(rec) };
+}
+/** Staff tell which area a photo shows when the AI could not (same day, their own photo). */
+function foStaffPhotoArea_(b, st) {
+  const area = FO_STAFF_AREA_KEYS.indexOf(b.area) >= 0 ? b.area : ''; if (!area) return { ok: false, code: 'bad_request', error: 'Choose room, bathroom or kitchen.' };
+  const x = foRows_('StaffPhotos').find(r => r.photo_id === b.photo_id);
+  if (!x || x.date !== foToday_() || x.taken_by.indexOf('staff:' + st.login_id) !== 0) return { ok: false, code: 'not_found', error: 'Photo not found.' };
+  x.area = area; x.area_source = 'staff'; foUpdate_('StaffPhotos', x._row, x);
+  return { photo: foStaffPhotoLite_(x) };
+}
+
+// ---------------------------------------------------------------- bills (restaurant & guest services) ----------------
+function foStaffBillSave_(b, st) {
+  const x = b.bill || {}, today = foToday_();
+  const items = (Array.isArray(x.items) ? x.items : []).slice(0, FO_STAFF.BILL_ITEMS).map(it => ({
+    name: foClean_(it.name, 60).replace(/[<>]/g, '').trim(), name_hi: foClean_(it.name_hi, 60).replace(/[<>]/g, '').trim(),
+    qty: Math.max(0, Math.min(999, Math.round(foNum_(it.qty)))), rate: Math.max(0, Math.min(200000, Math.round(foNum_(it.rate) * 100) / 100)) })).filter(it => it.name && it.qty > 0);
+  if (!items.length) return { ok: false, code: 'no_items', error: 'Add at least one item.' };
+  const subtotal = Math.round(items.reduce((s, it) => s + it.qty * it.rate, 0) * 100) / 100;
+  const discount = Math.max(0, Math.min(subtotal, Math.round(foNum_(x.discount) * 100) / 100)), total = Math.round((subtotal - discount) * 100) / 100;
+  if (!(total > 0)) return { ok: false, code: 'no_items', error: 'The bill total must be above zero.' };
+  const payment = ['cash', 'upi', 'villa', 'unpaid'].indexOf(x.payment) >= 0 ? x.payment : '';
+  if (!payment) return { ok: false, code: 'payment', error: 'Choose how the guest pays.' };
+  let bk = null, pid = '', unit = '', guest = foClean_(x.guest_name, 60).replace(/[<>]/g, '').trim(), phone = String(x.phone || '').replace(/[^\d+]/g, '').slice(0, 15);
+  if (x.booking_id) {
+    bk = foRows_('Bookings').find(r => r.booking_id === x.booking_id);
+    if (!bk || !foStaffAllowed_(st, bk.property_id)) return { ok: false, code: 'not_found', error: 'Booking not found.' };
+    pid = bk.property_id; unit = bk.unit || ''; guest = guest || bk.guest_name || '';
+    const showPhone = foStaffAddDays_(bk.checkin, -FO_STAFF.PHONE_DAYS_BEFORE) <= today && today <= bk.checkout;
+    if (!phone && showPhone) { const g = foRows_('Guests').find(r => r.guest_id === bk.guest_id); phone = String(g && g.phone || '').replace(/[^\d+]/g, '').slice(0, 15); }
+  } else {
+    const place = foStaffPlaces_(st).find(p => p.key === String(x.place || ''));
+    if (!place) return { ok: false, code: 'place', error: 'Choose the villa.' };
+    pid = place.villa; unit = place.unit;
+  }
+  if (payment === 'villa' && !bk) return { ok: false, code: 'villa_needs_booking', error: 'Choose the guest\'s booking to add this to the villa bill.' };
+  if (!guest) return { ok: false, code: 'guest', error: 'Write the guest\'s name.' };
+  const cats = (Array.isArray(x.categories) ? x.categories : []).filter(c => FO_STAFF_BILL_CATS.indexOf(c) >= 0);
+  const clientId = String(x.client_id || '').replace(/[^\w-]/g, '').slice(0, 40);
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const rows = foRows_('StaffBills');
+    if (clientId) { const same = rows.find(r => r.client_id === clientId); if (same) return { bill: foStaffBillLite_(same), duplicate: true }; }   // a second tap saves nothing new
+    const seq = Math.round(foNum_((typeof foSettings_ === 'function' ? foSettings_() : {}).staff_bill_seq)) + 1;
+    foSettingSet_('staff_bill_seq', seq);
+    const pname = (foRows_('Properties').find(p => p.property_id === pid) || {}).name || pid;
+    const rec = { bill_id: foId_('BILL'), bill_no: 'E-' + ('000' + seq).slice(-4), client_id: clientId, date: today, booking_id: bk ? bk.booking_id : '', booking_ref: bk ? (bk.external_id || bk.booking_id) : '',
+      property_id: pid, unit, place_name: pname + (unit ? ' · ' + foUnitName_(pid, unit) : ''), guest_name: guest, phone, items_json: JSON.stringify(items), categories: cats.join(','),
+      subtotal, discount, total, payment, method_ref: foClean_(x.ref, 40).replace(/[^\w\s\-\/.]/g, '').trim(), status: payment === 'cash' || payment === 'upi' ? 'paid' : 'due',
+      paid_at: payment === 'cash' || payment === 'upi' ? foNow_() : '', paid_method: FO_STAFF_PAY[payment] || '', paid_ref: '', paid_by: payment === 'cash' || payment === 'upi' ? foStaffActor_(st) : '',
+      created_at: foNow_(), created_by: foStaffActor_(st), staff_name: foClean_(st.name, 60), void: '' };
+    foAppend_('StaffBills', rec);
+    if (bk) foHistory_(bk.booking_id, foStaffActor_(st), 'staff_bill', { bill: rec.bill_no, total, payment });
+    foAudit_(foStaffActor_(st), 'staff_bill', rec.bill_no + ' ₹' + total + ' ' + payment, 'ok');
+    return { bill: foStaffBillLite_(rec) };
+  } finally { lock.releaseLock(); }
+}
+
+// ---------------------------------------------------------------- founder side (Founder OS → Staff & housekeeping) ----------------
+function foStaffRoutes_() {
+  return {
+    'f.staffadmin.get': [foStaffAdminGet_, 'viewer'],
+    'f.staffadmin.login.save': [foStaffAdminLoginSave_, 'founder'],
+    'f.staffadmin.login.signout': [(b, u) => { const n = foStaffSignOut_(foStaffId_(b.login_id)); foAudit_(u.email, 'staff_signout', foStaffId_(b.login_id) + ' · ' + n, 'ok'); return { ended: n }; }, 'founder'],
+    'f.staffadmin.photo.review': [foStaffAdminReview_, 'manager'],
+    'f.staffadmin.settings': [foStaffAdminSettings_, 'founder'],
+    'f.staffadmin.bill.void': [foStaffAdminBillVoid_, 'founder'],
+  };
+}
+function foStaffAdminGet_(b, user) {
+  const today = foToday_(), from = foStaffAddDays_(today, -Math.max(1, Math.min(60, Math.round(foNum_(b.days)) || 14)));
+  const settings = foStaffSettings_(), founder = user.role === 'founder';
+  const photos = foRows_('StaffPhotos').filter(x => x.date >= from).reverse().slice(0, 600).map(x => Object.assign(foStaffPhotoLite_(x), { file_id: x.file_id, provider: x.provider, reviewed_by: x.reviewed_by }));
+  const bills = foRows_('StaffBills').filter(x => x.date >= foStaffAddDays_(today, -90)).reverse().map(x => Object.assign(foStaffBillLite_(x), { paid_method: x.paid_method, paid_by: x.paid_by, created_by: x.created_by }));
+  const actions = foRows_('History').filter(h => String(h.actor).indexOf('staff:') === 0 && String(h.ts).slice(0, 10) >= from).slice(-300).reverse().map(h => ({ ts: h.ts, booking_id: h.booking_id, actor: h.actor.replace(/^staff:\d+\s*/, ''), action: h.action, detail: h.detail }));
+  const props = foRows_('Properties'), pname = id => (props.find(p => p.property_id === id) || {}).name || id;
+  const arrivals = foRows_('Bookings').filter(bk => FO_ACTIVE.indexOf(bk.status) >= 0 && (bk.checkin === today || bk.checkin === foStaffAddDays_(today, 1))).map(bk => ({ place: bk.property_id + (FO_UNITS[bk.property_id] && bk.unit ? '|' + bk.unit : ''), villa: bk.property_id, checkin: bk.checkin, guest: bk.guest_name }));
+  return { today, settings: { ai: settings.ai, alerts: settings.alerts, areas: settings.areas }, ai_ready: foStaffAiReady_(), places: foStaffPlaces_(null, settings), photos, bills, actions, arrivals,
+    logins: founder ? foRows_('StaffLogins').map(foStaffLite_) : foRows_('StaffLogins').map(s => ({ name: s.name, status: s.status, last_login: s.last_login, property_ids: s.property_ids })),
+    villas: props.filter(p => p.active !== 'no').map(p => ({ id: p.property_id, name: pname(p.property_id) })) };
+}
+/** Founder creates or edits a staff login. The PIN is typed by the founder and kept only as a salted, peppered digest. */
+function foStaffAdminLoginSave_(b, user) {
+  const x = b.login || {}, id = foStaffId_(x.login_id);
+  if (!id) return { ok: false, error: 'Login ID must be the staff member\'s 10-digit mobile number.' };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const rows = foRows_('StaffLogins'), ex = rows.find(r => r.login_id === id), pin = String(x.pin || '');
+    if (!ex && !pin) return { ok: false, error: 'Set a PIN for the new login.' };
+    if (pin && !/^\d{6,12}$/.test(pin)) return { ok: false, error: 'The PIN must be ' + FO_STAFF.PIN_MIN + ' to 12 digits (numbers only, so it is easy to type on the phone).' };
+    if (pin && (/^(\d)\1+$/.test(pin) || '01234567890'.indexOf(pin) >= 0 || '09876543210'.indexOf(pin) >= 0 || pin === id.slice(-pin.length))) return { ok: false, error: 'Choose a PIN that is harder to guess (not 111111, 123456 or the mobile number).' };
+    const ids = Array.isArray(x.property_ids) ? x.property_ids : String(x.property_ids || 'all').split(',');
+    const known = foRows_('Properties').map(p => p.property_id), pids = ids.map(s => String(s).trim()).filter(s => known.indexOf(s) >= 0);
+    const rec = Object.assign({}, ex || { login_id: id, created_at: foNow_(), created_by: user.email, last_login: '' }, {
+      name: foClean_(x.name, 60).replace(/[<>]/g, '').trim() || (ex && ex.name) || '', phone: String(x.phone || (ex && ex.phone) || id).replace(/[^\d+ ]/g, '').slice(0, 16),
+      emp_id: foClean_(x.emp_id, 40), lang: x.lang === 'en' ? 'en' : 'hi', property_ids: ids.indexOf('all') >= 0 || !pids.length ? 'all' : pids.join(','),
+      status: x.status === 'disabled' ? 'disabled' : 'active', updated_at: foNow_(), updated_by: user.email });
+    if (!rec.name) return { ok: false, error: 'Write the staff member\'s name.' };
+    if (pin) { rec.pin_salt = foRandom_(); rec.pin_hash = foPbkdf2_(pin, rec.pin_salt, FO.PASS_ROUNDS); rec.pin_set_at = foNow_(); }
+    if (ex) foUpdate_('StaffLogins', ex._row, rec); else foAppend_('StaffLogins', rec);
+    let ended = 0; if (pin && ex || rec.status === 'disabled') ended = foStaffSignOut_(id);   // a new PIN or a disabled login signs the old phone out
+    CacheService.getScriptCache().remove('FO_STF_' + id);
+    foAudit_(user.email, ex ? 'staff_login_edit' : 'staff_login_create', id + (pin ? ' · new PIN' : '') + ' · ' + rec.status, 'ok');
+    return { login: foStaffLite_(rec), ended };
+  } finally { lock.releaseLock(); }
+}
+function foStaffAdminReview_(b, user) {
+  const x = foRows_('StaffPhotos').find(r => r.photo_id === b.photo_id); if (!x) return { ok: false, error: 'Photo not found.' };
+  const review = ['ok', 'redo', ''].indexOf(b.review) >= 0 ? b.review : 'ok';
+  x.review = review; x.review_note = foClean_(b.note, 200).replace(/[<>]/g, ''); x.reviewed_by = user.email; x.reviewed_at = foNow_();
+  if (FO_STAFF_AREA_KEYS.indexOf(b.area) >= 0) { x.area = b.area; x.area_source = 'manager'; }
+  foUpdate_('StaffPhotos', x._row, x); foAudit_(user.email, 'staff_photo_review', x.photo_id + ' ' + review, 'ok');
+  return { photo: foStaffPhotoLite_(x) };
+}
+function foStaffAdminSettings_(b, user) {
+  if (b.ai !== undefined) foSettingSet_('staff_ai', b.ai === 'off' ? 'off' : 'on');
+  if (b.alerts !== undefined) foSettingSet_('staff_alerts', b.alerts === 'off' ? 'off' : 'on');
+  if (b.areas && typeof b.areas === 'object') {
+    const keys = foStaffPlaces_(null, { areas: {} }).map(p => p.key), clean = {};
+    Object.keys(b.areas).filter(k => keys.indexOf(k) >= 0).forEach(k => { const a = b.areas[k] || {}; clean[k] = {}; ['room', 'bathroom', 'kitchen'].forEach(t => { clean[k][t] = Math.max(0, Math.min(12, Math.round(foNum_(a[t])))); }); });
+    foSettingSet_('staff_areas', JSON.stringify(clean));
+  }
+  foAudit_(user.email, 'staff_settings', JSON.stringify({ ai: b.ai, alerts: b.alerts, areas: !!b.areas }), 'ok');
+  return { settings: foStaffSettings_() };
+}
+function foStaffAdminBillVoid_(b, user) {
+  const x = foRows_('StaffBills').find(r => r.bill_id === b.bill_id); if (!x) return { ok: false, error: 'Bill not found.' };
+  x.void = 'yes'; x.updated_by = user.email; foUpdate_('StaffBills', x._row, x);
+  foAudit_(user.email, 'staff_bill_void', x.bill_no + ' · ' + foClean_(b.reason, 120), 'ok'); return { bill: foStaffBillLite_(x) };
+}

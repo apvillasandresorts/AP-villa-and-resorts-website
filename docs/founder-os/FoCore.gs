@@ -110,6 +110,10 @@ const FO_TABS = {
   PartnerContacts: ['contact_id', 'partner_id', 'name', 'role', 'email', 'phone', 'source_url', 'found_at', 'is_main', 'created_at', 'updated_at', 'updated_by'],
   PartnerLog: ['log_id', 'partner_id', 'at', 'kind', 'summary', 'outcome', 'next_step', 'next_date', 'by'],
   Jobs: ['job', 'started', 'finished', 'status', 'detail'],
+  // Staff portal (FoStaff.gs): caretaker logins (PIN digests only), daily cleaning photos with the AI check, restaurant / guest-service bills
+  StaffLogins: ['login_id', 'name', 'phone', 'emp_id', 'lang', 'property_ids', 'status', 'pin_salt', 'pin_hash', 'pin_set_at', 'last_login', 'created_at', 'created_by', 'updated_at', 'updated_by'],
+  StaffPhotos: ['photo_id', 'date', 'property_id', 'unit', 'place', 'area', 'area_source', 'clean', 'confidence', 'note_en', 'note_hi', 'provider', 'file_id', 'taken_at', 'taken_by', 'review', 'review_note', 'reviewed_by', 'reviewed_at', 'width', 'height', 'sharp', 'light'],
+  StaffBills: ['bill_id', 'bill_no', 'client_id', 'date', 'booking_id', 'booking_ref', 'property_id', 'unit', 'place_name', 'guest_name', 'phone', 'items_json', 'categories', 'subtotal', 'discount', 'total', 'payment', 'method_ref', 'status', 'paid_at', 'paid_method', 'paid_ref', 'paid_by', 'created_at', 'created_by', 'staff_name', 'void', 'updated_by'],
 };
 
 // ---------------------------------------------------------------- setup (run once from the editor) ----------------
@@ -557,6 +561,7 @@ function foRoutes_() {
     'f.seo.topic.save': [foSeoTopicSave_, 'manager'], 'f.blog.suggest': [b => ({ result: foBlogSuggest_(foToday_()) }), 'manager'], 'f.blog.accept': [foBlogAccept_, 'founder'], 'f.blog.skip': [foBlogSkip_, 'manager'], 'f.blog.status': [() => ({ result: foBlogStatus_() }), 'viewer'], 'f.seo.topic.delete': [(b, u) => foDelete_('SeoTopics', 'topic_id', b.id, u), 'manager'],
     'f.campaign.save': [foCampaignSave_, 'manager'], 'f.campaign.delete': [(b, u) => foDelete_('Campaigns', 'campaign_id', b.id, u), 'manager'],
     ...(typeof foGrowthRoutes_ === 'function' ? foGrowthRoutes_() : {}),   // Growth & Strategy (FoGrowth.gs)
+    ...(typeof foStaffRoutes_ === 'function' ? foStaffRoutes_() : {}),   // Staff & housekeeping (FoStaff.gs): staff logins, photo review, bills
   };
 }
 /** A saved booking or block closes / re-opens the villa's other channels straight away (AP Channel Manager), not just on the hourly run. */
@@ -571,6 +576,7 @@ function foApi_(b) {
     if (a === 'f.login.resend') return foLoginResend_(b);
     if (a === 'f.login.reset') return foLoginReset_(b);
     if (a === 'f.callback') return foCallback_(b);   // public website form: adds a CRM lead only
+    if (a.indexOf('f.st.') === 0) return typeof foStaffApi_ === 'function' ? foStaffApi_(b) : { ok: false, code: 'unknown', error: 'Unknown action.' };   // staff portal (FoStaff.gs): own sign-in and sessions, never founder routes
     if (b.agent_key && !b.token) return foAgentApi_(b);   // channel agent (FoChannels.gs): jobs and channel reads only, never guests
     if ((b.markets_key || b.gh_oidc) && !b.token && typeof foMarketsApi_ === 'function') return foMarketsApi_(b);   // markets engine (FoInvest.gs): paper orders + snapshot only, never real holdings
     if (b.key && !b.token) return foMachineApi_(b);   // automation key (FoMarket.gs): a few machine-only actions, no guest data
