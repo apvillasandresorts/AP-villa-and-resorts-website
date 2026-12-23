@@ -37,7 +37,11 @@ var FoDesk = (function () {
     lead: { L0: 0, L1: 0, L2: 0, L3: 0, L4: 0 },
     slots: { tonight: { S1: 0, S2: 0, S3: -0.05, S4: -0.10 }, tomorrow: { S1: 0, S2: 0, S3: -0.02, S4: -0.04 }, high: { S1: 0, S2: 0, S3: 0.03, S4: 0.05 } },
     compression: { high_sellout: 0.6, mid_sellout: 0.4, low_own: 0.6 },
-    caps: { demand: 0.10, calendar: 0.15, weather: 0.10, compression: 0.12 },
+    caps: { demand: 0.10, calendar: 0.15, weather: 0.10, compression: 0.12, arrivals: 0.06 },
+    // model refinements (Dec 2026, backtested in scripts/pricing-backtest.mjs): trim = drop scan prices that are far off that competitor's
+    // own usual price after allowing for the night's market-wide move (typos, whole-stay totals, room-only listings); weekday = learn
+    // each weekday's price level (not only weekday vs Fri/Sat); bands = low–high from measured forecast error and, in fill mode, up to the market median
+    model: { trim: true, trim_lo: 0.45, trim_hi: 2.2, weekday: true, bands: 'calibrated' },
     weights: {},                         // per-signal weight overrides (0 switches a signal off)
     comp: { weights: { size: 30, whole: 15, distance: 20, price: 15, rating: 10, amenities: 10 }, size: 10, min_hotels: 3, swap_margin: 10, swap_weeks: 3,   /* swap_weeks = consecutive daily re-ranks a challenger must win */ max_km: 5, pinned: [], excluded: [] },
     // "fill" (default, owner rule 26 Oct 2026): the price is read straight off the market's price ladder for the night, at the point where the chance
@@ -72,6 +76,7 @@ var FoDesk = (function () {
     ['temple', 'Temple notices and crowd control', 'demand', 24 * 8, 0.5, 'News (official site only where permitted)', 'public news'],
     ['travel', 'Travel demand (special trains, flights)', 'demand', 24 * 10, 0.3, 'News', 'public news'],
     ['footfall', 'Devotee footfall reports', 'demand', 24 * 10, 0.4, 'News', 'public news'],
+    ['arrivals', 'Expected arrivals in Ujjain (rail, road, air: modelled)', 'demand', 24 * 10, 0.4, 'Arrivals model: temple count, AAI Indore airport, rail timetable, calendar', 'public figures; ESTIMATE, not a count'],
     ['weather', 'Weather (heat, heavy rain)', 'weather', 12, 0.5, 'MET Norway Locationforecast (CC-BY 4.0)', 'commercial use allowed with credit'],
     ['reputation', 'Reputation vs comp set', 'market', 24 * 10, 0.3, 'Listing ratings (owner-entered / scan)', 'owner-entered'],
   ].map(function (s) { return { id: s[0], label: s[1], kind: s[2], sla: s[3], weight: s[4], source: s[5], terms: s[6] }; });
@@ -120,7 +125,9 @@ var FoDesk = (function () {
   }
 
   // ------------------------------------------------------------ competitor set: similarity, selection, stability ------------------------------------------------------------
-  function normName(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(the|ujjain|near|mahakal|mahakaleshwar|temple|by|stay|stays)\b/g, ' ').replace(/\s+/g, ' ').trim(); }
+  var NN = {};   // normalised-name cache (names repeat on every scan row)
+  function normName(s) { var k = String(s || ''); return NN.hasOwnProperty(k) ? NN[k] : (NN[k] = normName0(k)); }
+  function normName0(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(the|ujjain|near|mahakal|mahakaleshwar|temple|by|stay|stays)\b/g, ' ').replace(/\s+/g, ' ').trim(); }
   function isHotel(c) { return /hotel|guest house|guesthouse|inn|residency|palace|dharamshala/i.test((c.type || '') + ' ' + (c.name || '')) && !/villa|homestay|home stay|apartment|bhk|flat/i.test(c.type || ''); }
   function ratingOf(c) {
     if (has(c.rating)) { var r = num(c.rating); return { rating: r > 5 ? r / 2 : r, reviews: num(c.reviews) }; }
@@ -231,6 +238,7 @@ var FoDesk = (function () {
       c.platforms.push({ platform: r.platform || platformOf(r.source_url), price: so ? null : pn, sold_out: so, observed_at: String(r.observed_at).slice(0, 10), source_url: r.source_url || '', tax: r.taxes_included || '' });
       if (String(r.observed_at).slice(0, 10) > c.observed_at) c.observed_at = String(r.observed_at).slice(0, 10);
     });
+    var outliers = cfg && cfg.model && cfg.model.trim ? flagOutliers(data, by, date, cfg) : 0;
     var rows = Object.keys(by).map(function (k) {
       var c = by[k], avail = c.platforms.filter(function (x) { return !x.sold_out && x.price > 0; }), best = avail.slice().sort(function (a, b) { return a.price - b.price; })[0];
       var ps = avail.map(function (x) { return x.price; });
@@ -241,7 +249,26 @@ var FoDesk = (function () {
     var fr = last ? freshness(last + 'T12:00:00+05:30', BY_ID.comp_price.sla, now) : { f: 0, status: 'missing' };
     var p = priced.map(function (r) { return r.price; }).sort(function (a, b) { return a - b; }), hotelP = rows.filter(function (r) { return r.hotel && !r.sold_out && r.price > 0; }).map(function (r) { return r.price; });
     return (mm[ck] = { n: priced.length, seen: rows.length, sold_out: rows.filter(function (r) { return r.sold_out; }).length, sellout: rows.length ? rows.filter(function (r) { return r.sold_out; }).length / rows.length : null,
-      min: p.length ? p[0] : null, p25: quant(p, 0.25), median: median(p), p75: quant(p, 0.75), max: p.length ? p[p.length - 1] : null, hotel_median: median(hotelP), latest: last, fresh: fr.f, status: fr.status, rows: rows, estimated: false });
+      min: p.length ? p[0] : null, p25: quant(p, 0.25), median: median(p), p75: quant(p, 0.75), max: p.length ? p[p.length - 1] : null, hotel_median: median(hotelP), latest: last, fresh: fr.f, status: fr.status, rows: rows, estimated: false, outliers: outliers });
+  }
+  /** Each competitor's usual asking price by night type (wd / we), from every scan (4+ prices needed). Memoised per data load. */
+  function ownNorms(data) {
+    var mm = memo(data); if (mm.own) return mm.own;
+    var by = {}, out = {};
+    (data.market_rates || []).forEach(function (r) { var pn = num(r.price_per_night) || num(r.price_total) / Math.max(1, num(r.nights) || 1); if (!(pn > 0) || /sold|unavailable|not available/i.test(r.availability || '')) return; var k = normName(r.competitor) + '|' + (isWkend(String(r.stay_date).slice(0, 10)) ? 'we' : 'wd'); (by[k] = by[k] || []).push(pn); });
+    Object.keys(by).forEach(function (k) { if (by[k].length >= 4) out[k] = median(by[k]); });
+    return (mm.own = out);
+  }
+  /**
+   * Outlier check for one night's scan prices: each price vs that competitor's usual price, divided by the night's market-wide move
+   * (the median of those ratios, so a festival night where everyone doubles is kept). Outside trim_lo–trim_hi: not used as a price.
+   */
+  function flagOutliers(data, by, date, cfg) {
+    var own = ownNorms(data), b = isWkend(date) ? 'we' : 'wd', ent = [], n = 0;
+    Object.keys(by).forEach(function (k) { by[k].platforms.forEach(function (x) { if (!x.sold_out && x.price > 0 && own[k + '|' + b]) ent.push({ x: x, r: x.price / own[k + '|' + b] }); }); });
+    var move = ent.length >= 3 ? median(ent.map(function (e) { return e.r; })) : 1;
+    ent.forEach(function (e) { var rr = e.r / move; if (rr < cfg.model.trim_lo || rr > cfg.model.trim_hi) { e.x.outlier = Math.round(e.x.price); e.x.price = null; n++; } });
+    return n;
   }
   /** Where a price sits among the comp set's available prices for the night: 0 = cheapest, 100 = dearest (guest prices vs our direct price). */
   function position(mk, net) { var ps = mk.rows.filter(function (r) { return !r.sold_out && r.price > 0 && !r.hotel; }).map(function (r) { return r.price; }); if (ps.length < 3) return null; return Math.round(ps.filter(function (p) { return p < net; }).length / ps.length * 100); }
@@ -290,6 +317,11 @@ var FoDesk = (function () {
   function isWkend(d) { var w = new Date(t(d)).getUTCDay(); return w === 5 || w === 6; }
   /** Calendar strength of a night from public signals only (Hindu calendar, holidays, events, school breaks): product of fresh indices. */
   function calIndex(data, propertyId, date, now) {
+    var mm = memo(data), sg = data.signals || [], ck = propertyId + ':' + date + ':' + now;
+    if (!mm.ci || mm.ci.ref !== sg || mm.ci.len !== sg.length) mm.ci = { ref: sg, len: sg.length, v: {} };   // signals replaced or added: recompute
+    return ck in mm.ci.v ? mm.ci.v[ck] : (mm.ci.v[ck] = calIndex0(data, propertyId, date, now));
+  }
+  function calIndex0(data, propertyId, date, now) {
     var x = 1; ['calendar', 'holiday', 'events', 'school'].forEach(function (id) { var s = signalAt(data, id, propertyId, date, now); if (s && s.fresh > 0) x *= 1 + (s.index - 1) * s.fresh; }); return x;
   }
   /** What the bots have seen for this comp set: every checked night with its rows (memoised per data load). */
@@ -320,9 +352,8 @@ var FoDesk = (function () {
     });
     var k = pairs.length >= 3 ? clamp(median(pairs), 0, 1.5) : 0.6;
     // drift: the same competitor + night + platform seen on two different days
-    var hist = {}, slopes = [];
-    (data.market_rates || []).forEach(function (r) { var pn = num(r.price_per_night); if (!(pn > 0) || /sold/i.test(r.availability || '') || String(r.stay_date || '').slice(0, 10) === exclude) return; var id = normName(r.competitor) + '|' + String(r.stay_date).slice(0, 10) + '|' + (r.platform || platformOf(r.source_url)); (hist[id] = hist[id] || []).push({ at: String(r.observed_at).slice(0, 10), p: pn }); });
-    Object.keys(hist).forEach(function (id) { var a = hist[id].sort(function (x, y) { return x.at < y.at ? -1 : 1; }); for (var i = 1; i < a.length; i++) { var days = (t(a[i].at) - t(a[i - 1].at)) / DAY; if (days >= 1) slopes.push((a[i].p / a[i - 1].p - 1) / days); } });
+    var sb = driftSlopes(data), slopes = [];
+    Object.keys(sb).forEach(function (night) { if (night !== exclude) Array.prototype.push.apply(slopes, sb[night]); });
     var drift = slopes.length >= 5 ? clamp(median(slopes), -0.01, 0.01) : 0;
     // sell-out rates by night type and lead time (lead = stay date − day it was seen)
     var so = { wd: [], we: [], near: [], mid: [], far: [] };
@@ -330,7 +361,19 @@ var FoDesk = (function () {
     var avg = function (a) { return a.length ? a.reduce(function (s2, v) { return s2 + v; }, 0) / a.length : null; };
     var all = avg(so.wd.concat(so.we));
     var leadF = function (b) { var v = avg(so[b]); return all && v != null && so[b].length >= 3 ? v / all : { near: 1, mid: 0.8, far: 0.5 }[b]; };
-    return (mm[ck] = { norms: norms, base: base, k: k, pairs: pairs.length, drift: drift, slopes: slopes.length, sell: { wd: avg(so.wd), we: avg(so.we), all: all, near: leadF('near'), mid: leadF('mid'), far: leadF('far') }, nights: nights.length, competitors: Object.keys(norms).map(function (x) { return x.split('|')[0]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length });
+    // weekday level: each price vs that competitor's own wd / we norm, by weekday (Fri vs Sat, Sun vs Tue…); shrunk towards 1 when thin
+    var wdr = [[], [], [], [], [], [], []];
+    nights.forEach(function (x) { var w = new Date(t(x.date)).getUTCDay(), b2 = isWkend(x.date) ? 'we' : 'wd'; x.m.rows.forEach(function (r) { if (!r.sold_out && r.price > 0 && norms[r.key + '|' + b2]) wdr[w].push(r.price / norms[r.key + '|' + b2]); }); });
+    var wdf = wdr.map(function (a) { return a.length >= 6 ? clamp(1 + (median(a) - 1) * a.length / (a.length + 20), 0.85, 1.15) : 1; });
+    return (mm[ck] = { norms: norms, base: base, k: k, pairs: pairs.length, weekday: wdf, drift: drift, slopes: slopes.length, sell: { wd: avg(so.wd), we: avg(so.we), all: all, near: leadF('near'), mid: leadF('mid'), far: leadF('far') }, nights: nights.length, competitors: Object.keys(norms).map(function (x) { return x.split('|')[0]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length });
+  }
+  /** Price change per day between repeat scans of the same competitor + night + platform, grouped by night (memoised per data load). */
+  function driftSlopes(data) {
+    var mm = memo(data); if (mm.drift) return mm.drift;
+    var hist = {}, out = {};
+    (data.market_rates || []).forEach(function (r) { var pn = num(r.price_per_night); if (!(pn > 0) || /sold/i.test(r.availability || '')) return; var night = String(r.stay_date || '').slice(0, 10), id = normName(r.competitor) + '|' + night + '|' + (r.platform || platformOf(r.source_url)); (hist[id] = hist[id] || { night: night, obs: [] }).obs.push({ at: String(r.observed_at).slice(0, 10), p: pn }); });
+    Object.keys(hist).forEach(function (id) { var h = hist[id], a = h.obs.sort(function (x, y) { return x.at < y.at ? -1 : 1; }); for (var i = 1; i < a.length; i++) { var days = (t(a[i].at) - t(a[i - 1].at)) / DAY; if (days >= 1) (out[h.night] = out[h.night] || []).push((a[i].p / a[i - 1].p - 1) / days); } });
+    return (mm.drift = out);
   }
   /** Forecast of the comp set for one night: median and range of competitor prices, the expected price nearer the date, and sell-out chance. */
   function forecast(data, propertyId, date, opts) {
@@ -341,10 +384,11 @@ var FoDesk = (function () {
     if (pool.length < 3) { var mw = marketWide(data, propertyId, cfg, b); if (mw.length >= 3) { pool = mw; scope = 'market-wide'; } }
     if (pool.length < 3) return null;
     var ci = calIndex(data, propertyId, date, now), lift = 1 + mdl.k * (ci - 1), lead = Math.max(0, Math.round((t(date) - t(today)) / DAY));
+    if (cfg.model && cfg.model.weekday && scope === 'comp set') lift *= mdl.weekday[new Date(t(date)).getUTCDay()];
     var med = median(pool) * lift, toStay = clamp(mdl.drift * lead, -0.25, 0.25);
     var sBase = mdl.sell[b] != null ? mdl.sell[b] : mdl.sell.all, sp = sBase == null ? null : clamp(sBase * (1 + 2 * (ci - 1)) * (lead <= 3 ? mdl.sell.near : lead <= 14 ? mdl.sell.mid : mdl.sell.far), 0, 0.95);
     return { date: date, median: Math.round(med), p25: Math.round(quant(pool, 0.25) * lift), p75: Math.round(quant(pool, 0.75) * lift), at_stay: Math.round(med * (1 + toStay)), sellout_p: sp == null ? null : Math.round(sp * 100) / 100,
-      calendar: Math.round(ci * 100) / 100, k: Math.round(mdl.k * 100) / 100, drift_per_day: mdl.drift, competitors: pool.length, nights_seen: mdl.nights, scope: scope,
+      calendar: Math.round(ci * 100) / 100, weekday: Math.round(mdl.weekday[new Date(t(date)).getUTCDay()] * 1000) / 1000, k: Math.round(mdl.k * 100) / 100, drift_per_day: mdl.drift, competitors: pool.length, nights_seen: mdl.nights, scope: scope,
       quality: scope === 'market-wide' ? 'fair' : pool.length >= 6 && mdl.nights >= 8 ? 'good' : pool.length >= 3 && mdl.nights >= 3 ? 'fair' : 'thin' };
   }
   /** Each known non-hotel competitor's median price for a night type (wd / we), size-adjusted to this property: the market-wide pool. */
@@ -369,7 +413,8 @@ var FoDesk = (function () {
   function forecastAccuracy(data, propertyId) {
     var cfg = settings(data), now = nowMs(data), errs = [], rows = [];
     scanned(data, propertyId, cfg, now).forEach(function (x) { if (x.m.n < 3 || !x.m.median) return; var f = forecast(data, propertyId, x.date, { exclude: x.date }); if (!f) return; var e = Math.abs(f.median / x.m.median - 1); errs.push(e); rows.push({ date: x.date, forecast: f.median, actual: Math.round(x.m.median), error: e }); });
-    return { nights: errs.length, mape: errs.length ? median(errs) : null, rows: rows };
+    var se = errs.slice().sort(function (a, b) { return a - b; });
+    return { nights: errs.length, mape: errs.length ? median(errs) : null, p80: se.length ? quant(se, 0.8) : null, rows: rows };
   }
 
   // ------------------------------------------------------------ market analytics ------------------------------------------------------------
@@ -431,7 +476,7 @@ var FoDesk = (function () {
       .map(function (r) { return Math.round(r.price * sizeFactor(data, cfg, id, r.key)); }).sort(function (a, b) { return a - b; });
     if (obs.length >= 3 && mk.fresh > 0) return { prices: obs, source: 'observed', fresh: mk.fresh, sellout: mk.seen >= 3 ? mk.sellout : null, seen: mk.seen };
     var mdl = marketModel(data, id, cfg, cx.now), b = isWkend(date) ? 'we' : 'wd', hotels = {}; compSet(data, id).forEach(function (r) { hotels[r.key] = r.hotel === 'yes'; });
-    var ci = calIndex(data, id, date, cx.now), lift = 1 + mdl.k * (ci - 1), lead = Math.max(0, Math.round((t(date) - t(cx.today)) / DAY)), drift = 1 + clamp(mdl.drift * lead, -0.25, 0.25);
+    var ci = calIndex(data, id, date, cx.now), lift = (1 + mdl.k * (ci - 1)) * (cfg.model && cfg.model.weekday ? mdl.weekday[new Date(t(date)).getUTCDay()] : 1), lead = Math.max(0, Math.round((t(date) - t(cx.today)) / DAY)), drift = 1 + clamp(mdl.drift * lead, -0.25, 0.25);
     var fc = Object.keys(mdl.norms).filter(function (k) { return k.split('|')[1] === b && !hotels[k.split('|')[0]]; })
       .map(function (k) { return Math.round(mdl.norms[k] * lift * drift * sizeFactor(data, cfg, id, k.split('|')[0])); });
     // nights the bots saw partly: keep the real prices and fill in the rest from the forecast
@@ -525,10 +570,19 @@ var FoDesk = (function () {
     // 5. weather dampener (only ever downwards)
     var wx = sig('weather'), wxLift = wx ? clamp((Math.min(1, wx.s.index) - 1) * wx.w, -cfg.caps.weather, 0) : 0; if (wxLift < 0) { active++; if (wx.s.fresh < 1) activeStale.push('weather'); }
     sig('reputation');
+    // 5b. expected arrivals in Ujjain (modelled from public figures + calendar; index vs a normal day of the same weekday): only the part
+    // the calendar and holiday signals have not already priced in, capped (default ±6%)
+    var arr = sig('arrivals'), arrLift = 0;
+    if (arr) {
+      arrLift = clamp((arr.s.index - 1) * arr.w * 0.5, -cfg.caps.arrivals, cfg.caps.arrivals);
+      arrLift = arrLift > 0 ? Math.max(0, arrLift - Math.max(0, calLift)) : Math.min(0, arrLift - Math.min(0, calLift));
+      if (Math.abs(arrLift) > 0.001) { active++; if (arr.s.fresh < 1) activeStale.push('arrivals'); }
+    }
     // never move on a single stale signal
-    if (active === 1 && activeStale.length === 1) { calLift = 0; demand = 0; wxLift = 0; reasons.push('Ignored a single stale signal (' + activeStale[0] + ')'); }
+    if (active === 1 && activeStale.length === 1) { calLift = 0; demand = 0; wxLift = 0; arrLift = 0; reasons.push('Ignored a single stale signal (' + activeStale[0] + ')'); }
     apply('calendar', 'Calendar & holidays', 1 + calLift, calBasis.join('; ') || 'calendar signals', { source: 'signals' });
     apply('demand', 'Demand index', 1 + demand, dBasis.join(', '), { source: 'signals' });
+    apply('arrivals', 'Expected arrivals in Ujjain', 1 + arrLift, arr ? (arr.s.raw || '') + (arr.s.note ? '; ' + arr.s.note : '') : '', { source: 'arrivals model (ESTIMATE)' });
     if (active === 1 && activeStale.length === 1) smkLift = 0;
     if (cfg.mode !== 'fill') apply('search_market', 'Google searches for Ujjain stays', 1 + smkLift, smk ? smk.s.raw || smk.s.note : '', { source: 'Google Trends' });
     apply('weather', 'Weather', 1 + wxLift, wx ? wx.s.note || 'forecast' : '', { source: 'MET Norway' });
@@ -573,6 +627,7 @@ var FoDesk = (function () {
         if (Lr.sellout != null) P.push(['sellout', 'Market sell-out', clamp(1 + 2 * (Lr.sellout - (so0 != null ? so0 : 0.2)), 0.6, 2.2), Math.round(Lr.sellout * 100) + '% of comparable stays ' + (Lr.source === 'observed' ? 'sold out' : 'expected sold out') + ' (normal ' + Math.round((so0 != null ? so0 : 0.2) * 100) + '%)']);
         if (Math.abs(calLift) > 0.001) P.push(['calendar', 'Calendar & festivals', clamp(1 + 2 * calLift, 0.7, 1.6), calBasis.join('; ')]);
         if (Math.abs(demand) > 0.001) P.push(['demand', 'Search, web & news demand', clamp(1 + 3 * demand, 0.7, 1.4), dBasis.join(', ')]);
+        if (Math.abs(arrLift) > 0.001) P.push(['arrivals', 'Expected arrivals in Ujjain', clamp(1 + 3 * arrLift, 0.8, 1.2), (arr.s.raw || '') + (arr.s.note ? '; ' + arr.s.note : '')]);
         if (smk && Math.abs(smkLift) > 0.001) P.push(['searches', 'Google searches for Ujjain stays', clamp(Math.pow(1 + (smk.s.index - 1) * smk.w, 1.5), 0.7, 1.5), (smk.s.raw ? smk.s.raw + '; ' : '') + (smk.s.note || '')]);
         if (wxLift < 0) P.push(['weather', 'Weather', clamp(1 + 2 * wxLift, 0.7, 1), wx.s.note || 'forecast']);
         if (mo && Math.abs(mo.change) >= 0.03) P.push(['momentum', 'Competitors ' + (mo.change > 0 ? 'raising' : 'cutting') + ' prices', clamp(1 + mo.change, 0.8, 1.25), '₹' + Math.round(mo.from) + ' → ₹' + Math.round(mo.to) + ' since ' + mo.since]);
@@ -618,7 +673,14 @@ var FoDesk = (function () {
     var missing = ext.filter(function (x) { return !x.fresh; }).map(function (x) { return BY_ID[x.id].label; });
     if (confidence < 50 && fillInfo) reasons.push('Low confidence: ' + (fillInfo.source === 'observed' ? 'only ' + fillInfo.ladder.length + ' comparable prices checked for this night' : 'no prices checked for this night yet (forecast ladder)'));
     else if (confidence < 50) reasons.push('Low confidence: ' + (missing.length ? 'missing ' + missing.slice(0, 3).join(', ') + (missing.length > 3 ? ' and ' + (missing.length - 3) + ' more' : '') : 'little own history'));
-    var spread = confidence >= 75 ? 0.06 : confidence >= 50 ? 0.10 : 0.16;
+    var spread = confidence >= 75 ? 0.06 : confidence >= 50 ? 0.10 : 0.16, bandTop = 0, bandWhy = 'by confidence';
+    if (fillInfo && cfg.model && cfg.model.bands === 'calibrated') {
+      // calibrated: at least the forecast's measured 80th-percentile error (forecast nights) or half the ladder's spread (checked nights);
+      // the top reaches the market median, the price that may still sell with a lower chance
+      var accB = accuracyOf(data, id), Lb = fillInfo.ladder, iqrB = (quant(Lb, 0.75) - quant(Lb, 0.25)) / (median(Lb) || 1);
+      var errB = fillInfo.source === 'observed' ? 0.5 * iqrB : accB && accB.nights >= 5 && accB.p80 != null ? accB.p80 : spread;
+      spread = clamp(Math.max(spread, errB), 0.05, 0.3); bandTop = fillInfo.median * (1 - cfg.market_commission); bandWhy = fillInfo.source === 'observed' ? 'ladder spread' : 'measured forecast error';
+    }
     // 10. booking-time slot ladder (tonight and tomorrow, unsold)
     var high = (mk.sellout != null && mk.sellout >= cfg.compression.mid_sellout) || own >= cfg.compression.low_own, slotTable = null, slotNow = null;
     if (lead <= 1 && !v1.booked && !v1.blocked) {
@@ -632,7 +694,7 @@ var FoDesk = (function () {
       if (opts.slot) slotNow = slotTable.filter(function (s) { return s.id === opts.slot; })[0];
     }
     var net = slotNow ? slotNow.price : night;
-    return { date: date, property: id, lead: lead, lead_band: band.id, price: net, night_price: night, low: Math.round(net * (1 - spread) / cfg.round) * cfg.round, high: Math.round(net * (1 + spread) / cfg.round) * cfg.round,
+    return { date: date, property: id, lead: lead, lead_band: band.id, price: net, night_price: night, low: Math.min(net, Math.max(Math.ceil(floor / cfg.round) * cfg.round, Math.round(net * (1 - spread) / cfg.round) * cfg.round)), high: Math.max(net, Math.min(Math.floor(ceiling / cfg.round) * cfg.round, Math.round(Math.max(net * (1 + spread), bandTop) / cfg.round) * cfg.round)), band: { spread: Math.round(spread * 1000) / 1000, basis: bandWhy },
       confidence: confidence, steps: steps, inputs: inputs, reasons: reasons, market: { forecast: forecastSafe(data, id, date), n: mk.n, seen: mk.seen, min: mk.min, p25: mk.p25, median: mk.median, p75: mk.p75, max: mk.max, sellout: mk.sellout, hotel_median: mk.hotel_median, latest: mk.latest, rows: mk.rows, estimate: est, momentum: mo, spike: !!spike, relative: rel, position: position(mk, channels(net, cfg).direct.price) },
       channels: channels(net, cfg), slots: slotTable, slot: slotNow ? slotNow.id : null, compression: high ? 'high' : 'low', booked: v1.booked, blocked: v1.blocked, event: eventPresent, hard_event: hardEvent, floor: Math.round(floor), ceiling: Math.round(ceiling),
       demand_index: Math.round((1 + demand + calLift) * 100) / 100, prev: prev ? num(prev.price) : null, mode: fillInfo ? 'fill' : 'classic',

@@ -3,7 +3,8 @@
 // and the Simhastha 2016 rail share; all in arrivals-reference.json with source URL and date (those hosts are not fetched live:
 // several refused automated access from the build network, and the figures change yearly, not daily).
 // Daily shape: weekday and month profiles, the Hindu calendar (calendar.mjs, computed), public holidays (holidays.mjs, Google public
-// iCal), school breaks and the Ujjain event list in founder/insights.js. Output: index (1.00 = an average 2025 day) + people ESTIMATE.
+// iCal), school breaks and the Ujjain event list in founder/insights.js. Output: index (1.00 = an average 2025 day), index_dow (vs an
+// average day of the same weekday: what the pricing desk receives) and a people-per-day ESTIMATE with a range.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import * as calendar from './calendar.mjs';
@@ -41,7 +42,7 @@ export function shape(date, calRow, holRow) {
   }
   if (holRow && holRow.index > 1) { const h = 1 + A.holiday_elasticity.value * (holRow.index - 1); x *= h; why.push(holRow.notes + ' ×' + r2(h)); }
   A.school_breaks.values.forEach(([from, to, f, label]) => { if (inRange(date, from, to)) { x *= f; why.push(label + ' ×' + f); } });
-  return { x, why };
+  return { x, why, dow: A.weekday.values[w] / (A.weekday.values.reduce((a, b) => a + b, 0) / 7) };
 }
 let NORM = null;
 /** Mean of shape() over 2025 (the temple-count year, no holiday feed), so index 1.00 = an average 2025 day. */
@@ -62,23 +63,24 @@ export function estimate(today, n = 90, opts = {}) {
   (opts.holidayRows || []).filter(r => r.status !== 'blocked').forEach(r => { hol[r.for_date] = r; });
   for (let i = 0; i < n; i++) {
     const d = add(today, i), sh = shape(d, cal[d], hol[d]), ev = mega(d, opts.events), idx = sh.x / N, g = growth(d);
-    if (ev) { out.push({ date: d, index: 2, people: null, rail: null, road: null, air: null, low: null, high: null, mega: true, drivers: [ev.name + ' (' + ev.confidence + '): crowds far beyond this model; use the mela authority\'s plans'] }); continue; }
+    if (ev) { out.push({ date: d, index: 2, index_dow: 2, people: null, rail: null, road: null, air: null, low: null, high: null, mega: true, drivers: [ev.name + ' (' + ev.confidence + '): crowds far beyond this model; use the mela authority\'s plans'] }); continue; }
     const people = S.people * g * idx, rail = S.rail * g * (1 + A.rail_elasticity.value * (idx - 1)), air = S.air * g * (1 + A.air_elasticity.value * (idx - 1));
-    out.push({ date: d, index: r2(idx), people: r100(people), rail: r100(rail), road: r100(Math.max(0, people - rail - air)), air: r100(air), low: r100(people * A.range.low), high: r100(people * A.range.high), drivers: sh.why });
+    out.push({ date: d, index: r2(idx), index_dow: r2(idx / sh.dow), people: r100(people), rail: r100(rail), road: r100(Math.max(0, people - rail - air)), air: r100(air), low: r100(people * A.range.low), high: r100(people * A.range.high), drivers: sh.why });
   }
   return out;
 }
 export function sources() {
   return Object.keys(F).map(k => ({ id: k, what: F[k].what, source: F[k].source, url: F[k].url })).concat([{ id: 'calendar', what: 'Hindu calendar, computed', source: calendar.source, url: calendar.SOURCE_URL }]);
 }
-const fmt = v => Math.round(v).toLocaleString('en-IN');
+const fmt = v => Math.round(v).toLocaleString('en-IN'), DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 /** Desk signal rows (one per night). fetched_at is pinned to the IST week start so repeat runs in a week do not add duplicate rows. */
 export function events() { try { return require('../../founder/insights.js').allEvents(); } catch (e) { return []; } }
 export function normalise(today, n = 90, fetchedAt = new Date().toISOString(), holidayRows = null, ev = events()) {
   return estimate(today, n, { holidayRows, events: ev, fetchedAt }).map(e => ({
-    signal_id: id, for_date: e.date, index: Math.max(0.5, Math.min(2, e.index)), source_url: SOURCE_URL, fetched_at: fetchedAt, status: 'live',
+    // the desk index compares with a normal day of the SAME weekday (price models already price weekends): people per day include it
+    signal_id: id, for_date: e.date, index: Math.max(0.5, Math.min(2, e.index_dow)), source_url: SOURCE_URL, fetched_at: fetchedAt, status: 'live',
     raw_value: e.mega ? 'ESTIMATE not modelled (mega event)' : 'ESTIMATE ~' + fmt(e.people) + ' arrivals (range ' + fmt(e.low) + '–' + fmt(e.high) + '): rail ' + fmt(e.rail) + ' · road ' + fmt(e.road) + ' · air ' + fmt(e.air),
-    notes: ('Modelled, not counted. ' + (e.drivers.length ? e.drivers.join('; ') + '. ' : 'ordinary day. ') + 'Scale: temple count 2025, AAI Indore FY26, rail timetable, MP Tourism').slice(0, 300),
+    notes: ('Modelled, not counted. Index vs a normal ' + DOW[new Date(e.date + 'T00:00:00Z').getUTCDay()] + '. ' + (e.drivers.length ? e.drivers.join('; ') + '. ' : 'ordinary day. ') + 'Scale: temple count 2025, AAI Indore FY26, rail timetable, MP Tourism').slice(0, 300),
   }));
 }
 export function weekStart(nowMs = Date.now()) { const ist = new Date(nowMs + 330 * 60000), d = ist.toISOString().slice(0, 10), w = ist.getUTCDay(); return new Date(Date.parse(add(d, -((w + 6) % 7)) + 'T00:00:00+05:30')).toISOString(); }

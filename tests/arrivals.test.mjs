@@ -62,6 +62,9 @@ test('desk rows: valid signal rows (index 0.5–2.0, https source, ESTIMATE labe
     assert.match(r.raw_value, /^ESTIMATE/); assert.match(r.notes, /Modelled, not counted/); assert.ok(r.notes.length <= 300 && r.raw_value.length <= 300);
     assert.equal(r.fetched_at, wk);
   });
+  const est = arrivals.estimate('2026-12-23', 90), sat = est.find(e => e.date === '2027-01-09'), tue = est.find(e => e.date === '2027-01-12');
+  assert.ok(sat.index > tue.index && Math.abs(sat.index_dow - tue.index_dow) < 0.05, 'the desk index leaves the weekday pattern to the price models');
+  assert.equal(rows.find(r => r.for_date === '2027-01-09').index, sat.index_dow); assert.match(rows.find(r => r.for_date === '2027-01-09').notes, /normal Saturday/);
 });
 
 test('rail scale can be recomputed from the open timetable format (datameet, CC0)', () => {
