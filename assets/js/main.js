@@ -344,7 +344,7 @@ function handleQuery(q) {
     ), 500);
   }
   if (text.includes('whatsapp') || text.includes('open whatsapp') || text.includes('book on whatsapp') || text.includes('book now') || text.includes('book rudrangan') || text.includes('check dates')) {
-    setTimeout(() => openWhatsApp(waLink({ villa: text.includes('rudrangan') ? 'Rudrangan Suites' : '', place: 'chat' })), 800);
+    setTimeout(() => openWhatsApp(waLink({ villa: text.includes('rudrangan') ? 'Rudrangan Suites' : '', place: 'chat' }), 'chat'), 800);
   }
   if (text.includes('open gallery') || text.includes('open journal') || text.includes('read about')) {
     const map = { 'open gallery': 'gallery.html', 'open journal': 'blog.html', 'read about': 'about.html' };
@@ -394,8 +394,11 @@ function pageCode() {
   const name = (p.split('/').pop() || 'index.html').replace('.html', '');
   return ({ index: 'HOME', villas: 'VILLAS', contact: 'CONTACT', policies: 'POLICIES', '404': 'NOTFOUND', about: 'ABOUT', blog: 'JOURNAL', gallery: 'GALLERY', menu: 'DINING', travel: 'TRAVEL', 'mahakal-game': 'GAME' })[name] || name.toUpperCase();
 }
+function waRef(villa = '', place = '') {
+  return 'WEB-' + pageCode() + (villa && VILLA_CODES[villa] ? '-' + VILLA_CODES[villa] : '') + (place ? '-' + place.toUpperCase() : '');
+}
 function waLink({ villa = '', checkin = '', checkout = '', nights = '', adults = '', children = '', elders = false, name = '', extras = [], request = '', place = '' } = {}) {
-  const ref = 'WEB-' + pageCode() + (villa && VILLA_CODES[villa] ? '-' + VILLA_CODES[villa] : '') + (place ? '-' + place.toUpperCase() : '');
+  const ref = waRef(villa, place);
   let lines;
   if (checkin || adults) {
     // From the "Check dates" form: a tidy summary of what the guest entered
@@ -433,9 +436,11 @@ function waLink({ villa = '', checkin = '', checkout = '', nights = '', adults =
   return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
 }
 // Opens WhatsApp reliably on phones and desktop (a real link click is never blocked as a pop-up)
-function openWhatsApp(url) {
+// cta: where it came from ('chat'); false = already counted as its own lead (the "Check dates" form), so no second event
+function openWhatsApp(url, cta) {
   const a = document.createElement('a');
   a.href = url; a.target = '_blank'; a.rel = 'noopener';
+  if (cta === false) a.dataset.track = 'none'; else if (cta) a.dataset.cta = cta;
   document.body.appendChild(a); a.click(); a.remove();
 }
 window.openWhatsApp = openWhatsApp;
@@ -463,14 +468,52 @@ document.querySelectorAll('a[href*="wa.me/918999061598"]').forEach(a => {
   a.dataset.villa = villa;
 });
 
-// ====== Analytics events (sent only when Google Analytics is installed) ======
+// ====== Analytics events (Google Analytics only counts the live site; see the tag at the top of each page) ======
+// Lead events (mark these as key events in GA4): whatsapp_click, phone_click, email_click, enquiry_form_submit, callback_request.
+// Never send a guest's name, phone, email or message text to Google Analytics.
 function track(name, params) { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); }
 window.track = track;
+
+// Where this visit came from, kept for the tab's session: landing page, outside referrer, campaign (UTM) tags.
+// Sent with call-back leads so the Founder OS can tell which page and campaign brought each lead.
+const leadSource = (() => {
+  const KEY = 'apv_src';
+  try { const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (saved && saved.landing_page) return saved; } catch (e) {}
+  const qs = new URLSearchParams(location.search), clip = v => String(v || '').slice(0, 100);
+  let referrer = '';
+  try { const r = document.referrer ? new URL(document.referrer) : null; if (r && r.host !== location.host) referrer = (r.origin + r.pathname).slice(0, 200); } catch (e) {}
+  const src = {
+    landing_page: location.pathname, referrer,
+    utm_source: clip(qs.get('utm_source')), utm_medium: clip(qs.get('utm_medium')), utm_campaign: clip(qs.get('utm_campaign')),
+    utm_term: clip(qs.get('utm_term')), utm_content: clip(qs.get('utm_content')), gclid_present: qs.get('gclid') ? 'yes' : '',
+  };
+  try { sessionStorage.setItem(KEY, JSON.stringify(src)); } catch (e) {}
+  return src;
+})();
+window.leadSource = leadSource;
+// The "(Ref: WEB-...)" code inside a WhatsApp link (only that code, never the rest of the message)
+function refFromHref(href) {
+  try { const m = decodeURIComponent(href).match(/\(Ref: (WEB-[A-Z0-9-]{1,80})\)/); return m ? m[1] : ''; } catch (e) { return ''; }
+}
+// Tap log to the Founder OS (switched on once its web app takes action f.tap)
+const TAP_LOG = false;
+function logTap(kind, extra) {
+  if (!TAP_LOG || !navigator.sendBeacon || !/(^|\.)apvillasandresorts\.in$/.test(location.hostname)) return;
+  try { navigator.sendBeacon(LEAD_URL, new Blob([JSON.stringify(Object.assign({ action: 'f.tap', kind, page: location.pathname }, extra, leadSource))], { type: 'text/plain;charset=utf-8' })); } catch (e) {}
+}
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[href*="wa.me/"], a[href^="tel:"]');
-  if (!a) return;
-  const params = { page_path: location.pathname, cta_location: ctaPlace(a) || 'other', villa: a.dataset.villa || '' };
-  track(a.href.startsWith('tel:') ? 'phone_click' : 'whatsapp_click', params);
+  const a = e.target.closest('a[href*="wa.me/"], a[href^="tel:"], a[href^="mailto:"]');
+  if (!a || a.dataset.track === 'none') return;
+  const href = a.getAttribute('href') || '';
+  // "Share on WhatsApp" (no phone number) is a share, not a lead
+  if (/wa\.me\/(\?|$)/.test(href)) { track('share', { method: 'whatsapp', content_type: 'page', item_id: location.pathname }); return; }
+  const isWa = href.includes('wa.me/');
+  // On the e-check-in page WhatsApp carries a booked guest's details: not a new lead
+  if (isWa && /^\/checkin(\.html)?$/.test(location.pathname)) { track('echeckin_whatsapp', { page_path: location.pathname }); return; }
+  const kind = href.startsWith('tel:') ? 'phone' : href.startsWith('mailto:') ? 'email' : 'whatsapp';
+  const params = { page_path: location.pathname, cta_location: a.dataset.cta || ctaPlace(a) || 'other', villa: a.dataset.villa || '', wa_ref: isWa ? refFromHref(href) : '' };
+  track(kind + '_click', params);
+  logTap(kind, { cta: params.cta_location, villa: params.villa, wa_ref: params.wa_ref });
 }, true);
 
 // ====== "Check dates & price" engine → opens WhatsApp with every detail filled in ======
@@ -591,12 +634,12 @@ function mountEnquiry(host) {
     if (!mobileOk(phone)) { cbMsg.textContent = 'Please enter a 10-digit mobile number.'; cbMsg.className = 'enq-cb__msg is-warn'; q('phone').focus(); return Promise.resolve(false); }
     if (!ok) { cbMsg.textContent = 'Please tick the box so we may call you.'; cbMsg.className = 'enq-cb__msg is-warn'; return Promise.resolve(false); }
     const d = data(), body = { action: 'f.callback', consent: true, phone, website: q('website').value, name: d.name, villa: d.villa, checkin: cin.value,
-      nights: d.nights || '', guests: (+d.adults) + (+d.children || 0), elders: d.elders, extras: d.extras.join(', '), request: d.request, page: location.pathname };
-    cbSent = true; track('callback_request', { page_path: location.pathname, villa: d.villa });
+      nights: d.nights || '', guests: (+d.adults) + (+d.children || 0), elders: d.elders, extras: d.extras.join(', '), request: d.request, page: location.pathname, wa_ref: waRef(d.villa, 'form'), ...leadSource };
+    cbSent = true;
     cbMsg.textContent = 'Sending…'; cbMsg.className = 'enq-cb__msg';
     return fetch(LEAD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), keepalive: true })
       .then(r => r.json()).then(j => {
-        if (j && j.ok) { cbMsg.textContent = 'Thank you. We will call you on ' + phone + ' as soon as we can.'; cbMsg.className = 'enq-cb__msg is-ok'; return true; }
+        if (j && j.ok) { track('callback_request', { page_path: location.pathname, villa: d.villa, wa_ref: waRef(d.villa, 'form') }); cbMsg.textContent = 'Thank you. We will call you on ' + phone + ' as soon as we can.'; cbMsg.className = 'enq-cb__msg is-ok'; return true; }
         cbSent = false; cbMsg.textContent = (j && j.error) || 'Could not send. Please WhatsApp us.'; cbMsg.className = 'enq-cb__msg is-warn'; return false;
       }).catch(() => { cbSent = false; cbMsg.textContent = 'Could not send. Please WhatsApp us or call +91 89990 61598.'; cbMsg.className = 'enq-cb__msg is-warn'; return false; });
   }
@@ -605,9 +648,9 @@ function mountEnquiry(host) {
     e.preventDefault();
     refresh();
     const d = data();
-    track('enquiry_form_submit', { page_path: location.pathname, villa: d.villa, nights: d.nights, adults: d.adults, extras: d.extras.length, has_request: !!d.request });
+    track('enquiry_form_submit', { page_path: location.pathname, villa: d.villa, nights: d.nights, adults: d.adults, extras: d.extras.length, has_request: !!d.request, wa_ref: waRef(d.villa, 'form') });
     callBack(true);   // also ask for a call if they gave a number and ticked the box (keepalive survives the switch to WhatsApp)
-    openWhatsApp(waLink(d));
+    openWhatsApp(waLink(d), false);
   });
   refresh();
   return f;
