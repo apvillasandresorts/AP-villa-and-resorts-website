@@ -31,14 +31,14 @@
       X.data = j; X.at = Date.now(); return j;
     });
   }
-  var SUBS = [['review', 'Daily review'], ['today', 'Cleaning today'], ['checklist', 'Room checklist'], ['guests', 'Guest reviews & retention'], ['issues', 'Problems'], ['photos', 'Photo history'], ['bills', 'Staff bills'], ['activity', 'Staff activity'], ['logins', 'Logins & settings']];
+  var SUBS = [['inspect', 'Inspections & guest-ready'], ['review', 'Daily review'], ['today', 'Cleaning today'], ['checklist', 'Room checklist'], ['guests', 'Guest reviews & retention'], ['issues', 'Problems'], ['photos', 'Photo history'], ['bills', 'Staff bills'], ['activity', 'Staff activity'], ['logins', 'Logins & settings']];
   /** People & HR → Staff app & housekeeping (also #/staffops). Its own sub-tabs, so it can sit inside the HR page. */
   function render(box, sub) {
-    if (sub) X.sub = sub; X.sub = X.sub || 'review';
+    if (sub) X.sub = sub; X.sub = X.sub || 'inspect';
     box.innerHTML = '<p class="fo-hint" style="margin:0 0 10px">What your caretakers see and do in the staff app (<a href="/staff/" target="_blank" rel="noopener">/staff/</a>, Hindi first; <a href="/staff/?demo=1" target="_blank" rel="noopener">demo</a>). Give a team member app access from their profile in Team, or under Logins & settings here.</p>' +
       '<div class="fo-tabs" role="tablist">' + SUBS.map(function (t) { return '<button data-sx="' + t[0] + '" class="' + (t[0] === X.sub ? 'is-on' : '') + '">' + esc(t[1]) + '</button>'; }).join('') + '</div><div id="sx"><div class="fo-loading"><div class="fo-spin"></div></div></div>';
     $$('[data-sx]', box).forEach(function (b) { b.onclick = function () { render(box, b.dataset.sx); }; });
-    var go = function () { ({ review: vReview, today: vToday, checklist: vChecklist, guests: vGuests, issues: vIssues, photos: vPhotos, bills: vBills, activity: vActivity, logins: vLogins }[X.sub] || vReview)($('#sx', box)); };
+    var go = function () { ({ inspect: vInspect, review: vReview, today: vToday, checklist: vChecklist, guests: vGuests, issues: vIssues, photos: vPhotos, bills: vBills, activity: vActivity, logins: vLogins }[X.sub] || vInspect)($('#sx', box)); };
     if (X.data && Date.now() - X.at < 60000) go(); else fetchData().then(go, function (e) { $('#sx', box).innerHTML = '<div class="fo-card"><b>Could not load the staff data.</b><p class="fo-hint">' + esc(e.message) + '</p></div>'; });
   }
   function view(page) {
@@ -90,9 +90,9 @@
   }
   function vIssues(body) {
     var d = X.data, list = d.issues || [];
-    body.innerHTML = card('Problems reported by staff', 'repairs, supplies running out; you get an email for each', table(['Reported', 'Place', 'Problem', 'Status', ''], list.map(function (x) {
+    body.innerHTML = card('Problems reported by staff', 'repairs, supplies running out, damage the AI saw; you get an email for each; a critical one keeps the villa from guest-ready until you mark it fixed', table(['Reported', 'Place', 'Problem', 'Status', ''], list.map(function (x) {
       var pl = (d.places.filter(function (p) { return p.key === x.place; })[0] || {}).name || x.place;
-      return [esc(when(x.created_at)) + '<br><small class="fo-hint">' + esc(String(x.created_by || '').replace(/^staff:\d+\s*/, '')) + '</small>', esc(pl), (x.urgent === 'yes' ? badge('urgent', 'fo-badge--bad') + ' ' : '') + esc(x.text) + (x.file_id ? ' <a href="https://drive.google.com/file/d/' + encodeURIComponent(x.file_id) + '/view" target="_blank" rel="noopener">photo</a>' : '') + (x.resolution ? '<br><small class="fo-hint">Fix: ' + esc(x.resolution) + '</small>' : ''),
+      return [esc(when(x.created_at)) + '<br><small class="fo-hint">' + esc(String(x.created_by || '').replace(/^staff:\d+\s*/, '')) + '</small>', esc(pl), (x.severity ? badge(x.severity, x.severity === 'critical' || x.severity === 'high' ? 'fo-badge--bad' : x.severity === 'medium' ? 'fo-badge--warn' : 'fo-badge--muted') + ' ' : x.urgent === 'yes' ? badge('urgent', 'fo-badge--bad') + ' ' : '') + (x.category && x.category !== 'other' ? '<small class="fo-hint">' + esc(x.category) + '</small> ' : '') + esc(x.text) + (x.file_id ? ' <a href="https://drive.google.com/file/d/' + encodeURIComponent(x.file_id) + '/view" target="_blank" rel="noopener">photo</a>' : '') + (x.resolution ? '<br><small class="fo-hint">Fix: ' + esc(x.resolution) + '</small>' : ''),
         badge(x.status, x.status === 'fixed' ? 'fo-badge--ok' : 'fo-badge--warn'), editor() ? (x.status === 'fixed' ? '<button class="btn btn--sm" data-reopen="' + esc(x.issue_id) + '">Reopen</button>' : '<button class="btn btn--sm btn--primary" data-fix="' + esc(x.issue_id) + '">Mark fixed</button>') : ''];
     }), 'No problems reported.'));
     $$('[data-fix]', body).forEach(function (b) { b.onclick = function () { var n = prompt('What was done? (optional)', '') ; if (n === null) return; U.api('f.staffadmin.issue.resolve', { issue_id: b.dataset.fix, note: n }).then(function (j) { if (!j.ok) return toast(j.error, true); toast('Marked fixed'); reload(); }); }; });
@@ -172,16 +172,115 @@
     out.review = ph.filter(function (x) { return (x.clean === 'unchecked' || x.clean === 'unsure') && !x.review; }).length;
     out.photos = ph; return out;
   }
+  var CHK = { bed_made: 'bed made', fresh_linen: 'fresh linen', floor_clean: 'floor clean', dust_free: 'no dust', towels_fresh: 'fresh towels', toiletries: 'soap & toiletries', water_bottles: 'water bottles', bin_empty: 'bin empty', toilet_clean: 'toilet clean', basin_mirror: 'basin & mirror', stove_counter: 'stove & counter', sink_empty: 'sink empty', tidy: 'tidy' };
+  /** What the AI saw in one photo, beyond clean / not clean. */
+  function aiExtra(p) {
+    var c = String(p.checks || '').split(',').filter(String), no = c.filter(function (x) { return /:n$/.test(x); }).map(function (x) { return CHK[x.split(':')[0]] || x; }), yes = c.filter(function (x) { return /:y$/.test(x); }).length;
+    var out = [];
+    if (/dup/.test(p.flags || '')) out.push(badge('same photo as before', 'fo-badge--bad'));
+    if (/old/.test(p.flags || '')) out.push(badge('old gallery photo', 'fo-badge--bad'));
+    if (/other_room/.test(p.flags || '')) out.push(badge('another room?', 'fo-badge--warn'));
+    if (p.ref) out.push(badge('your standard photo', 'fo-badge--ok'));
+    if (p.match !== '' && p.match != null) out.push(badge('standard match ' + p.match + '%', p.match >= 75 ? 'fo-badge--ok' : 'fo-badge--warn'));
+    if (p.second) out.push(badge('2 AIs agreed', 'fo-badge--muted'));
+    var txt = (no.length ? '<br><small>AI did not see: ' + esc(no.join(', ')) + '</small>' : yes ? '<br><small class="fo-hint">' + yes + ' items in place</small>' : '') +
+      (p.damage ? '<br><small style="color:#B3261E">Damage: ' + esc(String(p.damage).replace(/^(minor|major):?\s*/, '$1 · ')) + '</small>' : '') + (p.left_items === 'yes' ? '<br><small style="color:#B3261E">Guest belongings may be left</small>' : '');
+    return (out.length ? '<br>' + out.join(' ') : '') + txt;
+  }
   function photoRow(p, d) {
     var place = (d.places.filter(function (x) { return x.key === p.place; })[0] || {}).name || p.place;
-    return [esc(when(p.taken_at)), esc(place), esc(AREA[p.area] || p.area) + (p.area_source === 'staff' ? ' <small class="fo-hint">(staff)</small>' : ''), verdict(p) + (p.note_en ? '<br><small>' + esc(p.note_en) + '</small>' : '') + (p.review_note ? '<br><small class="fo-hint">You: ' + esc(p.review_note) + '</small>' : ''),
-      esc(String(p.taken_by || '').replace(/^staff:\d+\s*/, '')), '<a class="btn btn--sm" href="https://drive.google.com/file/d/' + encodeURIComponent(p.file_id || '') + '/view" target="_blank" rel="noopener">Open photo</a>' +
+    return [esc(when(p.taken_at)), esc(place), esc(AREA[p.area] || p.area) + (p.area_source === 'staff' ? ' <small class="fo-hint">(staff)</small>' : ''), verdict(p) + (p.note_en ? '<br><small>' + esc(p.note_en) + '</small>' : '') + aiExtra(p) + (p.review_note ? '<br><small class="fo-hint">You: ' + esc(p.review_note) + '</small>' : ''),
+      esc(String(p.taken_by || '').replace(/^staff:\d+\s*/, '')), '<a class="btn btn--sm" href="https://drive.google.com/file/d/' + encodeURIComponent(p.file_id || '') + '/view" target="_blank" rel="noopener">Open photo</a> <button class="btn btn--sm" data-cmp="' + esc(p.photo_id) + '">Compare</button>' +
+      (editor() && ['room', 'bathroom', 'kitchen'].indexOf(p.area) >= 0 ? ' <button class="btn btn--sm" data-ref="' + esc(p.photo_id) + '" data-on="' + (p.ref ? '0' : '1') + '">' + (p.ref ? 'Remove as standard' : 'Set as standard') + '</button>' : '') +
       (editor() ? ' <button class="btn btn--sm" data-ok="' + esc(p.photo_id) + '">Approve</button> <button class="btn btn--sm btn--danger" data-redo="' + esc(p.photo_id) + '">Redo</button>' : '')];
   }
   function wireReview(body) {
     $$('[data-ok]', body).forEach(function (b) { b.onclick = function () { review(b.dataset.ok, 'ok', ''); }; });
     $$('[data-redo]', body).forEach(function (b) { b.onclick = function () { var note = prompt('What should the staff fix? (they see this in the app)', ''); if (note === null) return; review(b.dataset.redo, 'redo', note); }; });
+    $$('[data-cmp]', body).forEach(function (b) { b.onclick = function () { compare(b.dataset.cmp); }; });
+    $$('[data-ref]', body).forEach(function (b) { b.onclick = function () { U.api('f.staffadmin.photo.ref', { photo_id: b.dataset.ref, on: b.dataset.on === '1' }).then(function (j) { if (!j.ok) return toast(j.error, true); toast(b.dataset.on === '1' ? 'Standard photo set: new photos of this area are compared with it' : 'Removed as standard'); reload(); }); }; });
   }
+  var IMG = {};
+  function img(id) { return IMG[id] ? Promise.resolve(IMG[id]) : U.api('f.staffadmin.photo.img', { photo_id: id }).then(function (j) { if (!j.ok) throw new Error(j.error); IMG[id] = j.image; return j.image; }); }
+  function allPhotos() { var d = X.data, seen = {}; return (d.photos || []).concat(d.refs || []).filter(function (p) { if (seen[p.photo_id]) return false; seen[p.photo_id] = 1; return true; }); }
+  function placeName(key) { return ((X.data.places || []).filter(function (x) { return x.key === key; })[0] || {}).name || key; }
+  /** Side by side: this photo next to the standard photo, an earlier photo of the same area, or the photo it replaced. */
+  function compare(id) {
+    var all = allPhotos(), p = all.filter(function (x) { return x.photo_id === id; })[0]; if (!p) return;
+    var others = all.filter(function (x) { return x.photo_id !== id && x.place === p.place && x.area === p.area; }).sort(function (a, b) { return (b.ref - a.ref) || (a.taken_at < b.taken_at ? 1 : -1); });
+    var opt = function (x) { return [x.photo_id, (x.ref ? 'Standard photo · ' : x.review === 'ok' ? 'Approved · ' : x.review === 'redo' ? 'Sent back · ' : '') + when(x.taken_at) + (x.score !== '' && x.score != null ? ' · ' + x.score + '/100' : '')]; };
+    var pan = U.drawer('<div class="fo-drawer__head"><div><h2 class="serif" style="font-size:24px">Compare photos</h2><div class="fo-hint">' + esc(placeName(p.place) + ' · ' + (AREA[p.area] || p.area)) + '</div></div><button class="fo-iconbtn" data-close aria-label="Close">' + U.icon('x') + '</button></div>' +
+      (others.length ? '<label class="fo-field">Compare with' + U.sel('cmp-o', others.map(opt), others[0].photo_id) + '</label>' : '<p class="fo-hint">No other photo of this area yet. Set a good photo as the standard to compare every new one with it.</p>') +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><figure style="margin:0" id="cmp-b"></figure><figure style="margin:0" id="cmp-a"></figure></div>');
+    var show = function (box, x, label) {
+      box.innerHTML = '<figcaption class="fo-hint" style="margin-bottom:4px"><b>' + esc(label) + '</b> · ' + esc(when(x.taken_at)) + '</figcaption><div class="fo-loading"><div class="fo-spin"></div></div>';
+      img(x.photo_id).then(function (src) { box.innerHTML = '<figcaption class="fo-hint" style="margin-bottom:4px"><b>' + esc(label) + '</b> · ' + esc(when(x.taken_at)) + '</figcaption><a href="https://drive.google.com/file/d/' + encodeURIComponent(x.file_id || '') + '/view" target="_blank" rel="noopener" title="Open full size"><img src="' + src + '" alt="" style="width:100%;border-radius:10px;display:block"></a><div style="margin-top:6px">' + verdict(x) + aiExtra(x) + (x.note_en ? '<br><small>' + esc(x.note_en) + '</small>' : '') + '</div>'; },
+        function (e) { box.innerHTML = '<div class="fo-empty">' + esc(e.message || 'Could not open the photo.') + '</div>'; });
+    };
+    show($('#cmp-a', pan), p, 'This photo');
+    var sel = $('#cmp-o', pan), pick = function () { var o = others.filter(function (x) { return x.photo_id === sel.value; })[0]; if (o) show($('#cmp-b', pan), o, o.ref ? 'Standard' : 'Earlier'); };
+    if (sel) { sel.onchange = pick; pick(); }
+  }
+  /** All of a villa's photos for one day, grouped by area, with the AI notes. */
+  function gallery(place, date) {
+    var ph = allPhotos().filter(function (x) { return x.place === place && x.date === date; }).sort(function (a, b) { return a.taken_at < b.taken_at ? -1 : 1; });
+    var pan = U.drawer('<div class="fo-drawer__head"><div><h2 class="serif" style="font-size:24px">' + esc(placeName(place)) + '</h2><div class="fo-hint">Cleaning photos · ' + esc(dm(date)) + ' · tap a photo for full size</div></div><button class="fo-iconbtn" data-close aria-label="Close">' + U.icon('x') + '</button></div>' +
+      (ph.length ? ['room', 'bathroom', 'kitchen', 'other', 'unknown'].map(function (a) { var g = ph.filter(function (x) { return x.area === a; }); return g.length ? '<h3 style="margin:14px 0 6px">' + esc(AREA[a]) + ' <small class="fo-hint">' + g.length + '</small></h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">' + g.map(function (x) { return '<figure style="margin:0" data-g="' + esc(x.photo_id) + '"><div class="fo-loading"><div class="fo-spin"></div></div></figure>'; }).join('') + '</div>' : ''; }).join('') : '<div class="fo-empty">No photos for this day.</div>'));
+    ph.reduce(function (chain, x) { return chain.then(function () { var box = $('[data-g="' + x.photo_id + '"]', pan); if (!box) return; return img(x.photo_id).then(function (src) { box.innerHTML = '<a href="https://drive.google.com/file/d/' + encodeURIComponent(x.file_id || '') + '/view" target="_blank" rel="noopener"><img src="' + src + '" alt="" style="width:100%;border-radius:10px;display:block"></a><figcaption style="margin-top:4px"><small class="fo-hint">' + esc(when(x.taken_at)) + '</small> ' + verdict(x) + aiExtra(x) + (x.note_en ? '<br><small>' + esc(x.note_en) + '</small>' : '') + ' <button class="btn btn--sm" data-cmp="' + esc(x.photo_id) + '">Compare</button></figcaption>'; $$('[data-cmp]', box).forEach(function (b) { b.onclick = function () { compare(b.dataset.cmp); }; }); }, function () { box.innerHTML = '<div class="fo-empty">Could not open.</div>'; }); }); }, Promise.resolve());
+  }
+  var RD = { guest_ready: ['Guest ready', 'fo-badge--ok'], approved: ['Cleaning approved', 'fo-badge--ok'], awaiting: ['Awaiting your approval', 'fo-badge--warn'], correction: ['Correction asked', 'fo-badge--bad'], in_progress: ['Cleaning in progress', 'fo-badge--muted'], pending: ['Cleaning pending', 'fo-badge--muted'], maintenance: ['Maintenance required', 'fo-badge--bad'] };
+  function decide(insp, decision) {
+    if (decision === 'approve') return U.api('f.staffadmin.inspect.decide', { insp_id: insp, decision: 'approve' }).then(function (j) { if (!j.ok) return toast(j.error, true); toast('Approved · the caretaker is told'); reload(); });
+    var pan = U.drawer('<div class="fo-drawer__head"><div><h2 class="serif" style="font-size:24px">Ask for a correction</h2><div class="fo-hint">The caretaker gets this by email and in the app; only the areas you tick reopen. The first submission is kept.</div></div><button class="fo-iconbtn" data-close aria-label="Close">' + U.icon('x') + '</button></div>' +
+      '<label class="fo-field">What needs to be corrected<textarea id="dc-n" rows="3" maxlength="300"></textarea></label><div class="fo-field">New photos needed of<div>' + ['room', 'bathroom', 'kitchen'].map(function (a) { return '<label style="display:inline-flex;gap:6px;margin:4px 12px 4px 0"><input type="checkbox" data-dca="' + a + '"> ' + AREA[a] + '</label>'; }).join('') + '</div></div>' +
+      '<div class="fo-toolbar"><button class="btn btn--primary" id="dc-go">Send back</button></div>');
+    $('#dc-go', pan).onclick = function () {
+      U.api('f.staffadmin.inspect.decide', { insp_id: insp, decision: 'correction', note: $('#dc-n', pan).value, areas: $$('[data-dca]', pan).filter(function (c) { return c.checked; }).map(function (c) { return c.dataset.dca; }) })
+        .then(function (j) { if (!j.ok) return toast(j.error, true); toast('Sent back to the caretaker'); pan.parentNode.remove(); reload(); });
+    };
+  }
+  /** PROPERTY INSPECTION CONTROL CENTRE: where every villa stands, inspections to approve, history with filters, caretaker scorecards. */
+  function vInspect(body) {
+    var d = X.data, rd = d.readiness || [], ins = d.inspections || [], today = ins.filter(function (x) { return x.date === d.today; });
+    var count = function (st) { return rd.filter(function (r) { return r.status === st; }).length; };
+    var F = X.ifilter = X.ifilter || { place: '', status: '', by: '' };
+    var kpi = [['Villas / suites', String(rd.length)], ['Submitted today', String(today.length)], ['Awaiting your approval', String(count('awaiting'))], ['Corrections asked', String(count('correction'))],
+      ['Open problems', String((d.issues || []).filter(function (x) { return x.status !== 'fixed'; }).length)], ['Guest ready', String(count('guest_ready'))], ['Need attention', String(rd.length - count('guest_ready'))]];
+    var rows = rd.map(function (r) {
+      var last = ins.filter(function (x) { return x.insp_id === r.insp_id; })[0], ctx = [];
+      if (r.arriving) ctx.push('arrival ' + (r.arriving === d.today ? 'today' : 'tomorrow')); if (r.leaving) ctx.push('checkout today'); if (r.staying) ctx.push('guests staying');
+      return [esc(r.name), badge(RD[r.status][0], RD[r.status][1]) + (r.status === 'maintenance' ? '<br><small class="fo-hint">cleaning: ' + esc(RD[r.cleaning] ? RD[r.cleaning][0] : r.cleaning) + '</small>' : '') + (r.note ? '<br><small class="fo-hint">You: ' + esc(r.note) + '</small>' : ''),
+        esc(ctx.join(' · ') || '—'), last ? esc((last.score !== '' ? last.score + '/100 · ' : '') + last.photos + ' photos' + (last.checklist ? ' · checklist ' + last.checklist : '')) + (last.revision > 1 ? ' ' + badge('try ' + last.revision, 'fo-badge--muted') : '') : '—',
+        (r.critical ? badge(r.critical + ' critical', 'fo-badge--bad') + ' ' : '') + (r.open ? esc(r.open + ' open') : '—'),
+        '<button class="btn btn--sm" data-gal="' + esc(r.key) + '">Photos</button>' + (editor() && r.cleaning === 'awaiting' && last ? ' <button class="btn btn--sm btn--primary" data-ap="' + esc(last.insp_id) + '">Approve</button> <button class="btn btn--sm btn--danger" data-co="' + esc(last.insp_id) + '">Correction</button>' : '')];
+    });
+    var opts = function (list) { return list.filter(function (v, i, a) { return v && a.indexOf(v) === i; }); };
+    var hist = ins.filter(function (x) { return (!F.place || x.place === F.place) && (!F.status || x.status === F.status) && (!F.by || x.submitted_by === F.by); });
+    var ST = { submitted: ['awaiting approval', 'fo-badge--warn'], approved: ['approved', 'fo-badge--ok'], correction: ['correction asked', 'fo-badge--bad'] };
+    var hrows = hist.map(function (x) {
+      return [esc(dm(x.date)), esc(placeName(x.place)), esc(x.submitted_by), esc(when(x.submitted_at)) + (x.arrival ? '<br><small class="fo-hint">guest ' + esc(dm(x.arrival)) + '</small>' : ''), esc(String(x.photos)), esc(x.checklist || '—'), x.score === '' ? '—' : esc(x.score + '/100'), esc(String(x.issues || 0)),
+        badge((ST[x.status] || [x.status])[0], (ST[x.status] || [])[1]) + (x.revision > 1 ? ' ' + badge('try ' + x.revision, 'fo-badge--muted') : '') + (x.decision_note ? '<br><small class="fo-hint">' + esc(x.decision_note) + '</small>' : '') + (x.decided_by ? '<br><small class="fo-hint">' + esc(x.decided_by) + ' · ' + esc(when(x.decided_at)) + '</small>' : ''),
+        '<small>' + esc(x.summary || '') + '</small>', '<button class="btn btn--sm" data-gal="' + esc(x.place) + '" data-gd="' + esc(x.date) + '">Photos</button>' + (editor() && x.status === 'submitted' ? ' <button class="btn btn--sm btn--primary" data-ap="' + esc(x.insp_id) + '">Approve</button> <button class="btn btn--sm btn--danger" data-co="' + esc(x.insp_id) + '">Correction</button>' : '')];
+    });
+    var pct = function (v) { return v === '' || v == null ? '—' : v + '%'; };
+    var srows = (d.scorecards || []).map(function (c) {
+      return [esc(c.name), esc(c.inspections + ' on ' + c.days_active + ' day' + (c.days_active === 1 ? '' : 's')), pct(c.first_time), esc(String(c.corrections)), pct(c.checklist), pct(c.on_time), c.avg_score === '' ? '—' : esc(c.avg_score + '/100'),
+        (c.flagged ? badge(c.flagged + ' reused/old', 'fo-badge--warn') + ' ' : '') + (c.repeated.length ? '<small>' + esc(c.repeated.map(function (r) { var k = r.split(' '); return placeName(k[0]) + ' ' + k.slice(1).join(' '); }).join(', ')) + '</small>' : '—'), esc(String(c.reported))];
+    });
+    body.innerHTML = '<div class="fo-grid fo-grid--kpi">' + kpi.map(function (k) { return '<div class="fo-card fo-kpi"><div class="fo-kpi__label">' + esc(k[0]) + '</div><div class="fo-kpi__value">' + k[1] + '</div></div>'; }).join('') + '</div>' +
+      card('Where each villa stands today', 'guest ready = cleaning approved by you and no critical problem open; the AI only helps, nothing is approved without you', table(['Villa / suite', 'Status', 'Guests', 'Last inspection', 'Problems', ''], rows, 'No villas.')) +
+      card('Inspection history', hist.length + ' of ' + ins.length + ' · last 14 days · every submission and correction is kept', '<div class="fo-toolbar" style="margin-bottom:8px">' +
+        U.sel('if-pl', [['', 'All villas']].concat(opts(ins.map(function (x) { return x.place; })).map(function (k) { return [k, placeName(k)]; })), F.place) +
+        U.sel('if-st', [['', 'Any status'], ['submitted', 'Awaiting approval'], ['approved', 'Approved'], ['correction', 'Correction asked']], F.status) +
+        U.sel('if-by', [['', 'Any caretaker']].concat(opts(ins.map(function (x) { return x.submitted_by; })).map(function (k) { return [k, k]; })), F.by) + '</div>' +
+        table(['Date', 'Villa / suite', 'Caretaker', 'Submitted', 'Photos', 'Checklist', 'AI score', 'Problems', 'Status', 'Summary', ''], hrows, 'No inspections yet. The caretaker sends one with "Cleaning done" in the Photos tab of the staff app.')) +
+      card('Caretaker scorecard', 'last 30 days · reporting real problems never counts against anyone; photo counts alone are not a score', table(['Caretaker', 'Inspections', 'Approved first time', 'Corrections', 'Checklist done', 'Ready before 1 PM on arrival days', 'Average AI score', 'Watch', 'Problems reported'], srows, 'No staff logins yet.'));
+    ['if-pl', 'if-st', 'if-by'].forEach(function (k, i) { $('#' + k, body).onchange = function () { F[['place', 'status', 'by'][i]] = this.value; vInspect(body); }; });
+    $$('[data-gal]', body).forEach(function (b) { b.onclick = function () { gallery(b.dataset.gal, b.dataset.gd || d.today); }; });
+    $$('[data-ap]', body).forEach(function (b) { b.onclick = function () { decide(b.dataset.ap, 'approve'); }; });
+    $$('[data-co]', body).forEach(function (b) { b.onclick = function () { decide(b.dataset.co, 'correction'); }; });
+  }
+
   function review(id, r, note) { U.api('f.staffadmin.photo.review', { photo_id: id, review: r, note: note }).then(function (j) { if (!j.ok) return toast(j.error, true); toast(r === 'ok' ? 'Approved' : 'Sent back to staff'); reload(); }); }
   function vToday(body) {
     var d = X.data, arr = d.arrivals || [];
@@ -200,7 +299,9 @@
   }
   function vPhotos(body) {
     var d = X.data;
-    body.innerHTML = card('Last 14 days', d.photos.length + ' photos · saved in your Google Drive folder "AP Villas Staff Photos"', table(['Time', 'Place', 'Area', 'Check', 'By', ''], d.photos.slice(0, 300).map(function (p) { return photoRow(p, d); }), 'No photos yet.'));
+    var refs = d.refs || [];
+    body.innerHTML = card('Standard photos', 'how each area must look; every new photo of that area is compared with it by the AI', table(['Set', 'Place', 'Area', 'Check', 'By', ''], refs.map(function (p) { return photoRow(p, d); }), 'None yet. Pick a good photo below and press "Set as standard".')) +
+      card('Last 14 days', d.photos.length + ' photos · saved in your Google Drive folder "AP Villas Staff Photos"', table(['Time', 'Place', 'Area', 'Check', 'By', ''], d.photos.slice(0, 300).map(function (p) { return photoRow(p, d); }), 'No photos yet.'));
     wireReview(body);
   }
 

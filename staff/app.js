@@ -185,7 +185,7 @@
       '<button class="st-sum ' + (done === ps.length ? 'ok' : 'todo') + '" data-goto="photos"><b>' + done + '/' + ps.length + '</b><span>' + esc(t('tab_photos')) + '</span></button></div>' +
       (S.data.blocks.filter(function (x) { return x.start <= td && x.end > td; }).map(function (x) { return '<div class="st-warnline">' + esc(x.villa_name + ' · ' + t('block_reason', { r: x.reason })) + '</div>'; }).join('')) +
       '<div class="st-row" style="margin-top:4px"><button class="st-btn st-btn--soft st-btn--grow" id="st-issue">' + icon('plus') + esc(t('is_btn')) + '</button></div>' +
-      ((S.data.issues || []).length ? '<section class="st-sec"><h2>' + esc(t('is_open')) + ' <small>' + S.data.issues.length + '</small></h2>' + S.data.issues.map(function (x) { var pl = S.data.places.filter(function (p) { return p.key === x.place; })[0]; return '<div class="st-warnline">' + (x.urgent ? '⚠ ' : '') + esc((pl ? pl.name : x.place) + ': ' + x.text) + '</div>'; }).join('') + '</section>' : '') +
+      ((S.data.issues || []).length ? '<section class="st-sec"><h2>' + esc(t('is_open')) + ' <small>' + S.data.issues.length + '</small></h2>' + S.data.issues.map(function (x) { var pl = S.data.places.filter(function (p) { return p.key === x.place; })[0]; return '<div class="st-warnline' + (x.severity === 'critical' ? ' st-warnline--bad' : '') + '">' + (x.urgent ? '⚠ ' : '') + esc((pl ? pl.name : x.place) + ': ' + x.text) + (x.severity ? ' · ' + esc(t('sev_' + x.severity)) : '') + '</div>'; }).join('') + '</section>' : '') +
       section(t('rv_pending'), pendingRv) +
       section(t('s_arrive_today'), arrive, t('none_today')) + section(t('s_leave_today'), leave) + section(t('s_in_house'), stay) + section(t('s_tomorrow'), tomorrow) +
       section(t('s_upcoming'), later.slice(0, 25), t('none_upcoming'));
@@ -272,14 +272,17 @@
     var img = '';
     var p = sheet('<h2>' + esc(t('is_title')) + '</h2><label class="st-field">' + esc(t('b_villa')) + '<select id="is-pl">' + S.data.places.map(function (x) { return '<option value="' + esc(x.key) + '">' + esc(x.name) + '</option>'; }).join('') + '</select></label>' +
       '<label class="st-field">' + esc(t('is_text')) + '<textarea id="is-t" class="st-textarea" style="min-height:100px" maxlength="400"></textarea></label>' +
-      '<label class="st-check" style="font-size:17px;color:var(--ink)"><input type="checkbox" id="is-u"> ' + esc(t('is_urgent')) + '</label>' +
+      '<label class="st-field">' + esc(t('is_cat')) + '<select id="is-c">' + ['plumbing', 'leak', 'electrical', 'appliance', 'furniture', 'amenities', 'linen', 'pests', 'structure', 'other'].map(function (c) { return '<option value="' + c + '">' + esc(t('ic_' + c)) + '</option>'; }).join('') + '</select></label>' +
+      '<div class="st-field">' + esc(t('is_sev')) + '<div class="st-grid2">' + ['low', 'medium', 'high', 'critical'].map(function (v) { return '<button type="button" class="st-btn st-sev st-sev--' + v + '" data-sev="' + v + '" aria-pressed="' + (v === 'medium') + '">' + esc(t('sev_' + v)) + '</button>'; }).join('') + '</div><div class="st-muted st-small">' + esc(t('is_sev_help')) + '</div></div>' +
       '<label class="st-btn" style="margin-top:12px">' + icon('cam') + esc(t('is_photo')) + '<input type="file" accept="image/*" capture="environment" id="is-f" hidden></label><img id="is-prev" class="st-preview" alt="" hidden>' +
       '<div class="st-err" id="is-e"></div><button class="st-btn st-btn--primary st-btn--big" id="is-go">' + esc(t('is_send')) + '</button>');
     $('#is-f', p).onchange = function () { var f = this.files && this.files[0]; if (!f) return; var u = URL.createObjectURL(f), im = new Image(); im.onload = function () { var c = document.createElement('canvas'), sc = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)); c.width = Math.round(im.naturalWidth * sc); c.height = Math.round(im.naturalHeight * sc); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); img = c.toDataURL('image/jpeg', 0.72); var pv = $('#is-prev', p); pv.src = img; pv.hidden = false; URL.revokeObjectURL(u); }; im.src = u; };
+    var sev = 'medium';
+    $$('[data-sev]', p).forEach(function (x) { x.onclick = function () { sev = x.dataset.sev; $$('[data-sev]', p).forEach(function (y) { y.setAttribute('aria-pressed', y === x); }); }; });
     $('#is-go', p).onclick = function () {
       var txt = $('#is-t', p).value.trim(); if (!txt) { $('#is-e', p).textContent = t('e_text'); return; }
       var go = this; go.disabled = true;
-      api('f.st.issue', { place: $('#is-pl', p).value, text: txt, urgent: $('#is-u', p).checked, image: img }).then(function (j) { go.disabled = false; if (!j.ok) { $('#is-e', p).textContent = errText(j); return; } (S.data.issues = S.data.issues || []).push(j.issue); close(p); toast(t('is_sent')); render(); });
+      api('f.st.issue', { place: $('#is-pl', p).value, text: txt, severity: sev, category: $('#is-c', p).value, image: img }).then(function (j) { go.disabled = false; if (!j.ok) { $('#is-e', p).textContent = errText(j); return; } (S.data.issues = S.data.issues || []).push(j.issue); close(p); toast(t('is_sent')); render(); });
     };
   }
   function payStay(b) {
@@ -347,7 +350,8 @@
 
   // ------------------------------------------------------------ cleaning photos ------------------------------------------------------------
   var AREAS = ['room', 'bathroom', 'kitchen'];
-  function counts(photo) { return photo.review !== 'redo' && (photo.clean === 'clean' || photo.clean === 'unchecked' || photo.review === 'ok'); }
+  function flagged(x) { return !x.review && /dup|old|other_room/.test(x.flags || ''); }
+  function counts(photo) { return photo.review !== 'redo' && !flagged(photo) && (photo.clean === 'clean' || photo.clean === 'unchecked' || photo.review === 'ok'); }
   function placesStatus() {
     var td = today(), tm = addDays(td, 1);
     return S.data.places.map(function (p) {
@@ -360,13 +364,13 @@
         var n = p.need[a] || 0, mine = ph.filter(function (x) { return x.area === a; });
         val += mine.map(photoValue).sort(function (u, w) { return w - u; }).slice(0, n).reduce(function (s2, v) { return s2 + v; }, 0);
         var last = mine.slice().sort(function (u, w) { return u.taken_at < w.taken_at ? -1 : 1; }).pop();
-        if (last && (last.review === 'redo' || (!last.review && (last.clean === 'not_clean' || last.clean === 'unsure')))) issues.push({ area: a, photo: last });
+        if (last && (last.review === 'redo' || flagged(last) || (!last.review && (last.clean === 'not_clean' || last.clean === 'unsure')))) issues.push({ area: a, photo: last });
       });
       return { key: p.key, name: p.name, per: per, got: got, total: total, done: got >= total && !issues.length, arriving: arriving, photos: ph, score: total ? Math.round(100 * val / total) : 100, issues: issues };
     });
   }
   function photoValue(x) {
-    if (x.review === 'ok') return 1; if (x.review === 'redo') return 0;
+    if (x.review === 'ok') return 1; if (x.review === 'redo') return 0; if (flagged(x)) return 0.2;
     var sc = x.score === '' || x.score == null ? null : Number(x.score) / 100;
     if (x.clean === 'clean') return sc != null ? Math.max(0.6, sc) : 0.9;
     if (x.clean === 'not_clean') return Math.min(0.5, sc != null ? sc : 0.3);
@@ -376,7 +380,12 @@
     var cls = x.review === 'redo' ? 'bad' : x.review === 'ok' || x.clean === 'clean' ? 'ok' : x.clean === 'not_clean' ? 'bad' : x.clean === 'unsure' ? 'warn' : 'muted';
     var txt = x.review === 'redo' ? t('ph_redo') : x.review === 'ok' ? t('ph_ok_mgr') : x.clean === 'clean' ? t('ph_clean') : x.clean === 'not_clean' ? t('ph_not_clean') : x.clean === 'unsure' ? t('ph_unsure') : t('ph_unchecked');
     var note = x.review === 'redo' && x.review_note ? x.review_note : S.lang === 'en' ? x.note_en : (x.note_hi || x.note_en);
-    return '<span class="st-pill st-pill--' + cls + '">' + esc(txt) + '</span>' + (note ? '<div class="st-note">' + esc(note) + '</div>' : '');
+    if (flagged(x)) { cls = 'bad'; txt = t(/dup/.test(x.flags) ? 'ph_dup' : /old/.test(x.flags) ? 'ph_old' : 'ph_other_room'); }
+    var miss = String(x.checks || '').split(',').filter(function (c) { return /:n$/.test(c); }).map(function (c) { return t('chk_' + c.split(':')[0]); });
+    return '<span class="st-pill st-pill--' + cls + '">' + esc(txt) + '</span>' + (note ? '<div class="st-note">' + esc(note) + '</div>' : '') +
+      (miss.length && x.review !== 'ok' ? '<div class="st-note">' + esc(t('ph_missing_items') + ': ' + miss.join(', ')) + '</div>' : '') +
+      (x.match !== '' && x.match != null ? '<div class="st-muted st-small">' + esc(t('ph_match', { n: x.match })) + '</div>' : '') +
+      (x.damage ? '<div class="st-note">⚠ ' + esc(t('ph_damage')) + '</div>' : '') + (x.left_items === 'yes' ? '<div class="st-note">' + esc(t('ph_left_items')) + '</div>' : '');
   }
   function viewPhotos(el) {
     var ps = placesStatus().sort(function (a, b) { return (b.arriving - a.arriving) || (a.done - b.done); });
@@ -389,23 +398,45 @@
         return '<div class="st-fix__row"><div><b>' + esc(f.p.name) + ' · ' + esc(t('a_' + f.i.area)) + '</b><div class="st-note">' + esc(note) + '</div></div><label class="st-btn st-btn--gold">' + icon('cam') + esc(t('ph_fix_retake')) + '<input type="file" accept="image/*" capture="environment" data-place="' + esc(f.p.key) + '" hidden></label></div>';
       }).join('') + '</div>' : '') +
       ps.map(function (p) {
+        var rd = readyOf(p.key);
         return '<article class="st-card st-place' + (p.done ? ' done' : '') + '"><div class="st-bk__top"><div><h3>' + esc(p.name) + '</h3>' + (p.arriving ? '<div class="st-warnline">' + esc(t('ph_arriving')) + '</div>' : '') + '</div>' +
           '<span class="st-pill st-pill--' + (p.done ? 'ok' : 'due') + '">' + esc(p.done ? t('ph_done_place') : p.got + '/' + p.total) + '</span></div>' +
+          (rd ? '<div class="st-ready st-ready--' + rd.status + '">' + esc(t('rd_' + rd.status)) + (rd.revision > 1 ? ' · ' + esc(t('rd_rev', { n: rd.revision })) : '') + '</div>' + (rd.status === 'correction' && rd.note ? '<div class="st-note">' + esc(t('rd_fix') + ': ' + rd.note) + '</div>' : '') + (rd.critical ? '<div class="st-note">' + esc(t('rd_critical')) + '</div>' : '') : '') +
           (p.photos.length ? '<div class="st-muted st-small">' + esc(t('ph_score')) + ': <b>' + p.score + '/100</b></div>' : '') +
           '<div class="st-areas">' + AREAS.filter(function (a) { return p.per[a].need; }).map(function (a) { var x = p.per[a]; return '<span class="st-area' + (x.have >= x.need ? ' ok' : '') + '">' + (x.have >= x.need ? icon('check') : '') + esc(t('a_' + a)) + ' ' + x.have + '/' + x.need + '</span>'; }).join('') + '</div>' +
           (p.photos.length ? '<div class="st-thumbs">' + p.photos.slice().reverse().map(function (x) { return '<div class="st-thumb">' + (S.thumbs[x.photo_id] ? '<img src="' + S.thumbs[x.photo_id] + '" alt="">' : '<div class="st-thumb__ph">' + icon('cam') + '</div>') + '<div><b>' + esc(t('a_' + (x.area || 'unknown'))) + '</b> · <span class="st-muted">' + esc(hm(x.taken_at)) + '</span><br>' + verdict(x) + '</div></div>'; }).join('') + '</div>' : '') +
-          '<label class="st-btn st-btn--primary st-btn--big st-cam">' + icon('cam') + esc(t('ph_take')) + '<input type="file" accept="image/*" capture="environment" data-place="' + esc(p.key) + '" hidden></label></article>';
+          '<label class="st-btn st-btn--primary st-btn--big st-cam">' + icon('cam') + esc(t('ph_take')) + '<input type="file" accept="image/*" capture="environment" data-place="' + esc(p.key) + '" hidden></label>' +
+          (!rd || ['pending', 'in_progress', 'correction'].indexOf(rd.cleaning) >= 0 ? '<button class="st-btn st-btn--gold st-btn--big" data-submit="' + esc(p.key) + '"' + (p.got >= p.total ? '' : ' disabled') + '>' + icon('check') + esc(t(p.got >= p.total ? 'ins_submit' : 'ins_need_photos')) + '</button>' : '') + '</article>';
       }).join('') + '</section>';
     $$('input[data-place]', el).forEach(function (inp) { inp.onchange = function () { var f = inp.files && inp.files[0]; inp.value = ''; if (f) takePhoto(f, inp.dataset.place); }; });
+    $$('[data-submit]', el).forEach(function (b) { b.onclick = function () { submitInspection(b.dataset.submit, b); }; });
+  }
+  function readyOf(key) { return (S.data.readiness || []).filter(function (r) { return r.key === key; })[0]; }
+  /** The caretaker says a villa is cleaned: the manager gets it for approval. */
+  function submitInspection(key, btn) {
+    var pl = S.data.places.filter(function (p) { return p.key === key; })[0] || { name: key };
+    var p = sheet('<h2>' + esc(t('ins_confirm_title')) + '</h2><p class="st-muted" style="font-size:17px">' + esc(t('ins_confirm', { place: pl.name })) + '</p><div class="st-err" id="ins-e"></div><div class="st-row"><button class="st-btn" id="ins-no">' + esc(t('cancel')) + '</button><button class="st-btn st-btn--primary st-btn--grow" id="ins-go">' + esc(t('ins_send')) + '</button></div>');
+    $('#ins-no', p).onclick = function () { close(p); };
+    $('#ins-go', p).onclick = function () {
+      var go = this; go.disabled = true; if (btn) btn.disabled = true;
+      api('f.st.inspect', { place: key }).then(function (j) {
+        go.disabled = false; if (btn) btn.disabled = false;
+        if (!j.ok) { $('#ins-e', p).textContent = j.code === 'missing' ? t('ins_missing', { list: (j.missing || []).join(', ') }) : errText(j); return; }
+        close(p); toast(t(j.already ? 'ins_already' : 'ins_sent'));
+        var r = readyOf(key); if (r && !j.already) { r.cleaning = 'awaiting'; r.status = r.critical ? 'maintenance' : 'awaiting'; r.revision = j.inspection.revision; r.note = ''; }
+        render(); if (!DEMO) load(true);
+      });
+    };
   }
   /** Shrinks the photo on the phone (max 1280 px, JPEG), checks it is not too dark or blurry, then sends it. */
   function takePhoto(file, place) {
+    var meta = { name: String(file.name || '').slice(0, 80), size: file.size || 0, age: file.lastModified ? Math.max(0, Math.round((Date.now() - file.lastModified) / 60000)) : '', client_time: file.lastModified ? new Date(file.lastModified).toISOString() : '' };
     var url = URL.createObjectURL(file), im = new Image();
     im.onload = function () {
       var max = 1280, sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
       c.width = Math.round(im.naturalWidth * sc); c.height = Math.round(im.naturalHeight * sc);
       var ctx = c.getContext('2d'); ctx.drawImage(im, 0, 0, c.width, c.height);
-      var q = quality(c), data = c.toDataURL('image/jpeg', 0.72), thumb = thumbOf(c);
+      var q = quality(c), data = c.toDataURL('image/jpeg', 0.72), thumb = thumbOf(c), hash = dhash(c);
       URL.revokeObjectURL(url);
       var problem = q.light < 45 ? 'ph_dark' : q.sharp < 18 ? 'ph_blur' : '';
       if (!problem) return send();
@@ -414,12 +445,16 @@
       $('#tp-re', p).onchange = function () { var f = this.files && this.files[0]; close(p); if (f) takePhoto(f, place); };
       function send() {
         var w = sheet('<div class="st-loading"><div class="st-spin"></div><p>' + esc(t('ph_sending')) + '<br>' + esc(S.data.ai ? t('ph_checking') : '') + '</p></div>');
-        api('f.st.photo', { place: place, image: data, w: c.width, h: c.height, sharp: q.sharp, light: q.light }).then(function (j) {
+        var body = Object.assign({ place: place, image: data, w: c.width, h: c.height, sharp: q.sharp, light: q.light, hash: hash }, meta), tries = 0;
+        (function attempt() { tries++; api('f.st.photo', body).then(function (j) {
+          if (!j.ok && j.code === 'net' && tries < 2) return setTimeout(attempt, 2500);
           close(w);
+          if (!j.ok && j.code === 'net') { var rp = sheet('<h2>' + esc(t('ph_net_title')) + '</h2><img class="st-preview" src="' + thumb + '" alt=""><p class="st-muted">' + esc(t('ph_net_kept')) + '</p><button class="st-btn st-btn--primary st-btn--big" id="rp-go">' + esc(t('ph_net_retry')) + '</button>'); $('#rp-go', rp).onclick = function () { close(rp); w = sheet('<div class="st-loading"><div class="st-spin"></div><p>' + esc(t('ph_sending')) + '</p></div>'); tries = 0; attempt(); }; return; }
           if (!j.ok) return toast(errText(j), true);
           S.thumbs[j.photo.photo_id] = thumb; S.data.photos.push(j.photo); render(); if (!DEMO) setTimeout(function () { load(true); }, 1500);
-          if (j.photo.area === 'unknown' || j.photo.area === 'other') askArea(j.photo, thumb); else toast(t('a_' + j.photo.area) + ': ' + (j.photo.clean === 'clean' ? t('ph_clean') : j.photo.clean === 'not_clean' ? t('ph_not_clean') : j.photo.clean === 'unsure' ? t('ph_unsure') : t('ph_unchecked')), j.photo.clean === 'not_clean');
-        });
+          if (flagged(j.photo)) toast(t(/dup/.test(j.photo.flags) ? 'ph_dup' : /old/.test(j.photo.flags) ? 'ph_old' : 'ph_other_room'), true);
+          else if (j.photo.area === 'unknown' || j.photo.area === 'other') askArea(j.photo, thumb); else toast(t('a_' + j.photo.area) + ': ' + (j.photo.clean === 'clean' ? t('ph_clean') : j.photo.clean === 'not_clean' ? t('ph_not_clean') : j.photo.clean === 'unsure' ? t('ph_unsure') : t('ph_unchecked')), j.photo.clean === 'not_clean');
+        }); })();
       }
     };
     im.onerror = function () { toast(t('e_image'), true); };
@@ -437,6 +472,13 @@
     var mean = sum / (w * h), lap = 0, lap2 = 0, n = 0;
     for (var yy = 1; yy < h - 1; yy++) for (var xx = 1; xx < w - 1; xx++) { var k = yy * w + xx, v = 4 * g[k] - g[k - 1] - g[k + 1] - g[k - w] - g[k + w]; lap += v; lap2 += v * v; n++; }
     var m = lap / n; return { light: Math.round(mean), sharp: Math.round(Math.sqrt(lap2 / n - m * m)) };
+  }
+  /** A 64-bit picture fingerprint (difference hash): the same photo sent again is spotted on the server. */
+  function dhash(c) {
+    var s = document.createElement('canvas'); s.width = 9; s.height = 8; var x = s.getContext('2d'); x.drawImage(c, 0, 0, 9, 8);
+    var d = x.getImageData(0, 0, 9, 8).data, hex = '', nib = 0, n = 0;
+    for (var yy = 0; yy < 8; yy++) for (var xx = 0; xx < 8; xx++) { var i = (yy * 9 + xx) * 4, j = i + 4, a = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114, b = d[j] * 0.299 + d[j + 1] * 0.587 + d[j + 2] * 0.114; nib = (nib << 1) | (a > b ? 1 : 0); if (++n % 4 === 0) { hex += nib.toString(16); nib = 0; } }
+    return hex;
   }
   function thumbOf(c) { var s = document.createElement('canvas'), w = 240; s.width = w; s.height = Math.round(c.height * w / c.width); s.getContext('2d').drawImage(c, 0, 0, s.width, s.height); return s.toDataURL('image/jpeg', 0.7); }
 

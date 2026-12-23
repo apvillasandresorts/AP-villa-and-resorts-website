@@ -196,3 +196,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .st-sheet__x { position: absolute; top: 10px; right: 8px; }
 @keyframes stup { from { transform: translateY(30px); opacity: .4; } }
 @media (min-width: 700px) { .st-sheet-wrap { align-items: center; } .st-sheet { border-radius: 22px; } .st-actions { grid-template-columns: repeat(3, 1fr); } }
+
+/* guest-ready status per villa, problem severity */
+.st-ready { margin-top: 8px; display: inline-block; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 700; background: #EEF0EE; color: var(--mut); }
+.st-ready--guest_ready, .st-ready--approved { background: var(--okbg); color: var(--ok); }
+.st-ready--awaiting, .st-ready--in_progress { background: var(--warnbg); color: var(--warn); }
+.st-ready--correction, .st-ready--maintenance { background: var(--badbg); color: var(--bad); }
+.st-place .st-btn--gold { margin-top: 10px; width: 100%; }
+.st-place .st-btn[disabled] { opacity: .55; }
+.st-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.st-sev[aria-pressed="true"] { background: var(--g); border-color: var(--g); color: #fff; }
+.st-sev--critical[aria-pressed="true"] { background: var(--bad); border-color: var(--bad); }
+.st-warnline--bad { background: var(--badbg); color: var(--bad); }

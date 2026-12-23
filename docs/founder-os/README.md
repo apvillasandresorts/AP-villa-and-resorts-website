@@ -48,6 +48,19 @@ add a language by copying the `en` block). `/staff/?demo=1` shows every screen w
 - **Staff actions:** guest arrived / left (booking History `staff_arrived` / `staff_left`, undo the same day); money received in cash or UPI (a normal Payments row,
   `created_by` = `staff:<mobile> <name>`, never more than what is due); WhatsApp introduction and e-check-in link to the guest (opens on the staff phone, Hindi or
   English, nothing is sent automatically); cleaning photos; bills.
+- **AI photo check (v2, Dec 23):** each photo gets area, clean / not clean, a 0–100 score and a yes/no list of what is in place (bed made, towels, soap & toiletries,
+  water bottles, bin, toilet, basin & mirror, stove, sink, tidy), plus damage (opens a Problem) and guest belongings left behind (founder email). A borderline or
+  unsure answer is asked again of the other AI (Gemini ↔ Groq) and the two are combined (a confident 'not clean' wins). The owner can mark a photo as the
+  **standard** for a villa area; each new photo of that area is then compared side by side with it (match %, what differs). The phone sends a 64-bit picture
+  fingerprint and the file's age: the same photo sent again (≤3 bits apart, 30 days, same villa) or a gallery photo older than 12 h is flagged and counts 0.2 until
+  approved. The AI never approves anything: only the owner approves an inspection.
+- **Inspections & guest-ready (Founder OS → People & HR → Staff app → Inspections & guest-ready):** the caretaker presses "Cleaning done" per villa/suite once all
+  required photos are in (missing photos block it); one inspection per place and day (`StaffInspections`), a double tap never sends twice. The owner approves
+  or asks for a correction (reason + areas: only those photos reopen; the caretaker is emailed); the next submission is a new revision, earlier ones are kept.
+  Status per place: cleaning pending → in progress → awaiting approval → approved / correction → **guest ready**; an open **critical** problem means
+  "maintenance required" until it is marked fixed, even when the cleaning is approved. Problems have severity (low/medium/high/critical) and a category.
+  The owner sees a gallery per villa and day, side-by-side compare (standard, earlier or replaced photo) and a 30-day caretaker scorecard (first-time approval,
+  corrections, checklist done, ready before 1 PM on arrival days, average AI score, reused/old photos, repeated problems; problems reported never count against them).
 - **Cleaning photos:** every villa (each Rudrangan suite on its own) needs photos of its rooms, bathrooms and kitchen each day (counts in Settings). The phone shrinks
   the photo and warns when it is dark or blurry; the server saves it to the Drive folder "AP Villas Staff Photos" and asks a vision model which area it shows and
   whether it is clean (Gemini first, then Groq, the same free keys as AP Brain: `GEMINI_API_KEY` / `GROQ_API_KEY`; optional `GEMINI_VISION_MODEL`, `GROQ_VISION_MODEL`).

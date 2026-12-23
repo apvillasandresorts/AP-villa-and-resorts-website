@@ -175,3 +175,86 @@ test('staff email: morning brief in Hindi, review form link at checkout; guest r
   env.api({ action: 'f.staffadmin.issue.resolve', token: ft2, issue_id: iss.issue.issue_id, note: 'Element replaced' });
   assert.equal(env.api({ action: 'f.st.home', token: t2 }).issues.length, 0);
 });
+
+test('AI check v2: items in place, damage opens a problem, a borderline answer gets a second opinion, the standard photo is compared, reused and old photos are flagged', async () => {
+  let gem = '{"area":"bathroom","clean":"clean","score":70,"confidence":55,"checks":{"towels_fresh":"yes","toiletries":"no","toilet_clean":"yes","bed_made":"na"},"damage":"minor","damage_en":"cracked tile","damage_hi":"टूटी टाइल","left_items":"no","issues_en":["refill soap"],"issues_hi":["साबुन भरें"]}';
+  let groq = '{"area":"bathroom","clean":"not_clean","score":40,"confidence":80,"checks":{"towels_fresh":"no"},"damage":"none","issues_en":["hair in basin"],"issues_hi":["बेसिन में बाल"]}';
+  let cmp = '{"same_place":"yes","match":40,"diff_en":["towels not folded"],"diff_hi":["तौलिये मोड़ें"]}';
+  const http = r => {
+    const body = JSON.parse(r.payload || '{}'), two = JSON.stringify(body).split('image').length > 3;
+    if (/generativelanguage/.test(r.url)) return { code: 200, body: JSON.stringify({ candidates: [{ content: { parts: [{ text: /compare two/.test(JSON.stringify(body)) ? cmp : gem }] } }] }) };
+    if (/groq/.test(r.url)) return { code: 200, body: JSON.stringify({ choices: [{ message: { content: two && /compare two/.test(JSON.stringify(body)) ? cmp : groq } }] }) };
+    return { code: 404, body: '' };
+  };
+  const { env, ft } = await ready(http);
+  env.props.set('GEMINI_API_KEY', 'g'); env.props.set('GROQ_API_KEY', 'q');
+  const t = stLogin(env).token;
+  const r = env.api({ action: 'f.st.photo', token: t, place: 'ap-suite', image: JPEG, hash: 'ffff0000ffff0000', age: 1, name: 'IMG_1.jpg', size: 245000, client_time: '2026-10-16T06:20:00.000Z' });
+  assert.equal(r.ok, true, r.error);
+  const p = r.photo;
+  assert.equal(p.second, true, 'borderline score → second opinion');
+  assert.equal(p.clean, 'not_clean', 'a confident not-clean wins');
+  assert.equal(p.score, 55);
+  assert.match(p.checks, /towels_fresh:n/); assert.match(p.checks, /toiletries:n/); assert.doesNotMatch(p.checks, /bed_made/);
+  assert.match(p.note_hi, /साबुन भरें/); assert.match(p.note_hi, /बेसिन में बाल/);
+  assert.match(p.damage, /^minor: cracked tile/);
+  const iss = env.tab('StaffIssues'); assert.equal(iss.length, 1); assert.equal(iss[0].severity, 'medium'); assert.match(iss[0].text, /cracked tile/);
+  const row = env.tab('StaffPhotos')[0]; assert.equal(row.orig_name, 'IMG_1.jpg'); assert.equal(row.client_time, '2026-10-16T06:20:00.000Z');
+  // the owner sets it as the standard bathroom photo; the next one is compared with it
+  assert.equal(env.api({ action: 'f.staffadmin.photo.ref', token: ft, photo_id: p.photo_id }).photo.ref, true);
+  gem = '{"area":"bathroom","clean":"clean","score":95,"confidence":95,"checks":{},"damage":"none","left_items":"yes","issues_en":[],"issues_hi":[]}';
+  const r2 = env.api({ action: 'f.st.photo', token: t, place: 'ap-suite', image: JPEG, hash: '0000ffff0000ffff', age: 2 }).photo;
+  assert.equal(r2.second, false, 'confident and clear → one AI');
+  assert.equal(r2.match, 40); assert.equal(r2.score, Math.round(0.7 * 95 + 0.3 * 40)); assert.equal(r2.clean, 'not_clean', 'far from the standard');
+  assert.match(r2.note_hi, /तौलिये मोड़ें/);
+  assert.ok(env.mails.some(m => /belongings may be left/.test(m.subject)));
+  // the same photo again (fingerprint within 3 bits) and an old gallery photo are flagged and count little
+  const r3 = env.api({ action: 'f.st.photo', token: t, place: 'ap-suite', image: JPEG, hash: 'ffff0000ffff0001', age: 1 }).photo;
+  assert.match(r3.flags, /dup/); assert.equal(r3.dup_of, p.photo_id);
+  const r4 = env.api({ action: 'f.st.photo', token: t, place: 'ap-suite', image: JPEG, hash: '123456789abcdef0', age: 2000 }).photo;
+  assert.match(r4.flags, /old/);
+  assert.ok(env.mails.some(m => /looks repeated/.test(m.subject)));
+  const rev = env.api({ action: 'f.staffadmin.get', token: ft }).review.places.find(x => x.key === 'ap-suite');
+  assert.equal(rev.flagged, 2); assert.match(rev.issues.find(i => i.area === 'bathroom').note_en, /old photo/);
+  assert.ok(rev.items_missing.indexOf('soap & toiletries') >= 0);
+});
+
+test('inspections: missing photos block it, one submission per place, the owner approves or asks for a correction (new revision); a critical problem keeps a villa from guest-ready', async () => {
+  const http = r => /generativelanguage/.test(r.url) ? { code: 200, body: JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"area":"room","clean":"clean","score":92,"confidence":90,"checks":{},"damage":"none","issues_en":[],"issues_hi":[]}' }] } }] }) } : { code: 404, body: '' };
+  const { env, ft } = await ready(http);
+  env.props.set('GEMINI_API_KEY', 'g');
+  env.api({ action: 'f.staffadmin.settings', token: ft, areas: { 'villa-aranya': { room: 1, bathroom: 0, kitchen: 0 } } });
+  const t = stLogin(env).token;
+  const miss = env.api({ action: 'f.st.inspect', token: t, place: 'villa-aranya' });
+  assert.equal(miss.code, 'missing'); assert.deepEqual(miss.missing, ['1 room']);
+  env.api({ action: 'f.st.photo', token: t, place: 'villa-aranya', image: JPEG });
+  const s1 = env.api({ action: 'f.st.inspect', token: t, place: 'villa-aranya' });
+  assert.equal(s1.ok, true, s1.error); assert.equal(s1.inspection.status, 'submitted'); assert.equal(s1.inspection.revision, 1); assert.equal(s1.inspection.arrival, '2026-10-16');
+  assert.equal(env.api({ action: 'f.st.inspect', token: t, place: 'villa-aranya' }).already, true, 'a double tap does not submit twice');
+  assert.equal(env.tab('StaffInspections').length, 1);
+  assert.ok(env.mails.some(m => /Cleaning done at Villa Aranya/.test(m.subject)));
+  let rd = env.api({ action: 'f.st.home', token: t }).readiness.find(x => x.key === 'villa-aranya'); assert.equal(rd.status, 'awaiting');
+  assert.match(env.api({ action: 'f.staffadmin.inspect.decide', token: ft, insp_id: s1.inspection.insp_id, decision: 'correction' }).error, /what needs to be corrected/);
+  const c = env.api({ action: 'f.staffadmin.inspect.decide', token: ft, insp_id: s1.inspection.insp_id, decision: 'correction', note: 'Pillows not arranged', areas: ['room'] });
+  assert.equal(c.inspection.status, 'correction');
+  rd = env.api({ action: 'f.st.home', token: t }).readiness.find(x => x.key === 'villa-aranya'); assert.equal(rd.status, 'correction'); assert.equal(rd.note, 'Pillows not arranged');
+  assert.equal(env.tab('StaffPhotos')[0].review, 'redo', 'only the named area reopens');
+  env.api({ action: 'f.st.photo', token: t, place: 'villa-aranya', image: JPEG });
+  const s2 = env.api({ action: 'f.st.inspect', token: t, place: 'villa-aranya' });
+  assert.equal(s2.inspection.revision, 2); assert.equal(s2.inspection.prev_id, s1.inspection.insp_id);
+  assert.equal(env.tab('StaffInspections').length, 2, 'the first submission is kept');
+  assert.equal(env.api({ action: 'f.staffadmin.inspect.decide', token: ft, insp_id: s2.inspection.insp_id, decision: 'approve' }).inspection.status, 'approved');
+  assert.equal(env.api({ action: 'f.st.home', token: t }).readiness.find(x => x.key === 'villa-aranya').status, 'guest_ready');
+  // a critical problem: maintenance required, though the cleaning stays approved
+  const iss = env.api({ action: 'f.st.issue', token: t, place: 'villa-aranya', text: 'Gas leak smell in kitchen', severity: 'critical', category: 'appliance' });
+  assert.equal(iss.issue.severity, 'critical');
+  assert.ok(env.mails.some(m => /CRITICAL: not guest-ready/.test(m.subject)));
+  rd = env.api({ action: 'f.staffadmin.get', token: ft }).readiness.find(x => x.key === 'villa-aranya');
+  assert.equal(rd.status, 'maintenance'); assert.equal(rd.cleaning, 'approved');
+  env.api({ action: 'f.staffadmin.issue.resolve', token: ft, issue_id: iss.issue.issue_id, note: 'fixed' });
+  const adm = env.api({ action: 'f.staffadmin.get', token: ft });
+  assert.equal(adm.readiness.find(x => x.key === 'villa-aranya').status, 'guest_ready');
+  const sc = adm.scorecards.find(x => x.name === 'Ramesh');
+  assert.equal(sc.inspections, 2); assert.equal(sc.first_time, 0); assert.equal(sc.corrections, 1); assert.equal(sc.reported, 1); assert.equal(sc.on_time, 100);
+  assert.ok(env.api({ action: 'f.staffadmin.photo.img', token: ft, photo_id: env.tab('StaffPhotos')[0].photo_id }).image.indexOf('data:image/jpeg;base64,') === 0);
+});
