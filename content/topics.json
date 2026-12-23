@@ -1172,6 +1172,14 @@
       "keyword": "raipur to ujjain",
       "cluster": "how-to-reach",
       "status": "published"
+    },
+    {
+      "slug": "mauni-amavasya-2027-ujjain",
+      "title": "Mauni Amavasya 2027 in Ujjain: Date, Ram Ghat Snan and Darshan",
+      "keyword": "mauni amavasya 2027",
+      "intent": "informational",
+      "cluster": "festivals",
+      "status": "published"
     }
   ]
 }
