@@ -624,3 +624,7 @@ table.fo-table { width: 100%; border-collapse: collapse; font-size: 13px; backgr
   .fo-cal th, .fo-cal td { min-width: 34px; height: 38px; }
   .fo-clash__row, .fo-night__row { grid-template-columns: 1fr auto; } .fo-clash__row > span, .fo-night__row > span { grid-column: 1 / -1; grid-row: 2; }
 }
+.fo-cal td.bk { position: relative; overflow: visible; }
+.fo-cal td.bk .lbl { position: absolute; left: 4px; top: 50%; transform: translateY(-50%); z-index: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 600; pointer-events: none; text-align: left; }
+.fo-clash__row .fo-linkbtn, .fo-night__row .fo-linkbtn { text-align: left; justify-self: start; }
+.fo-cal th.villa { z-index: 3; }

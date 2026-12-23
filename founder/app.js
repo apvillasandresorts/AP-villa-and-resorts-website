@@ -905,22 +905,22 @@
       return '<tr class="' + cls + '">' + th + dates.map(function (d) {
         var b = list.filter(function (x) { return x.checkin <= d && x.checkout > d; })[0], bl = blk(d), c = (d === t ? 'today ' : '');
         if (b) {
-          var startHere = b.checkin === d || d === first, nm = (b.guest_name || '•').split(' ')[0];
-          return '<td class="' + c + 'bk' + (M.isDirect(b.channel, S.data.channels) ? '' : ' ota') + (b.status === 'tentative' ? ' tent' : '') + (clash[b.booking_id] ? ' clash' : '') + (b.checkin === d ? ' in' : '') + (M.addDays(d, 1) === b.checkout ? ' out' : '') + '" data-id="' + esc(b.booking_id) + '" title="' + esc((b.guest_name || 'Guest') + ' · ' + b.channel + ' · ' + b.checkin + ' → ' + b.checkout + (unitName(b, true) ? ' · ' + unitName(b, true) : '')) + '">' + (startHere ? esc(nm.slice(0, 5)) : '') + '</td>';
+          var startHere = b.checkin === d || d === first;
+          return '<td class="' + c + 'bk' + (M.isDirect(b.channel, S.data.channels) ? '' : ' ota') + (b.status === 'tentative' ? ' tent' : '') + (clash[b.booking_id] ? ' clash' : '') + (b.checkin === d ? ' in' : '') + (M.addDays(d, 1) === b.checkout ? ' out' : '') + '" data-id="' + esc(b.booking_id) + '" title="' + esc((b.guest_name || 'Guest') + ' · ' + b.channel + ' · ' + b.checkin + ' → ' + b.checkout + (unitName(b, true) ? ' · ' + unitName(b, true) : '')) + '">' + (startHere ? '<span class="lbl" style="max-width:' + ((M.days(d, b.checkout < M.addDays(last, 1) ? b.checkout : M.addDays(last, 1)) - 1) * (window.innerWidth < 640 ? 34 : 30) - 6) + 'px">' + esc(b.guest_name || 'Guest') + '</span>' : '') + '</td>';
         }
         return bl ? '<td class="' + c + 'blk" title="' + esc(bl.reason) + '"></td>' : '<td class="' + c + '"></td>';
       }).join('') + '</tr>';
     };
     var villaTh = function (p, sub) {
       var tap = founder && !FO_UNITS[p.property_id];
-      return '<th class="villa"' + (tap ? ' data-villa="' + esc(p.property_id) + '" role="button" tabindex="0"' : '') + '>' + esc(p.name) + '<small>' + esc(sub) + (tap ? ' · change' : '') + '</small></th>';
+      return '<th class="villa"' + (tap ? ' data-villa="' + esc(p.property_id) + '" role="button" tabindex="0"' : '') + '>' + esc(p.name) + '<small>' + esc(sub) + (tap ? ' · edit' : '') + '</small></th>';
     };
     var rows = props.map(function (p) {
       var pid = p.property_id, units = unitsOf(pid), cap = units.length || 1, mine = live.filter(function (x) { return x.property_id === pid && x.checkin <= last && x.checkout > first; });
       var W = unitWord(pid), Wc = W === 'suite' ? 'Suite' : 'Unit';
       if (!units.length) {   // let whole: one row, plus a row for each stay that overlaps it (to move elsewhere)
         var L = lanesOf(mine); if (!L.length) L = [[]];
-        return L.map(function (l, i) { return lane(l, i ? 'sub sub--clash' : '', i ? '<th class="villa">Same nights · ' + (i + 1) + '<small>tap to move</small></th>' : villaTh(p, L.length > 1 ? 'let whole · overbooked' : 'let whole'), pid); }).join('');
+        return L.map(function (l, i) { return lane(l, i ? 'sub sub--clash' : '', i ? '<th class="villa">Same nights · ' + (i + 1) + '<small>tap to move</small></th>' : villaTh(p, L.length > 1 ? 'overbooked' : 'let whole'), pid); }).join('');
       }
       var head = '<tr class="grp">' + villaTh(p, cap + ' ' + W + 's') + dates.map(function (d) {
         var k = mine.filter(function (x) { return x.checkin <= d && x.checkout > d; }).length, c = (d === t ? 'today ' : '') + (k > cap ? 'over ' : '') + (S.data.blocks.some(function (x) { return x.property_id === pid && x.start <= d && x.end > d; }) ? 'blk' : '');
