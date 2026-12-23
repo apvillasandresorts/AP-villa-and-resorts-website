@@ -179,6 +179,7 @@
       "page": "villas.html",
       "tagline": "A new chapter: refined suites for the discerning pilgrim.",
       "bedrooms": 4,
+      "min_guests": 17,
       "sleeps": 41,
       "from_price_inr_per_night": 5100,
       "highlights": [
@@ -196,7 +197,7 @@
       "address_note": "Address taken from the Google Maps listing on 2026-10-10",
       "page_slug": "rudrangan-suites",
       "hero_photo": "villas/rudrangan/rudrangan-2026-04.jpg",
-      "best_for": "Families who want one suite, and groups of up to 41 who book all three",
+      "best_for": "Families who want one suite, and groups of 17 to 41 who book all three",
       "bathrooms": 6,
       "beds": "7 king beds and 3 single beds across the three suites, plus up to 24 extra mattresses",
       "floor_and_lift": "TODO",
@@ -210,6 +211,7 @@
           "area_sqft": 400,
           "layout": "400 sq ft apartment: 2 bedrooms, kitchenette, 2 washrooms",
           "beds": "2 king beds + 4 extra mattresses",
+          "min_guests": 4,
           "max_guests": 8,
           "price": "From ₹5,100 to ₹10,100 a night, depending on guests"
         },
@@ -218,6 +220,7 @@
           "area_sqft": 700,
           "layout": "700 sq ft apartment: 1 bedroom, 1 big hall, separate kitchen, 2 washrooms",
           "beds": "2 king beds and 1 single bed + up to 10 extra mattresses",
+          "min_guests": 5,
           "max_guests": 15,
           "price": "From ₹6,500 to ₹11,500 a night, depending on guests"
         },
@@ -226,6 +229,7 @@
           "area_sqft": 1200,
           "layout": "1,200 sq ft apartment: 1 bedroom, 1 double hall, kitchen, 2 washrooms, 3 big balconies and a terrace",
           "beds": "3 king beds and 2 single beds + up to 10 extra mattresses",
+          "min_guests": 8,
           "max_guests": 18,
           "price": "From ₹10,100 to ₹15,100 a night, depending on guests"
         },
@@ -233,11 +237,12 @@
           "name": "All three suites together",
           "layout": "Classic + Deluxe + Supreme for one group",
           "beds": "7 king beds and 3 single beds + up to 24 extra mattresses",
+          "min_guests": 17,
           "max_guests": 41,
           "price": "From ₹21,700 to ₹36,700 a night, depending on guests"
         }
       ],
-      "max_guests_note": "Guest counts include the extra mattresses: 2 guests per king bed, 1 per single bed and 1 per mattress (owner bed and mattress list, 21 Dec 2026; totals counted by us, owner to confirm)."
+      "max_guests_note": "Each suite is shown as a range: the lower number sleeps on the regular beds, and the higher number uses the extra mattresses as well (2 guests per king bed, 1 per single bed and 1 per mattress) (owner bed and mattress list, 21 Dec 2026, counted by us; ranges asked for by the owner on 23 Dec 2026)."
     }
   ],
   "transport_indicative_prices_2026": {
@@ -255,6 +260,6 @@
   "group_capacity": {
     "largest_single_villa_sleeps": 41,
     "all_five_villas_combined_sleeps": 67,
-    "_note": "Combined figure is the sum of the five 'sleeps' values. Large-group bookings across villas: say 'WhatsApp us to check availability'. Updated 21 Dec 2026: Rudrangan Suites sleeps up to 41 (Classic 8, Deluxe 15, Supreme 18, from the owner's bed and mattress list), so the five together sleep 67."
+    "_note": "Combined figure is the sum of the five 'sleeps' values. Large-group bookings across villas: say 'WhatsApp us to check availability'. Updated 21 Dec 2026: Rudrangan Suites sleeps up to 41 (Classic 8, Deluxe 15, Supreme 18, from the owner's bed and mattress list), so the five together sleep 67. 23 Dec 2026: owner asked to show guest numbers as ranges (regular beds up to extra beds), so say Rudrangan takes 17 to 41 and all five together take up to 67."
   }
 }

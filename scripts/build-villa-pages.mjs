@@ -5,6 +5,9 @@
 // Re-run after editing the facts file:  node scripts/build-villa-pages.mjs && node scripts/responsive-images.mjs
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
+// guest range: "4 to 8" when the facts give min_guests (regular beds) as well as the maximum (extra beds)
+const gr = (min, max) => (min && min < max ? `${min} to ${max}` : `up to ${max}`);
+const grCap = (min, max) => { const s = gr(min, max); return s[0].toUpperCase() + s.slice(1); };
 const SITE = 'https://www.apvillasandresorts.in';
 const facts = JSON.parse(readFileSync('content/business-facts.json', 'utf8'));
 const library = JSON.parse(readFileSync('content/photo-library.json', 'utf8')).photos;
@@ -60,14 +63,14 @@ for (const v of facts.villas) {
   const priceText = units && v.max_price_inr_per_night ? `${inr(v.from_price_inr_per_night)} to ${inr(v.max_price_inr_per_night)} per night` : `${inr(v.from_price_inr_per_night)} per night`;
   const specs = [
     ...(units ? [['Suites', units.filter(u => !/together/i.test(u.name)).map(u => u.name.replace(/ Suite$/, '')).join(', ')]] : []),
-    ['Bedrooms', v.bedrooms], ['Sleeps', `Up to ${v.sleeps} guests`], ['Price', priceText],
+    ['Bedrooms', v.bedrooms], ['Sleeps', `${grCap(v.min_guests, v.sleeps)} guests`], ['Price', priceText],
     ['Bathrooms', v.bathrooms], ['Beds', v.beds], ['Floor &amp; lift', v.floor_and_lift], ['Size', known(v.area_sqft) ? (/sq ft/.test(String(v.area_sqft)) ? v.area_sqft : `${v.area_sqft} sq ft`) : 'TODO'],
     ['Check-in', sf.check_in_time], ['Check-out', '9:30 AM (later on request)'],
   ].filter(([, val]) => known(val));
   const faqs = [
     units
-      ? [`How many people can stay at ${v.name}?`, `${v.name} has three suites: ${units.filter(u => !/together/i.test(u.name)).map(u => `${u.name} (up to ${u.max_guests} guests)`).join(', ')}. Book one suite for your family, or all three together for a group of up to ${v.sleeps}. Prices run from ${priceText}, depending on the suite and the group size.`]
-      : [`How many people can stay at ${v.name}?`, `${v.name} has ${v.bedrooms} bedrooms and sleeps up to ${v.sleeps} guests. It is a whole private villa for your group, never shared.`],
+      ? [`How many people can stay at ${v.name}?`, `${v.name} has three suites: ${units.filter(u => !/together/i.test(u.name)).map(u => `${u.name} (${gr(u.min_guests, u.max_guests)} guests)`).join(', ')}. Book one suite for your family, or all three together for a group of ${gr(v.min_guests, v.sleeps)}. Prices run from ${priceText}, depending on the suite and the group size.`]
+      : [`How many people can stay at ${v.name}?`, `${v.name} has ${v.bedrooms} bedrooms and sleeps ${gr(v.min_guests, v.sleeps)} guests. It is a whole private villa for your group, never shared.`],
     [`What are the check-in and check-out times?`, `Check-in is ${sf.check_in_time} and check-out is 9:30 AM, with one hour in between for cleaning. A later check-out can be arranged on request whenever the villa is free.`],
     [`How far is ${v.name} from Mahakaleshwar Temple?`, `${sf.distance_to_mahakaleshwar}. In-house guests get a complimentary Mahakal shuttle.`],
     [`Can we cook our own food?`, `Yes. ${sf.kitchen_detail}. A local cook can also be arranged for simple home-style thalis on request.`],
@@ -78,7 +81,7 @@ for (const v of facts.villas) {
     '@graph': [
       {
         '@type': 'LodgingBusiness', '@id': url + '#villa', name: `${v.name} by AP Villas & Resorts`, url,
-        description: `${v.tagline} ${v.bedrooms} bedrooms, sleeps ${v.sleeps}, near Mahakaleshwar in Ujjain.`,
+        description: `${v.tagline} ${v.bedrooms} bedrooms, sleeps ${gr(v.min_guests, v.sleeps).replace(/^up to /, '')}, near Mahakaleshwar in Ujjain.`,
         image: gallery.slice(0, 6).map(p => `${SITE}/${webp(p.path, 1600)}`),
         telephone: '+91-8999061598', priceRange: units ? priceText.replace(' to ', '–') : `From ${inr(v.from_price_inr_per_night)} per night`,
         address: { '@type': 'PostalAddress', ...(known(v.address) ? { streetAddress: v.address } : {}), addressLocality: 'Ujjain', addressRegion: 'Madhya Pradesh', addressCountry: 'IN' },
@@ -95,8 +98,8 @@ for (const v of facts.villas) {
   };
   const title = units ? `${v.name}: Classic, Deluxe & Supreme Suites in Ujjain | AP Villas` : `${v.name}: ${v.bedrooms}-Bedroom Villa in Ujjain | AP Villas`;
   const desc = units
-    ? `${v.name} near Mahakaleshwar, Ujjain: Classic, Deluxe and Supreme suites for ${Math.min(...units.filter(u => !/together/i.test(u.name)).map(u => u.max_guests))} to ${Math.max(...units.filter(u => !/together/i.test(u.name)).map(u => u.max_guests))} guests, or all three for groups of up to ${v.sleeps}. ${inr(v.from_price_inr_per_night)} to ${inr(v.max_price_inr_per_night)}/night. Check dates on WhatsApp.`
-    : `Whole ${v.bedrooms}-bedroom villa for up to ${v.sleeps} guests near Mahakaleshwar, Ujjain. ${v.highlights.slice(0, 2).join(', ')}. From ${inr(v.from_price_inr_per_night)}/night. Check dates on WhatsApp.`;
+    ? `${v.name} near Mahakaleshwar, Ujjain: Classic, Deluxe and Supreme suites for ${Math.min(...units.filter(u => !/together/i.test(u.name)).map(u => u.min_guests || u.max_guests))} to ${Math.max(...units.filter(u => !/together/i.test(u.name)).map(u => u.max_guests))} guests, or all three for groups of ${gr(v.min_guests, v.sleeps)}. ${inr(v.from_price_inr_per_night)} to ${inr(v.max_price_inr_per_night)}/night. Check dates on WhatsApp.`
+    : `Whole ${v.bedrooms}-bedroom villa for ${gr(v.min_guests, v.sleeps)} guests near Mahakaleshwar, Ujjain. ${v.highlights.slice(0, 2).join(', ')}. From ${inr(v.from_price_inr_per_night)}/night. Check dates on WhatsApp.`;
 
   let h = head
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
@@ -122,7 +125,7 @@ for (const v of facts.villas) {
       <p class="vp-tagline">${esc(v.tagline)}</p>
       <ul class="vp-keyfacts">
         <li><b>${v.bedrooms}</b><span>Bedrooms</span></li>
-        <li><b>${v.sleeps}</b><span>Guests max</span></li>
+        <li><b>${v.min_guests && v.min_guests < v.sleeps ? `${v.min_guests}–${v.sleeps}` : v.sleeps}</b><span>${v.min_guests && v.min_guests < v.sleeps ? 'Guests' : 'Guests max'}</span></li>
         <li><b>${inr(v.from_price_inr_per_night)}</b><span>From / night</span></li>
       </ul>
       <p class="vp-best"><b>Best for:</b> ${esc(v.best_for)}</p>
@@ -143,7 +146,7 @@ for (const v of facts.villas) {
       ${units ? `<section class="vp-block vp-units" id="suites">
         <h2>Choose your suite</h2>
         <p>Three suites, each with its own bathrooms and kitchen space. Book the one that fits your family, or all three together for a larger group. Prices run from ${inr(v.from_price_inr_per_night)} to ${inr(v.max_price_inr_per_night)} a night, depending on the suite and how many of you are coming.</p>
-        <div class="vp-units__grid">${units.map(u => `<article class="vp-unit${/together/i.test(u.name) ? ' vp-unit--all' : ''}"><h3>${esc(u.name)}</h3><p class="vp-unit__guests">Up to <b>${u.max_guests}</b> guests</p><p>${esc(u.layout)}</p>${u.beds ? `<p class="vp-unit__beds">${esc(u.beds)}</p>` : ''}<p class="vp-unit__price">${esc(u.price)}</p><a class="btn btn--sm ${/together/i.test(u.name) ? 'btn--primary' : 'btn--ghost'}" href="${WA}${encodeURIComponent(v.name + ' – ' + u.name)}" target="_blank" rel="noopener">Ask for ${esc(u.name.replace(/ Suite$/, ''))}</a></article>`).join('')}</div>
+        <div class="vp-units__grid">${units.map(u => `<article class="vp-unit${/together/i.test(u.name) ? ' vp-unit--all' : ''}"><h3>${esc(u.name)}</h3><p class="vp-unit__guests">${u.min_guests && u.min_guests < u.max_guests ? `<b>${u.min_guests} to ${u.max_guests}</b> guests` : `Up to <b>${u.max_guests}</b> guests`}</p><p>${esc(u.layout)}</p>${u.beds ? `<p class="vp-unit__beds">${esc(u.beds)}</p>` : ''}<p class="vp-unit__price">${esc(u.price)}</p><a class="btn btn--sm ${/together/i.test(u.name) ? 'btn--primary' : 'btn--ghost'}" href="${WA}${encodeURIComponent(v.name + ' – ' + u.name)}" target="_blank" rel="noopener">Ask for ${esc(u.name.replace(/ Suite$/, ''))}</a></article>`).join('')}</div>
         ${v.max_guests_note ? `<p class="vp-hint">${esc(v.max_guests_note.replace(/ \(owner[^)]*\)/, ''))}</p>` : ''}
       </section>
 
@@ -200,7 +203,7 @@ for (const v of facts.villas) {
   <section class="vp-others container">
     <h2>Other villas in the collection</h2>
     <div class="vp-others__grid">
-      ${others.map(o => { const op = library.find(p => p.path === o.hero_photo); return `<a class="vp-other" href="${o.page_slug}.html">${op ? img(op, '', '(max-width: 900px) 50vw, 22vw') : ''}<span><b>${esc(o.name)}</b>${o.bedrooms} bedrooms · sleeps ${o.sleeps} · from ${inr(o.from_price_inr_per_night)}</span></a>`; }).join('\n      ')}
+      ${others.map(o => { const op = library.find(p => p.path === o.hero_photo); return `<a class="vp-other" href="${o.page_slug}.html">${op ? img(op, '', '(max-width: 900px) 50vw, 22vw') : ''}<span><b>${esc(o.name)}</b>${o.bedrooms} bedrooms · sleeps ${gr(o.min_guests, o.sleeps).replace(/^up to /, '')} · from ${inr(o.from_price_inr_per_night)}</span></a>`; }).join('\n      ')}
     </div>
     ${GUIDES.length ? `<h2 class="vp-guides-h">Plan your darshan</h2><ul class="vp-guides">${GUIDES.map(([hrf, t]) => `<li><a href="${hrf}">${esc(t)}</a></li>`).join('')}</ul>` : ''}
   </section>

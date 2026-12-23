@@ -52,7 +52,7 @@ Start from `scripts/post-template.html` and replace every `{{PLACEHOLDER}}`:
   1. Several topic sections (the substance).
   2. `Where to stay` (e.g. "Where to stay near Mahakaleshwar for this trip"): uses ONLY `content/business-facts.json`. 180–320 words of gentle, helpful marketing, not a hard sell:
      - one sentence with the shared facts (all five villas within 2 km, complimentary Mahakal shuttle);
-     - a **Rudrangan Suites spotlight**: an `<h3>` naming it, a `<figure class="post-figure">` with a real photo from `villas/rudrangan/` (library alt text; caption "A bedroom at Rudrangan Suites…" or similar), and a paragraph tying its facts to this post's reader (newest villa opened 2026, designer finishes, garden seating, 3 bedrooms/sleeps 6, from-price, lift, wheelchair friendly, pets welcome, kitchen with induction, check-in/out times when useful);
+     - a **Rudrangan Suites spotlight**: an `<h3>` naming it, a `<figure class="post-figure">` with a real photo from `villas/rudrangan/` (library alt text; caption "A bedroom at Rudrangan Suites…" or similar), and a paragraph tying its facts to this post's reader (newest villa opened 2026, designer finishes, garden seating, guest numbers as ranges from business-facts.json, e.g. 17 to 41 for all three suites, never one exact count, from-price, lift, wheelchair friendly, pets welcome, kitchen with induction, check-in/out times when useful);
      - a short list of 1–3 other villas for larger or different groups;
      - caretaker help with Bhasma Aarti, link `../villas.html`;
      - link every villa you name to its own page: `../villas/<page_slug>.html` (page_slug is in business-facts.json, e.g. `../villas/rudrangan-suites.html`).
