@@ -22,6 +22,19 @@
   var SESSION_WORDS = { ok: 'signed in', ok_uncalibrated: 'signed in, not calibrated', login: 'sign-in needed', otp: 'code needed', captcha: 'security check', unusual_activity: 'blocked by channel', unknown_screen: 'page changed', recipe_break: 'page changed', error: 'could not check' };
   function sessionWord(v) { return SESSION_WORDS[v] || String(v).replace(/_/g, ' '); }
   function signinNeeded(v) { return ['login', 'otp', 'captcha', 'unusual_activity'].indexOf(v) >= 0; }
+  var LAPSE_WHY = { restart: 'lost when the agent browser restarted', idle_gap: 'agent machine was asleep or off', expired: 'the site ended it' };
+  function span(h) { h = Math.max(0, h); return h < 1 ? Math.round(h * 60) + ' min' : h < 48 ? Math.round(h) + ' h' : Math.round(h / 24) + ' days'; }
+  /** Under the session badge: signed in for how long, how long a sign-in usually lasts here, when the next one is likely, and why the last one ended. */
+  function sessionNote(ch, c, hb) {
+    var L = (c.sessions || {})[ch], I = hb && hb.info && hb.info[ch], bits = [];
+    if (L && L.since) bits.push('signed in ' + span((Date.now() - Date.parse(L.since)) / 36e5));
+    if (L && L.typical_h != null && L.samples >= 2) bits.push('usually lasts ~' + span(L.typical_h));
+    if (L && L.next_expected) bits.push(Date.parse(L.next_expected) > Date.now() ? 'next sign-in ~' + dm(String(L.next_expected).slice(0, 10)) : 'a sign-in may be asked any time');
+    else if (L && L.since && L.samples < 2) bits.push('next sign-in: learning');
+    if (L && !L.since && L.last_lapse && LAPSE_WHY[L.last_lapse.cause]) bits.push('last one ' + LAPSE_WHY[L.last_lapse.cause]);
+    if (I && I.autofill === 'on') bits.push('auto sign-in on'); else if (I && I.autofill === 'stopped') bits.push('auto sign-in stopped (password refused)');
+    return bits.length ? '<div class="fo-hint">' + esc(bits.join(' · ')) + '</div>' : '';
+  }
   function badge(t, cls) { return '<span class="fo-badge' + (cls ? ' ' + cls : '') + '">' + esc(t) + '</span>'; }
   function table(head, rows, empty, numCols) {
     numCols = numCols || [];
@@ -78,7 +91,7 @@
       card('Channels', 'session and switches', table(['Channel', 'Listings', 'Mode', 'Session', 'Status', ''], CH.map(function (ch) {
         var s = c.settings[ch] || {}, sess = hb && hb.sessions && hb.sessions[ch], own = c.listings.filter(function (l) { return l.role === 'own' && (l.platform === ch || (ch === 'mmt' && l.platform === 'goibibo')); }).length;
         var status = !s.enabled ? badge('off') : s.paused ? badge('paused: ' + (s.pause_reason || ''), 'fo-badge--bad') : s.dryRun ? badge('dry-run', 'fo-badge--gold') : badge('live', 'fo-badge--ok');
-        return ['<b>' + esc(NAMES[ch]) + '</b>', own + ' own', esc((MODES[s.mode] || MODES[0])[1]), sess ? badge(sessionWord(sess), /^ok/.test(sess) ? 'fo-badge--ok' : 'fo-badge--bad') : '—', status,
+        return ['<b>' + esc(NAMES[ch]) + '</b>', own + ' own', esc((MODES[s.mode] || MODES[0])[1]), (sess ? badge(sessionWord(sess), /^ok/.test(sess) ? 'fo-badge--ok' : 'fo-badge--bad') : '—') + sessionNote(ch, c, hb), status,
           founder() ? (signinNeeded(sess) && c.signin_url ? '<a class="btn btn--sm btn--primary" href="' + esc(c.signin_url) + '" target="_blank" rel="noopener">Sign in again</a> ' : '') + (s.paused ? '<button class="btn btn--sm" data-resume="' + ch + '">Resume</button>' : '<button class="btn btn--sm" data-pause="' + ch + '">Pause</button>') : ''];
       }))) +
       (c.reconcile ? '<p class="fo-hint">Nightly check ' + when(c.reconcile.at) + ': ' + c.reconcile.checked + ' nights compared' + (c.reconcile.unread ? ', ' + c.reconcile.unread + ' not read yet' : '') + ', ' + c.reconcile.drift + ' differed' + (c.reconcile.drift ? ' (' + c.reconcile.closed + ' closed at once, ' + c.reconcile.queued + ' re-sent, ' + c.reconcile.proposed + ' waiting for you' + (c.reconcile.capped ? ', ' + c.reconcile.capped + ' for tomorrow' : '') + ')' : '') + '.</p>' : '') +
