@@ -44,6 +44,13 @@
       cat_dining: 'खाना', cat_aarti: 'आरती और पूजा', cat_travel: 'गाड़ी / यात्रा', cat_extra_stay: 'अतिरिक्त रुकना / देर से चेक-आउट', cat_laundry: 'कपड़े धुलाई', cat_other: 'अन्य',
       menu_thalis: 'थाली', menu_main: 'सब्ज़ी / दाल', menu_breads: 'रोटी / पराठा', menu_rice: 'चावल', menu_snacks: 'मालवा नाश्ता', menu_sweets: 'मिठाई', menu_drinks: 'चाय / पेय', menu_services: 'सेवाएं',
       today: 'आज', tomorrow: 'कल', yesterday: 'कल',
+      rv_btn: 'मेहमान का रिव्यू दें', rv_done: 'रिव्यू दे दिया ✓', rv_title: 'मेहमान का रिव्यू', rv_pending: 'रिव्यू बाकी', rv_rating: 'मेहमान कैसे रहे? (स्टार)', rv_behaviour: 'बर्ताव', rv_good: 'अच्छा', rv_ok: 'ठीक', rv_bad: 'खराब',
+      rv_room: 'कमरा कैसा छोड़ा', rv_clean: 'साफ़', rv_normal: 'सामान्य', rv_messy: 'गंदा', rv_rules: 'कोई नियम तोड़ा? (जितने लागू हों)', r_smoking: 'धूम्रपान', r_alcohol: 'शराब', r_noise: 'शोर', r_extra_guests: 'ज़्यादा मेहमान', r_late_checkout: 'देर से चेक-आउट', r_other: 'अन्य',
+      rv_damage: 'कोई नुकसान?', rv_none: 'नहीं', rv_minor: 'थोड़ा', rv_major: 'ज़्यादा', rv_damage_note: 'क्या टूटा या खराब हुआ?', rv_keys: 'चाबी वापस मिली?', yes: 'हाँ', no: 'नहीं', maybe: 'शायद',
+      rv_items: 'कुछ छूट गया? (क्या और कहाँ)', rv_host: 'इन्हें दोबारा रखेंगे?', rv_return: 'मेहमान ने कहा दोबारा आएंगे?', rv_note: 'और कुछ (मैनेजर के लिए)', rv_save: 'रिव्यू भेजें', rv_saved: 'रिव्यू भेज दिया, धन्यवाद', e_rating: '1 से 5 स्टार चुनें।',
+      co_title: 'चेक-आउट से पहले', co_due: 'अभी ₹{amt} लेना बाकी है।', co_bills: 'बिल के ₹{amt} बाकी हैं।', co_collect: 'पहले पैसे लें', co_anyway: 'फिर भी चेक-आउट करें',
+      is_btn: 'समस्या बताएं', is_title: 'समस्या बताएं (मरम्मत, सामान खत्म)', is_text: 'क्या खराब है या क्या चाहिए?', is_urgent: 'ज़रूरी है (मेहमान परेशान हैं)', is_photo: 'फोटो जोड़ें (अगर हो)', is_send: 'मैनेजर को भेजें', is_sent: 'मैनेजर को भेज दिया', is_open: 'खुली समस्याएं', e_text: 'लिखें कि क्या खराब है।',
+      chk_title: 'कमरे की तैयारी', chk_status: 'कमरे की तैयारी: {done}/{total}', chk_done: 'कमरे की तैयारी पूरी ✓', chk_incomplete: 'कमरे की तैयारी अधूरी है ({done}/{total})। पहले चेकलिस्ट पूरी करें, या फिर भी मेहमान आ गए दर्ज करें?', chk_yes: 'फिर भी दर्ज करें', chk_open: 'चेकलिस्ट खोलें',
     },
     en: {
       app: 'Staff app', brand: 'AP Villas & Resorts', login_title: 'Staff login', login_sub: 'For caretakers and staff',
@@ -83,6 +90,13 @@
       cat_dining: 'In-villa dining', cat_aarti: 'Aarti & puja', cat_travel: 'Car & travel', cat_extra_stay: 'Extra stay / late check-out', cat_laundry: 'Laundry', cat_other: 'Other',
       menu_thalis: 'Thalis', menu_main: 'Main course', menu_breads: 'Breads', menu_rice: 'Rice', menu_snacks: 'Malwa snacks', menu_sweets: 'Sweets', menu_drinks: 'Beverages', menu_services: 'Services',
       today: 'Today', tomorrow: 'Tomorrow', yesterday: 'Yesterday',
+      rv_btn: 'Review the guest', rv_done: 'Guest reviewed ✓', rv_title: 'Guest review', rv_pending: 'Reviews to give', rv_rating: 'How were the guests? (stars)', rv_behaviour: 'Behaviour', rv_good: 'Good', rv_ok: 'OK', rv_bad: 'Bad',
+      rv_room: 'How they left the room', rv_clean: 'Clean', rv_normal: 'Normal', rv_messy: 'Messy', rv_rules: 'Any house rule broken? (tick all)', r_smoking: 'Smoking', r_alcohol: 'Alcohol', r_noise: 'Noise', r_extra_guests: 'Extra guests', r_late_checkout: 'Late check-out', r_other: 'Other',
+      rv_damage: 'Any damage?', rv_none: 'None', rv_minor: 'Minor', rv_major: 'Major', rv_damage_note: 'What was broken or spoiled?', rv_keys: 'Keys returned?', yes: 'Yes', no: 'No', maybe: 'Maybe',
+      rv_items: 'Anything left behind? (what and where)', rv_host: 'Would you host them again?', rv_return: 'Did the guests say they will come back?', rv_note: 'Anything else (for the manager)', rv_save: 'Send review', rv_saved: 'Review sent, thank you', e_rating: 'Choose 1 to 5 stars.',
+      co_title: 'Before check-out', co_due: '₹{amt} is still to collect.', co_bills: 'Bills: ₹{amt} still to collect.', co_collect: 'Collect first', co_anyway: 'Check out anyway',
+      is_btn: 'Report a problem', is_title: 'Report a problem (repairs, supplies)', is_text: 'What is broken or needed?', is_urgent: 'Urgent (guests are affected)', is_photo: 'Add a photo (if any)', is_send: 'Send to manager', is_sent: 'Sent to the manager', is_open: 'Open problems', e_text: 'Write what is wrong.',
+      chk_title: 'Room-ready checklist', chk_status: 'Room ready: {done}/{total}', chk_done: 'Room ready ✓', chk_incomplete: 'The room-ready checklist is not finished ({done}/{total}). Finish it first, or mark the guest arrived anyway?', chk_yes: 'Mark arrived anyway', chk_open: 'Open the checklist',
     },
   };
   // Messages the staff send to GUESTS (the staff choose the guest's language, separately from their own screen language)

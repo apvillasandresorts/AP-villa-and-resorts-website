@@ -140,3 +140,38 @@ test('daily review: score per villa from the AI checks, what to fix, saved and e
   assert.equal(env.mails.filter(m => /^Cleaning review/.test(m.subject)).length, 1);
   assert.match(env.mails.find(m => /^Cleaning review/.test(m.subject)).body, /AP Suite: \d+\/100/);
 });
+
+test('staff email: morning brief in Hindi, review form link at checkout; guest review feeds the relationship score; problems reach the founder', async () => {
+  const { env, ft } = await ready();
+  assert.equal(env.api({ action: 'f.staffadmin.login.save', token: ft, login: { login_id: '9876543210', name: 'Ramesh', email: 'caretaker@example.com' } }).ok, true);
+  const t = stLogin(env).token, b = env.api({ action: 'f.st.home', token: t }).bookings.find(x => x.guest === 'Guest Today');
+  // morning brief (mock clock 12:00 IST is past 08:00 but the window is 08–12: move back 2 hours)
+  env.clock.advance(-3 * 3600e3);
+  env.fo.foStaffHourly_();
+  const brief = env.mails.find(m => m.to === 'caretaker@example.com' && /आज का काम/.test(m.subject));
+  assert.ok(brief, 'Hindi brief sent'); assert.match(brief.body, /Guest Today/); assert.match(brief.body, /कल आने वाले मेहमान/); assert.ok(!/16500|11600|8400/.test(brief.body), 'no totals');
+  env.clock.advance(3 * 3600e3);
+  // checkout → review link by email → review saved → relationship
+  env.clock.advance(2 * 86400e3);
+  const t2 = stLogin(env).token;
+  assert.equal(env.api({ action: 'f.st.mark', token: t2, booking_id: b.id, what: 'arrived' }).ok, true);
+  assert.equal(env.api({ action: 'f.st.mark', token: t2, booking_id: b.id, what: 'left' }).ok, true);
+  assert.ok(env.mails.some(m => m.to === 'caretaker@example.com' && /staff\/#review=/.test(m.body)));
+  const r = env.api({ action: 'f.st.review', token: t2, booking_id: b.id, review: { rating: 5, behaviour: 'good', room_left: 'clean', damage: 'none', keys: 'yes', would_host: 'yes', return_hint: 'yes', note: 'Very polite family' } });
+  assert.equal(r.ok, true, r.error);
+  const ft2 = await env.login();   // the founder's session from two days ago has ended
+  const adm = env.api({ action: 'f.staffadmin.get', token: ft2 });
+  const rel = adm.relationships.find(x => x.name === 'Guest Today');
+  assert.ok(rel.score >= 75, 'score ' + rel.score); assert.equal(rel.label, 'Loyal / VIP'); assert.ok(rel.return_chance > 50);
+  assert.equal(env.api({ action: 'f.st.home', token: t2 }).bookings.find(x => x.id === b.id).reviewed, true);
+  // a bad review marks do-not-rebook
+  env.api({ action: 'f.st.review', token: t2, booking_id: b.id, review: { rating: 1, would_host: 'no', rules: ['smoking'], damage: 'major', damage_note: 'broken lamp' } });
+  const rel2 = env.api({ action: 'f.staffadmin.get', token: ft2 }).relationships.find(x => x.name === 'Guest Today');
+  assert.equal(rel2.label, 'Do not rebook'); assert.ok(env.mails.some(m => /needs your attention/.test(m.subject)));
+  // problem report
+  const iss = env.api({ action: 'f.st.issue', token: t2, place: 'ap-suite', text: 'Geyser not heating', urgent: true });
+  assert.equal(iss.ok, true); assert.ok(env.mails.some(m => /URGENT Problem at AP Suite/.test(m.subject)));
+  assert.equal(env.api({ action: 'f.st.home', token: t2 }).issues.length, 1);
+  env.api({ action: 'f.staffadmin.issue.resolve', token: ft2, issue_id: iss.issue.issue_id, note: 'Element replaced' });
+  assert.equal(env.api({ action: 'f.st.home', token: t2 }).issues.length, 0);
+});

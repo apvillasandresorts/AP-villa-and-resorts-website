@@ -60,7 +60,20 @@ add a language by copying the `en` block). `/staff/?demo=1` shows every screen w
 - **Bills:** menu from the Pure Veg menu card (`staff/menu.js`), services with a typed price, discount, paid by cash / UPI / on the villa bill / later. Numbered
   E-0001… (Settings `staff_bill_seq`), tab `StaffBills`; the PDF is drawn on the phone over the A5 bill book template (`staff/bill-template.jpg`, `staff/bill.js`)
   and shared to WhatsApp with the phone's share button. Bills on the villa bill show on the stay as "bills: ₹X to collect" until collected. Founder can open any bill's PDF or void it.
-- **Tabs:** StaffLogins, StaffPhotos, StaffBills (in `FO_TABS`, created on first use). Settings keys: `staff_ai`, `staff_alerts`, `staff_areas`, `staff_bill_seq`.
+- **Room-ready checklist per stay:** the founder's list (Settings `staff_checklist`, edited in People & HR → Staff app → Room checklist; default: water
+  bottles 2 per guest, towels, linen per bedroom, soap / dispensers / tissue per bathroom, toiletries kit, dustbins, appliances, Wi-Fi card). Quantities follow
+  guests, bedrooms and bathrooms. Staff tick it per booking (tab StaffChecks); marking a guest arrived with it unfinished asks first; the evening review lists what is left.
+- **People & HR:** the staff app lives in People & HR → "Staff app & housekeeping" (sub-tabs), and each team member's profile has their app access with every
+  control (give access, PIN, villas, language, email, on/off, sign out) and what they did. A login linked to a team member stops working when that person is not active.
+- **Staff email** (login field `email`): 08:00–12:00 IST work list for the day in their language (arrivals with amount to collect and checklist, departures,
+  staying, tomorrow, photos still needed, open problems), the evening cleaning review of their villas, "take this photo again" when the founder sends one back,
+  and the guest review form link (`/staff/#review=<booking>`) when they mark a guest as left.
+- **Guest review at check-out** (tab GuestReviews): stars, behaviour, how the room was left, house rules broken, damage, keys, items left, would host again,
+  said they would return, note. Founder alert when something needs attention. **Relationship & retention** (`foStaffRelationships_`): score 0–100 per guest from
+  staff ratings, repeat stays, recency, direct booking; label Loyal / VIP, Good, Watch, Do not rebook; chance to book again is a rule-based ESTIMATE, shown with its reasons.
+- **Checkout check:** marking a guest as left with money or bills still due asks to collect first.
+- **Problems** (tab StaffIssues): staff report repairs or supplies with an optional photo and "urgent"; the founder is emailed and marks it fixed.
+- **Tabs:** StaffLogins, StaffPhotos, StaffBills, StaffChecks, StaffReviews, GuestReviews, StaffIssues (in `FO_TABS`, created on first use). Settings keys: `staff_ai`, `staff_alerts`, `staff_areas`, `staff_bill_seq`.
 - **Install:** paste the new `FoCore.gs` and a new file `FoStaff` = `docs/founder-os/FoStaff.gs` (after FoGrowth), then Deploy → Manage deployments → edit →
   New version. Then Founder OS → Staff & Housekeeping → Logins & settings → Add staff login. Until then the staff app says the server is not updated yet.
 

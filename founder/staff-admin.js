@@ -31,14 +31,110 @@
       X.data = j; X.at = Date.now(); return j;
     });
   }
+  var SUBS = [['review', 'Daily review'], ['today', 'Cleaning today'], ['checklist', 'Room checklist'], ['guests', 'Guest reviews & retention'], ['issues', 'Problems'], ['photos', 'Photo history'], ['bills', 'Staff bills'], ['activity', 'Staff activity'], ['logins', 'Logins & settings']];
+  /** People & HR → Staff app & housekeeping (also #/staffops). Its own sub-tabs, so it can sit inside the HR page. */
+  function render(box, sub) {
+    if (sub) X.sub = sub; X.sub = X.sub || 'review';
+    box.innerHTML = '<p class="fo-hint" style="margin:0 0 10px">What your caretakers see and do in the staff app (<a href="/staff/" target="_blank" rel="noopener">/staff/</a>, Hindi first; <a href="/staff/?demo=1" target="_blank" rel="noopener">demo</a>). Give a team member app access from their profile in Team, or under Logins & settings here.</p>' +
+      '<div class="fo-tabs" role="tablist">' + SUBS.map(function (t) { return '<button data-sx="' + t[0] + '" class="' + (t[0] === X.sub ? 'is-on' : '') + '">' + esc(t[1]) + '</button>'; }).join('') + '</div><div id="sx"><div class="fo-loading"><div class="fo-spin"></div></div></div>';
+    $$('[data-sx]', box).forEach(function (b) { b.onclick = function () { render(box, b.dataset.sx); }; });
+    var go = function () { ({ review: vReview, today: vToday, checklist: vChecklist, guests: vGuests, issues: vIssues, photos: vPhotos, bills: vBills, activity: vActivity, logins: vLogins }[X.sub] || vReview)($('#sx', box)); };
+    if (X.data && Date.now() - X.at < 60000) go(); else fetchData().then(go, function (e) { $('#sx', box).innerHTML = '<div class="fo-card"><b>Could not load the staff data.</b><p class="fo-hint">' + esc(e.message) + '</p></div>'; });
+  }
   function view(page) {
-    var T = U.tabs('staffops', [['review', 'Daily review'], ['today', 'Cleaning today'], ['photos', 'Photo history'], ['bills', 'Staff bills'], ['activity', 'Staff activity'], ['logins', 'Logins & settings']]);
-    page.innerHTML = U.hello('Staff & housekeeping', 'What your caretaker sees and does in the staff app (<a href="/staff/" target="_blank" rel="noopener">/staff/</a>, Hindi first; <a href="/staff/?demo=1" target="_blank" rel="noopener">demo</a>): cleaning photos checked by AI, money collected, bills and check-ins.') + T.html + '<div id="sx"><div class="fo-loading"><div class="fo-spin"></div></div></div>';
-    U.wireTabs(page, 'staffops');
-    var go = function () { ({ review: vReview, today: vToday, photos: vPhotos, bills: vBills, activity: vActivity, logins: vLogins }[T.cur] || vReview)($('#sx')); };
-    if (X.data && Date.now() - X.at < 60000) go(); else fetchData().then(go, function (e) { $('#sx').innerHTML = '<div class="fo-card"><b>Could not load the staff data.</b><p class="fo-hint">' + esc(e.message) + '</p></div>'; });
+    page.innerHTML = U.hello('Staff app & housekeeping', 'Also in People & HR.') + '<div id="sxbox"></div>';
+    render($('#sxbox', page), location.hash.split('/')[2]);
+  }
+  function ensure() { return X.data && Date.now() - X.at < 60000 ? Promise.resolve(X.data) : fetchData(); }
+  function loginOf(e) { var ph = String(e.phone || '').replace(/\D/g, '').slice(-10); return (X.data && X.data.logins || []).filter(function (l) { return (e.emp_id && l.emp_id === e.emp_id) || (ph && l.login_id === ph); })[0]; }
+  /** Team table: a staff-app badge per person. */
+  function badges(body) {
+    ensure().then(function () { $$('[data-sa]', body).forEach(function (s) { var e = (S.data.employees || []).filter(function (x) { return x.emp_id === s.dataset.sa; })[0], l = e && loginOf(e); s.outerHTML = l ? badge(l.status === 'active' && e.status === 'active' ? 'app on' : 'app off', l.status === 'active' && e.status === 'active' ? 'fo-badge--ok' : 'fo-badge--muted') : '<span class="fo-hint">no access</span>'; }); },
+      function () { $$('[data-sa]', body).forEach(function (s) { s.textContent = '—'; }); });
+  }
+  /** A team member's profile: their staff app access with every control, and what they did in the app. */
+  function profile(e, box, closeDrawer) {
+    if (!box) return;
+    box.innerHTML = '<div class="fo-card" style="margin:12px 0"><b>Staff app</b> <span class="fo-hint">loading…</span></div>';
+    ensure().then(function (d) {
+      var l = loginOf(e), who = function (x) { return String(x || '').indexOf(l ? l.login_id : '~') >= 0 || (l && String(x || '').indexOf(l.name) >= 0); };
+      var ph = l ? d.photos.filter(function (p) { return who(p.taken_by); }) : [], bills = l ? d.bills.filter(function (b) { return who(b.created_by); }) : [], acts = l ? d.actions.filter(function (a) { return a.actor === l.name; }) : [];
+      var dirty = ph.filter(function (p) { return p.clean === 'not_clean'; }).length, scored = ph.filter(function (p) { return p.score !== '' && p.score != null; });
+      box.innerHTML = '<div class="fo-card" style="margin:12px 0"><h3>Staff app ' + (l ? badge(l.status === 'active' && e.status === 'active' ? 'access on' : 'access off', l.status === 'active' && e.status === 'active' ? 'fo-badge--ok' : 'fo-badge--muted') : badge('no access yet', 'fo-badge--muted')) + '</h3>' +
+        (l ? U.kv('Login ID', esc(l.login_id)) + U.kv('Email', esc(l.email || 'not set: no daily emails')) + U.kv('Villas', esc(String(l.property_ids || 'all').split(',').map(function (id) { return id === 'all' ? 'All villas' : U.propName(id); }).join(', '))) + U.kv('Language', l.lang === 'en' ? 'English' : 'हिन्दी') + U.kv('Last sign-in', esc(l.last_login ? when(l.last_login) : 'never')) +
+          U.kv('Last 14 days', ph.length + ' photos' + (scored.length ? ' · average AI score ' + Math.round(scored.reduce(function (s, p) { return s + Number(p.score); }, 0) / scored.length) : '') + (dirty ? ' · ' + dirty + ' not clean' : '') + ' · ' + bills.length + ' bills · ' + acts.length + ' check-ins, check-outs and payments') +
+          (e.status !== 'active' ? '<p class="fo-hint">This person is not active in your team, so the app does not let them in.</p>' : '')
+          : '<p class="fo-hint">Give ' + esc(e.name) + ' a login for the staff app: their mobile number and a PIN you choose.</p>') +
+        (founder() ? '<div class="fo-toolbar">' + (l ? '<button class="btn btn--primary" id="sa-edit">Edit access, PIN and villas</button><button class="btn" id="sa-out">Sign out their phone</button><button class="btn' + (l.status === 'active' ? ' btn--danger' : '') + '" id="sa-tog">' + (l.status === 'active' ? 'Turn app access off' : 'Turn app access on') + '</button>' : '<button class="btn btn--primary" id="sa-new">Give staff app access</button>') + '</div>' : '') + '</div>';
+      var nw = $('#sa-new', box); if (nw) nw.onclick = function () { if (closeDrawer) closeDrawer(); loginForm({}, e); };
+      var ed = $('#sa-edit', box); if (ed) ed.onclick = function () { if (closeDrawer) closeDrawer(); loginForm(l, e); };
+      var ot = $('#sa-out', box); if (ot) ot.onclick = function () { U.api('f.staffadmin.login.signout', { login_id: l.login_id }).then(function (j) { toast(j.ok ? 'Signed out ' + j.ended + ' phone(s)' : j.error, !j.ok); }); };
+      var tg = $('#sa-tog', box); if (tg) tg.onclick = function () { U.api('f.staffadmin.login.save', { login: { login_id: l.login_id, name: l.name, phone: l.phone, emp_id: l.emp_id || e.emp_id, lang: l.lang, property_ids: String(l.property_ids || 'all').split(','), status: l.status === 'active' ? 'disabled' : 'active' } }).then(function (j) { if (!j.ok) return toast(j.error, true); toast('Saved'); fetchData().then(function () { profile(e, box, closeDrawer); }); }); };
+    }, function (err) { box.innerHTML = '<div class="fo-card" style="margin:12px 0"><b>Staff app</b><p class="fo-hint">' + esc(err.message) + '</p></div>'; });
+  }
+
+  // ---------------------------------------------------------------- guest reviews → relationship & retention ----------------
+  var REL = { 'Loyal / VIP': 'fo-badge--ok', Good: 'fo-badge--ok', Watch: 'fo-badge--warn', 'Do not rebook': 'fo-badge--bad' };
+  function vGuests(body) {
+    var d = X.data, rel = d.relationships || [], revs = d.reviews || [];
+    var count = function (l) { return rel.filter(function (x) { return x.label === l; }).length; };
+    body.innerHTML = '<div class="fo-grid fo-grid--kpi">' + [['Loyal / VIP', count('Loyal / VIP')], ['Good', count('Good')], ['Watch', count('Watch')], ['Do not rebook', count('Do not rebook')]].map(function (k) { return '<div class="fo-card"><div class="fo-kpi__label">' + esc(k[0]) + '</div><div class="fo-kpi__value">' + k[1] + '</div></div>'; }).join('') + '</div>' +
+      card('Relationship and chance to book again', 'score 0–100 from the caretaker\'s reviews, repeat stays, how recent and direct bookings; the chance is an ESTIMATE from these rules, not a measured model', table(['Guest', 'Relationship', 'Score', 'Chance to return', 'Stays', 'Staff rating', 'Why'], rel.slice(0, 300).map(function (x) {
+        return ['<b>' + esc(x.name || '—') + '</b>' + (x.city ? ' <small class="fo-hint">' + esc(x.city) + '</small>' : ''), badge(x.label, REL[x.label]), scoreBadge(x.score), esc(x.return_chance + '%'), esc(x.stays + (x.upcoming ? ' + ' + x.upcoming + ' coming' : '')) + (x.last_stay ? '<br><small class="fo-hint">last ' + esc(dm(x.last_stay)) + '</small>' : ''), x.rating !== '' ? '★ ' + esc(x.rating) : '—', '<small>' + esc(x.why || '') + '</small>'];
+      }), 'No guests yet.')) +
+      card('Reviews from the caretaker', 'filled in at check-out (the caretaker also gets the form by email)', table(['Date', 'Guest', 'Villa', 'Stars', 'Behaviour / room', 'Rules, damage, keys', 'Host again', 'Note'], revs.map(function (r) {
+        return [esc(dm(r.checkout)), esc(r.guest_name), esc(U.propName(r.property_id)), '★'.repeat(Number(r.rating) || 0), esc((r.behaviour || '—') + ' / ' + (r.room_left || '—')),
+          esc([r.rules ? 'broke: ' + r.rules : '', r.damage && r.damage !== 'none' ? r.damage + ' damage' + (r.damage_note ? ' (' + r.damage_note + ')' : '') : '', r.keys === 'no' ? 'keys NOT returned' : '', r.items_left ? 'left: ' + r.items_left : ''].filter(String).join('; ') || 'all fine'),
+          badge(r.would_host || '—', r.would_host === 'yes' ? 'fo-badge--ok' : r.would_host === 'no' ? 'fo-badge--bad' : 'fo-badge--muted'), esc(r.note || '')];
+      }), 'No reviews yet.'));
+  }
+  function vIssues(body) {
+    var d = X.data, list = d.issues || [];
+    body.innerHTML = card('Problems reported by staff', 'repairs, supplies running out; you get an email for each', table(['Reported', 'Place', 'Problem', 'Status', ''], list.map(function (x) {
+      var pl = (d.places.filter(function (p) { return p.key === x.place; })[0] || {}).name || x.place;
+      return [esc(when(x.created_at)) + '<br><small class="fo-hint">' + esc(String(x.created_by || '').replace(/^staff:\d+\s*/, '')) + '</small>', esc(pl), (x.urgent === 'yes' ? badge('urgent', 'fo-badge--bad') + ' ' : '') + esc(x.text) + (x.file_id ? ' <a href="https://drive.google.com/file/d/' + encodeURIComponent(x.file_id) + '/view" target="_blank" rel="noopener">photo</a>' : '') + (x.resolution ? '<br><small class="fo-hint">Fix: ' + esc(x.resolution) + '</small>' : ''),
+        badge(x.status, x.status === 'fixed' ? 'fo-badge--ok' : 'fo-badge--warn'), editor() ? (x.status === 'fixed' ? '<button class="btn btn--sm" data-reopen="' + esc(x.issue_id) + '">Reopen</button>' : '<button class="btn btn--sm btn--primary" data-fix="' + esc(x.issue_id) + '">Mark fixed</button>') : ''];
+    }), 'No problems reported.'));
+    $$('[data-fix]', body).forEach(function (b) { b.onclick = function () { var n = prompt('What was done? (optional)', '') ; if (n === null) return; U.api('f.staffadmin.issue.resolve', { issue_id: b.dataset.fix, note: n }).then(function (j) { if (!j.ok) return toast(j.error, true); toast('Marked fixed'); reload(); }); }; });
+    $$('[data-reopen]', body).forEach(function (b) { b.onclick = function () { U.api('f.staffadmin.issue.resolve', { issue_id: b.dataset.reopen, status: 'open' }).then(function () { reload(); }); }; });
+  }
+
+  // ---------------------------------------------------------------- room-ready checklist ----------------
+  var RULES = [['guest', 'per guest'], ['room', 'per bedroom'], ['bathroom', 'per bathroom'], ['fixed', 'fixed number'], ['check', 'just a tick']];
+  function vChecklist(body) {
+    var d = X.data, list = (d.settings.checklist || []).map(function (x) { return Object.assign({}, x); });
+    function rows() {
+      return list.map(function (it, i) {
+        return '<tr><td><input data-k="hi" data-i="' + i + '" value="' + esc(it.hi || '') + '" placeholder="हिन्दी" style="width:100%"></td><td><input data-k="en" data-i="' + i + '" value="' + esc(it.en || '') + '" placeholder="English" style="width:100%"></td>' +
+          '<td><select data-k="rule" data-i="' + i + '">' + RULES.map(function (r) { return '<option value="' + r[0] + '"' + (it.rule === r[0] ? ' selected' : '') + '>' + esc(r[1]) + '</option>'; }).join('') + '</select></td>' +
+          '<td><input data-k="n" data-i="' + i + '" type="number" min="0" max="50" value="' + esc(it.n || 0) + '" style="width:64px"' + (it.rule === 'check' ? ' disabled' : '') + '></td>' +
+          '<td style="white-space:nowrap"><button class="btn btn--sm" data-up="' + i + '" aria-label="Move up">↑</button> <button class="btn btn--sm btn--danger" data-del="' + i + '">Remove</button></td></tr>';
+      }).join('');
+    }
+    var stays = (d.stays || []).map(function (s) {
+      var left = s.check.items.filter(function (i) { return !i.done; }).map(function (i) { var it = (d.settings.checklist || []).filter(function (x) { return x.id === i.id; })[0] || {}; return (it.en || i.id) + (i.qty ? ' × ' + i.qty : ''); });
+      return [esc(dm(s.checkin)) + (s.checkin === d.today ? ' ' + badge('today', 'fo-badge--gold') : ''), esc(s.guest || '—') + ' <small class="fo-hint">' + s.guests + ' guests</small>', esc(U.propName(s.villa)) + (s.unit ? ' · ' + esc(s.unit) : ''),
+        badge(s.check.done + '/' + s.check.total, s.check.done >= s.check.total ? 'fo-badge--ok' : s.checkin <= U.M.addDays(d.today, 1) ? 'fo-badge--bad' : 'fo-badge--muted'), esc(left.join(', ') || 'all done')];
+    });
+    body.innerHTML = card('Room-ready checklist', 'the caretaker ticks this for every stay before the guest arrives; quantities follow the guests, bedrooms and bathrooms',
+      (founder() ? '<div class="fo-tablewrap"><table class="fo-table"><thead><tr><th>Hindi (what staff see)</th><th>English</th><th>How many</th><th>Number</th><th></th></tr></thead><tbody id="ck-rows">' + rows() + '</tbody></table></div>' +
+        '<div class="fo-toolbar"><button class="btn" id="ck-add">+ Add item</button><button class="btn btn--primary" id="ck-save">Save checklist</button></div><p class="fo-hint">Example: water bottles 2 per guest → 6 bottles for 3 guests. Ticks already made on a stay are kept when you rename an item.</p>'
+        : table(['Item', 'How many'], list.map(function (it) { return [esc(it.en) + ' <small class="fo-hint">' + esc(it.hi) + '</small>', esc(it.rule === 'check' ? 'tick' : it.n + ' ' + (RULES.filter(function (r) { return r[0] === it.rule; })[0] || ['', ''])[1])]; }), ''))) +
+      card('Next 7 days', 'progress per stay', table(['Check-in', 'Guest', 'Villa', 'Done', 'Still to do'], stays, 'No stays in the next 7 days.'));
+    if (!founder()) return;
+    function sync() { $$('[data-k]', body).forEach(function (inp) { var it = list[Number(inp.dataset.i)]; if (it) it[inp.dataset.k] = inp.dataset.k === 'n' ? Number(inp.value) || 0 : inp.value; }); }
+    function redraw() { $('#ck-rows', body).innerHTML = rows(); wire(); }
+    function wire() {
+      $$('[data-k="rule"]', body).forEach(function (s) { s.onchange = function () { sync(); redraw(); }; });
+      $$('[data-del]', body).forEach(function (b) { b.onclick = function () { sync(); list.splice(Number(b.dataset.del), 1); redraw(); }; });
+      $$('[data-up]', body).forEach(function (b) { b.onclick = function () { sync(); var i = Number(b.dataset.up); if (i > 0) { var x = list[i]; list[i] = list[i - 1]; list[i - 1] = x; } redraw(); }; });
+    }
+    wire();
+    $('#ck-add', body).onclick = function () { sync(); list.push({ id: '', hi: '', en: '', rule: 'guest', n: 1 }); redraw(); var last = $$('[data-k="hi"]', body).pop(); if (last) last.focus(); };
+    $('#ck-save', body).onclick = function () { sync(); U.api('f.staffadmin.checklist.save', { items: list }).then(function (j) { if (!j.ok) return toast(j.error === 'Unknown action.' ? 'This needs the Founder OS server update (FoStaff.gs).' : j.error, true); toast('Checklist saved: staff see it now'); reload(); }); };
   }
   function reload() { return fetchData().then(function () { U.renderPage(); }); }
+  function loginFormFor() { return loginForm.apply(null, arguments); }
 
   // ---------------------------------------------------------------- daily review (AI) ----------------
   var STATUS = { ready: ['guest-ready', 'fo-badge--ok'], issues: ['needs fixing', 'fo-badge--bad'], missing: ['photos missing', 'fo-badge--warn'], no_photos: ['no photos today', 'fo-badge--bad'], to_check: ['waiting for your check', 'fo-badge--warn'] };
@@ -166,14 +262,16 @@
       U.api('f.staffadmin.settings', { ai: $('#ss-ai', body).value, alerts: $('#ss-al', body).value, report: $('#ss-rp', body).value, report_hour: $('#ss-rh', body).value, areas: areas }).then(function (j) { if (!j.ok) return toast(j.error, true); toast('Saved'); reload(); });
     };
   }
-  function loginForm(l) {
-    var emps = (S.data.employees || []).filter(function (e) { return e.status === 'active'; }), ids = String(l.property_ids || 'all').split(',');
-    var p = U.drawer('<div class="fo-drawer__head"><div><h2 class="serif" style="font-size:24px">' + (l.login_id ? 'Edit staff login' : 'New staff login') + '</h2><div class="fo-hint">The staff member signs in at www.apvillasandresorts.in/staff/ (also "Staff login" in the website footer).</div></div><button class="fo-iconbtn" data-close aria-label="Close">' + U.icon('x') + '</button></div>' +
-      '<div class="fo-form">' + (emps.length && !l.login_id ? '<label class="fo-field full">From your team (People & HR)' + U.sel('sl-emp', [['', 'Choose…']].concat(emps.map(function (e) { return [e.emp_id, e.name + (e.phone ? ' · ' + e.phone : '')]; })), '') + '</label>' : '') +
+  function loginForm(l, emp) {
+    var emps = (S.data.employees || []).filter(function (e) { return e.status === 'active'; }), ids = String(l.property_ids || (emp && emp.property_ids) || 'all').split(',');
+    if (emp && !l.login_id) l = { name: emp.name, phone: emp.phone, email: emp.email || '', login_id: String(emp.phone || '').replace(/\D/g, '').slice(-10), emp_id: emp.emp_id, lang: 'hi', status: 'active', property_ids: emp.property_ids || 'all', _new: true };
+    var p = U.drawer('<div class="fo-drawer__head"><div><h2 class="serif" style="font-size:24px">' + (l.login_id && !l._new ? 'Edit staff app access' : 'Give staff app access') + '</h2><div class="fo-hint">The staff member signs in at www.apvillasandresorts.in/staff/ (also "Staff login" in the website footer).</div></div><button class="fo-iconbtn" data-close aria-label="Close">' + U.icon('x') + '</button></div>' +
+      '<div class="fo-form">' + (emps.length && !l.login_id && !l._new ? '<label class="fo-field full">From your team (People & HR)' + U.sel('sl-emp', [['', 'Choose…']].concat(emps.map(function (e) { return [e.emp_id, e.name + (e.phone ? ' · ' + e.phone : '')]; })), '') + '</label>' : '') +
       '<label class="fo-field">Name (shown in the app and in the guest message)<input id="sl-n" maxlength="60" value="' + esc(l.name || '') + '"></label>' +
-      '<label class="fo-field">Mobile number = login ID<input id="sl-id" type="tel" maxlength="14" value="' + esc(l.login_id || '') + '"' + (l.login_id ? ' readonly' : '') + '></label>' +
+      '<label class="fo-field">Mobile number = login ID<input id="sl-id" type="tel" maxlength="14" value="' + esc(l.login_id || '') + '"' + (l.login_id && !l._new ? ' readonly' : '') + '></label>' +
+      '<label class="fo-field">Email for their daily work list, updates and the guest review form<input id="sl-em" type="email" maxlength="120" value="' + esc(l.email || '') + '"></label>' +
       '<label class="fo-field">Number guests should call (in the WhatsApp introduction)<input id="sl-ph" type="tel" maxlength="16" value="' + esc(l.phone || '') + '"></label>' +
-      '<label class="fo-field">' + (l.login_id ? 'New PIN (leave empty to keep the old one)' : 'PIN (6 to 12 digits)') + '<input id="sl-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>' +
+      '<label class="fo-field">' + (l.login_id && !l._new ? 'New PIN (leave empty to keep the old one)' : 'PIN (6 to 12 digits)') + '<input id="sl-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>' +
       '<label class="fo-field">App language' + U.sel('sl-lang', [['hi', 'हिन्दी (Hindi)'], ['en', 'English']], l.lang || 'hi') + '</label>' +
       '<label class="fo-field">Status' + U.sel('sl-st', [['active', 'Active'], ['disabled', 'Turned off']], l.status || 'active') + '</label>' +
       '<div class="fo-field full">Villas this login may see<div>' + [['all', 'All villas']].concat((S.data.properties || []).map(function (x) { return [x.property_id, x.name]; })).map(function (o) { return '<label style="display:inline-flex;gap:6px;margin:4px 12px 4px 0"><input type="checkbox" data-pid="' + esc(o[0]) + '"' + (ids.indexOf(o[0]) >= 0 ? ' checked' : '') + '> ' + esc(o[1]) + '</label>'; }).join('') + '</div></div></div>' +
@@ -181,10 +279,11 @@
     var es = $('#sl-emp', p); if (es) es.onchange = function () { var e = emps.filter(function (x) { return x.emp_id === es.value; })[0]; if (!e) return; $('#sl-n', p).value = e.name; $('#sl-id', p).value = String(e.phone || '').replace(/\D/g, '').slice(-10); $('#sl-ph', p).value = e.phone || ''; };
     $('#sl-go', p).onclick = function () {
       var pids = $$('[data-pid]', p).filter(function (c) { return c.checked; }).map(function (c) { return c.dataset.pid; });
-      U.api('f.staffadmin.login.save', { login: { login_id: $('#sl-id', p).value, name: $('#sl-n', p).value, phone: $('#sl-ph', p).value, pin: $('#sl-pin', p).value, lang: $('#sl-lang', p).value, status: $('#sl-st', p).value, emp_id: es ? es.value : (l.emp_id || ''), property_ids: pids.length ? pids : ['all'] } })
-        .then(function (j) { if (!j.ok) return toast(j.error, true); toast('Saved' + (j.ended ? ' · old phone signed out' : '')); p.parentNode.remove(); reload(); });
+      U.api('f.staffadmin.login.save', { login: { login_id: $('#sl-id', p).value, name: $('#sl-n', p).value, phone: $('#sl-ph', p).value, email: $('#sl-em', p).value, pin: $('#sl-pin', p).value, lang: $('#sl-lang', p).value, status: $('#sl-st', p).value, emp_id: es && es.value ? es.value : (l.emp_id || ''), property_ids: pids.length ? pids : ['all'] } })
+        .then(function (j) { if (!j.ok) return toast(j.error === 'Unknown action.' ? 'This needs the Founder OS server update (FoStaff.gs).' : j.error, true); toast('Saved' + (j.ended ? ' · old phone signed out' : '')); p.parentNode.remove(); reload(); });
     };
   }
 
   U.VIEWS.staffops = view;
+  window.FoStaffAdmin = { render: render, profile: profile, badges: badges, loginForm: loginFormFor };
 })();

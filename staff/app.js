@@ -155,16 +155,19 @@
     if ((b.collect && b.collect.state === 'due') || b.bills_due > 0) acts.push('<button class="st-btn st-btn--gold" data-pay="' + esc(b.id) + '">' + icon('rupee') + esc(t('pay_btn')) + '</button>');
     if (b.phone) acts.push('<button class="st-btn" data-intro="' + esc(b.id) + '">' + icon('wa') + esc(t('intro_btn')) + '</button>');
     if (b.phone && !b.arrived) acts.push('<button class="st-btn" data-eci="' + esc(b.id) + '">' + icon('wa') + esc(t('echeckin_btn')) + '</button>');
-    if (td >= b.checkin || b.arrived) acts.push('<button class="st-btn" data-bill="' + esc(b.id) + '">' + icon('bill') + esc(t('bill_btn')) + '</button>');
+    if ((b.left || b.checkout < td) && !b.reviewed) acts.unshift('<button class="st-btn st-btn--primary" data-review="' + esc(b.id) + '">' + icon('check') + esc(t('rv_btn')) + '</button>');
+    if (b.reviewed) acts.push('<span class="st-mark">' + icon('check') + esc(t('rv_done')) + '</span>');
+    if ((td >= b.checkin || b.arrived) && b.checkout >= td) acts.push('<button class="st-btn" data-bill="' + esc(b.id) + '">' + icon('bill') + esc(t('bill_btn')) + '</button>');
     var marks = (b.arrived ? '<span class="st-mark">' + icon('check') + esc(t('arrived_at', { time: hm(b.arrived) })) + (!b.left && String(b.arrived).slice(0, 10) === td ? ' <button class="st-link" data-mark="arrived_undo" data-id="' + esc(b.id) + '">' + esc(t('undo')) + '</button>' : '') + '</span>' : '') +
       (b.left ? '<span class="st-mark">' + icon('door') + esc(t('left_at', { time: hm(b.left) })) + (String(b.left).slice(0, 10) === td ? ' <button class="st-link" data-mark="left_undo" data-id="' + esc(b.id) + '">' + esc(t('undo')) + '</button>' : '') + '</span>' : '');
+    var ck = b.check ? '<button class="st-photo-line ' + (b.check.done >= b.check.total ? 'ok' : '') + '" data-check="' + esc(b.id) + '">' + icon('check') + esc(b.check.done >= b.check.total ? t('chk_done') : t('chk_status', { done: b.check.done, total: b.check.total })) + '</button>' : '';
     var ph = st && !b.arrived && b.checkin <= addDays(td, 1) ? '<button class="st-photo-line ' + (st.done ? 'ok' : '') + '" data-goto="photos">' + icon('cam') + esc(st.done ? t('photo_status_ok') : t('photo_status', { done: st.got, total: st.total }) + ' · ' + t('photo_before')) + '</button>' : '';
     return '<article class="st-card st-bk">' +
       '<div class="st-bk__top"><div><h3>' + esc(b.guest || '—') + '</h3><div class="st-muted">' + esc(placeName(b)) + '</div></div>' + collectPill(b) + '</div>' +
       '<div class="st-bk__dates"><b>' + esc(dm(b.checkin, true)) + '</b> → <b>' + esc(dm(b.checkout, true)) + '</b> · ' + esc(t('nights', { n: b.nights })) + ' · ' + esc(who) + (b.channel ? ' · <span class="st-muted">' + esc(t('via', { ch: b.channel })) + '</span>' : '') + '</div>' +
       (b.tentative ? '<div class="st-warnline">' + esc(t('tentative')) + '</div>' : '') +
       (b.bills_due > 0 ? '<div class="st-warnline">' + esc(t('bills_due', { amt: inr(b.bills_due) })) + '</div>' : '') +
-      (marks ? '<div class="st-marks">' + marks + '</div>' : '') + phone + ph +
+      (marks ? '<div class="st-marks">' + marks + '</div>' : '') + phone + ck + ph +
       (acts.length ? '<div class="st-actions">' + acts.join('') + '</div>' : '') + '</article>';
   }
   function section(title, list, empty, open) {
@@ -173,6 +176,7 @@
   }
   function viewToday(el) {
     var td = today(), tm = addDays(td, 1), bk = S.data.bookings;
+    var pendingRv = bk.filter(function (b) { return b.checkout < td && !b.reviewed; });
     var arrive = bk.filter(function (b) { return b.checkin === td; }), stay = bk.filter(function (b) { return b.checkin < td && b.checkout > td; }),
       leave = bk.filter(function (b) { return b.checkout === td; }), tomorrow = bk.filter(function (b) { return b.checkin === tm; }), later = bk.filter(function (b) { return b.checkin > tm; });
     var ps = placesStatus(), done = ps.filter(function (p) { return p.done; }).length;
@@ -180,14 +184,35 @@
       sum(arrive.length, t('s_arrive_today')) + sum(stay.length + arrive.filter(function (b) { return b.arrived; }).length, t('s_in_house')) + sum(leave.length, t('s_leave_today')) +
       '<button class="st-sum ' + (done === ps.length ? 'ok' : 'todo') + '" data-goto="photos"><b>' + done + '/' + ps.length + '</b><span>' + esc(t('tab_photos')) + '</span></button></div>' +
       (S.data.blocks.filter(function (x) { return x.start <= td && x.end > td; }).map(function (x) { return '<div class="st-warnline">' + esc(x.villa_name + ' · ' + t('block_reason', { r: x.reason })) + '</div>'; }).join('')) +
+      '<div class="st-row" style="margin-top:4px"><button class="st-btn st-btn--soft st-btn--grow" id="st-issue">' + icon('plus') + esc(t('is_btn')) + '</button></div>' +
+      ((S.data.issues || []).length ? '<section class="st-sec"><h2>' + esc(t('is_open')) + ' <small>' + S.data.issues.length + '</small></h2>' + S.data.issues.map(function (x) { var pl = S.data.places.filter(function (p) { return p.key === x.place; })[0]; return '<div class="st-warnline">' + (x.urgent ? '⚠ ' : '') + esc((pl ? pl.name : x.place) + ': ' + x.text) + '</div>'; }).join('') + '</section>' : '') +
+      section(t('rv_pending'), pendingRv) +
       section(t('s_arrive_today'), arrive, t('none_today')) + section(t('s_leave_today'), leave) + section(t('s_in_house'), stay) + section(t('s_tomorrow'), tomorrow) +
       section(t('s_upcoming'), later.slice(0, 25), t('none_upcoming'));
     wireCards(el);
+    $('#st-issue', el).onclick = issueForm;
     function sum(n, label) { return '<div class="st-sum"><b>' + n + '</b><span>' + esc(label) + '</span></div>'; }
   }
   function byId(id) { return S.data.bookings.filter(function (b) { return b.id === id; })[0]; }
   function wireCards(el) {
-    $$('[data-mark]', el).forEach(function (x) { x.onclick = function () { mark(x.dataset.id, x.dataset.mark); }; });
+    $$('[data-mark]', el).forEach(function (x) { x.onclick = function () {
+      var b = byId(x.dataset.id);
+      if (x.dataset.mark === 'left' && b && ((b.collect && b.collect.state === 'due') || b.bills_due > 0)) {
+        var q = sheet('<h2>' + esc(t('co_title')) + '</h2>' + (b.collect.state === 'due' ? '<p class="st-warnline">' + esc(t('co_due', { amt: inr(b.collect.amount) })) + '</p>' : '') + (b.bills_due > 0 ? '<p class="st-warnline">' + esc(t('co_bills', { amt: inr(b.bills_due) })) + '</p>' : '') +
+          '<div class="st-stack"><button class="st-btn st-btn--gold st-btn--big" id="co-pay">' + icon('rupee') + esc(t('co_collect')) + '</button><button class="st-btn" id="co-any">' + esc(t('co_anyway')) + '</button></div>');
+        $('#co-pay', q).onclick = function () { close(q); if (b.collect.state === 'due') payStay(b); else billsFor(b); };
+        $('#co-any', q).onclick = function () { close(q); mark(b.id, 'left'); };
+        return;
+      }
+      if (x.dataset.mark === 'arrived' && b && b.check && b.check.done < b.check.total) {
+        var p = sheet('<h2>' + esc(t('chk_title')) + '</h2><p>' + esc(t('chk_incomplete', { done: b.check.done, total: b.check.total })) + '</p><div class="st-stack"><button class="st-btn st-btn--primary st-btn--big" id="ck-open">' + esc(t('chk_open')) + '</button><button class="st-btn" id="ck-any">' + esc(t('chk_yes')) + '</button></div>');
+        $('#ck-open', p).onclick = function () { close(p); checklist(b); }; $('#ck-any', p).onclick = function () { close(p); mark(b.id, 'arrived'); };
+        return;
+      }
+      mark(x.dataset.id, x.dataset.mark);
+    }; });
+    $$('[data-check]', el).forEach(function (x) { x.onclick = function () { checklist(byId(x.dataset.check)); }; });
+    $$('[data-review]', el).forEach(function (x) { x.onclick = function () { guestReview(byId(x.dataset.review)); }; });
     $$('[data-pay]', el).forEach(function (x) { x.onclick = function () { var b = byId(x.dataset.pay); if (b.collect.state === 'due') payStay(b); else billsFor(b); }; });
     $$('[data-intro]', el).forEach(function (x) { x.onclick = function () { guestMsg(byId(x.dataset.intro), 'intro'); }; });
     $$('[data-eci]', el).forEach(function (x) { x.onclick = function () { guestMsg(byId(x.dataset.eci), 'echeckin'); }; });
@@ -198,7 +223,64 @@
     api('f.st.mark', { booking_id: id, what: what }).then(function (j) {
       if (!j.ok) return toast(errText(j), true);
       var b = byId(id), k = what.replace('_undo', ''); b[k] = /_undo$/.test(what) ? '' : j.at; toast(t('mark_saved')); render();
+      if (what === 'left' && !b.reviewed) guestReview(b);
     });
+  }
+  /** Room-ready checklist for one stay (the list is the founder's, from Founder OS): big ticks, saved one by one. */
+  function checklist(b) {
+    var defs = S.data.checklist || [];
+    function name(id) { var d = defs.filter(function (x) { return x.id === id; })[0] || { en: id, hi: id }; return S.lang === 'en' ? d.en : (d.hi || d.en); }
+    function rows() { return b.check.items.map(function (i) { return '<button type="button" class="st-tick' + (i.done ? ' on' : '') + '" data-it="' + esc(i.id) + '"><span class="st-tick__box">' + (i.done ? icon('check') : '') + '</span><span>' + esc(name(i.id)) + '</span>' + (i.qty ? '<b>× ' + i.qty + '</b>' : '') + '</button>'; }).join(''); }
+    var p = sheet('<h2>' + esc(t('chk_title')) + '</h2><p class="st-muted">' + esc(b.guest + ' · ' + placeName(b) + ' · ' + t('adults', { n: b.adults }) + (b.children ? ', ' + t('children', { n: b.children }) : '')) + '</p><div id="ck-n" class="st-ckn"></div><div id="ck-list" class="st-ticks"></div><button class="st-btn st-btn--primary st-btn--big" data-x>' + esc(t('b_close')) + '</button>');
+    function draw() {
+      $('#ck-n', p).innerHTML = '<span class="st-pill st-pill--' + (b.check.done >= b.check.total ? 'ok' : 'due') + '">' + esc(b.check.done >= b.check.total ? t('chk_done') : t('chk_status', { done: b.check.done, total: b.check.total })) + '</span>';
+      $('#ck-list', p).innerHTML = rows();
+      $$('[data-it]', p).forEach(function (x) { x.onclick = function () {
+        var it = b.check.items.filter(function (i) { return i.id === x.dataset.it; })[0], was = it.done; it.done = was ? '' : new Date().toISOString(); b.check.done += was ? -1 : 1; draw();
+        api('f.st.check', { booking_id: b.id, item_id: it.id, done: !was }).then(function (j) { if (!j.ok) { it.done = was; b.check.done += was ? 1 : -1; draw(); toast(errText(j), true); } else if (j.check) { b.check = j.check; draw(); } });
+      }; });
+    }
+    draw();
+    p.addEventListener('click', function (e) { if (e.target === p || e.target.closest('[data-x]')) render(); });
+  }
+  /** End of stay: the caretaker's review of the guest (goes to Founder OS: relationship and return chance). */
+  function guestReview(b) {
+    if (!b) return;
+    var v = { rating: 0, rules: [] };
+    function seg(k, opts, label) { return '<div class="st-field">' + esc(t(label || ('rv_' + k))) + '<div class="st-grid3 st-grid3--tight">' + opts.map(function (o) { return '<button type="button" class="st-btn" data-f="' + k + '" data-v="' + o[0] + '" aria-pressed="false">' + esc(t(o[1])) + '</button>'; }).join('') + '</div></div>'; }
+    var p = sheet('<h2>' + esc(t('rv_title')) + '</h2><p class="st-muted">' + esc(b.guest + ' · ' + placeName(b) + ' · ' + dm(b.checkin) + ' → ' + dm(b.checkout)) + '</p>' +
+      '<div class="st-field">' + esc(t('rv_rating')) + '<div class="st-stars">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-star="' + n + '" aria-label="' + n + '">★</button>'; }).join('') + '</div></div>' +
+      seg('behaviour', [['good', 'rv_good'], ['ok', 'rv_ok'], ['bad', 'rv_bad']]) + seg('room_left', [['clean', 'rv_clean'], ['normal', 'rv_normal'], ['messy', 'rv_messy']], 'rv_room') +
+      '<div class="st-field">' + esc(t('rv_rules')) + '<div class="st-chips">' + ['smoking', 'alcohol', 'noise', 'extra_guests', 'late_checkout', 'other'].map(function (r) { return '<button type="button" class="st-chip" data-rule="' + r + '" aria-pressed="false">' + esc(t('r_' + r)) + '</button>'; }).join('') + '</div></div>' +
+      seg('damage', [['none', 'rv_none'], ['minor', 'rv_minor'], ['major', 'rv_major']]) + '<label class="st-field" id="rv-dn" hidden>' + esc(t('rv_damage_note')) + '<input id="rv-dnote" maxlength="300"></label>' +
+      seg('keys', [['yes', 'yes'], ['no', 'no']]) + '<label class="st-field">' + esc(t('rv_items')) + '<input id="rv-items" maxlength="200"></label>' +
+      seg('would_host', [['yes', 'yes'], ['maybe', 'maybe'], ['no', 'no']], 'rv_host') + seg('return_hint', [['yes', 'yes'], ['maybe', 'maybe'], ['no', 'no']], 'rv_return') +
+      '<label class="st-field">' + esc(t('rv_note')) + '<textarea id="rv-note" class="st-textarea" style="min-height:90px" maxlength="600"></textarea></label>' +
+      '<div class="st-err" id="rv-e"></div><button class="st-btn st-btn--primary st-btn--big" id="rv-go">' + esc(t('rv_save')) + '</button>', 'st-sheet--full');
+    $$('[data-star]', p).forEach(function (s) { s.onclick = function () { v.rating = Number(s.dataset.star); $$('[data-star]', p).forEach(function (y) { y.classList.toggle('on', Number(y.dataset.star) <= v.rating); }); }; });
+    $$('[data-f]', p).forEach(function (x) { x.onclick = function () { v[x.dataset.f] = x.dataset.v; $$('[data-f="' + x.dataset.f + '"]', p).forEach(function (y) { y.setAttribute('aria-pressed', y === x); }); if (x.dataset.f === 'damage') $('#rv-dn', p).hidden = x.dataset.v === 'none'; }; });
+    $$('[data-rule]', p).forEach(function (x) { x.onclick = function () { var r = x.dataset.rule, i = v.rules.indexOf(r); if (i >= 0) v.rules.splice(i, 1); else v.rules.push(r); x.setAttribute('aria-pressed', i < 0); }; });
+    $('#rv-go', p).onclick = function () {
+      if (!v.rating) { $('#rv-e', p).textContent = t('e_rating'); return; }
+      v.damage_note = $('#rv-dnote', p).value; v.items_left = $('#rv-items', p).value; v.note = $('#rv-note', p).value;
+      var go = this; go.disabled = true;
+      api('f.st.review', { booking_id: b.id, review: v }).then(function (j) { go.disabled = false; if (!j.ok) { $('#rv-e', p).textContent = errText(j); return; } b.reviewed = true; close(p); toast(t('rv_saved')); render(); });
+    };
+  }
+  /** Something broken or running out: goes to the manager straight away (urgent ones are marked). */
+  function issueForm() {
+    var img = '';
+    var p = sheet('<h2>' + esc(t('is_title')) + '</h2><label class="st-field">' + esc(t('b_villa')) + '<select id="is-pl">' + S.data.places.map(function (x) { return '<option value="' + esc(x.key) + '">' + esc(x.name) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="st-field">' + esc(t('is_text')) + '<textarea id="is-t" class="st-textarea" style="min-height:100px" maxlength="400"></textarea></label>' +
+      '<label class="st-check" style="font-size:17px;color:var(--ink)"><input type="checkbox" id="is-u"> ' + esc(t('is_urgent')) + '</label>' +
+      '<label class="st-btn" style="margin-top:12px">' + icon('cam') + esc(t('is_photo')) + '<input type="file" accept="image/*" capture="environment" id="is-f" hidden></label><img id="is-prev" class="st-preview" alt="" hidden>' +
+      '<div class="st-err" id="is-e"></div><button class="st-btn st-btn--primary st-btn--big" id="is-go">' + esc(t('is_send')) + '</button>');
+    $('#is-f', p).onchange = function () { var f = this.files && this.files[0]; if (!f) return; var u = URL.createObjectURL(f), im = new Image(); im.onload = function () { var c = document.createElement('canvas'), sc = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)); c.width = Math.round(im.naturalWidth * sc); c.height = Math.round(im.naturalHeight * sc); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); img = c.toDataURL('image/jpeg', 0.72); var pv = $('#is-prev', p); pv.src = img; pv.hidden = false; URL.revokeObjectURL(u); }; im.src = u; };
+    $('#is-go', p).onclick = function () {
+      var txt = $('#is-t', p).value.trim(); if (!txt) { $('#is-e', p).textContent = t('e_text'); return; }
+      var go = this; go.disabled = true;
+      api('f.st.issue', { place: $('#is-pl', p).value, text: txt, urgent: $('#is-u', p).checked, image: img }).then(function (j) { go.disabled = false; if (!j.ok) { $('#is-e', p).textContent = errText(j); return; } (S.data.issues = S.data.issues || []).push(j.issue); close(p); toast(t('is_sent')); render(); });
+    };
   }
   function payStay(b) {
     var due = b.collect.amount, m = 'cash';
@@ -468,6 +550,9 @@
   // ------------------------------------------------------------ start ------------------------------------------------------------
   setInterval(function () { if (S.token && S.data && document.visibilityState === 'visible' && !$('.st-sheet-wrap') && Date.now() - S.loadedAt > 5 * 6e4) load(true); }, 30000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.token && S.data && Date.now() - S.loadedAt > 2 * 6e4 && !$('.st-sheet-wrap')) load(true); });
+  function openFromLink() { var m = location.hash.match(/^#review=([^&]+)/); if (!m || !S.data) return; var b = byId(decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname + (DEMO ? '?demo=1' : '') + '#today'); S.tab = 'today'; render(); if (b) guestReview(b); }
+  var _load = load; load = function (q) { return _load(q).then(function () { openFromLink(); }); };
+  if (/^#review=/.test(location.hash)) S.tab = 'today';
   if (DEMO) { var sc = document.createElement('script'); sc.src = '/staff/demo.js'; sc.onload = function () { render(); }; document.head.appendChild(sc); }
   else render();
 })();

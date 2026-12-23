@@ -21,18 +21,28 @@
     return Object.assign({ id: id, ref: id, villa: p.villa, villa_name: p.name.split(' · ')[0], unit: p.unit, unit_name: p.unit ? p.name.split(' · ')[1] + ' Suite' : '', place: place, guest: guest, checkin: ci, checkout: co,
       nights: Math.round((Date.parse(co) - Date.parse(ci)) / 864e5), adults: ad, children: 0, tentative: false, channel: ch, collect: collect, bills_due: 0, phone: phone, phone_from: add(-1), arrived: '', left: '' }, extra || {});
   }
+  var CK = [['water', 'Drinking water bottles', 'पीने के पानी की बोतलें', 'guest', 2], ['towels', 'Fresh towels', 'साफ़ तौलिये', 'guest', 1], ['linen', 'Fresh bedsheets and pillow covers', 'नई चादर और तकिये के कवर', 'room', 1],
+    ['soap', 'Soap', 'साबुन', 'bathroom', 1], ['dispensers', 'Shampoo, body wash, hand wash filled', 'शैम्पू, बॉडी वॉश, हैंड वॉश भरे हुए', 'bathroom', 1], ['toiletries', 'Toiletries kit (toothpaste, comb)', 'टॉयलेटरी किट (टूथपेस्ट, कंघी)', 'guest', 1],
+    ['tissue', 'Toilet paper / tissues', 'टॉयलेट पेपर / टिश्यू', 'bathroom', 1], ['dustbin', 'Empty dustbins with new bags', 'डस्टबिन खाली, नई थैली', 'check', 0], ['geyser', 'Hot water, lights, fans, AC and TV remote work', 'गरम पानी, लाइट, पंखे, AC और TV रिमोट चालू', 'check', 0],
+    ['wifi_card', 'Wi-Fi and house rules card in the room', 'वाई-फ़ाई और नियम वाला कार्ड कमरे में', 'check', 0]];
+  function check(place, guests, done) {
+    var p = places.filter(function (x) { return x.key === place; })[0], items = CK.map(function (c, i) { return { id: c[0], qty: c[3] === 'guest' ? c[4] * guests : c[3] === 'room' ? c[4] * p.need.room : c[3] === 'bathroom' ? c[4] * p.need.bathroom : 0, done: i < done ? td + 'T10:00:00+05:30' : '' }; });
+    return { total: items.length, done: done, items: items };
+  }
   var D = {
     ok: true, today: td, server_time: now(), ai: true,
     staff: { login_id: '9000000000', name: 'रमेश (डेमो)', phone: '+91 90000 00000', lang: 'hi', property_ids: 'all', status: 'active' },
-    places: places,
+    places: places, checklist: CK.map(function (c) { return { id: c[0], en: c[1], hi: c[2], rule: c[3] }; }),
     bookings: [
-      bk('DEMO-1', 'rudrangan-suites|classic', 'Sample Guest Sharma', td, add(2), 6, 'Direct · WhatsApp', { state: 'due', amount: 5400 }, '9000000001'),
-      bk('DEMO-2', 'ap-suite', 'Sample Guest Iyer', add(-1), add(1), 3, 'Booking.com', { state: 'online', amount: 0 }, '9000000002', { arrived: add(-1) + 'T13:20:00+05:30', bills_due: 257 }),
+      bk('DEMO-1', 'rudrangan-suites|classic', 'Sample Guest Sharma', td, add(2), 6, 'Direct · WhatsApp', { state: 'due', amount: 5400 }, '9000000001', { check: check('rudrangan-suites|classic', 6, 6) }),
+      bk('DEMO-2', 'ap-suite', 'Sample Guest Iyer', add(-1), add(1), 3, 'Booking.com', { state: 'online', amount: 0 }, '9000000002', { arrived: add(-1) + 'T13:20:00+05:30', bills_due: 257, check: check('ap-suite', 3, 10) }),
       bk('DEMO-3', 'divinestay', 'Sample Guest Patel', add(-2), td, 7, 'Airbnb', { state: 'paid', amount: 0 }, '9000000003', { arrived: add(-2) + 'T12:05:00+05:30' }),
-      bk('DEMO-4', 'villa-aranya', 'Sample Guest Khan', add(1), add(3), 5, 'Direct · Phone', { state: 'due', amount: 3000 }, '9000000004', { children: 2 }),
+      bk('DEMO-4', 'villa-aranya', 'Sample Guest Khan', add(1), add(3), 5, 'Direct · Phone', { state: 'due', amount: 3000 }, '9000000004', { children: 2, check: check('villa-aranya', 7, 0) }),
       bk('DEMO-5', 'om-shanti-stay', 'Sample Guest Rao', add(6), add(8), 4, 'MakeMyTrip', { state: 'ask', amount: 0 }, '', { phone_from: add(5) }),
+      bk('DEMO-7', 'om-shanti-stay', 'Sample Guest Verma', add(-3), add(-1), 4, 'Direct · WhatsApp', { state: 'paid', amount: 0 }, '9000000007', { arrived: add(-3) + 'T12:30:00+05:30', left: add(-1) + 'T10:40:00+05:30' }),
       bk('DEMO-6', 'rudrangan-suites|supreme', 'Sample Guest Gupta', add(9), add(12), 14, 'Direct · WhatsApp', { state: 'due', amount: 18000 }, '', { phone_from: add(8), tentative: true }),
     ],
+    issues: [{ issue_id: 'I1', place: 'divinestay', text: 'बाथरूम का नल टपक रहा है', urgent: false, date: td, status: 'open' }],
     blocks: [{ villa: 'om-shanti-stay', villa_name: 'Om Shanti Stay', start: add(14), end: add(16), reason: 'Painting' }],
     photos: [
       { photo_id: 'P1', place: 'rudrangan-suites|classic', area: 'room', clean: 'clean', score: 94, taken_at: td + 'T09:10:00+05:30', note_hi: '', note_en: '' },
@@ -51,6 +61,9 @@
     api: function (action, b) {
       if (action === 'f.st.home') return delay(D);
       if (action === 'f.st.mark') return delay({ ok: true, at: now() });
+      if (action === 'f.st.review') { D.bookings.forEach(function (y) { if (y.id === b.booking_id) y.reviewed = true; }); return delay({ ok: true }); }
+      if (action === 'f.st.issue') { var is = { issue_id: 'I' + Date.now(), place: b.place, text: b.text, urgent: !!b.urgent, date: td, status: 'open' }; D.issues.push(is); return delay({ ok: true, issue: is }); }
+      if (action === 'f.st.check') { var kb = D.bookings.filter(function (y) { return y.id === b.booking_id; })[0], ki = kb.check.items.filter(function (i) { return i.id === b.item_id; })[0]; ki.done = b.done ? now() : ''; kb.check.done = kb.check.items.filter(function (i) { return i.done; }).length; return delay({ ok: true, check: kb.check }); }
       if (action === 'f.st.lang' || action === 'f.st.logout') return delay({ ok: true });
       if (action === 'f.st.pay') {
         if (b.kind === 'bill') { var x = D.bills.filter(function (y) { return y.bill_id === b.bill_id; })[0]; x.status = 'paid'; x.paid_method = b.method === 'upi' ? 'UPI' : 'Cash'; D.bookings.forEach(function (y) { if (y.id === x.booking_id) y.bills_due = Math.max(0, y.bills_due - x.total); }); return delay({ ok: true, bill: x }); }

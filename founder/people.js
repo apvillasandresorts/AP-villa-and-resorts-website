@@ -86,10 +86,10 @@
   }
   function monthlyCost(e) { var a = num(e.salary_amount); return e.status !== 'active' ? 0 : e.salary_cycle === 'weekly' ? a * 52 / 12 : e.salary_cycle === 'daily' ? a * 26 : e.salary_cycle === 'per-task' ? 0 : a; }
   function viewHr(page) {
-    var T = U.tabs('hr', [['team', 'Team'], ['salary', 'Salary'], ['reviews', 'Reviews & feedback'], ['messages', 'Messages']]);
+    var T = U.tabs('hr', [['team', 'Team'], ['staffapp', 'Staff app & housekeeping'], ['salary', 'Salary'], ['reviews', 'Reviews & feedback'], ['messages', 'Messages']]);
     page.innerHTML = U.hello('People & HR', 'Your caretakers, housekeeping, remote interns and everyone else: pay, reviews and messages in one place. Salary payments are booked in Finance automatically.') + T.html + '<div id="hr"></div>';
     U.wireTabs(page, 'hr');
-    ({ team: hrTeam, salary: hrSalary, reviews: hrReviews, messages: hrMessages }[T.cur] || hrTeam)($('#hr'));
+    ({ team: hrTeam, staffapp: function (b) { if (window.FoStaffAdmin) window.FoStaffAdmin.render(b); }, salary: hrSalary, reviews: hrReviews, messages: hrMessages }[T.cur] || hrTeam)($('#hr'));
   }
   function emps() { return (D().employees || []).slice().sort(function (a, b) { return (a.status === 'active' ? 0 : 1) - (b.status === 'active' ? 0 : 1) || String(a.name).localeCompare(b.name); }); }
   function hrTeam(body) {
@@ -100,19 +100,20 @@
     body.innerHTML = '<div class="fo-grid fo-grid--kpi">' + kpi('Active team', String(act.length), Object.keys(byRole).map(function (r) { return byRole[r] + ' ' + roleName(r).toLowerCase(); }).join(' · ') || 'add your first person') +
       kpi('Monthly payroll', inr(payroll), 'from salary terms (daily wage × 26 days)') + kpi('Paid this month', inr(paidM), dmy(month() + '-01').replace(/^\d+ /, '')) + kpi('Salary due now', String(due.length), due.map(function (e) { return e.name; }).join(', ') || 'nobody') + '</div>' +
       '<div class="fo-toolbar" style="margin-top:14px">' + (editor() ? '<button class="btn btn--primary" id="hr-add">+ Add person</button>' : '') + (due.length && editor() ? '<button class="btn" id="hr-paydue">Record pay for everyone due</button>' : '') + '<button class="btn" id="hr-msgall">Message the team</button><button class="btn" id="hr-csv">Export CSV</button></div>' +
-      table(['Name', 'Role', 'Works', 'Villa', 'Contact', 'Salary', 'This month', ''], list.map(function (e) {
+      table(['Name', 'Role', 'Works', 'Villa', 'Contact', 'Salary', 'This month', 'Staff app', ''], list.map(function (e) {
         var st = payStatus(e, pays), wa = waNum(e.phone);
         return ['<a href="#" data-emp="' + esc(e.emp_id) + '"><b>' + esc(e.name) + '</b></a>' + (e.role_title ? '<br><small class="fo-hint">' + esc(e.role_title) + '</small>' : ''), esc(roleName(e.role)), e.work_mode === 'remote' ? badge('remote', 'fo-badge--gold') : 'on-site',
           esc(String(e.property_ids || 'all').split(',').map(function (id) { return id === 'all' ? 'All' : U.propName(id); }).join(', ')),
           (e.phone ? esc(e.phone) + (wa ? ' <a href="https://wa.me/' + wa + '" target="_blank" rel="noopener" title="WhatsApp">💬</a>' : '') : '') + (e.email ? '<br><small>' + esc(e.email) + '</small>' : ''),
           e.salary_amount !== '' ? inr(num(e.salary_amount)) + ' <small class="fo-hint">' + esc((CYCLES.filter(function (c) { return c[0] === e.salary_cycle; })[0] || ['', e.salary_cycle])[1].toLowerCase()) + '</small>' : '—',
-          badge(st.label, st.cls), editor() && e.status === 'active' ? '<button class="btn btn--sm" data-pay="' + esc(e.emp_id) + '">Pay</button>' : ''];
+          badge(st.label, st.cls), '<span data-sa="' + esc(e.emp_id) + '" class="fo-hint">…</span>', editor() && e.status === 'active' ? '<button class="btn btn--sm" data-pay="' + esc(e.emp_id) + '">Pay</button>' : ''];
       }), 'No team members yet. Add your caretakers, housekeeping staff and interns.', [5]);
     var a = $('#hr-add'); if (a) a.onclick = function () { empDrawer(null); };
     var pd = $('#hr-paydue'); if (pd) pd.onclick = function () { payDrawer(due); };
     $('#hr-msgall').onclick = function () { compose(act.map(function (e) { return { name: e.name, email: e.email, phone: e.phone, contact_type: 'employee', contact_id: e.emp_id }; }), { audience: 'employee' }); };
     $('#hr-csv').onclick = function () { U.csvDownload('ap-villas-team-' + today(), ['name', 'role', 'work_mode', 'villas', 'phone', 'email', 'joined', 'salary', 'cycle', 'pay_day', 'status', 'this_month'], list.map(function (e) { return [e.name, e.role, e.work_mode, e.property_ids, e.phone, e.email, e.joined, e.salary_amount, e.salary_cycle, e.pay_day, e.status, payStatus(e, pays).label]; })); };
     $$('[data-emp]', body).forEach(function (x) { x.onclick = function (ev) { ev.preventDefault(); empProfile(x.dataset.emp); }; });
+    if (window.FoStaffAdmin) window.FoStaffAdmin.badges(body);
     $$('[data-pay]', body).forEach(function (x) { x.onclick = function () { payDrawer(list.filter(function (e) { return e.emp_id === x.dataset.pay; })); }; });
   }
   function empDrawer(e) {
@@ -141,7 +142,7 @@
     var rating = revs.filter(function (r) { return r.rating !== ''; }), avg = rating.length ? rating.reduce(function (a, r) { return a + num(r.rating); }, 0) / rating.length : null;
     var p = U.drawer(head(e.name, esc(roleName(e.role)) + (e.role_title ? ' · ' + esc(e.role_title) : '') + ' · ' + (e.work_mode === 'remote' ? 'remote' : 'on site') + (e.joined ? ' · since ' + dmy(e.joined) : '') + (avg ? ' · ★ ' + avg.toFixed(1) : '')) +
       '<div class="fo-toolbar">' + (editor() ? '<button class="btn btn--primary" id="ep-pay">Record payment</button><button class="btn" id="ep-rev">Add feedback</button><button class="btn" id="ep-edit">Edit</button>' : '') + '<button class="btn" id="ep-msg">Message</button></div>' +
-      U.kv('Pay', e.salary_amount !== '' ? inr(num(e.salary_amount)) + ' · ' + esc(e.salary_cycle) + (e.pay_day ? ' · day ' + esc(e.pay_day) : '') : 'not set') + U.kv('Contact', esc([e.phone, e.email].filter(Boolean).join(' · ') || '—')) + (e.notes ? U.kv('Notes', esc(e.notes)) : '') +
+      '<div id="ep-staff"></div>' + U.kv('Pay', e.salary_amount !== '' ? inr(num(e.salary_amount)) + ' · ' + esc(e.salary_cycle) + (e.pay_day ? ' · day ' + esc(e.pay_day) : '') : 'not set') + U.kv('Contact', esc([e.phone, e.email].filter(Boolean).join(' · ') || '—')) + (e.notes ? U.kv('Notes', esc(e.notes)) : '') +
       '<h3 style="margin:16px 0 8px">Payments <small class="fo-hint">total ' + inr(pays.reduce(function (a, x) { return a + num(x.amount); }, 0)) + '</small></h3>' +
       table(['Paid on', 'For', 'Kind', 'Amount', 'Mode', ''], pays.map(function (x) { return [dmy(x.paid_on), esc(x.period), esc(x.kind || 'salary'), inr(num(x.amount)), esc(x.mode) + (x.ref ? ' <small>' + esc(x.ref) + '</small>' : ''), founder() ? '<button class="btn btn--sm btn--danger" data-delpay="' + esc(x.pay_id) + '">Delete</button>' : '']; }), 'No payments recorded yet.', [3]) +
       '<h3 style="margin:16px 0 8px">Reviews & feedback</h3>' + table(['Date', 'Kind', 'Rating', 'Note'], revs.map(function (r) { return [dmy(r.date), esc(r.kind), r.rating !== '' ? '★'.repeat(num(r.rating)) : '—', esc(r.note)]; }), 'No feedback yet.') +
@@ -152,6 +153,7 @@
       $('#ep-rev', p).onclick = function () { close(); reviewDrawer(e); };
       $('#ep-edit', p).onclick = function () { close(); empDrawer(e); };
     }
+    if (window.FoStaffAdmin) window.FoStaffAdmin.profile(e, $('#ep-staff', p), close);
     $('#ep-msg', p).onclick = function () { close(); compose([{ name: e.name, email: e.email, phone: e.phone, contact_type: 'employee', contact_id: e.emp_id }], { audience: 'employee' }); };
     $$('[data-delpay]', p).forEach(function (b) { b.onclick = function () { if (!confirm('Delete this payment? Its expense entry in Finance is removed too.')) return; save('f.hr.pay.delete', { pay_id: b.dataset.delpay }, 'Payment deleted').then(function (j) { if (j.ok) close(); }); }; });
   }

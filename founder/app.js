@@ -226,7 +226,6 @@
     { g: 'People & guests' },
     { id: 'crm', label: 'CRM', ic: 'crm' },
     { id: 'hr', label: 'People & HR', ic: 'people' },
-    { id: 'staffops', label: 'Staff & Housekeeping', ic: 'ops' },
     { g: 'Analytics' },
     { id: 'analytics', label: 'Booking Analytics', ic: 'chart' },
     { id: 'properties', label: 'Property Performance', ic: 'home' },
