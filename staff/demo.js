@@ -42,12 +42,19 @@
       bk('DEMO-7', 'om-shanti-stay', 'Sample Guest Verma', add(-3), add(-1), 4, 'Direct · WhatsApp', { state: 'paid', amount: 0 }, '9000000007', { arrived: add(-3) + 'T12:30:00+05:30', left: add(-1) + 'T10:40:00+05:30' }),
       bk('DEMO-6', 'rudrangan-suites|supreme', 'Sample Guest Gupta', add(9), add(12), 14, 'Direct · WhatsApp', { state: 'due', amount: 18000 }, '', { phone_from: add(8), tentative: true }),
     ],
-    issues: [{ issue_id: 'I1', place: 'divinestay', text: 'बाथरूम का नल टपक रहा है', urgent: false, date: td, status: 'open' }],
+    issues: [{ issue_id: 'I1', place: 'divinestay', text: 'बाथरूम का नल टपक रहा है', urgent: false, severity: 'medium', category: 'plumbing', date: td, status: 'open' }],
+    readiness: [
+      { key: 'rudrangan-suites|classic', status: 'correction', cleaning: 'correction', critical: 0, revision: 1, note: 'बाथरूम का बेसिन फिर से साफ़ करें' },
+      { key: 'ap-suite', status: 'in_progress', cleaning: 'in_progress', critical: 0, revision: 0 },
+      { key: 'om-shanti-stay', status: 'guest_ready', cleaning: 'approved', critical: 0, revision: 1 },
+      { key: 'divinestay', status: 'pending', cleaning: 'pending', critical: 0, revision: 0 },
+      { key: 'villa-aranya', status: 'pending', cleaning: 'pending', critical: 0, revision: 0 },
+    ],
     blocks: [{ villa: 'om-shanti-stay', villa_name: 'Om Shanti Stay', start: add(14), end: add(16), reason: 'Painting' }],
     photos: [
       { photo_id: 'P1', place: 'rudrangan-suites|classic', area: 'room', clean: 'clean', score: 94, taken_at: td + 'T09:10:00+05:30', note_hi: '', note_en: '' },
       { photo_id: 'P2', place: 'rudrangan-suites|classic', area: 'room', clean: 'clean', score: 88, taken_at: td + 'T09:12:00+05:30', note_hi: '', note_en: '' },
-      { photo_id: 'P3', place: 'rudrangan-suites|classic', area: 'bathroom', clean: 'not_clean', score: 35, taken_at: td + 'T09:14:00+05:30', note_hi: 'वॉशबेसिन पर दाग; इस्तेमाल किया तौलिया', note_en: 'stains on washbasin; used towel' },
+      { photo_id: 'P3', place: 'rudrangan-suites|classic', area: 'bathroom', clean: 'not_clean', score: 35, taken_at: td + 'T09:14:00+05:30', checks: 'towels_fresh:n,toiletries:n,toilet_clean:y', match: 52, note_hi: 'वॉशबेसिन पर दाग; इस्तेमाल किया तौलिया', note_en: 'stains on washbasin; used towel' },
       { photo_id: 'P4', place: 'ap-suite', area: 'kitchen', clean: 'clean', score: 91, taken_at: td + 'T08:40:00+05:30', note_hi: '', note_en: '' },
     ],
     bills: [{ bill_id: 'B1', bill_no: 'E-0001', date: td, booking_id: 'DEMO-2', ref: 'DEMO-2', villa: 'ap-suite', place_name: 'AP Suite', guest_name: 'Sample Guest Iyer', phone: '9000000002',
@@ -62,7 +69,14 @@
       if (action === 'f.st.home') return delay(D);
       if (action === 'f.st.mark') return delay({ ok: true, at: now() });
       if (action === 'f.st.review') { D.bookings.forEach(function (y) { if (y.id === b.booking_id) y.reviewed = true; }); return delay({ ok: true }); }
-      if (action === 'f.st.issue') { var is = { issue_id: 'I' + Date.now(), place: b.place, text: b.text, urgent: !!b.urgent, date: td, status: 'open' }; D.issues.push(is); return delay({ ok: true, issue: is }); }
+      if (action === 'f.st.inspect') {
+        var pr = places.filter(function (p) { return p.key === b.place; })[0], hv = D.photos.filter(function (p) { return p.place === b.place; }), miss = [];
+        ['room', 'bathroom', 'kitchen'].forEach(function (a) { var n = pr.need[a] - hv.filter(function (p) { return p.area === a; }).length; if (n > 0) miss.push(n + ' ' + a); });
+        if (miss.length) return delay({ ok: false, code: 'missing', missing: miss });
+        var rr = D.readiness.filter(function (r) { return r.key === b.place; })[0]; if (rr) { rr.revision = (rr.revision || 0) + 1; rr.cleaning = 'awaiting'; rr.status = 'awaiting'; rr.note = ''; }
+        return delay({ ok: true, inspection: { insp_id: 'INS' + Date.now(), place: b.place, status: 'submitted', revision: rr ? rr.revision : 1 } });
+      }
+      if (action === 'f.st.issue') { var is = { issue_id: 'I' + Date.now(), place: b.place, text: b.text, urgent: b.severity === 'high' || b.severity === 'critical', severity: b.severity, category: b.category, date: td, status: 'open' }; if (b.severity === 'critical') D.readiness.forEach(function (r) { if (r.key === b.place) { r.critical = 1; r.status = 'maintenance'; } }); D.issues.push(is); return delay({ ok: true, issue: is }); }
       if (action === 'f.st.check') { var kb = D.bookings.filter(function (y) { return y.id === b.booking_id; })[0], ki = kb.check.items.filter(function (i) { return i.id === b.item_id; })[0]; ki.done = b.done ? now() : ''; kb.check.done = kb.check.items.filter(function (i) { return i.done; }).length; return delay({ ok: true, check: kb.check }); }
       if (action === 'f.st.lang' || action === 'f.st.logout') return delay({ ok: true });
       if (action === 'f.st.pay') {
