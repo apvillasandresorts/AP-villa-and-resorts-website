@@ -895,7 +895,7 @@
       "keyword": "ujjain to jaipur",
       "intent": "travel",
       "cluster": "how-to-reach",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "ujjain-to-nashik-trimbakeshwar",
