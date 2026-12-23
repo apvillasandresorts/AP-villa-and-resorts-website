@@ -7542,6 +7542,62 @@
       "license": "CC0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "credit": "Photo: Ms Sarah Welch / Wikimedia Commons, CC0"
+    },
+    {
+      "path": "images/blog/ujjain-to-jaipur/amber-fort-jaipur-india0010.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "jaipur",
+        "amber fort",
+        "rajasthan",
+        "travel"
+      ],
+      "alt": "Amber Fort (Amer Fort), the hilltop palace-fort near Jaipur, Rajasthan",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Amber_Fort-Jaipur-India0010.JPG",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Diego Delso / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-jaipur/city-palace-jaipur-india0001.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "jaipur",
+        "city palace",
+        "rajasthan",
+        "travel"
+      ],
+      "alt": "The City Palace complex in Jaipur, Rajasthan",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:City_Palace-Jaipur-India0001.JPG",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Diego Delso / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/ujjain-to-jaipur/amber-fort-jaipur-india0004.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "jaipur",
+        "amber fort",
+        "rajasthan"
+      ],
+      "alt": "Courtyard and walls of Amber Fort near Jaipur, Rajasthan",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Amber_Fort-Jaipur-India0004.JPG",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Diego Delso / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }
