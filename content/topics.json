@@ -1032,6 +1032,146 @@
       "intent": "informational",
       "cluster": "how-to-reach",
       "status": "published"
+    },
+    {
+      "slug": "resorts-in-ujjain",
+      "title": "Resorts in Ujjain: Where They Are and How to Choose",
+      "keyword": "resorts in ujjain",
+      "cluster": "where-to-stay",
+      "status": "published"
+    },
+    {
+      "slug": "dharamshala-in-ujjain-near-mahakal",
+      "title": "Dharamshala in Ujjain Near Mahakal: Booking, Rules, Tips",
+      "keyword": "dharamshala in ujjain near mahakal",
+      "cluster": "where-to-stay",
+      "status": "published"
+    },
+    {
+      "slug": "ujjain-hotels-with-parking",
+      "title": "Hotels in Ujjain With Parking: A Self-Drive Family Guide",
+      "keyword": "hotels in ujjain with parking",
+      "cluster": "where-to-stay",
+      "status": "published"
+    },
+    {
+      "slug": "best-time-to-visit-ujjain",
+      "title": "Best Time to Visit Ujjain: Month-by-Month Guide for 2027",
+      "keyword": "best time to visit ujjain",
+      "cluster": "city-guide",
+      "status": "published"
+    },
+    {
+      "slug": "mahakal-temple-entry-gates",
+      "title": "Mahakal Temple Entry Gate: Which Gate for Darshan, Aarti, Exit",
+      "keyword": "mahakal temple entry gate",
+      "cluster": "mahakal-darshan",
+      "status": "published"
+    },
+    {
+      "slug": "mahakal-darshan-wheelchair",
+      "title": "Mahakal Darshan in a Wheelchair: Divyang Access Guide",
+      "keyword": "mahakal darshan wheelchair",
+      "cluster": "mahakal-darshan",
+      "status": "published"
+    },
+    {
+      "slug": "mahakaleshwar-jyotirlinga-story",
+      "title": "Mahakaleshwar Jyotirlinga Story: Dushana, Shrikara and Mahakal",
+      "keyword": "mahakaleshwar jyotirlinga story",
+      "cluster": "mahakal-darshan",
+      "status": "published"
+    },
+    {
+      "slug": "jyotirlinga-in-madhya-pradesh",
+      "title": "Jyotirlinga in Madhya Pradesh: Mahakaleshwar and Omkareshwar",
+      "keyword": "jyotirlinga in madhya pradesh",
+      "cluster": "omkareshwar-nearby",
+      "status": "published"
+    },
+    {
+      "slug": "simhastha-2028-with-elderly-parents",
+      "title": "Simhastha 2028 with Elderly Parents: A Calm Family Plan",
+      "keyword": "simhastha 2028 with elderly parents",
+      "cluster": "simhastha-2028",
+      "status": "published"
+    },
+    {
+      "slug": "vikramotsav-ujjain",
+      "title": "Vikramotsav Ujjain: Dates, Events and the 2027 Festival",
+      "keyword": "vikramotsav ujjain",
+      "cluster": "festivals",
+      "status": "published"
+    },
+    {
+      "slug": "panchkroshi-yatra-ujjain",
+      "title": "Panchkroshi Yatra Ujjain: 118 km Route, Dates and Family Guide",
+      "keyword": "panchkroshi yatra ujjain",
+      "cluster": "festivals",
+      "status": "published"
+    },
+    {
+      "slug": "mahakal-sawari-ujjain",
+      "title": "Mahakal Sawari Ujjain: Route, 2027 Dates and How to Watch",
+      "keyword": "mahakal sawari",
+      "cluster": "festivals",
+      "status": "published"
+    },
+    {
+      "slug": "nagchandreshwar-temple-ujjain",
+      "title": "Nagchandreshwar Temple Ujjain: Nag Panchami 2027 Darshan Guide",
+      "keyword": "nagchandreshwar temple ujjain",
+      "cluster": "festivals",
+      "status": "published"
+    },
+    {
+      "slug": "iskcon-temple-ujjain",
+      "title": "ISKCON Temple Ujjain: Timings, Aarti, Prasadam and Visit Tips",
+      "keyword": "iskcon temple ujjain",
+      "cluster": "city-guide",
+      "status": "published"
+    },
+    {
+      "slug": "gopal-mandir-ujjain",
+      "title": "Gopal Mandir Ujjain: Silver Doors, History and Darshan Tips",
+      "keyword": "gopal mandir ujjain",
+      "cluster": "city-guide",
+      "status": "published"
+    },
+    {
+      "slug": "kaliadeh-palace-ujjain",
+      "title": "Kaliadeh Palace Ujjain: History, Sun Temple and How to Visit",
+      "keyword": "kaliadeh palace ujjain",
+      "cluster": "city-guide",
+      "status": "published"
+    },
+    {
+      "slug": "rajkot-to-ujjain",
+      "title": "Rajkot to Ujjain: Trains, Bus, Distance and a Mahakal Plan",
+      "keyword": "rajkot to ujjain",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "agra-to-ujjain",
+      "title": "Agra to Ujjain: Malwa Express, Other Trains and Road Route",
+      "keyword": "agra to ujjain",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "prayagraj-to-ujjain",
+      "title": "Prayagraj to Ujjain: Trains, Route and a Sangam to Mahakal Plan",
+      "keyword": "prayagraj to ujjain",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "raipur-to-ujjain",
+      "title": "Raipur to Ujjain: Trains, Flights via Indore and Road Route",
+      "keyword": "raipur to ujjain",
+      "cluster": "how-to-reach",
+      "status": "published"
     }
   ]
 }
