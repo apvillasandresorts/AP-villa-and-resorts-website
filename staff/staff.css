@@ -50,7 +50,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .st-diya { position: absolute; left: var(--x); bottom: -20px; width: 10px; height: 14px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
   background: radial-gradient(circle at 50% 70%, #FFF3C4, #FFB347 45%, rgba(255,120,30,0) 72%); filter: blur(.3px); transform: scale(var(--s));
   animation: stRise 11s linear var(--d) infinite; opacity: 0; }
-.st-login__card { position: relative; z-index: 1; width: 100%; max-width: 420px; background: rgba(255,255,255,.97); border-radius: 26px; padding: 22px 22px 20px; text-align: center;
+.st-login__card { position: relative; z-index: 1; width: 100%; max-width: 420px; background: #fff; border-radius: 26px; padding: 22px 22px 20px; text-align: center;
   box-shadow: 0 24px 60px rgba(0,0,0,.35), 0 0 0 1px rgba(184,138,44,.25); animation: stUp .6s cubic-bezier(.2,.8,.2,1) both; }
 .st-login__logo-wrap { position: relative; width: 96px; height: 96px; margin: 10px auto 2px; display: grid; place-items: center; }
 .st-login__halo { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(184,138,44,.0), rgba(184,138,44,.55), rgba(184,138,44,.0) 60%); animation: stSpin 8s linear infinite;
@@ -61,7 +61,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .st-field__lbl { display: block; }
 .st-field__box { position: relative; display: block; }
 .st-field--ic .st-ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gold); pointer-events: none; }
-.st-field--ic input { padding-left: 46px; }
+.st-field.st-field--ic input { padding-left: 46px; }
 .st-pindots { display: flex; gap: 8px; justify-content: center; margin-top: 8px; min-height: 12px; }
 .st-pindots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--line); transition: background .15s, border-color .15s, transform .15s; }
 .st-pindots i.on { background: var(--g); border-color: var(--g); transform: scale(1.12); }
