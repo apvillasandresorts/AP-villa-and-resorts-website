@@ -479,7 +479,7 @@
     var actions = [];
     if (exHigh.length) actions.push(['Resolve ' + exHigh.length + ' high-priority data issue' + (exHigh.length > 1 ? 's' : ''), 'Unmatched villas, overlapping stays or possible duplicates make occupancy and revenue unreliable until fixed.', '#/bookings/reconcile']);
     var noSuite = S.data.bookings.filter(function (b) { return needsUnit(b) && b.checkin <= M.addDays(today(), 14) && (S.property === 'all' || b.property_id === S.property); });
-    if (noSuite.length) actions.push(['Allot a suite to ' + noSuite.length + ' Rudrangan stay' + (noSuite.length > 1 ? 's' : '') + ' in the next 2 weeks', noSuite.slice(0, 3).map(function (b) { return (b.guest_name || 'Guest') + ' (' + dm(b.checkin) + ')'; }).join(' · ') + '. Your team then knows which suite to get ready.', '#/ops']);
+    if (noSuite.length) actions.push([(noSuite.every(function (b) { return FO_UNITS[b.property_id]; }) ? 'Allot a suite to ' + noSuite.length + ' Rudrangan stay' : 'Allot a suite or unit to ' + noSuite.length + ' stay') + (noSuite.length > 1 ? 's' : '') + ' in the next 2 weeks', noSuite.slice(0, 3).map(function (b) { return (b.guest_name || 'Guest') + ' (' + dm(b.checkin) + ')'; }).join(' · ') + '. Your team then knows where to get ready.', '#/ops']);
     if (overdue.length) actions.push(['Collect ' + inr(overdue.reduce(function (s, o) { return s + o.x.balance; }, 0)) + ' still due from ' + overdue.length + ' stay' + (overdue.length > 1 ? 's' : '') + ' that already started', overdue.slice(0, 3).map(function (o) { return o.b.guest_name + ' (' + dm(o.b.checkin) + ', ' + inr(o.x.balance) + ')'; }).join(' · ') + '. If it was paid, record the payment so the books match.', '#/bookings/list']);
     if (soonDue.length) actions.push(['Collect ' + inr(soonDue.reduce(function (s, o) { return s + o.x.balance; }, 0)) + ' from ' + soonDue.length + ' guest' + (soonDue.length > 1 ? 's' : '') + ' arriving within 7 days', soonDue.slice(0, 3).map(function (o) { return o.b.guest_name + ' (' + dm(o.b.checkin) + ', ' + inr(o.x.balance) + ')'; }).join(' · '), '#/ops']);
     if (unknownCom.length) actions.push(['Enter commission rates for ' + unknownCom.map(function (c) { return c.channel; }).join(', '), 'Without them, channel profitability shows commission as "unknown" instead of guessing.', '#/settings/channels']);
@@ -1249,9 +1249,9 @@
         var mine = live.filter(function (b) { return b.unit === u[0]; }), now = mine.filter(function (b) { return b.checkin <= t; }), next = mine.filter(function (b) { return b.checkin > t; });
         return '<tr><td><b>' + esc(u[2]) + '</b><br><small class="fo-hint">' + esc(u[3]) + '</small></td><td>' + (now.map(who).join('<br>') || '<span class="fo-badge fo-badge--ok">Free today</span>') + '</td><td>' + (next.map(who).join('<br>') || '<span class="fo-hint">—</span>') + '</td></tr>';
       }).join('');
-      var loose = live.filter(function (b) { return !unitOf(b); });
-      return '<div class="fo-card" style="margin-top:14px"><h3>' + esc(p.name) + ': suites this week</h3><div class="fo-tablewrap"><table class="fo-table"><tr><th>Suite</th><th>Staying now</th><th>Arriving by ' + dm(until) + '</th></tr>' + rows + '</table></div>' +
-        (loose.length ? '<div class="fo-note" style="margin-top:10px;border-color:#E2C27A"><b>' + loose.length + (loose.length > 1 ? ' stays still need' : ' stay still needs') + ' a suite</b><br>' + loose.map(who).join('<br>') + '<br><small class="fo-hint">Open a stay and pick Classic, Deluxe or Supreme.</small></div>' : '') + '</div>';
+      var loose = live.filter(function (b) { return !unitOf(b); }), W = unitWord(p.property_id);
+      return '<div class="fo-card" style="margin-top:14px"><h3>' + esc(p.name) + ': ' + W + 's this week</h3><div class="fo-tablewrap"><table class="fo-table"><tr><th>' + (W === 'suite' ? 'Suite' : 'Unit') + '</th><th>Staying now</th><th>Arriving by ' + dm(until) + '</th></tr>' + rows + '</table></div>' +
+        (loose.length ? '<div class="fo-note" style="margin-top:10px;border-color:#E2C27A"><b>' + loose.length + (loose.length > 1 ? ' stays still need' : ' stay still needs') + ' a ' + W + '</b><br>' + loose.map(who).join('<br>') + '<br><small class="fo-hint">Open a stay and pick ' + (W === 'suite' ? 'Classic, Deluxe or Supreme' : 'a unit') + '.</small></div>' : '') + '</div>';
     }).join('');
   }
 

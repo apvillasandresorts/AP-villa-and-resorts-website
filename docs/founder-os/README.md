@@ -27,6 +27,15 @@ Rudrangan Suites is let as three separate suites (content/business-facts.json �
 - **Install:** paste the new FoCore.gs, FoData.gs and FoBrain.gs, then Deploy → Manage deployments → edit → New version. Until then the portal shows the
   toggle but saving says the server update is needed.
 
+## Calendar: one row per stay, clashes, Move / allot (Dec 2026)
+- **Calendar:** stays that share nights get their own rows, so every stay can be seen and tapped on a phone. Rows past what a villa holds are marked
+  red ("Same nights · tap to move"); a card above the calendar lists every upcoming stay that clashes, each with **Move**. Tap a date for every stay that night.
+- **Move / allot** (booking drawer, clash card, night list): shows every villa, suite and unit as free / taken / full / blocked for the stay's dates.
+  Moving between villas uses `f.booking.save` (property_id + unit; the server still refuses a taken place); a suite or unit change in the same villa uses `f.booking.unit`.
+- **Units for any villa:** a villa without named suites whose Units setting (Properties tab, Channels → Inventory, or tap the villa name on the calendar, founder only)
+  is 2 or more gets units `1`…`N` (`foUnitsOf_` in FoData.gs, `unitsOf` in founder/app.js): two stays may then share a night, each can be allotted a unit.
+  Units = 1 keeps the villa let whole. **Install:** paste the new FoData.gs and deploy a new version; until then a second overlapping stay in such a villa is refused and unit allotment says the server update is needed.
+
 ## Growth & Strategy (front end `founder/growth.js`, back end `docs/founder-os/FoGrowth.gs`)
 Tab "Growth & Strategy" (Analytics group). Real data only; nothing is sent, published or paid for without the founder's own click.
 - **Scorecard:** bookings made, direct share, net value, OTA commission (recorded / from Settings rates / "unknown", never guessed), "found us via", repeat guests, partner pipeline, engine states.
