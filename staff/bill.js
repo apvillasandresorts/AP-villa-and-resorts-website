@@ -9,7 +9,7 @@
   var TEMPLATE = '/staff/bill-template.jpg';
   // Positions in pixels on the 1166 × 1654 template image
   var L = {
-    no: [1100, 300, 66], date: [935, 340, 165], guest: [180, 409, 335], phone: [748, 409, 195], villa: [172, 454, 322], ref: [796, 454, 165],
+    no: [1031, 300, 71], date: [935, 340, 165], guest: [180, 409, 335], phone: [748, 409, 195], villa: [172, 454, 322], ref: [796, 454, 165],
     cats: { dining: [72, 536], aarti: [225, 536], travel: [368, 536], extra_stay: [513, 536], laundry: [770, 536], other: [884, 536] },
     row0: 647, rowH: 48.85, rows: 12, desc: [150, 572], qty: 771, rate: 930, amt: 1088,
     words: [63, 1292, 1350, 548], sub: [1088, 1264], disc: [1088, 1318], gst: [1088, 1372], total: [1088, 1430],
@@ -65,7 +65,8 @@
     var c = document.createElement('canvas'); c.width = im.naturalWidth || 1166; c.height = im.naturalHeight || 1654;
     var ctx = c.getContext('2d'); ctx.drawImage(im, 0, 0, c.width, c.height);
     var sx = c.width / 1166, sy = c.height / 1654; ctx.scale(sx, sy);
-    put(ctx, b.bill_no + (pages > 1 ? ' (' + page + '/' + pages + ')' : ''), L.no[0], L.no[1], 0, 26, { weight: 700, color: GREEN, align: 'right' });
+    put(ctx, b.bill_no, L.no[0], L.no[1], L.no[2], 22, { weight: 700, color: GREEN });
+    if (pages > 1) put(ctx, 'Page ' + page + ' of ' + pages, L.date[0] + L.date[2], 370, 0, 16, { align: 'right', color: '#55605B' });
     put(ctx, dateText(b.date), L.date[0], L.date[1], L.date[2], 22);
     put(ctx, b.guest_name, L.guest[0], L.guest[1], L.guest[2], 23);
     put(ctx, b.phone, L.phone[0], L.phone[1], L.phone[2], 22);
