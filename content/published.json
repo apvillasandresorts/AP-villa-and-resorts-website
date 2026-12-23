@@ -2643,6 +2643,21 @@
         "https://www.railyatri.in/ujjain-jn-to-jaipur-trains?to_code=jp",
         "https://www.makemytrip.com/routeplanner/ujjain-jaipur.html"
       ]
+    },
+    {
+      "slug": "maheshwar-omkareshwar-one-day-or-two",
+      "title": "Maheshwar to Omkareshwar: Distance and Trip Plan from Ujjain",
+      "url": "blog/maheshwar-omkareshwar-one-day-or-two.html",
+      "date": "2026-12-23",
+      "cluster": "omkareshwar-nearby",
+      "keyword": "maheshwar omkareshwar distance",
+      "source": "ai-pipeline",
+      "hero": "images/blog/maheshwar-omkareshwar-one-day-or-two/a-view-of-narmada-river-and-maheshwar-fort-madhya-pradesh-in.jpg",
+      "sources": [
+        "https://www.mptourism.com/destination-maheshwar.php",
+        "https://www.mptourism.com/destination-omkareshwar.php",
+        "https://chalbanjare.com/blog/madhya-pradesh/ujjain-omkareshwar-maheshwar-trip-plan"
+      ]
     }
   ]
 }

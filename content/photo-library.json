@@ -7598,6 +7598,77 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "credit": "Photo: Diego Delso / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/maheshwar-omkareshwar-one-day-or-two/a-view-of-narmada-river-and-maheshwar-fort-madhya-pradesh-in.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "maheshwar",
+        "fort",
+        "narmada"
+      ],
+      "alt": "Maheshwar Fort rising above the Narmada river and its ghats, Madhya Pradesh",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:A_view_of_Narmada_River_and_Maheshwar_Fort_Madhya_Pradesh_India.jpg",
+      "author": "Kirandeep Atwal",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "credit": "Photo: Kirandeep Atwal / Wikimedia Commons, CC BY-SA 2.0"
+    },
+    {
+      "path": "images/blog/maheshwar-omkareshwar-one-day-or-two/omkareshwar-temple-02.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "omkareshwar",
+        "temple",
+        "narmada"
+      ],
+      "alt": "Omkareshwar Mahadev temple beside the Narmada, Omkareshwar, Madhya Pradesh",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Omkareshwar_Temple_02.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/maheshwar-omkareshwar-one-day-or-two/maheshwar-boating.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "maheshwar",
+        "boat",
+        "narmada"
+      ],
+      "alt": "A boat on the Narmada river at Maheshwar, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Maheshwar_boating.jpg",
+      "author": "Nithya p",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Nithya p / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/maheshwar-omkareshwar-one-day-or-two/omkareshwar-04.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "omkareshwar",
+        "town"
+      ],
+      "alt": "Houses in the pilgrim town of Omkareshwar, Madhya Pradesh",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Omkareshwar_04.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
     }
   ]
 }
