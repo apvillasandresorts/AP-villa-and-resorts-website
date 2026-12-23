@@ -71,3 +71,27 @@ test('an edit that does not touch the suite keeps the allotment, and the hourly 
   const d = env.api({ action: 'f.data', token });
   assert.equal(d.bookings.find(x => x.booking_id === a.booking_id).unit, 'supreme', 'the portal receives the allotment');
 });
+
+test('a villa without named suites holds as many stays a night as its Units setting (numbered units 1…N)', async () => {
+  const env = ready(); const token = await env.login();
+  const base = { property_id: 'ap-suite', checkin: '2026-12-28', checkout: '2026-12-30', status: 'confirmed', channel: 'Direct · Phone' };
+  const a = env.api({ action: 'f.booking.save', token, booking: Object.assign({}, base, { guest_name: 'AP one' }) });
+  assert.equal(a.ok, true);
+  // let whole (Units = 1): a second overlapping stay is refused, and a unit cannot be allotted
+  assert.match(env.api({ action: 'f.booking.save', token, booking: Object.assign({}, base, { guest_name: 'AP two' }) }).error, /already taken/);
+  assert.match(env.api({ action: 'f.booking.unit', token, booking_id: a.booking.booking_id, unit: '1' }).error, /no separate suites or units/);
+  // two units: two overlapping stays fit, a third is refused; units can be allotted and the same unit refuses a second stay
+  assert.equal(env.api({ action: 'f.cm.units', token, villa: 'ap-suite', units: 2 }).ok, true);
+  const b = env.api({ action: 'f.booking.save', token, booking: Object.assign({}, base, { guest_name: 'AP two', unit: '2' }) });
+  assert.equal(b.ok, true); assert.equal(b.booking.unit, '2');
+  const c = env.api({ action: 'f.booking.save', token, booking: Object.assign({}, base, { guest_name: 'AP three' }) });
+  assert.equal(c.ok, false); assert.match(c.error, /Every unit/);
+  const one = env.api({ action: 'f.booking.unit', token, booking_id: a.booking.booking_id, unit: '2' });
+  assert.equal(one.ok, false); assert.match(one.error, /Unit 2 is already allotted/);
+  assert.equal(env.api({ action: 'f.booking.unit', token, booking_id: a.booking.booking_id, unit: '1' }).booking.unit, '1');
+  assert.match(env.api({ action: 'f.booking.unit', token, booking_id: a.booking.booking_id, unit: '3' }).error, /units/);
+  // move a stay to another villa (the calendar's Move): the unit goes, the villa changes
+  const cur = env.tab('Bookings').find(x => x.booking_id === b.booking.booking_id);
+  const mv = env.api({ action: 'f.booking.save', token, booking: { booking_id: cur.booking_id, version: cur.version, property_id: 'divinestay', unit: '' } });
+  assert.equal(mv.ok, true); assert.equal(mv.booking.property_id, 'divinestay'); assert.equal(mv.booking.unit, '');
+});

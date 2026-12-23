@@ -49,13 +49,21 @@
   function propName(id) { var p = (S.data.properties || []).filter(function (x) { return x.property_id === id; })[0]; return p ? p.name : (id ? id : 'No villa set'); }
   // Suites let separately inside a villa (content/business-facts.json → units). Same keys as FO_UNITS in docs/founder-os/FoData.gs.
   var FO_UNITS = { 'rudrangan-suites': [['classic', 'Classic', 'Classic Suite', '400 sq ft · 2 bedrooms · up to 8 guests', 8], ['deluxe', 'Deluxe', 'Deluxe Suite', '700 sq ft · 1 bedroom + big hall · up to 15 guests', 15], ['supreme', 'Supreme', 'Supreme Suite', '1,200 sq ft · 1 bedroom + double hall · up to 18 guests', 18]] };
-  function unitsOf(pid) { return FO_UNITS[pid] || []; }
+  // Any other villa whose Units setting (Properties tab, Channels → Inventory) is 2 or more gets numbered units 1…N, same as foUnitsOf_ on the server.
+  function unitsOf(pid) {
+    if (FO_UNITS[pid]) return FO_UNITS[pid];
+    var p = ((S.data && S.data.properties) || []).filter(function (x) { return x.property_id === pid; })[0], n = Math.min(20, Math.round(num(p && p.units) || 1)), out = [];
+    if (n >= 2) for (var i = 1; i <= n; i++) out.push([String(i), 'Unit ' + i, 'Unit ' + i, '', 0]);
+    return out;
+  }
+  function unitWord(pid) { return FO_UNITS[pid] ? 'suite' : 'unit'; }
+  function capOf(pid) { return unitsOf(pid).length || 1; }
   function unitOf(b) { return unitsOf(b.property_id).filter(function (u) { return u[0] === b.unit; })[0] || null; }
   function unitName(b, long) { var u = unitOf(b); return u ? u[long ? 2 : 1] : ''; }
   function liveStay(b) { return ['confirmed', 'tentative'].indexOf(b.status) >= 0; }
   function needsUnit(b) { return unitsOf(b.property_id).length && !unitOf(b) && liveStay(b) && b.checkout > today(); }
-  function unitBadge(b) { var u = unitOf(b); return !unitsOf(b.property_id).length ? '' : u ? ' <span class="fo-badge fo-badge--unit">' + esc(u[1]) + '</span>' : needsUnit(b) ? ' <span class="fo-badge fo-badge--warn">Suite not allotted</span>' : ''; }
-  function unitApiError(j) { return j && j.error === 'Unknown action.' ? 'Suite allotment needs the Founder OS server update: paste the new FoCore.gs and FoData.gs into Apps Script and deploy a new version.' : (j && j.error) || 'Could not save.'; }
+  function unitBadge(b) { var u = unitOf(b); return !unitsOf(b.property_id).length ? '' : u ? ' <span class="fo-badge fo-badge--unit">' + esc(u[1]) + '</span>' : needsUnit(b) ? ' <span class="fo-badge fo-badge--warn">' + (FO_UNITS[b.property_id] ? 'Suite' : 'Unit') + ' not allotted</span>' : ''; }
+  function unitApiError(j) { return j && (j.error === 'Unknown action.' || j.error === 'This villa has no separate suites to allot.') ? 'Allotting this needs the Founder OS server update: paste the new FoData.gs into Apps Script and deploy a new version.' : (j && j.error) || 'Could not save.'; }
   function today() { return S.data && S.data.today || new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10); }
   function icon(name) {
     var P = {
@@ -729,10 +737,11 @@
       '<dt>Collected</dt><dd>' + inr(x.paid) + (x.refunded ? ' − refunded ' + inr(x.refunded) : '') + '</dd><dt>Balance</dt><dd><b>' + (x.balance == null ? '—' : inr(x.balance)) + '</b></dd>' +
       '<dt>Source</dt><dd>' + esc(b.origin) + (b.origin_ref ? ' · ' + esc(b.origin_ref) : '') + ' · synced ' + when(b.synced_at) + '</dd><dt>Last change</dt><dd>' + when(b.updated_at) + ' by ' + esc(b.updated_by || '') + ' · v' + esc(b.version) + '</dd>' +
       (b.notes ? '<dt>Notes</dt><dd>' + esc(b.notes) + '</dd>' : '') + '</dl>' +
-      '<div class="fo-toolbar"><button class="btn btn--primary" id="bd-edit">Edit booking</button><button class="btn" id="bd-pay">+ Payment</button><button class="btn" id="bd-ref">+ Refund</button></div>' +
+      '<div class="fo-toolbar"><button class="btn btn--primary" id="bd-edit">Edit booking</button>' + (liveStay(b) && S.user && S.user.role !== 'viewer' ? '<button class="btn" id="bd-move">Move / allot</button>' : '') + '<button class="btn" id="bd-pay">+ Payment</button><button class="btn" id="bd-ref">+ Refund</button></div>' +
       '<div id="bd-payform"></div><h3 style="margin:16px 0 8px">Payments</h3><div id="bd-pays" class="fo-hint">Loading…</div>' +
       '<h3 style="margin:18px 0 8px">History &amp; notes</h3><div class="fo-toolbar"><input class="fo-input" id="bd-note" placeholder="Add an internal note…" maxlength="1000"><button class="btn" id="bd-addnote">Add note</button></div><ul class="fo-timeline" id="bd-hist"><li class="fo-hint">Loading…</li></ul>');
     $('#bd-edit', p).onclick = function () { p.parentNode.remove(); bookingForm(b); };
+    if ($('#bd-move', p)) $('#bd-move', p).onclick = function () { p.parentNode.remove(); moveSheet(b); };
     $$('[data-unit]', p).forEach(function (btn) { btn.onclick = function () { allotUnit(b, btn.dataset.unit, p); }; });
     $('#bd-pay', p).onclick = function () { payForm(p, b, 'payment'); };
     $('#bd-ref', p).onclick = function () { payForm(p, b, 'refund'); };
@@ -758,11 +767,12 @@
     var takenBy = function (k) { return others.filter(function (x) { return x.unit === k; })[0]; };
     var btns = units.map(function (u) {
       var t = takenBy(u[0]), on = cur && cur[0] === u[0];
-      return '<button type="button" class="fo-seg__btn' + (on ? ' is-on' : '') + (t ? ' is-taken' : '') + '" data-unit="' + u[0] + '" aria-pressed="' + on + '"' + (canEdit ? '' : ' disabled') + ' title="' + esc(u[3] + (t ? ' · taken by ' + (t.guest_name || 'another guest') + ' (' + dm(t.checkin) + ' → ' + dm(t.checkout) + ')' : '')) + '"><b>' + esc(u[1]) + '</b><small>' + (t ? 'taken · ' + esc((t.guest_name || 'guest').split(' ')[0]) : esc(u[3].split(' · ')[0])) + '</small></button>';
+      return '<button type="button" class="fo-seg__btn' + (on ? ' is-on' : '') + (t ? ' is-taken' : '') + '" data-unit="' + u[0] + '" aria-pressed="' + on + '"' + (canEdit ? '' : ' disabled') + ' title="' + esc(u[3] + (t ? ' · taken by ' + (t.guest_name || 'another guest') + ' (' + dm(t.checkin) + ' → ' + dm(t.checkout) + ')' : '')) + '"><b>' + esc(u[1]) + '</b><small>' + (t ? 'taken · ' + esc((t.guest_name || 'guest').split(' ')[0]) : (u[3] ? esc(u[3].split(' · ')[0]) : 'free')) + '</small></button>';
     }).join('') + '<button type="button" class="fo-seg__btn fo-seg__btn--none' + (!cur ? ' is-on' : '') + '" data-unit="" aria-pressed="' + !cur + '"' + (canEdit ? '' : ' disabled') + '><b>Not allotted</b><small>decide later</small></button>';
-    var big = cur && guests > cur[4] ? '<div class="fo-hint" style="color:#7A5A12">' + guests + ' guests is more than ' + esc(cur[2]) + ' sleeps (' + cur[4] + ').</div>' : '';
-    return '<dt>Suite</dt><dd><div class="fo-seg" role="group" aria-label="Allot a suite">' + btns + '</div>' +
-      '<div class="fo-hint">' + (cur ? esc(cur[2] + ' · ' + cur[3]) : 'Pick the suite this group stays in so the team knows where to take them.') + '</div>' + big + '<div class="fo-msg" id="bd-unitmsg"></div></dd>';
+    var big = cur && cur[4] > 0 && guests > cur[4] ? '<div class="fo-hint" style="color:#7A5A12">' + guests + ' guests is more than ' + esc(cur[2]) + ' sleeps (' + cur[4] + ').</div>' : '';
+    var W = unitWord(b.property_id);
+    return '<dt>' + (W === 'suite' ? 'Suite' : 'Unit') + '</dt><dd><div class="fo-seg" role="group" aria-label="Allot a ' + W + '">' + btns + '</div>' +
+      '<div class="fo-hint">' + (cur ? esc(cur[2] + (cur[3] ? ' · ' + cur[3] : '')) : 'Pick the ' + W + ' this group stays in so the team knows where to take them.') + '</div>' + big + '<div class="fo-msg" id="bd-unitmsg"></div></dd>';
   }
   function allotUnit(b, unit, p) {
     if ((b.unit || '') === unit) return;
@@ -773,7 +783,7 @@
         if (msg) msg.innerHTML = esc(unitApiError(j)) + (j.conflicts ? '<br>' + j.conflicts.map(function (c) { return esc(c.guest || c.id) + ' · ' + dm(c.from) + ' → ' + dm(c.to); }).join('<br>') : '');
         return;
       }
-      var u = unitOf(j.booking); toast(u ? (b.guest_name || 'Guest') + ' → ' + u[2] : 'Suite allotment removed');
+      var u = unitOf(j.booking); toast(u ? (b.guest_name || 'Guest') + ' → ' + u[2] : 'Allotment removed');
       p.parentNode.remove(); load(true).then(function () { openBooking(b.booking_id); });
     }).catch(function (err) { $$('[data-unit]', p).forEach(function (x) { x.disabled = false; }); if (msg) msg.textContent = err.message; });
   }
@@ -850,39 +860,170 @@
   }
 
   // ---------- calendar ----------
+  // Stays that overlap go on separate rows (lanes), so every stay can be seen and tapped (phones have no hover).
+  function lanesOf(list) {
+    var lanes = [];
+    list.slice().sort(function (a, b) { return a.checkin < b.checkin ? -1 : a.checkin > b.checkin ? 1 : a.booking_id < b.booking_id ? -1 : 1; }).forEach(function (b) {
+      for (var i = 0; i < lanes.length; i++) { var l = lanes[i]; if (l[l.length - 1].checkout <= b.checkin) { l.push(b); return; } }
+      lanes.push([b]);
+    });
+    return lanes;
+  }
+  function nightsOf(b) { var out = []; for (var d = b.checkin, i = 0; d < b.checkout && i < 400; d = M.addDays(d, 1), i++) out.push(d); return out; }
+  /** Stays that cannot all fit: more stays than units on a night, two stays in the same suite or unit, or a stay over a maintenance block. */
+  function clashesOf(list) {
+    var by = {}, out = {};
+    list.forEach(function (b) { if (liveStay(b)) (by[b.property_id] = by[b.property_id] || []).push(b); });
+    Object.keys(by).forEach(function (pid) {
+      var all = by[pid], cap = capOf(pid), blocks = S.data.blocks.filter(function (x) { return x.property_id === pid; });
+      all.forEach(function (b) {
+        var over = all.filter(function (x) { return x !== b && x.checkin < b.checkout && b.checkin < x.checkout; }), why = '';
+        if (unitOf(b) && over.some(function (x) { return x.unit === b.unit; })) why = 'same';
+        else if (over.length + 1 > cap) nightsOf(b).some(function (d) { if (over.filter(function (x) { return x.checkin <= d && x.checkout > d; }).length + 1 > cap) { why = 'full'; return true; } });
+        if (!why && blocks.some(function (x) { return x.start < b.checkout && b.checkin < x.end; })) why = 'blocked';
+        if (why) out[b.booking_id] = why;
+      });
+    });
+    return out;
+  }
+  function clashText(b, why) { return why === 'same' ? 'two stays in ' + (unitName(b, true) || 'the same ' + unitWord(b.property_id)) : why === 'blocked' ? 'villa is blocked on these dates' : capOf(b.property_id) > 1 ? 'more stays than its ' + capOf(b.property_id) + ' ' + unitWord(b.property_id) + 's' : 'another stay on the same nights'; }
   function bookingCalendar(body) {
     var t = today(); if (!S.calMonth) S.calMonth = t.slice(0, 7);
     var first = S.calMonth + '-01', last = M.addDays(M.addDays(first, 32).slice(0, 7) + '-01', -1), n = M.days(first, last);
     var props = S.data.properties.filter(function (p) { return S.property === 'all' || p.property_id === S.property; });
     var dates = []; for (var i = 0; i < n; i++) dates.push(M.addDays(first, i));
     var label = new Date(first + 'T00:00:00Z').toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-    var occ = M.compute(S.data, first, last, filt());
-    body.innerHTML = '<div class="fo-toolbar"><button class="btn" id="cal-prev">‹</button><b style="min-width:150px;text-align:center">' + esc(label) + '</b><button class="btn" id="cal-next">›</button><button class="btn btn--sm" id="cal-today">This month</button>' +
-      '<span class="fo-hint">Occupancy ' + pct(occ.occupancy, 0) + ' · ' + occ.occupied_nights + '/' + occ.available_nights + ' villa-nights · Rudrangan shows one row per suite · <span class="fo-badge">direct</span> <span class="fo-badge" style="background:#5B7F95;color:#fff">OTA</span> <span class="fo-badge fo-badge--gold">tentative</span> ▨ blocked</span></div>' +
-      '<div class="fo-cal"><table><thead><tr><th class="villa">Villa</th>' + dates.map(function (d) { var w = new Date(d + 'T00:00:00Z').getUTCDay(); return '<th class="' + (w === 5 || w === 6 ? 'we' : '') + '" title="' + dmy(d) + '">' + Number(d.slice(8)) + '<br><small>' + 'SMTWTFS'[w] + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
-      props.map(function (p) {
-        var units = unitsOf(p.property_id), live = S.data.bookings.filter(function (x) { return x.property_id === p.property_id && liveStay(x) && x.checkin <= last && x.checkout > first; });
-        var blk = function (d) { return S.data.blocks.filter(function (x) { return x.property_id === p.property_id && x.start <= d && x.end > d; })[0]; };
-        var cell = function (list, d) {
-          var on = list.filter(function (x) { return x.checkin <= d && x.checkout > d; }), b = on[0], bl = blk(d), cls = (d === t ? 'today ' : '');
-          if (b) return '<td class="' + cls + 'bk' + (M.isDirect(b.channel, S.data.channels) ? '' : ' ota') + (b.status === 'tentative' ? ' tent' : '') + '" data-id="' + esc(b.booking_id) + '" title="' + esc(on.map(function (x) { return (x.guest_name || 'Guest') + ' · ' + x.channel + ' · ' + x.checkin + ' → ' + x.checkout + (unitName(x, true) ? ' · ' + unitName(x, true) : ''); }).join('\n')) + '">' + (on.length > 1 ? '<b>' + on.length + '</b>' : b.checkin === d ? esc((b.guest_name || '•').split(' ')[0].slice(0, 4)) : '') + '</td>';
-          if (bl) return '<td class="' + cls + 'blk" title="' + esc(bl.reason) + '"></td>';
-          return '<td class="' + cls + '"></td>';
-        };
-        if (!units.length) return '<tr><th class="villa">' + esc(p.name) + '</th>' + dates.map(function (d) { return cell(live, d); }).join('') + '</tr>';
-        // villa let as separate suites: one row per suite, plus stays still waiting for a suite
-        var loose = live.filter(function (x) { return !unitOf(x); });
-        return '<tr class="grp"><th class="villa">' + esc(p.name) + '</th>' + dates.map(function (d) {
-            var n = live.filter(function (x) { return x.checkin <= d && x.checkout > d; }).length, cls = (d === t ? 'today ' : '') + (blk(d) ? 'blk' : '');
-            return '<td class="' + cls + '" title="' + n + ' of ' + units.length + ' suites booked">' + (n ? '<small>' + n + '/' + units.length + '</small>' : '') + '</td>';
-          }).join('') + '</tr>' +
-          units.map(function (u) { return '<tr class="sub"><th class="villa">' + esc(u[2]) + '<small>' + esc(u[3].split(' · ').pop()) + '</small></th>' + dates.map(function (d) { return cell(live.filter(function (x) { return x.unit === u[0]; }), d); }).join('') + '</tr>'; }).join('') +
-          (loose.length ? '<tr class="sub sub--loose"><th class="villa">Suite not allotted<small>tap a stay to allot</small></th>' + dates.map(function (d) { return cell(loose, d); }).join('') + '</tr>' : '');
-      }).join('') + '</tbody></table></div><p class="fo-hint">Click a booking to open it. Cancelled and void bookings are not shown.</p>';
+    var occ = M.compute(S.data, first, last, filt()), founder = S.user && S.user.role === 'founder', canEdit = S.user && S.user.role !== 'viewer';
+    var live = S.data.bookings.filter(function (x) { return liveStay(x) && (S.property === 'all' || x.property_id === S.property); });
+    var clash = clashesOf(live);
+    var upcoming = live.filter(function (b) { return clash[b.booking_id] && b.checkout > t; }).sort(function (a, b) { return a.checkin < b.checkin ? -1 : 1; });
+    var clashCard = upcoming.length ? '<div class="fo-clash"><div class="fo-clash__head"><b>' + upcoming.length + ' stay' + (upcoming.length > 1 ? 's' : '') + ' to sort out</b><span class="fo-hint">More stays than room on the same nights. Move one to another villa, suite or unit.</span></div>' +
+      upcoming.slice(0, 8).map(function (b) { return '<div class="fo-clash__row"><button class="fo-linkbtn" data-open="' + esc(b.booking_id) + '"><b>' + esc(b.guest_name || 'Guest') + '</b></button><span>' + esc(propName(b.property_id)) + (unitName(b) ? ' · ' + esc(unitName(b)) : '') + ' · ' + dm(b.checkin) + ' → ' + dm(b.checkout) + '<br><small class="fo-hint">' + esc(clashText(b, clash[b.booking_id])) + '</small></span>' + (canEdit ? '<button class="btn btn--sm btn--primary" data-move="' + esc(b.booking_id) + '">Move</button>' : '') + '</div>'; }).join('') +
+      (upcoming.length > 8 ? '<div class="fo-hint">+ ' + (upcoming.length - 8) + ' more in later months</div>' : '') + '</div>' : '';
+    var lane = function (list, cls, th, pid) {   // one row of the calendar: every stay in it gets its own tappable cells
+      var blk = function (d) { return S.data.blocks.filter(function (x) { return x.property_id === pid && x.start <= d && x.end > d; })[0]; };
+      return '<tr class="' + cls + '">' + th + dates.map(function (d) {
+        var b = list.filter(function (x) { return x.checkin <= d && x.checkout > d; })[0], bl = blk(d), c = (d === t ? 'today ' : '');
+        if (b) {
+          var startHere = b.checkin === d || d === first, nm = (b.guest_name || '•').split(' ')[0];
+          return '<td class="' + c + 'bk' + (M.isDirect(b.channel, S.data.channels) ? '' : ' ota') + (b.status === 'tentative' ? ' tent' : '') + (clash[b.booking_id] ? ' clash' : '') + (b.checkin === d ? ' in' : '') + (M.addDays(d, 1) === b.checkout ? ' out' : '') + '" data-id="' + esc(b.booking_id) + '" title="' + esc((b.guest_name || 'Guest') + ' · ' + b.channel + ' · ' + b.checkin + ' → ' + b.checkout + (unitName(b, true) ? ' · ' + unitName(b, true) : '')) + '">' + (startHere ? esc(nm.slice(0, 5)) : '') + '</td>';
+        }
+        return bl ? '<td class="' + c + 'blk" title="' + esc(bl.reason) + '"></td>' : '<td class="' + c + '"></td>';
+      }).join('') + '</tr>';
+    };
+    var villaTh = function (p, sub) {
+      var tap = founder && !FO_UNITS[p.property_id];
+      return '<th class="villa"' + (tap ? ' data-villa="' + esc(p.property_id) + '" role="button" tabindex="0"' : '') + '>' + esc(p.name) + '<small>' + esc(sub) + (tap ? ' · change' : '') + '</small></th>';
+    };
+    var rows = props.map(function (p) {
+      var pid = p.property_id, units = unitsOf(pid), cap = units.length || 1, mine = live.filter(function (x) { return x.property_id === pid && x.checkin <= last && x.checkout > first; });
+      var W = unitWord(pid), Wc = W === 'suite' ? 'Suite' : 'Unit';
+      if (!units.length) {   // let whole: one row, plus a row for each stay that overlaps it (to move elsewhere)
+        var L = lanesOf(mine); if (!L.length) L = [[]];
+        return L.map(function (l, i) { return lane(l, i ? 'sub sub--clash' : '', i ? '<th class="villa">Same nights · ' + (i + 1) + '<small>tap to move</small></th>' : villaTh(p, L.length > 1 ? 'let whole · overbooked' : 'let whole'), pid); }).join('');
+      }
+      var head = '<tr class="grp">' + villaTh(p, cap + ' ' + W + 's') + dates.map(function (d) {
+        var k = mine.filter(function (x) { return x.checkin <= d && x.checkout > d; }).length, c = (d === t ? 'today ' : '') + (k > cap ? 'over ' : '') + (S.data.blocks.some(function (x) { return x.property_id === pid && x.start <= d && x.end > d; }) ? 'blk' : '');
+        return '<td class="' + c + '" title="' + k + ' of ' + cap + ' ' + W + 's booked">' + (k ? '<small>' + k + '/' + cap + '</small>' : '') + '</td>';
+      }).join('') + '</tr>';
+      var body2 = units.map(function (u) {
+        var L = lanesOf(mine.filter(function (x) { return x.unit === u[0]; })); if (!L.length) L = [[]];
+        return L.map(function (l, i) { return lane(l, 'sub' + (i ? ' sub--clash' : ''), '<th class="villa">' + esc(u[2]) + '<small>' + (i ? 'same ' + W + ' · move one' : esc(u[3] ? u[3].split(' · ').pop() : '')) + '</small></th>', pid); }).join('');
+      }).join('');
+      var loose = lanesOf(mine.filter(function (x) { return !unitOf(x); }));
+      return head + body2 + loose.map(function (l, i) { return lane(l, 'sub sub--loose', '<th class="villa">' + Wc + ' not allotted' + (loose.length > 1 ? ' · ' + (i + 1) : '') + '<small>tap a stay to allot</small></th>', pid); }).join('');
+    }).join('');
+    body.innerHTML = clashCard + '<div class="fo-toolbar"><button class="btn" id="cal-prev" aria-label="Previous month">‹</button><b style="min-width:150px;text-align:center">' + esc(label) + '</b><button class="btn" id="cal-next" aria-label="Next month">›</button><button class="btn btn--sm" id="cal-today">This month</button>' +
+      '<span class="fo-hint">Occupancy ' + pct(occ.occupancy, 0) + ' · ' + occ.occupied_nights + '/' + occ.available_nights + ' villa-nights · each stay has its own row · <span class="fo-badge">direct</span> <span class="fo-badge" style="background:#5B7F95;color:#fff">OTA</span> <span class="fo-badge fo-badge--gold">tentative</span> <span class="fo-badge fo-badge--bad">clash</span> ▨ blocked</span></div>' +
+      '<div class="fo-cal"><table><thead><tr><th class="villa">Villa <small>tap a date for that night</small></th>' + dates.map(function (d) { var w = new Date(d + 'T00:00:00Z').getUTCDay(); return '<th class="' + (w === 5 || w === 6 ? 'we' : '') + (d === t ? ' today' : '') + '" data-day="' + d + '" role="button" tabindex="0" title="' + dmy(d) + '">' + Number(d.slice(8)) + '<br><small>' + 'SMTWTFS'[w] + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
+      rows + '</tbody></table></div><p class="fo-hint">Tap a stay to open it, then Move / allot to put it in another villa, suite or unit. Cancelled and void bookings are not shown.</p>';
     function shift(m) { var d = new Date(S.calMonth + '-01T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + m); S.calMonth = d.toISOString().slice(0, 7); bookingCalendar(body); }
     $('#cal-prev').onclick = function () { shift(-1); }; $('#cal-next').onclick = function () { shift(1); }; $('#cal-today').onclick = function () { S.calMonth = t.slice(0, 7); bookingCalendar(body); };
     $$('td[data-id]', body).forEach(function (td) { td.onclick = function () { openBooking(td.dataset.id); }; });
-    var wrap = $('.fo-cal', body), now = $('td.today', body); if (wrap && now && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = Math.max(0, now.offsetLeft - 190);   // phones: start at today
+    $$('[data-open]', body).forEach(function (x) { x.onclick = function () { openBooking(x.dataset.open); }; });
+    $$('[data-move]', body).forEach(function (x) { x.onclick = function () { var b = S.data.bookings.filter(function (y) { return y.booking_id === x.dataset.move; })[0]; if (b) moveSheet(b); }; });
+    $$('th[data-day]', body).forEach(function (th) { th.onclick = function () { nightSheet(th.dataset.day); }; th.onkeydown = function (e) { if (e.key === 'Enter') nightSheet(th.dataset.day); }; });
+    $$('th[data-villa]', body).forEach(function (th) { th.onclick = function () { unitsSheet(th.dataset.villa); }; th.onkeydown = function (e) { if (e.key === 'Enter') unitsSheet(th.dataset.villa); }; });
+    var wrap = $('.fo-cal', body), now = $('td.today', body); if (wrap && now && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = Math.max(0, now.offsetLeft - (window.innerWidth < 600 ? 120 : 190));   // phones: start at today
+  }
+  /** Every stay on one night, across all villas: what a phone cannot show by hovering. */
+  function nightSheet(d) {
+    var on = S.data.bookings.filter(function (x) { return liveStay(x) && x.checkin <= d && x.checkout > d; }), clash = clashesOf(S.data.bookings.filter(function (x) { return liveStay(x) && x.checkin <= d && x.checkout > d; }));
+    var canEdit = S.user && S.user.role !== 'viewer', next = M.addDays(d, 1);
+    var p = drawer('<div class="fo-drawer__head"><div><h2 class="serif" style="font-size:24px">Night of ' + dmy(d) + '</h2><div class="fo-hint">' + on.length + ' stay' + (on.length === 1 ? '' : 's') + ' · check-out ' + dm(next) + '</div></div><button class="fo-iconbtn" data-close aria-label="Close">' + icon('x') + '</button></div>' +
+      S.data.properties.map(function (pr) {
+        var list = on.filter(function (x) { return x.property_id === pr.property_id; }), cap = capOf(pr.property_id);
+        return '<div class="fo-night"><div class="fo-night__head"><b>' + esc(pr.name) + '</b><span class="fo-hint">' + list.length + ' of ' + cap + (cap > 1 ? ' ' + unitWord(pr.property_id) + 's' : '') + (list.length > cap ? ' · <span style="color:var(--bad)">overbooked</span>' : list.length < cap ? ' · free' : ' · full') + '</span></div>' +
+          list.map(function (b) { return '<div class="fo-night__row' + (clash[b.booking_id] ? ' is-clash' : '') + '"><button class="fo-linkbtn" data-open="' + esc(b.booking_id) + '"><b>' + esc(b.guest_name || 'Guest') + '</b></button><span>' + (unitName(b) ? esc(unitName(b)) + ' · ' : '') + dm(b.checkin) + ' → ' + dm(b.checkout) + ' · ' + esc(b.channel) + '</span>' + (canEdit ? '<button class="btn btn--sm" data-move="' + esc(b.booking_id) + '">Move</button>' : '') + '</div>'; }).join('') + '</div>';
+      }).join(''));
+    $$('[data-open]', p).forEach(function (x) { x.onclick = function () { p.parentNode.remove(); openBooking(x.dataset.open); }; });
+    $$('[data-move]', p).forEach(function (x) { x.onclick = function () { var b = S.data.bookings.filter(function (y) { return y.booking_id === x.dataset.move; })[0]; p.parentNode.remove(); if (b) moveSheet(b); }; });
+  }
+  /** Where a stay can go for its dates: every villa, and each suite or unit inside one. */
+  function placesFor(b) {
+    var guests = num(b.adults) + num(b.children);
+    return S.data.properties.filter(function (pr) { return pr.active !== 'no' || pr.property_id === b.property_id; }).map(function (pr) {
+      var pid = pr.property_id, units = unitsOf(pid), cap = units.length || 1;
+      var others = S.data.bookings.filter(function (x) { return x.booking_id !== b.booking_id && x.property_id === pid && liveStay(x) && x.checkin < b.checkout && b.checkin < x.checkout; });
+      var blocked = S.data.blocks.some(function (x) { return x.property_id === pid && x.start < b.checkout && b.checkin < x.end; });
+      var full = nightsOf(b).some(function (d) { return others.filter(function (x) { return x.checkin <= d && x.checkout > d; }).length >= cap; });
+      var choices = (units.length ? units.map(function (u) { return [u[0], u[2], u[4]]; }).concat([['', 'Not allotted yet', 0]]) : [['', pr.name, 0]]).map(function (c) {
+        var by = c[0] ? others.filter(function (x) { return x.unit === c[0]; })[0] : null, here = pid === b.property_id && (b.unit || '') === c[0];
+        var st = here ? 'here' : blocked ? 'blocked' : by ? 'taken' : full ? 'full' : 'free';
+        return { pid: pid, unit: c[0], label: c[1], sleeps: c[2], status: st, by: by || (st === 'full' && !units.length ? others[0] : null), big: c[2] > 0 && guests > c[2] };
+      });
+      return { p: pr, sleeps: num(pr.sleeps), big: !units.length && num(pr.sleeps) > 0 && guests > num(pr.sleeps), choices: choices, units: units.length };
+    });
+  }
+  function moveSheet(b) {
+    var places = placesFor(b), guests = num(b.adults) + num(b.children), clash = clashesOf(S.data.bookings)[b.booking_id];
+    var STAT = { here: 'here now', blocked: 'blocked', full: 'full', free: 'free' };
+    var p = drawer('<div class="fo-drawer__head"><div><h2 class="serif" style="font-size:24px">Move or allot</h2><div class="fo-hint"><b>' + esc(b.guest_name || 'Guest') + '</b> · ' + dm(b.checkin) + ' → ' + dm(b.checkout) + ' · ' + esc(b.nights) + ' nights' + (guests ? ' · ' + guests + ' guests' : '') + '<br>Now: ' + esc(propName(b.property_id)) + (unitName(b, true) ? ' · ' + esc(unitName(b, true)) : '') + '</div></div><button class="fo-iconbtn" data-close aria-label="Close">' + icon('x') + '</button></div>' +
+      (clash ? '<div class="fo-note" style="margin-bottom:12px;border-color:#E2C27A">This stay clashes: ' + esc(clashText(b, clash)) + '. Pick a free place below.</div>' : '') +
+      places.map(function (pl) {
+        return '<div class="fo-place"><div class="fo-place__head"><b>' + esc(pl.p.name) + '</b><span class="fo-hint">' + (pl.units ? pl.units + ' ' + unitWord(pl.p.property_id) + 's' : 'whole villa') + (pl.sleeps ? ' · sleeps ' + pl.sleeps : '') + '</span>' + (pl.big ? '<span class="fo-hint" style="color:#7A5A12">' + guests + ' guests is more than it sleeps</span>' : '') + '</div><div class="fo-seg">' +
+          pl.choices.map(function (c) {
+            var ok = c.status === 'free';
+            return '<button type="button" class="fo-seg__btn' + (c.status === 'here' ? ' is-on' : '') + (ok ? '' : ' is-taken') + '" data-pid="' + esc(c.pid) + '" data-u="' + esc(c.unit) + '"' + (ok ? '' : ' disabled') + '><b>' + esc(c.label) + '</b><small>' + (c.status === 'taken' || (c.status === 'full' && c.by) ? 'taken · ' + esc(((c.by && c.by.guest_name) || 'guest').split(' ')[0]) : STAT[c.status]) + (c.big ? ' · small' : '') + '</small></button>';
+          }).join('') + '</div></div>';
+      }).join('') +
+      '<div id="mv-confirm"></div><p class="fo-hint">Moving keeps the amount, payments and history. If the new place costs more, change the amount with Edit booking.</p>');
+    $$('[data-pid]', p).forEach(function (btn) {
+      btn.onclick = function () {
+        var pid = btn.dataset.pid, unit = btn.dataset.u, to = propName(pid) + (unit ? ' · ' + (unitsOf(pid).filter(function (u) { return u[0] === unit; })[0] || [0, 0, unit])[2] : '');
+        $('#mv-confirm', p).innerHTML = '<div class="fo-card fo-mvconfirm"><div>Move <b>' + esc(b.guest_name || 'Guest') + '</b> to <b>' + esc(to) + '</b> for ' + dm(b.checkin) + ' → ' + dm(b.checkout) + '?</div><div class="fo-msg" id="mv-msg"></div><div class="fo-toolbar"><button class="btn btn--primary" id="mv-go">Move</button><button class="btn" id="mv-no">Cancel</button></div></div>';
+        $('#mv-confirm', p).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        $('#mv-no', p).onclick = function () { $('#mv-confirm', p).innerHTML = ''; };
+        $('#mv-go', p).onclick = function () {
+          var go = this; go.disabled = true; $('#mv-msg', p).textContent = 'Saving…';
+          var call = pid === b.property_id ? api('f.booking.unit', { booking_id: b.booking_id, unit: unit, version: b.version }) : api('f.booking.save', { booking: { booking_id: b.booking_id, version: b.version, property_id: pid, unit: unit } });
+          call.then(function (j) {
+            if (!j.ok) { go.disabled = false; $('#mv-msg', p).innerHTML = esc(unitApiError(j)) + (j.conflicts ? '<br>' + j.conflicts.map(function (c) { return esc(c.guest || c.reason || c.id) + ' · ' + dm(c.from) + ' → ' + dm(c.to); }).join('<br>') : ''); return; }
+            if (unit && j.booking && (j.booking.unit || '') !== unit) toast((b.guest_name || 'Guest') + ' moved to ' + propName(pid) + '. Allotting ' + unitWord(pid) + 's there needs the Founder OS server update.', true, 8000);
+            else toast((b.guest_name || 'Guest') + ' → ' + to);
+            p.parentNode.remove(); load(true);
+          }).catch(function (err) { go.disabled = false; $('#mv-msg', p).textContent = err.message; });
+        };
+      };
+    });
+  }
+  /** Founder: how many stays a villa without named suites can hold on the same night (its Units setting). */
+  function unitsSheet(pid) {
+    var pr = S.data.properties.filter(function (x) { return x.property_id === pid; })[0]; if (!pr) return;
+    var cur = Math.max(1, Math.round(num(pr.units) || 1));
+    var p = drawer('<div class="fo-drawer__head"><div><h2 class="serif" style="font-size:24px">' + esc(pr.name) + '</h2><div class="fo-hint">How many separate stays can it take on the same night?</div></div><button class="fo-iconbtn" data-close aria-label="Close">' + icon('x') + '</button></div>' +
+      '<div class="fo-seg" role="group" aria-label="Units">' + [1, 2, 3, 4, 5, 6].map(function (k) { return '<button type="button" class="fo-seg__btn' + (k === cur ? ' is-on' : '') + '" data-k="' + k + '" aria-pressed="' + (k === cur) + '"><b>' + k + '</b><small>' + (k === 1 ? 'let whole' : k + ' units') + '</small></button>'; }).join('') + '</div>' +
+      '<p class="fo-hint">With 2 or more, the calendar shows one row per unit (Unit 1, Unit 2…) and you can allot each stay to a unit. This is the same Units number as Channels → Inventory: the channel calendar counts rooms left to sell from it, and if automatic room sync is on there, the booking sites get the new rooms-left figure. Only you (founder) can change it.</p><div class="fo-msg" id="un-msg"></div>');
+    $$('[data-k]', p).forEach(function (btn) {
+      btn.onclick = function () {
+        var k = Number(btn.dataset.k); if (k === cur) return;
+        $$('[data-k]', p).forEach(function (x) { x.disabled = true; }); $('#un-msg', p).textContent = 'Saving…';
+        api('f.cm.units', { villa: pid, units: k }).then(function (j) {
+          if (!j.ok) { $$('[data-k]', p).forEach(function (x) { x.disabled = false; }); $('#un-msg', p).textContent = j.error || 'Could not save.'; return; }
+          toast(pr.name + ': ' + k + (k === 1 ? ' unit (let whole)' : ' units')); p.parentNode.remove(); load(true);
+        }).catch(function (err) { $$('[data-k]', p).forEach(function (x) { x.disabled = false; }); $('#un-msg', p).textContent = err.message; });
+      };
+    });
   }
 
   // ---------- reconciliation ----------

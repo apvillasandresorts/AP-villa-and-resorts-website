@@ -13,7 +13,14 @@ const FO_MONEY = ['gross_amount', 'discount', 'taxes', 'commission', 'retained_a
 // Suites inside a villa that are let separately (content/business-facts.json → villas → units). Staff see which guest is in which suite.
 // A booking's `unit` is '' (not allotted yet) or one of these keys. Keep in step with FO_UNITS in founder/app.js.
 const FO_UNITS = { 'rudrangan-suites': [['classic', 'Classic Suite'], ['deluxe', 'Deluxe Suite'], ['supreme', 'Supreme Suite']] };
-function foUnitsOf_(property_id) { return FO_UNITS[property_id] || []; }
+// A villa without named suites can still hold more than one stay a night: its Units setting (Properties tab, Channels → Inventory)
+// gives it numbered units '1'…'N' (N ≥ 2). One unit means the villa is let whole, as before.
+function foUnitsOf_(property_id) {
+  if (FO_UNITS[property_id]) return FO_UNITS[property_id];
+  const p = foRows_('Properties').find(x => x.property_id === property_id), n = Math.min(20, Math.round(foNum_(p && p.units) || 1)), out = [];
+  if (n >= 2) for (let i = 1; i <= n; i++) out.push([String(i), 'Unit ' + i]);
+  return out;
+}
 function foUnitName_(property_id, unit) { const u = foUnitsOf_(property_id).find(x => x[0] === unit); return u ? u[1] : ''; }
 
 // ---------------------------------------------------------------- small helpers ----------------
@@ -293,7 +300,7 @@ function foBookingSave_(req, user) {
     if (!existing) { b.channel = b.channel || 'Direct · WhatsApp'; b.guest_id = foGuestFor_({ name: inB.guest_name, phone: inB.guest_phone, email: inB.guest_email }, ctx.guests); }
     // inventory: hard stop for manual bookings (never double-book a villa)
     const c = foConflicts_(b, ctx.bookings, ctx.blocks);
-    if (c.length) return { ok: false, error: foUnitsOf_(b.property_id).length ? (b.unit && c.some(x => x.unit === b.unit) ? foUnitName_(b.property_id, b.unit) + ' is already allotted to another guest on those dates.' : 'Every suite of this villa is taken on those dates.') : 'This villa is already taken for those dates.', conflicts: c };
+    if (c.length) return { ok: false, error: foUnitsOf_(b.property_id).length ? (b.unit && c.some(x => x.unit === b.unit) ? foUnitName_(b.property_id, b.unit) + ' is already allotted to another guest on those dates.' : 'Every ' + (FO_UNITS[b.property_id] ? 'suite' : 'unit') + ' of this villa is taken on those dates.') : 'This villa is already taken for those dates.', conflicts: c };
     b.updated_at = foNow_(); b.updated_by = user.email; b.version = Number(b.version || 0) + 1;
     const diff = {}; if (existing) FO_EDITABLE.concat(['nights']).forEach(k => { if (String(existing[k]) !== String(b[k])) diff[k] = [existing[k], b[k]]; });
     if (existing) { if (!Object.keys(diff).length) return { booking: b, unchanged: true }; foUpdate_('Bookings', existing._row, b); foHistory_(b.booking_id, user.email, 'edited', diff); }
@@ -317,8 +324,8 @@ function foBookingUnit_(req, user) {
     const rows = foRows_('Bookings'), bk = rows.find(x => x.booking_id === req.booking_id);
     if (!bk) return { ok: false, error: 'Booking not found.' };
     if (req.version !== undefined && req.version !== '' && String(bk.version) !== String(req.version)) return { ok: false, error: 'This booking was changed elsewhere. Reload and try again.', stale: true };
-    const units = foUnitsOf_(bk.property_id); if (!units.length) return { ok: false, error: 'This villa has no separate suites to allot.' };
-    const unit = String(req.unit || '').toLowerCase(); if (unit && !foUnitName_(bk.property_id, unit)) return { ok: false, error: 'Choose one of this villa\'s suites.' };
+    const units = foUnitsOf_(bk.property_id); if (!units.length) return { ok: false, error: 'This villa has no separate suites or units to allot.' };
+    const unit = String(req.unit || '').toLowerCase(); if (unit && !foUnitName_(bk.property_id, unit)) return { ok: false, error: 'Choose one of this villa\'s ' + (FO_UNITS[bk.property_id] ? 'suites.' : 'units.') };
     const before = bk.unit || ''; if (before === unit) { delete bk._row; return { booking: bk, unchanged: true }; }
     if (unit) {
       const clash = rows.filter(x => x.booking_id !== bk.booking_id && x.property_id === bk.property_id && x.unit === unit && FO_ACTIVE.indexOf(x.status) >= 0 && FO_ACTIVE.indexOf(bk.status) >= 0 && x.checkin < bk.checkout && bk.checkin < x.checkout)
