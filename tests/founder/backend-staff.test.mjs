@@ -111,3 +111,32 @@ test('bills: numbered E-0001…, a double tap saves once, villa-bill amounts sho
   assert.equal(env.api({ action: 'f.st.pay', token: t, kind: 'bill', bill_id: r.bill.bill_id, amount: 257, method: 'cash' }).bill.status, 'paid');
   assert.equal(env.api({ action: 'f.st.home', token: t }).bookings.find(x => x.id === b.id).bills_due, 0);
 });
+
+test('daily review: score per villa from the AI checks, what to fix, saved and emailed once in the evening; unread photos re-checked', async () => {
+  let reply = '{"area":"bathroom","clean":"clean","score":95,"confidence":90,"issues_en":[],"issues_hi":[]}';
+  const http = r => /generativelanguage/.test(r.url) ? { code: 200, body: JSON.stringify({ candidates: [{ content: { parts: [{ text: reply }] } }] }) } : { code: 404, body: '' };
+  const { env, ft } = await ready(http);
+  const t = stLogin(env).token;
+  // no key yet: photo saved unchecked; the hourly job re-checks it once a key exists
+  env.api({ action: 'f.st.photo', token: t, place: 'ap-suite', image: JPEG, area: 'bathroom' });
+  env.props.set('GEMINI_API_KEY', 'k');
+  env.fo.foStaffHourly_();
+  const p0 = env.tab('StaffPhotos')[0]; assert.equal(p0.clean, 'clean'); assert.equal(p0.score, '95');
+  reply = '{"area":"kitchen","clean":"not_clean","score":30,"confidence":80,"issues_en":["dishes in sink"],"issues_hi":["सिंक में बर्तन"]}';
+  env.api({ action: 'f.st.photo', token: t, place: 'ap-suite', image: JPEG });
+  const rev = env.api({ action: 'f.st.home', token: t }).review.places.find(p => p.key === 'ap-suite');
+  assert.equal(rev.status, 'issues'); assert.equal(rev.issues[0].note_hi, 'सिंक में बर्तन'); assert.deepEqual(rev.missing, ['2 rooms']);
+  assert.equal(rev.score, Math.round(100 * (0.95 + 0.3) / 4));
+  // a later clean kitchen photo fixes the problem
+  reply = '{"area":"kitchen","clean":"clean","score":92,"confidence":85,"issues_en":[],"issues_hi":[]}';
+  env.api({ action: 'f.st.photo', token: t, place: 'ap-suite', image: JPEG });
+  assert.equal(env.api({ action: 'f.staffadmin.get', token: ft }).review.places.find(p => p.key === 'ap-suite').issues.length, 0);
+  // evening: saved once, emailed once (mock clock is 12:00 IST; report hour 19 → move 8 hours)
+  assert.equal(env.fo.foStaffHourly_(), '');
+  env.clock.advance(8 * 3600e3);
+  assert.match(env.fo.foStaffHourly_(), /review 2026-10-16 saved/);
+  assert.equal(env.fo.foStaffHourly_(), '');
+  assert.ok(env.tab('StaffReviews').length >= 7);
+  assert.equal(env.mails.filter(m => /^Cleaning review/.test(m.subject)).length, 1);
+  assert.match(env.mails.find(m => /^Cleaning review/.test(m.subject)).body, /AP Suite: \d+\/100/);
+});

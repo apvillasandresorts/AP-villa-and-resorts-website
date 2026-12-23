@@ -35,10 +35,10 @@
     ],
     blocks: [{ villa: 'om-shanti-stay', villa_name: 'Om Shanti Stay', start: add(14), end: add(16), reason: 'Painting' }],
     photos: [
-      { photo_id: 'P1', place: 'rudrangan-suites|classic', area: 'room', clean: 'clean', taken_at: td + 'T09:10:00+05:30', note_hi: '', note_en: '' },
-      { photo_id: 'P2', place: 'rudrangan-suites|classic', area: 'room', clean: 'clean', taken_at: td + 'T09:12:00+05:30', note_hi: '', note_en: '' },
-      { photo_id: 'P3', place: 'rudrangan-suites|classic', area: 'bathroom', clean: 'not_clean', taken_at: td + 'T09:14:00+05:30', note_hi: 'वॉशबेसिन पर दाग; इस्तेमाल किया तौलिया', note_en: 'stains on washbasin; used towel' },
-      { photo_id: 'P4', place: 'ap-suite', area: 'kitchen', clean: 'clean', taken_at: td + 'T08:40:00+05:30', note_hi: '', note_en: '' },
+      { photo_id: 'P1', place: 'rudrangan-suites|classic', area: 'room', clean: 'clean', score: 94, taken_at: td + 'T09:10:00+05:30', note_hi: '', note_en: '' },
+      { photo_id: 'P2', place: 'rudrangan-suites|classic', area: 'room', clean: 'clean', score: 88, taken_at: td + 'T09:12:00+05:30', note_hi: '', note_en: '' },
+      { photo_id: 'P3', place: 'rudrangan-suites|classic', area: 'bathroom', clean: 'not_clean', score: 35, taken_at: td + 'T09:14:00+05:30', note_hi: 'वॉशबेसिन पर दाग; इस्तेमाल किया तौलिया', note_en: 'stains on washbasin; used towel' },
+      { photo_id: 'P4', place: 'ap-suite', area: 'kitchen', clean: 'clean', score: 91, taken_at: td + 'T08:40:00+05:30', note_hi: '', note_en: '' },
     ],
     bills: [{ bill_id: 'B1', bill_no: 'E-0001', date: td, booking_id: 'DEMO-2', ref: 'DEMO-2', villa: 'ap-suite', place_name: 'AP Suite', guest_name: 'Sample Guest Iyer', phone: '9000000002',
       items: [{ name: 'Indori Poha', name_hi: 'इंदौरी पोहा', qty: 2, rate: 75 }, { name: 'Masala Chai', name_hi: 'मसाला चाय', qty: 3, rate: 39 }], categories: ['dining'], subtotal: 267, discount: 10, total: 257, payment: 'villa', status: 'due', staff_name: 'रमेश (डेमो)' }],
@@ -62,7 +62,7 @@
         var have = D.photos.filter(function (p) { return p.place === b.place; }), pl = places.filter(function (p) { return p.key === b.place; })[0], area = 'room';
         ['room', 'bathroom', 'kitchen'].some(function (a) { if (have.filter(function (p) { return p.area === a; }).length < pl.need[a]) { area = a; return true; } return false; });
         areaTurn++;
-        var dirty = areaTurn % 4 === 0, ph = { photo_id: 'P' + (100 + areaTurn), place: b.place, area: area, clean: dirty ? 'not_clean' : 'clean', taken_at: now(), note_hi: dirty ? 'फ़र्श गीला है' : '', note_en: dirty ? 'floor is wet' : '' };
+        var dirty = areaTurn % 4 === 0, ph = { photo_id: 'P' + (100 + areaTurn), place: b.place, area: area, clean: dirty ? 'not_clean' : 'clean', score: dirty ? 40 : 86 + (areaTurn % 3) * 4, taken_at: now(), note_hi: dirty ? 'फ़र्श गीला है' : '', note_en: dirty ? 'floor is wet' : '' };
         D.photos.push(ph); return new Promise(function (res) { setTimeout(function () { res(clone({ ok: true, photo: ph })); }, 1400); });
       }
       if (action === 'f.st.photo.area') { var q = D.photos.filter(function (p) { return p.photo_id === b.photo_id; })[0]; q.area = b.area; return delay({ ok: true, photo: q }); }

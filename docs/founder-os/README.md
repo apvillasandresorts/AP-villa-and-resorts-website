@@ -52,6 +52,11 @@ add a language by copying the `en` block). `/staff/?demo=1` shows every screen w
   the photo and warns when it is dark or blurry; the server saves it to the Drive folder "AP Villas Staff Photos" and asks a vision model which area it shows and
   whether it is clean (Gemini first, then Groq, the same free keys as AP Brain: `GEMINI_API_KEY` / `GROQ_API_KEY`; optional `GEMINI_VISION_MODEL`, `GROQ_VISION_MODEL`).
   No key or AI off: the staff pick the area and the founder approves. Founder OS shows today's board, Approve / Redo (the staff see the note), and emails a not-clean photo.
+- **Daily AI review:** the model also gives each photo a 0–100 "guest-ready" score. Each villa / suite gets a daily score from its required photos
+  (best photos per area; approved = 100, not clean ≤ 50, not checked yet = 50, missing = 0) and a "fix these" list from the newest photo of each area
+  (a later clean photo clears it). Staff see the score and the fix list with a retake button; Founder OS → Staff & Housekeeping → Daily review shows today
+  and the last 14 days. `foStaffHourly_` (in `foHourly`) re-checks photos the AI could not read (3 tries) and, once a day after the review hour (Settings
+  `staff_report_hour`, default 19), saves the day to tab StaffReviews and emails the founder the review (Settings `staff_report` on/off).
 - **Bills:** menu from the Pure Veg menu card (`staff/menu.js`), services with a typed price, discount, paid by cash / UPI / on the villa bill / later. Numbered
   E-0001… (Settings `staff_bill_seq`), tab `StaffBills`; the PDF is drawn on the phone over the A5 bill book template (`staff/bill-template.jpg`, `staff/bill.js`)
   and shared to WhatsApp with the phone's share button. Bills on the villa bill show on the stay as "bills: ₹X to collect" until collected. Founder can open any bill's PDF or void it.

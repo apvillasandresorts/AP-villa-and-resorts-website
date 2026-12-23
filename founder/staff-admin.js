@@ -32,13 +32,38 @@
     });
   }
   function view(page) {
-    var T = U.tabs('staffops', [['today', 'Cleaning today'], ['photos', 'Photo history'], ['bills', 'Staff bills'], ['activity', 'Staff activity'], ['logins', 'Logins & settings']]);
+    var T = U.tabs('staffops', [['review', 'Daily review'], ['today', 'Cleaning today'], ['photos', 'Photo history'], ['bills', 'Staff bills'], ['activity', 'Staff activity'], ['logins', 'Logins & settings']]);
     page.innerHTML = U.hello('Staff & housekeeping', 'What your caretaker sees and does in the staff app (<a href="/staff/" target="_blank" rel="noopener">/staff/</a>, Hindi first; <a href="/staff/?demo=1" target="_blank" rel="noopener">demo</a>): cleaning photos checked by AI, money collected, bills and check-ins.') + T.html + '<div id="sx"><div class="fo-loading"><div class="fo-spin"></div></div></div>';
     U.wireTabs(page, 'staffops');
-    var go = function () { ({ today: vToday, photos: vPhotos, bills: vBills, activity: vActivity, logins: vLogins }[T.cur] || vToday)($('#sx')); };
+    var go = function () { ({ review: vReview, today: vToday, photos: vPhotos, bills: vBills, activity: vActivity, logins: vLogins }[T.cur] || vReview)($('#sx')); };
     if (X.data && Date.now() - X.at < 60000) go(); else fetchData().then(go, function (e) { $('#sx').innerHTML = '<div class="fo-card"><b>Could not load the staff data.</b><p class="fo-hint">' + esc(e.message) + '</p></div>'; });
   }
   function reload() { return fetchData().then(function () { U.renderPage(); }); }
+
+  // ---------------------------------------------------------------- daily review (AI) ----------------
+  var STATUS = { ready: ['guest-ready', 'fo-badge--ok'], issues: ['needs fixing', 'fo-badge--bad'], missing: ['photos missing', 'fo-badge--warn'], no_photos: ['no photos today', 'fo-badge--bad'], to_check: ['waiting for your check', 'fo-badge--warn'] };
+  function scoreBadge(n) { return '<b style="display:inline-block;min-width:54px;text-align:center;border-radius:10px;padding:4px 8px;background:' + (n >= 85 ? '#E3F3E9;color:#1E7A4B' : n >= 60 ? '#FFF1D2;color:#8A5A00' : '#FBE6E0;color:#B23B23') + '">' + n + '</b>'; }
+  function vReview(body) {
+    var d = X.data, r = d.review; if (!r) { body.innerHTML = '<div class="fo-empty">The daily review needs the server update.</div>'; return; }
+    var places = r.places.slice().sort(function (a, b) { return (b.arrival.length - a.arrival.length) || (a.score - b.score); });
+    var dates = []; (d.review_history || []).forEach(function (h) { if (dates.indexOf(h.date) < 0) dates.push(h.date); }); dates.sort(); dates = dates.slice(-14);
+    var hist = dates.length ? table(['Villa / suite'].concat(dates.map(function (x) { return dm(x); })), d.places.map(function (p) {
+      return [esc(p.name)].concat(dates.map(function (x) { var h = (d.review_history || []).filter(function (y) { return y.date === x && y.place === p.key; })[0]; return h ? scoreBadge(h.score) + (h.issues ? '<br><small class="fo-hint" title="' + esc(h.issues) + '">' + esc(String(h.issues).slice(0, 40)) + '</small>' : '') : '—'; }));
+    }), '') : '<div class="fo-empty">The first evening review is saved at ' + d.settings.report_hour + ':00 IST, after staff take photos.</div>';
+    body.innerHTML = '<div class="fo-grid fo-grid--kpi">' + [['Cleaning score today', scoreBadge(r.score) + ' <small class="fo-hint">/100</small>'], ['Guest-ready', String(r.ready) + ' of ' + r.places.length], ['Need attention', String(r.attention)], ['AI check', r.ai ? 'On' : 'Off: you check photos']]
+      .map(function (k) { return '<div class="fo-card"><div class="fo-kpi__label">' + esc(k[0]) + '</div><div class="fo-kpi__value">' + k[1] + '</div></div>'; }).join('') + '</div>' +
+      '<div class="fo-toolbar" style="margin:12px 0"><button class="btn" id="rv-run">Check unread photos with AI now</button>' + (founder() ? '<button class="btn" id="rv-mail">Email me this review now</button>' : '') +
+      '<span class="fo-hint">Every evening at ' + d.settings.report_hour + ':00 IST this review is saved and ' + (d.settings.report === 'off' ? 'not emailed (turned off)' : 'emailed to you') + '.</span></div>' +
+      card('Today, ' + dm(d.today), 'each villa / suite scored from its required photos; the newest photo of an area counts', table(['Villa / suite', 'Score', 'Status', 'Missing', 'To fix', ''], places.map(function (p) {
+        var st = STATUS[p.status] || [p.status, ''];
+        return [esc(p.name) + (p.arrival.length ? '<br><small style="color:#B23B23;font-weight:600">Arrival ' + esc(p.arrival.join(', ')) + '</small>' : ''), scoreBadge(p.score), badge(st[0], st[1]) + (p.unchecked ? '<br><small class="fo-hint">' + p.unchecked + ' not AI-checked</small>' : ''),
+          esc(p.missing.join(', ') || '—'), p.issues.map(function (i) { return '<div><b>' + esc(AREA[i.area]) + ':</b> ' + esc(i.note_en) + (i.file_id ? ' <a href="https://drive.google.com/file/d/' + encodeURIComponent(i.file_id) + '/view" target="_blank" rel="noopener">photo</a>' : '') + '</div>'; }).join('') || '—',
+          p.issues.map(function (i) { return editor() ? '<button class="btn btn--sm" data-ok="' + esc(i.photo_id) + '">Approve ' + esc(AREA[i.area].toLowerCase()) + '</button>' : ''; }).join(' ')];
+      }), 'No villas.')) + card('Last 14 days', 'saved every evening', hist);
+    wireReview(body);
+    $('#rv-run', body).onclick = function () { this.disabled = true; U.api('f.staffadmin.review.run', {}).then(function (j) { if (!j.ok) return toast(j.error, true); toast(j.rechecked ? j.rechecked + ' photo(s) checked' : 'Nothing left to check'); reload(); }); };
+    var m = $('#rv-mail', body); if (m) m.onclick = function () { U.api('f.staffadmin.review.run', { email: true }).then(function (j) { toast(j.ok ? 'Review emailed to you' : j.error, !j.ok); }); };
+  }
 
   // ---------------------------------------------------------------- cleaning today ----------------
   function placeStatus(d, p) {
@@ -127,7 +152,9 @@
       '<p class="fo-hint">A PIN is 6 to 12 digits, typed by you here and kept only as a scrambled digest. A new PIN, or turning a login off, signs that phone out. 5 wrong PINs pause a login for 15 minutes and email you.</p>') +
       card('Settings', '', '<div class="fo-form">' +
         '<label class="fo-field">Check photos with AI' + U.sel('ss-ai', [['on', 'On: works out room / bathroom / kitchen and clean or not'], ['off', 'Off: I check every photo myself']], st.ai) + '</label>' +
-        '<label class="fo-field">Email me when staff collect money, check guests in or out, or a photo is not clean' + U.sel('ss-al', [['on', 'On'], ['off', 'Off']], st.alerts) + '</label></div>' +
+        '<label class="fo-field">Email me when staff collect money, check guests in or out, or a photo is not clean' + U.sel('ss-al', [['on', 'On'], ['off', 'Off']], st.alerts) + '</label>' +
+        '<label class="fo-field">Evening cleaning review by email' + U.sel('ss-rp', [['on', 'On'], ['off', 'Off (still saved in Daily review)']], st.report || 'on') + '</label>' +
+        '<label class="fo-field">Review time (IST)' + U.sel('ss-rh', [16, 17, 18, 19, 20, 21, 22].map(function (h) { return [String(h), h + ':00']; }), String(st.report_hour || 19)) + '</label></div>' +
         '<p class="fo-hint">AI key: ' + (d.ai_ready.gemini ? 'Gemini key found' : 'no Gemini key') + ' · ' + (d.ai_ready.groq ? 'Groq key found' : 'no Groq key') + '. The photo check uses the same free keys as AP Brain (Script Properties GEMINI_API_KEY / GROQ_API_KEY); photos of rooms only, never guests.</p>' +
         '<h4 style="margin:14px 0 6px">Photos needed each day</h4>' + table(['Villa / suite', 'Rooms', 'Bathrooms', 'Kitchens'], areaRows, '') +
         (founder() ? '<div class="fo-toolbar"><button class="btn btn--primary" id="ss-save">Save settings</button></div>' : ''));
@@ -136,7 +163,7 @@
     $$('[data-out]', body).forEach(function (b) { b.onclick = function () { U.api('f.staffadmin.login.signout', { login_id: b.dataset.out }).then(function (j) { toast(j.ok ? 'Signed out ' + j.ended + ' phone(s)' : j.error, !j.ok); }); }; });
     var sv = $('#ss-save', body); if (sv) sv.onclick = function () {
       var areas = {}; $$('[data-area]', body).forEach(function (i) { var k = i.dataset.area.split('|'), a = k.pop(), key = k.join('|'); (areas[key] = areas[key] || {})[a] = Number(i.value) || 0; });
-      U.api('f.staffadmin.settings', { ai: $('#ss-ai', body).value, alerts: $('#ss-al', body).value, areas: areas }).then(function (j) { if (!j.ok) return toast(j.error, true); toast('Saved'); reload(); });
+      U.api('f.staffadmin.settings', { ai: $('#ss-ai', body).value, alerts: $('#ss-al', body).value, report: $('#ss-rp', body).value, report_hour: $('#ss-rh', body).value, areas: areas }).then(function (j) { if (!j.ok) return toast(j.error, true); toast('Saved'); reload(); });
     };
   }
   function loginForm(l) {

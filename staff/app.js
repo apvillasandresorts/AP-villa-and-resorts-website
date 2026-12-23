@@ -272,8 +272,23 @@
       var ph = S.data.photos.filter(function (x) { return x.place === p.key; }), got = 0, total = 0, per = {};
       AREAS.forEach(function (a) { var need = p.need[a] || 0, have = ph.filter(function (x) { return x.area === a && counts(x); }).length; per[a] = { need: need, have: Math.min(have, need) }; got += Math.min(have, need); total += need; });
       var arriving = S.data.bookings.some(function (b) { return b.place === p.key && (b.checkin === td || b.checkin === tm) && !b.arrived; });
-      return { key: p.key, name: p.name, per: per, got: got, total: total, done: got >= total, arriving: arriving, photos: ph };
+      // score and open problems, the same rules as the daily review on the server (foStaffReview_)
+      var val = 0, issues = [];
+      AREAS.forEach(function (a) {
+        var n = p.need[a] || 0, mine = ph.filter(function (x) { return x.area === a; });
+        val += mine.map(photoValue).sort(function (u, w) { return w - u; }).slice(0, n).reduce(function (s2, v) { return s2 + v; }, 0);
+        var last = mine.slice().sort(function (u, w) { return u.taken_at < w.taken_at ? -1 : 1; }).pop();
+        if (last && (last.review === 'redo' || (!last.review && (last.clean === 'not_clean' || last.clean === 'unsure')))) issues.push({ area: a, photo: last });
+      });
+      return { key: p.key, name: p.name, per: per, got: got, total: total, done: got >= total && !issues.length, arriving: arriving, photos: ph, score: total ? Math.round(100 * val / total) : 100, issues: issues };
     });
+  }
+  function photoValue(x) {
+    if (x.review === 'ok') return 1; if (x.review === 'redo') return 0;
+    var sc = x.score === '' || x.score == null ? null : Number(x.score) / 100;
+    if (x.clean === 'clean') return sc != null ? Math.max(0.6, sc) : 0.9;
+    if (x.clean === 'not_clean') return Math.min(0.5, sc != null ? sc : 0.3);
+    return x.clean === 'unsure' ? 0.4 : 0.5;
   }
   function verdict(x) {
     var cls = x.review === 'redo' ? 'bad' : x.review === 'ok' || x.clean === 'clean' ? 'ok' : x.clean === 'not_clean' ? 'bad' : x.clean === 'unsure' ? 'warn' : 'muted';
@@ -283,10 +298,18 @@
   }
   function viewPhotos(el) {
     var ps = placesStatus().sort(function (a, b) { return (b.arriving - a.arriving) || (a.done - b.done); });
-    el.innerHTML = '<section class="st-sec"><h2>' + esc(t('ph_title')) + '</h2><p class="st-muted">' + esc(S.data.ai ? t('ph_help') : t('ph_help_noai')) + '</p>' +
+    var fixes = []; ps.forEach(function (p) { p.issues.forEach(function (i) { fixes.push({ p: p, i: i }); }); });
+    var all = ps.reduce(function (s2, p) { return s2 + p.total; }, 0), score = all ? Math.round(ps.reduce(function (s2, p) { return s2 + p.score * p.total; }, 0) / all) : 100;
+    el.innerHTML = '<section class="st-sec"><h2>' + esc(t('ph_title')) + '</h2>' +
+      '<div class="st-score"><div class="st-score__n ' + (score >= 85 ? 'ok' : score >= 60 ? 'warn' : 'bad') + '">' + score + '<small>/100</small></div><div><b>' + esc(t('ph_score')) + '</b><div class="st-muted st-small">' + esc(S.data.ai ? t('ph_help') : t('ph_help_noai')) + '</div></div></div>' +
+      (fixes.length ? '<div class="st-card st-fix"><h3>' + esc(t('ph_fix_title')) + ' <small>' + fixes.length + '</small></h3>' + fixes.map(function (f) {
+        var note = f.i.photo.review === 'redo' ? (f.i.photo.review_note || t('ph_redo')) : S.lang === 'en' ? (f.i.photo.note_en || t('ph_not_clean')) : (f.i.photo.note_hi || f.i.photo.note_en || t('ph_not_clean'));
+        return '<div class="st-fix__row"><div><b>' + esc(f.p.name) + ' · ' + esc(t('a_' + f.i.area)) + '</b><div class="st-note">' + esc(note) + '</div></div><label class="st-btn st-btn--gold">' + icon('cam') + esc(t('ph_fix_retake')) + '<input type="file" accept="image/*" capture="environment" data-place="' + esc(f.p.key) + '" hidden></label></div>';
+      }).join('') + '</div>' : '') +
       ps.map(function (p) {
         return '<article class="st-card st-place' + (p.done ? ' done' : '') + '"><div class="st-bk__top"><div><h3>' + esc(p.name) + '</h3>' + (p.arriving ? '<div class="st-warnline">' + esc(t('ph_arriving')) + '</div>' : '') + '</div>' +
           '<span class="st-pill st-pill--' + (p.done ? 'ok' : 'due') + '">' + esc(p.done ? t('ph_done_place') : p.got + '/' + p.total) + '</span></div>' +
+          (p.photos.length ? '<div class="st-muted st-small">' + esc(t('ph_score')) + ': <b>' + p.score + '/100</b></div>' : '') +
           '<div class="st-areas">' + AREAS.filter(function (a) { return p.per[a].need; }).map(function (a) { var x = p.per[a]; return '<span class="st-area' + (x.have >= x.need ? ' ok' : '') + '">' + (x.have >= x.need ? icon('check') : '') + esc(t('a_' + a)) + ' ' + x.have + '/' + x.need + '</span>'; }).join('') + '</div>' +
           (p.photos.length ? '<div class="st-thumbs">' + p.photos.slice().reverse().map(function (x) { return '<div class="st-thumb">' + (S.thumbs[x.photo_id] ? '<img src="' + S.thumbs[x.photo_id] + '" alt="">' : '<div class="st-thumb__ph">' + icon('cam') + '</div>') + '<div><b>' + esc(t('a_' + (x.area || 'unknown'))) + '</b> · <span class="st-muted">' + esc(hm(x.taken_at)) + '</span><br>' + verdict(x) + '</div></div>'; }).join('') + '</div>' : '') +
           '<label class="st-btn st-btn--primary st-btn--big st-cam">' + icon('cam') + esc(t('ph_take')) + '<input type="file" accept="image/*" capture="environment" data-place="' + esc(p.key) + '" hidden></label></article>';
@@ -312,7 +335,7 @@
         api('f.st.photo', { place: place, image: data, w: c.width, h: c.height, sharp: q.sharp, light: q.light }).then(function (j) {
           close(w);
           if (!j.ok) return toast(errText(j), true);
-          S.thumbs[j.photo.photo_id] = thumb; S.data.photos.push(j.photo); render();
+          S.thumbs[j.photo.photo_id] = thumb; S.data.photos.push(j.photo); render(); if (!DEMO) setTimeout(function () { load(true); }, 1500);
           if (j.photo.area === 'unknown' || j.photo.area === 'other') askArea(j.photo, thumb); else toast(t('a_' + j.photo.area) + ': ' + (j.photo.clean === 'clean' ? t('ph_clean') : j.photo.clean === 'not_clean' ? t('ph_not_clean') : j.photo.clean === 'unsure' ? t('ph_unsure') : t('ph_unchecked')), j.photo.clean === 'not_clean');
         });
       }

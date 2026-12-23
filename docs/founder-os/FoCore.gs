@@ -112,7 +112,8 @@ const FO_TABS = {
   Jobs: ['job', 'started', 'finished', 'status', 'detail'],
   // Staff portal (FoStaff.gs): caretaker logins (PIN digests only), daily cleaning photos with the AI check, restaurant / guest-service bills
   StaffLogins: ['login_id', 'name', 'phone', 'emp_id', 'lang', 'property_ids', 'status', 'pin_salt', 'pin_hash', 'pin_set_at', 'last_login', 'created_at', 'created_by', 'updated_at', 'updated_by'],
-  StaffPhotos: ['photo_id', 'date', 'property_id', 'unit', 'place', 'area', 'area_source', 'clean', 'confidence', 'note_en', 'note_hi', 'provider', 'file_id', 'taken_at', 'taken_by', 'review', 'review_note', 'reviewed_by', 'reviewed_at', 'width', 'height', 'sharp', 'light'],
+  StaffPhotos: ['photo_id', 'date', 'property_id', 'unit', 'place', 'area', 'area_source', 'clean', 'confidence', 'note_en', 'note_hi', 'provider', 'file_id', 'taken_at', 'taken_by', 'review', 'review_note', 'reviewed_by', 'reviewed_at', 'width', 'height', 'sharp', 'light', 'score', 'ai_tries'],
+  StaffReviews: ['date', 'place', 'name', 'score', 'need', 'have', 'missing', 'issues', 'photos', 'arrival', 'created_at'],
   StaffBills: ['bill_id', 'bill_no', 'client_id', 'date', 'booking_id', 'booking_ref', 'property_id', 'unit', 'place_name', 'guest_name', 'phone', 'items_json', 'categories', 'subtotal', 'discount', 'total', 'payment', 'method_ref', 'status', 'paid_at', 'paid_method', 'paid_ref', 'paid_by', 'created_at', 'created_by', 'staff_name', 'void', 'updated_by'],
 };
 
@@ -150,6 +151,11 @@ function foHourly() {
   if (typeof foCrmRemind_ === 'function') {   // leads: morning call list, evening "still to call", dates passed → closed
     try { const r = foCrmRemind_({}); if (r && r !== 'not due') foAppend_('Jobs', { job: 'crm_remind', started: foNow_(), finished: foNow_(), status: 'ok', detail: r }); }
     catch (e) { foAppend_('Jobs', { job: 'crm_remind', started: foNow_(), finished: foNow_(), status: 'failed', detail: String(e && e.message || e).slice(0, 900) }); }
+    foFlush_();
+  }
+  if (typeof foStaffHourly_ === 'function') {   // Staff portal: re-check photos the AI could not read, evening cleanliness review
+    try { const r = foStaffHourly_(); if (r) foAppend_('Jobs', { job: 'staff_review', started: foNow_(), finished: foNow_(), status: 'ok', detail: r }); }
+    catch (e) { foAppend_('Jobs', { job: 'staff_review', started: foNow_(), finished: foNow_(), status: 'failed', detail: String(e && e.message || e).slice(0, 900) }); }
     foFlush_();
   }
   if (typeof foCmHourly_ === 'function') {   // AP Channel Manager: bookings anywhere close the other channels; daily rate proposals
