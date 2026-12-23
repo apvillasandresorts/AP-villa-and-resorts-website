@@ -14,7 +14,9 @@
  * - A booking anywhere (any channel, direct, e-check-in, an owner block) closes that villa's nights on every other channel at once:
  *   those closures skip approval and are handed to the agent first. Per-villa iCal feeds are the official safety net.
  * - Reservations are read every 5 minutes. Every night the agent reads 400 days and the reconciler (02:00 IST) re-sends what drifted.
- * - A login or OTP screen pauses the channel and emails a sign-in link; the channel resumes by itself once the session is back.
+ * - A login or OTP screen pauses the channel and emails a sign-in link (one email per lapse); the channel resumes by itself once the session
+ *   is back, and the changes that met the sign-in screen are sent again. Each channel's session age and next expected sign-in are kept
+ *   (FO_CM_SESSION_LIFE, from the agent's heartbeats) for the Today tab.
  *   A page the recipe no longer fits pauses the channel and opens a repair task. Writes stay off until someone presses Resume.
  * - The agent has its own key (scope "agent", stored as a digest): it can pull jobs and report reads, never read guests or bookings.
  *   Reservations it reports are cut to an allowlist (no names, phones or emails) here as well as in the agent.
@@ -618,8 +620,10 @@ function foAgentApi_(b) {
   const out = fn(b) || {}; foFlush_(); if (out.ok === undefined) out.ok = true; return out;
 }
 const foCmSessionPause_ = why => FO_CM.SESSION.some(c => String(why || '') === 'agent stopped: ' + c);
+/** Why a channel is paused, for the agent's keep-alive: session (waiting for a sign-in), recipe (page changed), block (CAPTCHA, warning), owner. */
+const foCmPauseKind_ = (paused, why) => (!paused ? '' : foCmSessionPause_(why) ? 'session' : /^recipe break/.test(String(why || '')) ? 'recipe' : /^agent stopped:/.test(String(why || '')) ? 'block' : 'owner');
 function foCmSwitches_() {
-  const s = foCmSettings_(), ch = {}; Object.keys(s).forEach(k => { ch[k] = { enabled: s[k].enabled, mode: s[k].mode, dryRun: s[k].dryRun, paused: s[k].paused, session_pause: foCmSessionPause_(s[k].pause_reason) }; });
+  const s = foCmSettings_(), ch = {}; Object.keys(s).forEach(k => { ch[k] = { enabled: s[k].enabled, mode: s[k].mode, dryRun: s[k].dryRun, paused: s[k].paused, session_pause: foCmSessionPause_(s[k].pause_reason), pause_kind: foCmPauseKind_(s[k].paused, s[k].pause_reason) }; });
   return { global: foCmGlobalPaused_(), channels: ch };
 }
 /**
@@ -701,7 +705,9 @@ function foCmReport_(b) {
     } else if (result === 'blocked') {
       const code = FO_CM.STOPS.indexOf(b.error_code) >= 0 ? b.error_code : 'unknown_screen';
       j.state = 'needs_human'; j.error_code = code; j.claimed_by = ''; j.lease_until = '';
-      if (FO_CM.BREAKS.indexOf(code) >= 0) foCmRecipeBreak_(j.channel, 'the page no longer matches during a ' + FO_CM.LABEL[j.type].toLowerCase() + ' change'); else { foCmPauseChannel_(j.channel, code); foCmAlert_('blocked', j); }
+      if (FO_CM.BREAKS.indexOf(code) >= 0) foCmRecipeBreak_(j.channel, 'the page no longer matches during a ' + FO_CM.LABEL[j.type].toLowerCase() + ' change');
+      else if (FO_CM.SESSION.indexOf(code) >= 0) { foCmPauseChannel_(j.channel, code); const P = PropertiesService.getScriptProperties(), bad = foCmJson_(P.getProperty('FO_CM_SESSION_BAD')); foCmLapseAlert_(bad, j.channel, code); P.setProperty('FO_CM_SESSION_BAD', JSON.stringify(bad)); }
+      else { foCmPauseChannel_(j.channel, code); foCmAlert_('blocked', j); }
       // other jobs this agent holds for the paused channel were never attempted past the block: back to the queue, attempt not counted
       foRows_('ChannelJobs').filter(x => x.job_id !== j.job_id && x.channel === j.channel && (x.state === 'running' || x.state === 'verifying')).forEach(x => {
         x.state = 'queued'; x.claimed_by = ''; x.lease_until = ''; x.attempts = Math.max(0, foNum_(x.attempts) - 1); const xr = x._row; delete x._row; foUpdate_('ChannelJobs', xr, x); });
@@ -828,29 +834,97 @@ function foCmEvidencePurge_() {
 function foCmHeartbeat_(b) {
   const hb = { at: foNow_(), agent_id: foClean_(b.agent_id, 40), version: foClean_(b.version, 20), sessions: {} };
   FO_CM.CHANNELS.forEach(c => { const v = b.sessions && b.sessions[c]; if (v) hb.sessions[c] = foClean_(v, 20); });
+  const info = foCmSessionInfoClean_(b.session_info); if (Object.keys(info).length) hb.info = info;   // agent v0.3+: session clock, auto-fill, keep-alive
   PropertiesService.getScriptProperties().setProperty('FO_CM_HEARTBEAT', JSON.stringify(hb));
-  foCmSessionWatch_(hb.sessions);
+  foCmSessionWatch_(hb.sessions, info);
   return { switches: foCmSwitches_() };
 }
 /** Sessions the agent reported: a stop screen pauses the channel and alerts; a recipe break stops writes; a session back to ok resumes. */
-function foCmSessionWatch_(sessions) {
+function foCmSessionWatch_(sessions, info) {
   const s = foCmSettings_(), P = PropertiesService.getScriptProperties(), bad = foCmJson_(P.getProperty('FO_CM_SESSION_BAD')), before = JSON.stringify(bad);
+  foCmSessionLife_(sessions, info || {});
   Object.keys(sessions).forEach(ch => {
     const v = sessions[ch]; if (!s[ch] || !s[ch].enabled) return;
     // any state that is not "ok" (also an unknown agent error, like a crashed browser window) is tracked; 60+ minutes of it alerts once per 6 h
     if (/^ok/.test(v)) delete bad[ch];
     else {
-      if (!bad[ch] || bad[ch].v !== v) bad[ch] = { v, since: foNow_() };
+      const sameLapse = bad[ch] && FO_CM.SESSION.indexOf(bad[ch].v) >= 0 && FO_CM.SESSION.indexOf(v) >= 0;   // login → code page is still the same sign-in
+      if (sameLapse) bad[ch].v = v; else if (!bad[ch] || bad[ch].v !== v) bad[ch] = { v, since: foNow_() };
       if (FO_CM.STOPS.indexOf(v) < 0 && Date.now() - Date.parse(bad[ch].since) >= FO_CM.SESSION_BAD_MIN * 60000) foCmAlert_('session_error', { channel: ch, message: v + ' since ' + bad[ch].since });
     }
     if (FO_CM.BREAKS.indexOf(v) >= 0) foCmRecipeBreak_(ch, 'the page no longer matches');
+    else if (FO_CM.SESSION.indexOf(v) >= 0) { foCmPauseChannel_(ch, v); foCmLapseAlert_(bad, ch, v); }
     else if (FO_CM.STOPS.indexOf(v) >= 0) { foCmPauseChannel_(ch, v); foCmAlert_('blocked', { channel: ch, error_code: v }); }
     else if (/^ok/.test(v) && s[ch].paused && foCmSessionPause_(s[ch].pause_reason)) {
       const row = foRows_('ChannelSettings').find(r => r.channel === ch), rec = Object.assign({}, row, { paused: '', pause_reason: '' }); delete rec._row; foUpdate_('ChannelSettings', row._row, rec);
-      foAudit_('channel-agent', 'cm_resumed', ch + ' session is back', 'ok'); foTouch_();
+      const again = foCmRequeueSession_(ch);
+      foAudit_('channel-agent', 'cm_resumed', ch + ' session is back' + (again ? '; ' + again + ' changes sent again' : ''), 'ok'); foTouch_();
     }
   });
   if (JSON.stringify(bad) !== before) P.setProperty('FO_CM_SESSION_BAD', JSON.stringify(bad));
+}
+/** One email per sign-in lapse (login or code), however many jobs and heartbeats meet it; a new lapse within 30 minutes of the last email waits. */
+function foCmLapseAlert_(bad, ch, code) {
+  if (!bad[ch] || FO_CM.SESSION.indexOf(bad[ch].v) < 0) bad[ch] = { v: code, since: foNow_() };
+  if (bad[ch].mailed) return;
+  const P = PropertiesService.getScriptProperties(), last = foCmJson_(P.getProperty('FO_CM_LAPSE_MAILED'));
+  if (last[ch] && Date.now() - Date.parse(last[ch]) < 30 * 60000) return;   // a session flapping on and off: no mail storm
+  bad[ch].mailed = foNow_(); last[ch] = bad[ch].mailed; P.setProperty('FO_CM_LAPSE_MAILED', JSON.stringify(last));
+  foCmAlert_('blocked', { channel: ch, error_code: code }, true);
+}
+/** The sign-in is back: changes that stopped at the sign-in screen go out again by themselves (past nights are left alone). */
+function foCmRequeueSession_(ch) {
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return 0;
+  try {
+    const today = foToday_(); let n = 0;
+    foRows_('ChannelJobs').filter(j => j.channel === ch && j.state === 'needs_human' && FO_CM.SESSION.indexOf(j.error_code) >= 0 && String(j.date_to) >= today).forEach(j => {
+      j.state = 'queued'; j.claimed_by = ''; j.lease_until = ''; j.error_code = ''; j.attempts = Math.max(0, foNum_(j.attempts) - 1); j.message = 'Sent again automatically after the sign-in came back.';
+      const r = j._row; delete j._row; foUpdate_('ChannelJobs', r, j); n++;
+    });
+    return n;
+  } finally { lock.releaseLock(); }
+}
+/** agent v0.3 session_info → only known fields, short strings and numbers (never a cookie or a value from the page). */
+function foCmSessionInfoClean_(x) {
+  const out = {}, t = v => (v && !isNaN(Date.parse(v)) ? new Date(Date.parse(v)).toISOString() : ''), oneOf = (v, list, d) => (list.indexOf(String(v)) >= 0 ? String(v) : d);
+  FO_CM.CHANNELS.forEach(c => {
+    const i = x && typeof x === 'object' && x[c]; if (!i || typeof i !== 'object') return;
+    const l = i.last_lapse && typeof i.last_lapse === 'object' ? i.last_lapse : null, k = i.cookies && typeof i.cookies === 'object' ? i.cookies : null;
+    out[c] = { signed_in_since: t(i.signed_in_since), last_ok: t(i.last_ok), browser_started: t(i.browser_started), autofill: oneOf(i.autofill, ['on', 'off', 'not_calibrated', 'stopped'], 'off'),
+      keepalive_min: Math.max(0, Math.min(120, foNum_(i.keepalive_min))) || '',
+      last_lapse: l ? { at: t(l.at), lasted_h: foHasNum_(l.lasted_h) ? Math.round(foNum_(l.lasted_h) * 10) / 10 : '', cause: oneOf(l.cause, ['restart', 'idle_gap', 'expired'], '') } : null,
+      cookies: k ? { total: Math.max(0, Math.round(foNum_(k.total))), session_only: Math.max(0, Math.round(foNum_(k.session_only))), persist_until: foDate_(k.persist_until) || '' } : null };
+  });
+  return out;
+}
+/**
+ * Session clock per channel (FO_CM_SESSION_LIFE): when the current sign-in started and how long the last ones lasted (newest 10), so the
+ * portal can say "signed in for 3 days; usually lasts about 6; next sign-in expected around 27 Dec". Works with older agents too (times
+ * from the heartbeats); a v0.3 agent adds why each lapse happened.
+ */
+function foCmSessionLife_(sessions, info) {
+  const P = PropertiesService.getScriptProperties(), life = foCmJson_(P.getProperty('FO_CM_SESSION_LIFE')), before = JSON.stringify(life), now = foNow_(); let turned = false;
+  Object.keys(sessions).forEach(ch => {
+    if (FO_CM.CHANNELS.indexOf(ch) < 0) return;
+    const v = String(sessions[ch]), L = life[ch] = life[ch] || { since: '', lapses: [] }, i = info[ch] || {};
+    if (/^ok/.test(v)) { if (!L.since) { L.since = i.signed_in_since && i.signed_in_since < now ? i.signed_in_since : now; turned = true; } L.last_ok = now; }
+    else if (FO_CM.SESSION.indexOf(v) >= 0 && L.since) {
+      const cause = i.last_lapse && i.last_lapse.at && Math.abs(Date.parse(i.last_lapse.at) - Date.now()) < 3 * 3600000 ? i.last_lapse.cause : '';
+      L.lapses = (L.lapses || []).concat([{ at: now, lasted_h: Math.round((Date.parse(L.last_ok || now) - Date.parse(L.since)) / 360000) / 10, cause }]).slice(-10); L.since = ''; turned = true;
+    }
+  });
+  if (JSON.stringify(life) !== before) P.setProperty('FO_CM_SESSION_LIFE', JSON.stringify(life));
+  if (turned) foTouch_();   // the portal shows the new sign-in state (a heartbeat with nothing new leaves the cached data alone)
+}
+/** For the Today tab: per channel, signed in since, typical length (median of past sign-ins), next expected sign-in, last lapse and its cause. */
+function foCmSessionSummary_() {
+  const life = foCmJson_(PropertiesService.getScriptProperties().getProperty('FO_CM_SESSION_LIFE')), out = {};
+  FO_CM.CHANNELS.forEach(ch => {
+    const L = life[ch]; if (!L) return;
+    const h = (L.lapses || []).map(x => foNum_(x.lasted_h)).filter(x => x > 0).sort((a, b) => a - b), med = h.length ? h[Math.floor((h.length - 1) / 2)] : null, last = (L.lapses || []).slice(-1)[0] || null;
+    out[ch] = { since: L.since || '', typical_h: med, samples: h.length, next_expected: L.since && med != null && h.length >= 2 ? new Date(Date.parse(L.since) + med * 3600000).toISOString() : '', last_lapse: last };
+  });
+  return out;
 }
 /** Channels the agent cannot update right now: all of them while it is offline, else the paused ones and those with a session problem for 60+ min. */
 function foCmManualChannels_() {
@@ -867,12 +941,12 @@ function foCmHeartbeatGet_() { try { return JSON.parse(PropertiesService.getScri
 
 // ---------------------------------------------------------------- alerts ----------------
 /** One email per kind·channel·villa per 6 hours (blocked sessions, jobs needing a human, someone changing a rate by hand, parity). */
-function foCmAlert_(kind, j) {
+function foCmAlert_(kind, j, force) {
   try {
-    const key = 'FO_CM_AL_' + kind + '_' + (j.channel || '') + '_' + (j.villa || ''), c = CacheService.getScriptCache(); if (c.get(key)) return; c.put(key, '1', 21600);
+    const key = 'FO_CM_AL_' + kind + '_' + (j.channel || '') + '_' + (j.villa || ''), c = CacheService.getScriptCache(); if (!force && c.get(key)) return; c.put(key, '1', 21600);   // force: the caller already limits it (one per sign-in lapse)
     const ch = FO_CM.NAMES[j.channel] || j.channel, v = j.villa || '';
     const text = {
-      blocked: ch + ' needs you: the agent stopped at a ' + String(j.error_code).replace('_', ' ') + ' screen and paused this channel. ' + (foCmSigninUrl_() ? 'Tap to sign in on the agent machine: ' + foCmSigninUrl_() : 'Sign in on the agent machine (noVNC from your phone).') + (FO_CM.SESSION.indexOf(j.error_code) >= 0 ? ' The channel resumes by itself once the session is back.' : ' Then press Resume in Channel Manager.'),
+      blocked: ch + ' needs you: the agent stopped at a ' + String(j.error_code).replace('_', ' ') + ' screen and paused this channel. ' + (foCmSigninUrl_() ? 'Tap to sign in on the agent machine: ' + foCmSigninUrl_() : 'Sign in on the agent machine (noVNC from your phone).') + (FO_CM.SESSION.indexOf(j.error_code) >= 0 ? ' The channel resumes by itself once the session is back, and the changes that were waiting go out on their own. This is the only email for this sign-in.' : ' Then press Resume in Channel Manager.'),
       recipe_break: ch + ' changed its pages, so the bot stopped writing there: ' + (j.message || '') + '. A repair task is open in CRM. Prices and closures on this channel need Phone assist until it is fixed.',
       res_change: 'Booking ' + v + ' on ' + ch + ': ' + (j.message || ''),
       offline: 'The channel agent has not reported since ' + (j.message || 'earlier') + '. No channel is being updated. Check the agent machine; Phone assist and the calendar feeds still work.',
@@ -1279,7 +1353,7 @@ function foCmRatedesk_(b) { return foCmCalendar_(Object.assign({}, b, { days: b.
 function foCmBundle_() {
   const today = foToday_(), s = foCmSettings_(true), settings = {}; Object.keys(s).forEach(k => { settings[k] = Object.assign({}, s[k]); delete settings[k]._row; });
   const strip = r => { delete r._row; return r; };
-  return { settings, auto_rooms: foCmAutoRooms_(), global_paused: foCmGlobalPaused_(), heartbeat: foCmHeartbeatGet_(), agent_key: !!PropertiesService.getScriptProperties().getProperty('FO_AGENT_KEY'),
+  return { settings, auto_rooms: foCmAutoRooms_(), global_paused: foCmGlobalPaused_(), heartbeat: foCmHeartbeatGet_(), sessions: foCmSessionSummary_(), agent_key: !!PropertiesService.getScriptProperties().getProperty('FO_AGENT_KEY'),
     listings: foRows_('Listings').map(strip), jobs: foRows_('ChannelJobs').filter(j => FO_CM.OPEN.indexOf(j.state) >= 0 || String(j.created_at) >= FoMetrics.addDays(today, -14)).slice(-800).map(strip),
     state: foRows_('ChannelState').filter(r => String(r.date).slice(0, 10) >= today && String(r.date).slice(0, 10) < FoMetrics.addDays(today, 366)).map(strip), signin_url: foCmSigninUrl_(), cloud: foCloudStatus_(), reconcile: (() => { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('FO_CM_RECON') || 'null'); } catch (e) { return null; } })(), reservations: foRows_('ChannelReservations').filter(r => String(r.checkout) >= FoMetrics.addDays(today, -30)).map(strip),
     ical: foCmIcalUrls_(), agent_online: foCmAgentOnline_(), rate_plans: foRows_('RatePlans').map(strip),

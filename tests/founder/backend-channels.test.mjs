@@ -454,3 +454,54 @@ test('data bundle is built once: Channel Manager fee stats never re-enter foData
   assert.ok(d.channel_manager && d.channel_manager.fee_stats && d.channel_manager.fee_stats.mmt, 'fee stats computed');
   assert.equal(d.channel_manager.fee_stats.mmt.bookings, 1);
 });
+
+// ---------------------------------------------------------------- staying signed in (agent v0.3) ----------------
+test('one email per sign-in lapse: a blocked job, later heartbeats and a login → code page send one; a new lapse emails again even within 6 hours', async () => {
+  const { env, token, agent } = await ready(); liveAll(env, token); const t = IST(env);
+  const n = () => env.mails.filter(m => /action needed on Booking/.test(m.subject)).length;
+  env.api({ action: 'f.cm.bulk', token, bulk: { villas: ['ap-suite'], from: addDay(t, 20), to: addDay(t, 20), channels: ['booking'], set: { min_stay: 2 } } }); approveAll(env, token);
+  const j = agent('agent.pull').jobs.find(x => x.channel === 'booking');
+  agent('agent.report', { job_id: j.job_id, result: 'blocked', error_code: 'login', message: 'login screen' });
+  agent('agent.heartbeat', { sessions: { booking: 'login' } }); agent('agent.heartbeat', { sessions: { booking: 'otp' } }); agent('agent.heartbeat', { sessions: { booking: 'otp' } });
+  assert.equal(n(), 1); assert.match(env.mails.at(-1).body, /only email for this sign-in/);
+  agent('agent.heartbeat', { sessions: { booking: 'ok' } }); env.clock.advance(10 * 60000);
+  agent('agent.heartbeat', { sessions: { booking: 'login' } }); assert.equal(n(), 1, 'flapping within 30 minutes: no second email');
+  agent('agent.heartbeat', { sessions: { booking: 'ok' } }); env.clock.advance(40 * 60000);
+  agent('agent.heartbeat', { sessions: { booking: 'login' } }); assert.equal(n(), 2, 'a new lapse is a new email (the 6-hour cache does not hide it)');
+  env.cache.clear(); agent('agent.heartbeat', { sessions: { booking: 'captcha' } }); assert.equal(n(), 3, 'a CAPTCHA keeps its own alert');
+});
+test('the sign-in comes back: the channel resumes and the changes that stopped at the sign-in go out again, attempt not counted; past nights left alone', async () => {
+  const { env, token, agent } = await ready(); liveAll(env, token); const t = IST(env);
+  [20, 24].forEach(d => env.api({ action: 'f.cm.bulk', token, bulk: { villas: ['ap-suite'], from: addDay(t, d), to: addDay(t, d), channels: ['airbnb'], set: { min_stay: 2 } } })); approveAll(env, token);
+  const [j, k] = agent('agent.pull').jobs.filter(x => x.channel === 'airbnb');
+  agent('agent.report', { job_id: j.job_id, result: 'blocked', error_code: 'login' }); assert.equal(job(env, j.job_id).state, 'needs_human');
+  const kr = env.fo.foRows_('ChannelJobs').find(x => x.job_id === k.job_id), kRow = kr._row; delete kr._row;   // an older change whose nights have passed
+  env.fo.foUpdate_('ChannelJobs', kRow, Object.assign(kr, { job_id: 'CMJ-OLD', state: 'needs_human', error_code: 'login', date_from: addDay(t, -3), date_to: addDay(t, -2) }));
+  assert.equal(agent('agent.pull').switches.channels.airbnb.pause_kind, 'session');
+  agent('agent.heartbeat', { sessions: { airbnb: 'ok' } });
+  const back = job(env, j.job_id); assert.deepEqual([back.state, back.error_code, Number(back.attempts)], ['queued', '', 0]); assert.match(back.message, /sent again automatically/i);
+  assert.equal(job(env, 'CMJ-OLD').state, 'needs_human');
+  assert.equal(env.tab('ChannelSettings').find(r => r.channel === 'airbnb').paused, '');
+  assert.ok(agent('agent.pull').jobs.some(x => x.job_id === j.job_id), 'goes out on the next pull');
+  assert.ok(env.tab('Audit').some(a => /changes sent again/.test(a.detail || a.details || JSON.stringify(a))));
+});
+test('pause kinds for the keep-alive: session, page change, block, owner', async () => {
+  const { env, token, agent } = await ready(); liveAll(env, token);
+  agent('agent.heartbeat', { sessions: { mmt: 'otp', booking: 'recipe_break', airbnb: 'captcha' } });
+  let sw = agent('agent.pull').switches.channels; assert.deepEqual([sw.mmt.pause_kind, sw.booking.pause_kind, sw.airbnb.pause_kind], ['session', 'recipe', 'block']);
+  env.api({ action: 'f.cm.killswitch', token, scope: 'mmt', on: false }); env.api({ action: 'f.cm.killswitch', token, scope: 'mmt', on: true });
+  sw = agent('agent.pull').switches.channels; assert.equal(sw.mmt.pause_kind, 'owner');
+});
+test('session clock: heartbeats keep each sign-in\'s length; the bundle shows signed-in since, typical length and next expected sign-in; info is cut to known fields', async () => {
+  const { env, token, agent } = await ready(); liveAll(env, token); const H = 3600000;
+  const beat = (v, info) => agent('agent.heartbeat', Object.assign({ sessions: { mmt: v } }, info ? { session_info: { mmt: info } } : {}));
+  beat('ok'); env.clock.advance(48 * H); beat('ok'); env.clock.advance(60000); beat('login', { last_lapse: { at: new Date(env.clock.now()).toISOString(), lasted_h: 48, cause: 'restart' } });
+  env.clock.advance(H); beat('ok'); env.clock.advance(72 * H); beat('ok'); env.clock.advance(60000); beat('login');
+  env.clock.advance(H); beat('ok', { signed_in_since: 'not a date', autofill: 'on', keepalive_min: 20, cookies: { total: 9, session_only: 2, persist_until: '2027-02-01', value: 'SECRET' }, token: 'SECRET', last_lapse: { at: 'x', cause: 'hacked' } });
+  const d = env.api({ action: 'f.data', token: await env.login() }).channel_manager, s = d.sessions.mmt;
+  assert.equal(s.samples, 2); assert.equal(s.typical_h, 48); assert.equal(Date.parse(s.next_expected) - Date.parse(s.since), 48 * H);
+  assert.equal(s.last_lapse.cause, ''); assert.equal(JSON.parse(env.props.get('FO_CM_SESSION_LIFE')).mmt.lapses[0].cause, 'restart');
+  const info = d.heartbeat.info.mmt; assert.deepEqual([info.autofill, info.keepalive_min, info.cookies.session_only, info.signed_in_since, info.last_lapse.cause], ['on', 20, 2, '', '']);
+  assert.ok(!/SECRET/.test(JSON.stringify(d.heartbeat)), 'unknown fields never stored');
+  agent('agent.heartbeat', { sessions: { booking: 'ok' } }); assert.equal(env.api({ action: 'f.data', token: await env.login() }).channel_manager.sessions.booking.next_expected, '', 'no guess without history');
+});
