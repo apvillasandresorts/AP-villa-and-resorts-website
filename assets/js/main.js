@@ -495,12 +495,6 @@ window.leadSource = leadSource;
 function refFromHref(href) {
   try { const m = decodeURIComponent(href).match(/\(Ref: (WEB-[A-Z0-9-]{1,80})\)/); return m ? m[1] : ''; } catch (e) { return ''; }
 }
-// Tap log to the Founder OS (switched on once its web app takes action f.tap)
-const TAP_LOG = false;
-function logTap(kind, extra) {
-  if (!TAP_LOG || !navigator.sendBeacon || !/(^|\.)apvillasandresorts\.in$/.test(location.hostname)) return;
-  try { navigator.sendBeacon(LEAD_URL, new Blob([JSON.stringify(Object.assign({ action: 'f.tap', kind, page: location.pathname }, extra, leadSource))], { type: 'text/plain;charset=utf-8' })); } catch (e) {}
-}
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href*="wa.me/"], a[href^="tel:"], a[href^="mailto:"]');
   if (!a || a.dataset.track === 'none') return;
@@ -513,7 +507,6 @@ document.addEventListener('click', e => {
   const kind = href.startsWith('tel:') ? 'phone' : href.startsWith('mailto:') ? 'email' : 'whatsapp';
   const params = { page_path: location.pathname, cta_location: a.dataset.cta || ctaPlace(a) || 'other', villa: a.dataset.villa || '', wa_ref: isWa ? refFromHref(href) : '' };
   track(kind + '_click', params);
-  logTap(kind, { cta: params.cta_location, villa: params.villa, wa_ref: params.wa_ref });
 }, true);
 
 // ====== "Check dates & price" engine → opens WhatsApp with every detail filled in ======
@@ -634,7 +627,7 @@ function mountEnquiry(host) {
     if (!mobileOk(phone)) { cbMsg.textContent = 'Please enter a 10-digit mobile number.'; cbMsg.className = 'enq-cb__msg is-warn'; q('phone').focus(); return Promise.resolve(false); }
     if (!ok) { cbMsg.textContent = 'Please tick the box so we may call you.'; cbMsg.className = 'enq-cb__msg is-warn'; return Promise.resolve(false); }
     const d = data(), body = { action: 'f.callback', consent: true, phone, website: q('website').value, name: d.name, villa: d.villa, checkin: cin.value,
-      nights: d.nights || '', guests: (+d.adults) + (+d.children || 0), elders: d.elders, extras: d.extras.join(', '), request: d.request, page: location.pathname, wa_ref: waRef(d.villa, 'form'), ...leadSource };
+      nights: d.nights || '', guests: (+d.adults) + (+d.children || 0), elders: d.elders, extras: d.extras.join(', '), request: d.request, page: location.pathname, source_code: waRef(d.villa, 'form'), ...leadSource };
     cbSent = true;
     cbMsg.textContent = 'Sending…'; cbMsg.className = 'enq-cb__msg';
     return fetch(LEAD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), keepalive: true })
