@@ -166,9 +166,9 @@ Engine `founder/desk.js` (= `FoDesk.gs`), back end `docs/founder-os/FoSignals.gs
   even then a realised rate above 2× the published price is ignored as a data error.
 - **Guardrails:** floor 75% and ceiling 3× of the published "from" price (4× in mega events), ±12% per day vs the previous recommendation
   except hard events, never moves on a single stale signal. Recommendations only: nothing changes OTA prices.
-- **Signals (17):** own data (pace, compression, seasonality), competitor prices/sell-outs/hotel index/reputation (Rate check, extranet CSV,
+- **Signals (18):** own data (pace, compression, seasonality), competitor prices/sell-outs/hotel index/reputation (Rate check, extranet CSV,
   owner-run `/pricing-scan`), Hindu calendar (astronomy-engine, sunrise in Ujjain), Google public holidays, weather (MET Norway, CC BY 4.0),
-  search (Search Console, Trends free tier), website (GA4), and public news (school breaks, events, temple notices, travel, footfall).
+  search (Search Console, Trends free tier), website (GA4), expected arrivals (model, see below), and public news (school breaks, events, temple notices, travel, footfall).
   Each row has source_url, fetched_at and for_date; past its freshness limit a signal fades, at 2× it counts for nothing and shows as expired.
 - **Comp set:** top 10 by similarity (size 30, whole home 15, distance 20, price band 15, rating 10, amenities 10), at least 3 hotels,
   re-ranked weekly; a member is replaced only after a challenger leads by 10+ points for 2 weeks. Pin/exclude in the portal. Changes logged (CompChanges).
@@ -178,6 +178,17 @@ Engine `founder/desk.js` (= `FoDesk.gs`), back end `docs/founder-os/FoSignals.gs
 - **Feeds:** `.github/workflows/signals-auto.yml` (every 6 h, no AI: weather, holidays, calendar → `f.m.signals.import`),
   `.github/workflows/pricing-intel.yml` (daily 06:30 IST with Claude: public news signals + 30-day Outlook, see `content/pricing-intel-instructions.md`).
   Both need the `FOUNDER_OS_KEY` secret and skip without it.
+- **Signal `arrivals` (Dec 2026): expected arrivals in Ujjain**, next 90 nights, sent by `signals-auto.yml` with the others (rows pinned to the
+  week start, so one set a week). `scripts/signals/arrivals.mjs` = a MODEL, labelled ESTIMATE, never a count: people per day (low–high range)
+  split rail / road / air, scaled from public figures in `scripts/signals/arrivals-reference.json` (temple committee 2025 count, AAI Indore airport
+  FY26, open rail timetable for Ujjain Jn, Simhastha 2016 rail share; each with source URL and date; modelling choices marked ASSUMPTION) and
+  shaped by weekday, month, Hindu calendar, holidays and school breaks. Full detail per day in `research/arrivals.json` (local, not committed).
+  The desk receives the index vs a normal day of the same weekday and uses only the part the calendar/holiday signals have not priced in,
+  weight 0.4, capped ±6% (`caps.arrivals`).
+- **Model refinements (Dec 2026, desk settings `model`):** scan prices far off a competitor's own usual price, after the night's market-wide move,
+  are not used (`trim`, 0.45×–2.2×); each weekday's level is learned for unscanned nights (`weekday`); low–high bands from the measured forecast
+  error / ladder spread, reaching up to the market median in fill mode (`bands: 'calibrated'`, or `'fixed'`).
+  `node scripts/pricing-backtest.mjs` compares recommended vs achieved prices on a FICTIONAL sample market (`--set '{"model":{"trim":false}}'` to compare).
 
 ### Fill mode (default since 26 Oct 2026): the price that sells
 Owner goal: 100% occupancy, so the price is no longer "base × factors". For each night the engine builds the **market ladder** (every comparable
