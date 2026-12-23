@@ -135,3 +135,19 @@ test('reminder email: due leads with last call, price talk, free villas and book
   env.fo.foSettingSet_('crm_reminders', 'off'); env.clock.advance(4 * 3600000);
   assert.equal(env.fo.foCrmRemind_({}), 'not due');
 });
+
+test('a lead that became a booking (same phone, nearby dates) is marked won and linked, not lost; call-back keeps where the visitor came from', async () => {
+  const { env, token } = await ready();
+  const bk = env.api({ action: 'f.booking.save', token, booking: { channel: 'Direct · WhatsApp', property_id: 'ap-suite', guest_name: 'Asha Rao', guest_phone: '+91 98111 44455', checkin: '2026-10-21', checkout: '2026-10-23', status: 'confirmed', gross_amount: '8400', source_code: 'web-blog-kal-bhairav-temple-guide' } });
+  assert.equal(bk.ok, true, bk.error);
+  const l = env.api({ action: 'f.crm.lead.save', token, lead: { name: 'Asha', phone: '9811144455', checkin: '2026-10-20', stage: 'quoted' } }).record;
+  env.api({ action: 'f.crm.remind.now', token, slot: 'am' });
+  const won = env.tab('CrmLeads').find(x => x.lead_id === l.lead_id);
+  assert.equal(won.stage, 'won'); assert.match(won.notes, /Booked: /);
+  assert.equal(env.tab('Bookings').find(x => x.guest_name === 'Asha Rao').source_code, 'WEB-BLOG-KAL-BHAIRAV-TEMPLE-GUIDE');
+  const cb = env.api({ action: 'f.callback', consent: true, phone: '9876500011', name: 'Web visitor', page: '/blog/kal-bhairav-temple-guide.html', landing: 'https://www.apvillasandresorts.in/blog/kal-bhairav-temple-guide.html?utm_source=x', referrer: 'https://www.google.com/search?q=secret', utm_source: 'google', utm_medium: 'organic', utm_campaign: 'dec<script>', source_code: 'WEB-BLOG-KAL-BHAIRAV-TEMPLE-GUIDE' });
+  assert.equal(cb.ok, true, cb.error);
+  const lead = env.tab('CrmLeads').find(x => x.name === 'Web visitor');
+  assert.equal(lead.landing_page, '/blog/kal-bhairav-temple-guide.html'); assert.equal(lead.referrer, 'www.google.com');
+  assert.equal(lead.utm_source, 'google'); assert.equal(lead.utm_campaign, 'decscript'); assert.equal(lead.source_code, 'WEB-BLOG-KAL-BHAIRAV-TEMPLE-GUIDE');
+});

@@ -40,7 +40,7 @@ const FO_TABS = {
     'created_at', 'created_basis', 'checkin', 'checkout', 'nights', 'adults', 'children', 'status',
     'gross_amount', 'discount', 'taxes', 'commission', 'commission_basis', 'retained_amount',
     'acquisition_source', 'payment_channel', 'comms_channel', 'origin', 'origin_ref', 'source_hash',
-    'synced_at', 'updated_at', 'updated_by', 'version', 'notes', 'unit'],   // unit: suite allotted inside a multi-suite villa (Rudrangan), added 21 Dec 2026 as the last column
+    'synced_at', 'updated_at', 'updated_by', 'version', 'notes', 'unit', 'source_code'],   // unit: suite allotted inside a multi-suite villa (Rudrangan), added 21 Dec 2026 as the last column
   Payments: ['payment_id', 'booking_id', 'date', 'type', 'amount', 'method', 'reference', 'origin', 'origin_ref', 'created_at', 'created_by'],
   History: ['ts', 'booking_id', 'actor', 'action', 'detail'],
   Exceptions: ['exception_id', 'type', 'severity', 'booking_id', 'origin_ref', 'detail', 'data', 'status', 'created_at', 'resolved_at', 'resolved_by', 'resolution'],
@@ -88,7 +88,8 @@ const FO_TABS = {
   InvSettings: ['key', 'value', 'updated_at'],
   EmployeeReviews: ['review_id', 'emp_id', 'date', 'kind', 'rating', 'note', 'created_at', 'updated_at', 'updated_by'],
   CrmMessages: ['msg_id', 'at', 'channel', 'direction', 'contact_type', 'contact_id', 'name', 'to', 'subject', 'body', 'status', 'template', 'related', 'by', 'created_at', 'updated_at', 'updated_by'],
-  CrmLeads: ['lead_id', 'name', 'phone', 'email', 'source', 'villa', 'checkin', 'nights', 'guests', 'stage', 'value_inr', 'next_followup', 'lost_reason', 'notes', 'created_at', 'updated_at', 'updated_by', 'last_contact', 'last_outcome', 'attempts', 'offered_inr', 'guest_budget_inr', 'next_reason', 'closed_at'],
+  CrmLeads: ['lead_id', 'name', 'phone', 'email', 'source', 'villa', 'checkin', 'nights', 'guests', 'stage', 'value_inr', 'next_followup', 'lost_reason', 'notes', 'created_at', 'updated_at', 'updated_by', 'last_contact', 'last_outcome', 'attempts', 'offered_inr', 'guest_budget_inr', 'next_reason', 'closed_at',
+    'page', 'landing_page', 'referrer', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'source_code'],   // where a website lead came from (23 Dec 2026), separate fields
   CrmTasks: ['task_id', 'title', 'due', 'contact_type', 'contact_id', 'done', 'notes', 'created_at', 'updated_at', 'updated_by'],
   CrmTemplates: ['template_id', 'name', 'channel', 'audience', 'subject', 'body', 'created_at', 'updated_at', 'updated_by'],
   // AP Channel Manager (FoChannels.gs)
@@ -345,6 +346,13 @@ function foCallback_(b) {
     b.elders === true ? 'Travelling with elders.' : '', txt(b.extras, 200) ? 'Also needs: ' + txt(b.extras, 200) + '.' : '', txt(b.request, 400) ? 'Request: ' + txt(b.request, 400) : ''].filter(String).join(' ');
   const rec = { lead_id: '', name, phone, email: '', source: 'Website call-back', villa, checkin: foDate_(b.checkin) || '', nights: nights || '', guests: guests || '',
     stage: 'new', value_inr: '', next_followup: Utilities.formatDate(new Date(), FO.TZ, 'yyyy-MM-dd'), lost_reason: '', notes };
+  // where the visitor came from, as separate fields (paths and hosts only; never a full URL with its query)
+  const path = v => txt(v, 160).replace(/^https?:\/\/[^/]+/i, '').replace(/[?#].*$/, '').replace(/[^\w\/.%-]/g, '');
+  const tag = v => txt(v, 80).replace(/[^\w .:+\/-]/g, '');
+  rec.page = page; rec.landing_page = path(b.landing || b.landing_page);
+  rec.referrer = txt(b.referrer, 160).replace(/^https?:\/\//i, '').replace(/[\/?#].*$/, '').replace(/[^\w.-]/g, '').slice(0, 80);
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(k => { rec[k] = tag(b[k]); });
+  rec.source_code = txt(b.source_code, 90).toUpperCase().replace(/[^A-Z0-9-]/g, '');
   const out = foUpsert_('CrmLeads', 'lead_id', 'LEAD', rec, { email: 'website' }, null);
   const to = PropertiesService.getScriptProperties().getProperty('FO_FOUNDER_EMAIL');
   if (to && out.record) {

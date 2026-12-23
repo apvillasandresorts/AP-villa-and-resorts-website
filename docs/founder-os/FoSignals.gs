@@ -61,9 +61,16 @@ function foDeskOwnSignals_(today) {
 // ---------------------------------------------------------------- comp set (weekly re-rank with stability) ----------------
 function foCompRerank_(today) {
   const D = foDataLoad_(), cfg = FoDesk.settings(D), all = foRows_('CompSet'), changesOut = [];
-  cfg.properties.forEach(pid => {
-    const prev = all.filter(r => r.property === pid), res = FoDesk.rerank(D, pid, prev, today);
-    prev.sort((a, b) => b._row - a._row).forEach(r => foDeleteRow_('CompSet', r._row));
+  const results = cfg.properties.map(pid => FoDesk.rerank(D, pid, all.filter(r => r.property === pid), today));
+  // Every old row of the re-ranked villas goes in ONE bottom-up pass before anything is added, so row numbers never go stale
+  // (deleting villa by villa shifted the rows and removed the wrong villa's set, 23 Dec 2026). Runs of rows go in one call.
+  const rows = all.filter(r => cfg.properties.indexOf(r.property) >= 0).map(r => r._row).sort((a, b) => b - a);
+  if (rows.length) {
+    const sh = foTab_('CompSet');
+    for (let i = 0; i < rows.length;) { let j = i; while (j + 1 < rows.length && rows[j + 1] === rows[j] - 1) j++; sh.deleteRows(rows[j], j - i + 1); i = j + 1; }
+    delete FO_MEMO.rows.CompSet; delete FO_MEMO.last.CompSet; foTouch_();
+  }
+  results.forEach(res => {
     res.rows.forEach(r => foAppend_('CompSet', r));
     res.changes.forEach(c => { foAppend_('CompChanges', Object.assign({ change_id: foId_('CCH') }, c)); changesOut.push(c); });
   });

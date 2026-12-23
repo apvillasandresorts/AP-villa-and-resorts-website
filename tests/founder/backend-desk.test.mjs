@@ -146,3 +146,16 @@ test('bulk delete: founder only, emailed code, records moved to DeletedRecords w
   env.setUserRole('manager');
   assert.match(env.api({ action: 'f.bookings.delete.request', token, booking_ids: ['x'] }).error, /role/);
 });
+
+test('comp-set re-rank twice: each villa keeps exactly its own set (no stale row numbers)', async () => {
+  const { env, token } = await ready();
+  const comps = ['Mahadev Mansion 2 BHK', 'Kanha Kasturi 2BHK', 'RamRaj Family Stay', 'Nivasa 3BHK Villa', 'AvantiVilla 3BHK', 'Hotel Shreegopal', 'Om Paradise Hotel', 'Hotel Malwa Residency'];
+  env.api({ action: 'f.market.import', token, competitors: comps.map((n, i) => ({ name: n, type: /Hotel/.test(n) ? 'hotel' : 'villa', bedrooms: /Hotel/.test(n) ? '' : /3BHK/.test(n) ? 3 : 2, distance_km: 1, source_url: 'https://example.com/' + i })),
+    rates: comps.flatMap((n, i) => [0, 1, 2, 3].map(k => ({ competitor: n, observed_at: '2026-10-15', stay_date: addD('2026-10-16', k), nights: 1, price_per_night: 3000 + i * 400, source_url: 'https://example.com/' + i }))) });
+  env.fo.foCompRerank_('2026-10-16');
+  const count = () => { const c = {}; env.tab('CompSet').forEach(r => { c[r.property] = (c[r.property] || 0) + 1; }); return c; };
+  const first = count();
+  assert.ok(Object.keys(first).length >= 2, JSON.stringify(first));
+  env.fo.foCompRerank_('2026-10-17'); env.fo.foCompRerank_('2026-10-18');
+  assert.deepEqual(count(), first, 'the same number of rows per villa after repeated re-ranks');
+});

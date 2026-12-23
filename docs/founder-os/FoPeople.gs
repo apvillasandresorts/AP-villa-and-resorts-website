@@ -155,12 +155,23 @@ function foCrmRemind_(b) {
   let st = {}; try { st = JSON.parse(p.getProperty('FO_CRM_REMIND') || '{}'); } catch (e) {}
   const out = [];
   {   // every run: an open or cold enquiry for a stay that has already started cannot convert any more → closed as lost
-    let n = 0;
+    let n = 0, won = 0;
+    // a booking for the same phone number with nearby dates means the enquiry converted: it is closed as WON and linked, not lost
+    const ph = {}; foRows_('Guests').forEach(g => { const d = foDigits_(g.phone); if (d.length === 10) ph[g.guest_id] = d; });
+    const bks = foRows_('Bookings').filter(x => FO_ACTIVE.indexOf(x.status) >= 0 && ph[x.guest_id]);
+    const near = (a, b2) => a && b2 && Math.abs(Date.parse(a + 'T00:00:00Z') - Date.parse(String(b2).slice(0, 10) + 'T00:00:00Z')) <= 3 * 86400000;
     foRows_('CrmLeads').forEach(l => {
-      if (['won', 'lost'].indexOf(l.stage) >= 0 || !l.checkin || String(l.checkin) >= today) return;
+      if (['won', 'lost'].indexOf(l.stage) >= 0) return;
+      const d = foDigits_(l.phone), bk = d.length === 10 && bks.find(x => ph[x.guest_id] === d && (!l.checkin || near(x.checkin, l.checkin)) && String(x.created_at || x.checkin).slice(0, 10) >= String(l.created_at).slice(0, 10));
+      if (bk) {
+        const rec = Object.assign({}, l, { stage: 'won', value_inr: l.value_inr || bk.gross_amount || '', next_followup: '', next_reason: '', closed_at: foNow_(), notes: (l.notes ? l.notes + ' ' : '') + 'Booked: ' + bk.booking_id + '.' }); delete rec._row;
+        foUpsert_('CrmLeads', 'lead_id', 'LEAD', rec, { email: 'system' }, null); won++; return;
+      }
+      if (!l.checkin || String(l.checkin) >= today) return;
       const rec = Object.assign({}, l, { stage: 'lost', lost_reason: l.lost_reason || 'Stay dates passed, not booked', next_followup: '', next_reason: '', closed_at: foNow_() }); delete rec._row;
       foUpsert_('CrmLeads', 'lead_id', 'LEAD', rec, { email: 'system' }, null); n++;
     });
+    if (won) { foTouch_(); out.push(won + ' enquiries marked won (booking found)'); }
     if (n) { foTouch_(); out.push(n + ' enquiries closed (dates passed)'); }
   }
   const slot = b.force || (hour >= 18 && st.pm !== today ? 'pm' : hour >= 9 && st.am !== today ? 'am' : '');

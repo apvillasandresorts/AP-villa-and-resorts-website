@@ -260,7 +260,7 @@ function foGa4_(from, to) {
     const ev = n => (events.find(e => e.eventName === n) || {}).eventCount || 0;
     const out = { connected: true, property: s.ga4_property, host: s.ga4_host, from, to, fetched_at: foNow_(), totals, daily, landing, sources, channels, devices, events, villa_views: villaViews, purchases,
       funnel: [['Sessions (landing)', totals.sessions || 0], ['Villa page views', villaViews.reduce((a, r) => a + r.screenPageViews, 0)], ['Enquiry form opened', ev('enquiry_sheet_open')], ['Enquiry submitted', ev('enquiry_form_submit')], ['WhatsApp / call clicks', ev('whatsapp_click') + ev('phone_click')], ['Purchase events', ev('purchase')]],
-      intent: ev('enquiry_form_submit') + ev('whatsapp_click') + ev('phone_click') };
+      intent: ev('enquiry_form_submit') + ev('whatsapp_click') + ev('phone_click') + ev('callback_request') };   // website call-back form counts as booking intent (23 Dec 2026)
     foCachePut_(cacheKey, out, 1800);   // chunked, so long reports are never cut off; 30 minutes
     return out;
   } catch (e) {
@@ -281,7 +281,7 @@ function foGa4Api_(b) {
  * standard reports, so two people from one city on the same kind of phone in the same half hour can merge into one visit:
  * the log says so. No IP address, name or other personal data exists in GA4 or here.
  */
-const FO_VISIT_ACTIONS = ['whatsapp_click', 'phone_click', 'enquiry_sheet_open', 'enquiry_form_submit', 'echeckin_submit', 'post_listen', 'game_start'];
+const FO_VISIT_ACTIONS = ['whatsapp_click', 'phone_click', 'enquiry_sheet_open', 'enquiry_form_submit', 'callback_request', 'echeckin_submit', 'post_listen', 'game_start'];
 function foGa4Visits_(from, to) {
   if (typeof AnalyticsData === 'undefined') return { connected: false, reason: 'The Google Analytics Data API service is not enabled in the Apps Script project yet.' };
   const s = foSettings_(), prop = 'properties/' + s.ga4_property, cacheKey = 'FO_GAV_' + s.ga4_property + '_' + from + '_' + to;

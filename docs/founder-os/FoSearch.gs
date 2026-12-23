@@ -273,7 +273,7 @@ function foCampaignReport_(b) {
   if (typeof AnalyticsData === 'undefined') return { report: { connected: false, reason: 'Google Analytics is not connected yet.' } };
   const s = foSettings_(), prop = 'properties/' + s.ga4_property, cacheKey = 'FO_CMP_' + from + '_' + to, hit = foCacheGet_(cacheKey); if (hit) return { report: hit };
   const host = { filter: { fieldName: 'hostName', stringFilter: { matchType: 'EXACT', value: s.ga4_host } } };
-  const intent = { filter: { fieldName: 'eventName', inListFilter: { values: ['enquiry_form_submit', 'whatsapp_click', 'phone_click', 'enquiry_sheet_open'] } } };
+  const intent = { filter: { fieldName: 'eventName', inListFilter: { values: ['enquiry_form_submit', 'whatsapp_click', 'phone_click', 'enquiry_sheet_open', 'callback_request'] } } };
   try {
     const out = AnalyticsData.Properties.batchRunReports({ requests: [
       { dateRanges: [{ startDate: from, endDate: to }], dimensions: [{ name: 'sessionCampaignName' }, { name: 'sessionSourceMedium' }], metrics: [{ name: 'sessions' }, { name: 'engagedSessions' }], dimensionFilter: host, limit: 200 },

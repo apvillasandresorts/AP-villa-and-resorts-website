@@ -48,6 +48,7 @@ class Sheet {
   getDataRange() { return this.getRange(1, 1, Math.max(this.getLastRow(), 1), Math.max(this.getLastColumn(), 1)); }
   setFrozenRows() {} setColumnWidth() {}
   deleteRow(r) { this.cells.splice(r - 1, 1); }
+  deleteRows(r, n) { this.cells.splice(r - 1, n); }
   appendRow(row) { const r = this.getLastRow() + 1; row.forEach((v, j) => this.set(r, j + 1, v)); }
   rows() { const head = this.cells[0] || []; return this.cells.slice(1).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] === undefined ? '' : r[i]]))); }
 }

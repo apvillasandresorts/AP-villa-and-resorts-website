@@ -8,7 +8,7 @@
 const FO_ACTIVE = ['tentative', 'confirmed'];               // statuses that hold inventory
 const FO_STATUSES = ['tentative', 'confirmed', 'cancelled', 'no_show', 'void'];
 const FO_EDITABLE = ['external_id', 'channel', 'source_account', 'property_id', 'guest_name', 'created_at', 'checkin', 'checkout', 'adults', 'children', 'status',
-  'gross_amount', 'discount', 'taxes', 'commission', 'retained_amount', 'acquisition_source', 'payment_channel', 'comms_channel', 'notes', 'unit'];
+  'gross_amount', 'discount', 'taxes', 'commission', 'retained_amount', 'acquisition_source', 'payment_channel', 'comms_channel', 'notes', 'unit', 'source_code'];
 const FO_MONEY = ['gross_amount', 'discount', 'taxes', 'commission', 'retained_amount'];
 // Suites inside a villa that are let separately (content/business-facts.json → villas → units). Staff see which guest is in which suite.
 // A booking's `unit` is '' (not allotted yet) or one of these keys. Keep in step with FO_UNITS in founder/app.js.
@@ -286,6 +286,7 @@ function foBookingSave_(req, user) {
     if (existing && String(existing.version) !== String(inB.version)) return { ok: false, error: 'This booking was changed elsewhere. Reload and try again.', stale: true };
     const b = existing ? Object.assign({}, existing) : { booking_id: foId_('APV'), origin: 'manual', origin_ref: '', created_basis: 'entered', version: 0, commission_basis: '' };
     FO_EDITABLE.forEach(k => { if (inB[k] !== undefined) b[k] = typeof inB[k] === 'string' ? inB[k].trim().slice(0, 1000) : inB[k]; });
+    if (b.source_code) b.source_code = String(b.source_code).toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 90);   // website code from the WhatsApp message, e.g. WEB-BLOG-KAL-BHAIRAV-TEMPLE-GUIDE
     b.checkin = foDate_(b.checkin); b.checkout = foDate_(b.checkout);
     if (!b.checkin || !b.checkout || b.checkout <= b.checkin) return { ok: false, error: 'Check-out must be after check-in.' };
     if (!ctx.props.some(p => p.property_id === b.property_id)) return { ok: false, error: 'Choose a villa.' };

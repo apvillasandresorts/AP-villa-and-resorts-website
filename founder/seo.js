@@ -222,7 +222,7 @@
       var spend = {}; list.forEach(function (c) { spend[c.utm_campaign] = Number(c.spent) || 0; });
       box.innerHTML = table(['Campaign (GA4)', 'Source / medium', 'Visits', 'Engaged', 'Enquiries', 'WhatsApp clicks', 'Booking-intent actions', 'Cost per action'], rep.rows.map(function (x) {
         var s = spend[x.campaign] || 0; return [esc(x.campaign === '(not set)' ? '(no campaign: normal visits)' : x.campaign), '<small>' + esc(x.source_medium.slice(0, 3).join(', ')) + '</small>', n0(x.sessions), n0(x.engaged), n0(x.enquiries), n0(x.whatsapp), '<b>' + n0(x.intent) + '</b>', s && x.intent ? inr(Math.round(s / x.intent)) : '—'];
-      }), 'No visits in this period.', [2, 3, 4, 5, 6, 7]) + '<p class="fo-hint">Booking-intent actions = enquiry forms sent + WhatsApp + call clicks. Bookings themselves are confirmed on WhatsApp, so they are in your ledger, not here.</p>';
+      }), 'No visits in this period.', [2, 3, 4, 5, 6, 7]) + '<p class="fo-hint">Booking-intent actions = enquiry forms sent + call-back requests + WhatsApp + call clicks. Bookings themselves are confirmed on WhatsApp, so they are in your ledger, not here.</p>';
     });
     function form(rec) {
       var p = U.drawer('<div class="fo-drawer__head"><h2 class="serif" style="font-size:24px">Campaign</h2><button class="fo-iconbtn" data-close aria-label="Close">' + U.icon('x') + '</button></div><form class="fo-form" novalidate>' + fields(CAMP_FIELDS, rec) + '<div class="full"><div class="fo-msg" id="cf-msg"></div><button class="btn btn--primary" type="submit">Save</button></div></form>');
