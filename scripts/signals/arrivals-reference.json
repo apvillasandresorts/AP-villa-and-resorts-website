@@ -1,0 +1,64 @@
+{
+  "_about": "Reference figures for the 'Expected arrivals in Ujjain' model (scripts/signals/arrivals.mjs). FACT = a figure a named source published; ASSUMPTION = a modelling choice, to be replaced when better data exists. The model output is always an ESTIMATE, never a count. Public aggregate figures only; no personal data.",
+  "checked": "2026-12-23",
+  "facts": {
+    "temple_darshans_2025": {
+      "label": "FACT", "value": 55000000, "from": "2025-01-01", "to": "2025-12-15",
+      "what": "Devotees counted at Shri Mahakaleshwar temple, 1 Jan to 15 Dec 2025",
+      "source": "Temple management committee, as reported by Swarajya (2026)",
+      "url": "https://swarajyamag.com/culture/four-years-after-mahakal-corridor-ujjain-builds-for-the-crowds-it-drew"
+    },
+    "ujjain_tourist_visits": {
+      "label": "FACT", "values": { "2023": 52800000, "2024": 72300000, "2025": 81400000 },
+      "what": "Tourist visits recorded in Ujjain district per calendar year (a visitor can be counted at several sites)",
+      "source": "Madhya Pradesh Tourism Department, as reported by Swarajya (2026)",
+      "url": "https://swarajyamag.com/culture/four-years-after-mahakal-corridor-ujjain-builds-for-the-crowds-it-drew"
+    },
+    "shravan_headcount_2023": {
+      "label": "FACT", "value": 10520000, "from": "2023-07-04", "to": "2023-08-07",
+      "what": "Devotees at Mahakaleshwar during Shravan 2023, from Smart City head-count machines (Ujjain Collector)",
+      "source": "Free Press Journal, 9 Aug 2023",
+      "url": "https://www.freepressjournal.in/amp/indore/mp-mahakal-witnessed-one-crore-footfall-between-july-4-to-august-7-in-ujjain"
+    },
+    "indore_airport_fy2026": {
+      "label": "FACT", "passengers": 4457659, "from": "2025-04-01", "to": "2026-03-31", "nov_2025": 423000, "mar_2026": 382343,
+      "what": "Passengers (arrivals + departures) at Devi Ahilyabai Holkar Airport, Indore (IDR), the nearest airport to Ujjain",
+      "source": "Airports Authority of India figures, as reported by Free Press Journal, 5 Apr 2026 (aai.aero itself was refused by the sandbox network when this table was built, so the AAI release was not opened directly)",
+      "url": "https://www.freepressjournal.in/indore/indore-news-city-airport-hits-record-44-mn-fliers-amid-night-curbs"
+    },
+    "simhastha_2016_by_rail": {
+      "label": "FACT", "all_modes": 10000000, "rail": 2000000,
+      "what": "Simhastha 2016: about 1 crore devotees reached Ujjain by all modes, about 20 lakh by train",
+      "source": "Free Press Journal, 24 Jun 2025 (Railway Board briefing)",
+      "url": "https://www.freepressjournal.in/indore/simhastha-2028-1-crore-devotees-likely-to-reach-ujjain-by-train"
+    },
+    "cars_ordinary_day": {
+      "label": "FACT", "value": 6000, "period": "late Dec 2025",
+      "what": "Cars arriving in Ujjain on an ordinary day (about 12,000 in the 25-31 Dec 2025 rush); the article names no source, so used only as a cross-check",
+      "source": "Swarajya (2026)",
+      "url": "https://swarajyamag.com/culture/four-years-after-mahakal-corridor-ujjain-builds-for-the-crowds-it-drew"
+    },
+    "rail_timetable_ujn": {
+      "label": "FACT", "trains_stopping": 98, "named_weekly": 5, "originating": 10, "terminating": 9, "snapshot": "about 2016",
+      "what": "Distinct train numbers with a scheduled stop at Ujjain Jn (UJN) in the open timetable dataset; it has no running days, so trains not named weekly are counted as daily. Old snapshot: used for scale only. Recompute: node scripts/signals/arrivals.mjs --rail schedules.json trains.json",
+      "source": "datameet/railways schedules.json + trains.json (CC0)",
+      "url": "https://github.com/datameet/railways"
+    }
+  },
+  "assumptions": {
+    "outside_share": { "label": "ASSUMPTION", "value": 0.7, "why": "share of temple darshans made by people who arrived from outside Ujjain (locals excluded)" },
+    "darshans_per_visitor": { "label": "ASSUMPTION", "value": 1.2, "why": "an overnight visitor often has darshan more than once (bhasma aarti + day darshan)" },
+    "rail_share": { "label": "ASSUMPTION", "value": 0.18, "why": "about 20% came by train in Simhastha 2016 (FACT above); bottom-up 98 trains x ~150 alighting is ~15%" },
+    "rail_elasticity": { "label": "ASSUMPTION", "value": 0.6, "why": "trains are capacity-limited: on peak days the extra people come mostly by road" },
+    "air_share_of_idr_arrivals": { "label": "ASSUMPTION", "value": 0.15, "why": "share of passengers landing at Indore who go on to Ujjain the same trip" },
+    "air_elasticity": { "label": "ASSUMPTION", "value": 0.3, "why": "flights are capacity-limited and booked early" },
+    "range": { "label": "ASSUMPTION", "low": 0.6, "high": 1.4, "why": "the top-down (temple count) and bottom-up (trains, cars, flights) estimates differ by about this much" },
+    "festival_elasticity": { "label": "ASSUMPTION", "value": 2.5, "why": "crowds move ~2.5x more than prices: Mahashivratri calendar index 1.6 gives ~2.5x a normal day, in line with reported peak crowds" },
+    "holiday_elasticity": { "label": "ASSUMPTION", "value": 2.0, "why": "a public-holiday night (price index 1.15) brings ~30% more visitors" },
+    "shravan_season": { "label": "ASSUMPTION", "value": 1.9, "why": "Shravan 2023 averaged ~3.0 lakh/day (FACT above) vs ~1.58 lakh/day across 2025 (FACT above); different years, so a conservative ratio" },
+    "weekday": { "label": "ASSUMPTION", "values": [1.18, 1.0, 0.88, 0.88, 0.9, 0.96, 1.12], "why": "Sun..Sat; weekend trips; Monday's Mahakal uplift comes from the Hindu calendar feed" },
+    "month": { "label": "ASSUMPTION", "values": [1.1, 1.05, 1.0, 0.9, 0.82, 0.85, 0.95, 1.0, 0.95, 1.0, 1.0, 1.12], "why": "Jan..Dec: winter season and year-end holidays up, May-June heat down; Shravan and Kartik come from the calendar feed" },
+    "school_breaks": { "label": "ASSUMPTION", "values": [["12-24", "12-31", 1.1, "school winter break"], ["05-01", "06-15", 1.1, "school summer vacation"]], "why": "typical MP, Gujarat and Maharashtra school calendars; family trips" },
+    "growth_per_year": { "label": "ASSUMPTION", "value": 0.126, "cap": 1.3, "why": "Ujjain tourist visits 2024 -> 2025 grew 12.6% (FACT above); applied to people per day only, capped at +30%" }
+  }
+}

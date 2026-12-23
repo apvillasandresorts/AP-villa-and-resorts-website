@@ -10,7 +10,7 @@ const PII = /(\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b|[\w.+-]+@[\w-]+\.[\w.]+/;
 const deskOnly = Array.isArray(d.desk_signals) && !d.competitors && !d.rates && !d.signals;
 if (!deskOnly) for (const k of ['competitors', 'rates', 'signals']) if (!Array.isArray(d[k])) errs.push(`"${k}" must be a list`);
 // pricing-desk signals: { signal_id, property?, for_date ('' = horizon-wide), index (1.00 = normal, 0.5–2.0), raw_value, source_url, fetched_at, status?, notes }
-const DESK_IDS = ['comp_price', 'comp_avail', 'hotel_index', 'calendar', 'holiday', 'school', 'events', 'search', 'web', 'temple', 'travel', 'footfall', 'weather', 'reputation'];
+const DESK_IDS = ['comp_price', 'comp_avail', 'hotel_index', 'calendar', 'holiday', 'school', 'events', 'search', 'web', 'temple', 'travel', 'footfall', 'weather', 'reputation', 'arrivals'];
 (d.desk_signals || []).forEach((s, i) => {
   if (!DESK_IDS.includes(s.signal_id)) errs.push(`desk_signals[${i}]: unknown signal_id "${s.signal_id}"`);
   if (s.for_date && !isDate(s.for_date)) errs.push(`desk_signals[${i}]: for_date must be YYYY-MM-DD or empty`);
