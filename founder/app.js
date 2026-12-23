@@ -164,6 +164,7 @@
           '<p class="fo-hint"><button type="button" class="fo-linkbtn" id="fo-forgot">Forgot your passphrase?</button></p>' +
           '<div class="fo-msg" role="alert">' + esc(msg || '') + '</div>' +
           '<button class="btn btn--primary btn--block" type="submit">Continue</button>' +
+          (window.FoAccount ? FoAccount.loginButton() : '') +
           '<p class="fo-hint" style="margin-top:14px">A new device needs your passphrase and a code sent to your email; after that this device stays signed in for a day. <a href="/">← Back to the website</a></p>') +
       '</form></div>';
     var f = $('form', root), m = $('.fo-msg', root);
@@ -203,6 +204,11 @@
       rs.onclick = function () { rs.disabled = true; api('f.login.resend', { challenge: L.challenge }).then(function (j) { if (!j.ok) { m.textContent = j.error; if (!j.wait) { L.step = 'cred'; renderLogin(j.error); } return; } L.challenge = j.challenge; L.resendAt = Date.now() + 60000; m.className = 'fo-msg ok'; m.textContent = 'A new code is on its way. The old one no longer works.'; tick(); }); };
       $('#fo-back').onclick = function () { L.step = 'cred'; renderLogin(); };
     } else {
+      var pkb = $('#fo-pk-login');
+      if (pkb) pkb.onclick = function () {
+        m.className = 'fo-msg'; m.textContent = ''; pkb.disabled = true;
+        FoAccount.signIn(api, f.email.value.trim()).then(function (j) { pkb.disabled = false; if (!j.ok) { m.textContent = j.error; return; } L.email = j.user.email; signedIn(j); }).catch(function (err) { pkb.disabled = false; offline(err); });
+      };
       $('#fo-forgot').onclick = function () {
         m.className = 'fo-msg'; L.email = f.email.value.trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(L.email)) { m.textContent = 'Enter your email address first, then tap “Forgot your passphrase?”.'; f.email.focus(); return; }
@@ -1322,6 +1328,7 @@
         api('f.passphrase', { current: $('#pw-c').value, next: $('#pw-n').value }).then(function (j) { if (!j.ok) { m.textContent = j.error; return; } m.className = 'fo-msg ok'; m.textContent = 'Passphrase changed.'; $$('#st-body input[type=password]').forEach(function (i) { i.value = ''; }); });
       };
       $('#ss-all').onclick = function () { if (confirm('Sign out on every device, including this one?')) api('f.logout.all').then(function () { signedOut('Signed out on every device.'); }).catch(function () {}); };
+      if (window.FoAccount) FoAccount.securityCards(body, { api: api, toast: toast, when: when, ago: ago });
       api('f.sessions').then(function (j) { if (!j.ok) return; $('#ss-list').innerHTML = j.sessions.map(function (s) { return '<div class="fo-kv"><span>Started ' + when(s.started) + (s.current ? ' <span class="fo-badge">this device</span>' : '') + '</span><span>active ' + ago(s.lastActive) + '</span></div>'; }).join('') || 'None'; });
     } else if (T.cur === 'channels') {
       body.innerHTML = '<div class="fo-card"><h3>Commission and payment fees per channel</h3><p class="fo-hint">Used only where a booking has no recorded commission (shown as “estimated”). Leave blank when you do not know the real rate: figures will say “unknown” instead of guessing.</p><div class="fo-tablewrap"><table class="fo-table"><tr><th>Channel</th><th>Kind</th><th>Commission %</th><th>Payment fee %</th><th></th></tr>' +

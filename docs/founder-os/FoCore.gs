@@ -572,6 +572,7 @@ function foRoutes_() {
     'f.campaign.save': [foCampaignSave_, 'manager'], 'f.campaign.delete': [(b, u) => foDelete_('Campaigns', 'campaign_id', b.id, u), 'manager'],
     ...(typeof foGrowthRoutes_ === 'function' ? foGrowthRoutes_() : {}),   // Growth & Strategy (FoGrowth.gs)
     ...(typeof foStaffRoutes_ === 'function' ? foStaffRoutes_() : {}),   // Staff & housekeeping (FoStaff.gs): staff logins, photo review, bills
+    ...(typeof foAccountRoutes_ === 'function' ? foAccountRoutes_() : {}),   // Account settings (FoAccount.gs): passphrase change by email code, passkeys
   };
 }
 /** A saved booking or block closes / re-opens the villa's other channels straight away (AP Channel Manager), not just on the hourly run. */
@@ -586,6 +587,7 @@ function foApi_(b) {
     if (a === 'f.login.resend') return foLoginResend_(b);
     if (a === 'f.login.reset') return foLoginReset_(b);
     if (a === 'f.callback') return foCallback_(b);   // public website form: adds a CRM lead only
+    if (a.indexOf('f.login.pk.') === 0) return typeof foPasskeyLoginApi_ === 'function' ? foPasskeyLoginApi_(b) : { ok: false, error: 'Unknown action.' };   // Face ID / fingerprint sign-in (FoAccount.gs)
     if (a.indexOf('f.st.') === 0) return typeof foStaffApi_ === 'function' ? foStaffApi_(b) : { ok: false, code: 'unknown', error: 'Unknown action.' };   // staff portal (FoStaff.gs): own sign-in and sessions, never founder routes
     if (b.agent_key && !b.token) return foAgentApi_(b);   // channel agent (FoChannels.gs): jobs and channel reads only, never guests
     if ((b.markets_key || b.gh_oidc) && !b.token && typeof foMarketsApi_ === 'function') return foMarketsApi_(b);   // markets engine (FoInvest.gs): paper orders + snapshot only, never real holdings
