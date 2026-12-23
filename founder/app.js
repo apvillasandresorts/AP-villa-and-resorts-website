@@ -967,7 +967,7 @@
       var others = S.data.bookings.filter(function (x) { return x.booking_id !== b.booking_id && x.property_id === pid && liveStay(x) && x.checkin < b.checkout && b.checkin < x.checkout; });
       var blocked = S.data.blocks.some(function (x) { return x.property_id === pid && x.start < b.checkout && b.checkin < x.end; });
       var full = nightsOf(b).some(function (d) { return others.filter(function (x) { return x.checkin <= d && x.checkout > d; }).length >= cap; });
-      var choices = (units.length ? units.map(function (u) { return [u[0], u[2], u[4]]; }).concat([['', 'Not allotted yet', 0]]) : [['', pr.name, 0]]).map(function (c) {
+      var choices = (units.length ? units.map(function (u) { return [u[0], u[2], u[4]]; }).concat([['', 'Not allotted yet', 0]]) : [['', 'Whole villa', 0]]).map(function (c) {
         var by = c[0] ? others.filter(function (x) { return x.unit === c[0]; })[0] : null, here = pid === b.property_id && (b.unit || '') === c[0];
         var st = here ? 'here' : blocked ? 'blocked' : by ? 'taken' : full ? 'full' : 'free';
         return { pid: pid, unit: c[0], label: c[1], sleeps: c[2], status: st, by: by || (st === 'full' && !units.length ? others[0] : null), big: c[2] > 0 && guests > c[2] };
@@ -981,16 +981,16 @@
     var p = drawer('<div class="fo-drawer__head"><div><h2 class="serif" style="font-size:24px">Move or allot</h2><div class="fo-hint"><b>' + esc(b.guest_name || 'Guest') + '</b> · ' + dm(b.checkin) + ' → ' + dm(b.checkout) + ' · ' + esc(b.nights) + ' nights' + (guests ? ' · ' + guests + ' guests' : '') + '<br>Now: ' + esc(propName(b.property_id)) + (unitName(b, true) ? ' · ' + esc(unitName(b, true)) : '') + '</div></div><button class="fo-iconbtn" data-close aria-label="Close">' + icon('x') + '</button></div>' +
       (clash ? '<div class="fo-note" style="margin-bottom:12px;border-color:#E2C27A">This stay clashes: ' + esc(clashText(b, clash)) + '. Pick a free place below.</div>' : '') +
       places.map(function (pl) {
-        return '<div class="fo-place"><div class="fo-place__head"><b>' + esc(pl.p.name) + '</b><span class="fo-hint">' + (pl.units ? pl.units + ' ' + unitWord(pl.p.property_id) + 's' : 'whole villa') + (pl.sleeps ? ' · sleeps ' + pl.sleeps : '') + '</span>' + (pl.big ? '<span class="fo-hint" style="color:#7A5A12">' + guests + ' guests is more than it sleeps</span>' : '') + '</div><div class="fo-seg">' +
+        return '<div class="fo-place"><div class="fo-place__head"><b>' + esc(pl.p.name) + '</b><span class="fo-hint">' + (pl.units ? pl.units + ' ' + unitWord(pl.p.property_id) + 's' : 'whole villa') + (pl.sleeps && !pl.units ? ' · sleeps ' + pl.sleeps : '') + '</span>' + (pl.big ? '<span class="fo-hint" style="color:#7A5A12">' + guests + ' guests is more than it sleeps</span>' : '') + '</div><div class="fo-seg">' +
           pl.choices.map(function (c) {
             var ok = c.status === 'free';
-            return '<button type="button" class="fo-seg__btn' + (c.status === 'here' ? ' is-on' : '') + (ok ? '' : ' is-taken') + '" data-pid="' + esc(c.pid) + '" data-u="' + esc(c.unit) + '"' + (ok ? '' : ' disabled') + '><b>' + esc(c.label) + '</b><small>' + (c.status === 'taken' || (c.status === 'full' && c.by) ? 'taken · ' + esc(((c.by && c.by.guest_name) || 'guest').split(' ')[0]) : STAT[c.status]) + (c.big ? ' · small' : '') + '</small></button>';
+            return '<button type="button" class="fo-seg__btn' + (c.status === 'here' ? ' is-on' : '') + (ok ? '' : ' is-taken') + '" data-pid="' + esc(c.pid) + '" data-u="' + esc(c.unit) + '"' + (ok ? '' : ' disabled') + '><b>' + esc(c.label) + '</b><small>' + (c.status === 'taken' || (c.status === 'full' && c.by) ? 'taken · ' + esc(((c.by && c.by.guest_name) || 'guest').split(' ')[0]) : STAT[c.status]) + (c.sleeps ? ' · up to ' + c.sleeps : '') + (c.big ? ' · too small' : '') + '</small></button>';
           }).join('') + '</div></div>';
       }).join('') +
       '<div id="mv-confirm"></div><p class="fo-hint">Moving keeps the amount, payments and history. If the new place costs more, change the amount with Edit booking.</p>');
     $$('[data-pid]', p).forEach(function (btn) {
       btn.onclick = function () {
-        var pid = btn.dataset.pid, unit = btn.dataset.u, to = propName(pid) + (unit ? ' · ' + (unitsOf(pid).filter(function (u) { return u[0] === unit; })[0] || [0, 0, unit])[2] : '');
+        var pid = btn.dataset.pid, unit = btn.dataset.u, to = propName(pid) + (unit ? ' · ' + (unitsOf(pid).filter(function (u) { return u[0] === unit; })[0] || [0, 0, unit])[2] : unitsOf(pid).length ? ' (' + unitWord(pid) + ' not allotted yet)' : '');
         $('#mv-confirm', p).innerHTML = '<div class="fo-card fo-mvconfirm"><div>Move <b>' + esc(b.guest_name || 'Guest') + '</b> to <b>' + esc(to) + '</b> for ' + dm(b.checkin) + ' → ' + dm(b.checkout) + '?</div><div class="fo-msg" id="mv-msg"></div><div class="fo-toolbar"><button class="btn btn--primary" id="mv-go">Move</button><button class="btn" id="mv-no">Cancel</button></div></div>';
         $('#mv-confirm', p).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         $('#mv-no', p).onclick = function () { $('#mv-confirm', p).innerHTML = ''; };
