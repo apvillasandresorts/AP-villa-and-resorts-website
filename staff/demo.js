@@ -61,12 +61,60 @@
       items: [{ name: 'Indori Poha', name_hi: 'इंदौरी पोहा', qty: 2, rate: 75 }, { name: 'Masala Chai', name_hi: 'मसाला चाय', qty: 3, rate: 39 }], categories: ['dining'], subtotal: 267, discount: 10, total: 257, payment: 'villa', status: 'due', staff_name: 'रमेश (डेमो)' }],
     villas: [],
   };
+  // Staff manager demo: /staff/?demo=1&as=manager (fictional; pictures are drawn, not real photos)
+  var MGR = /[?&]as=manager\b/.test(location.search);
+  if (MGR) { D.staff.name = 'सुरेश (डेमो मैनेजर)'; D.staff.role = 'manager'; D.staff.login_id = '9000000009'; }
+  D.photos.push({ photo_id: 'P5', place: 'om-shanti-stay', area: 'room', clean: 'clean', score: 96, taken_at: td + 'T08:05:00+05:30', note_hi: '', note_en: '', review: 'ok', reviewed_by: 'सुरेश' },
+    { photo_id: 'P6', place: 'villa-aranya', area: 'room', clean: 'clean', score: 90, taken_at: td + 'T10:02:00+05:30', note_hi: '', note_en: '' },
+    { photo_id: 'P7', place: 'villa-aranya', area: 'bathroom', clean: 'unsure', score: 62, taken_at: td + 'T10:05:00+05:30', note_hi: 'फोटो धुंधली है', note_en: 'photo is blurred', flags: 'old' });
+  var INSP = [
+    { insp_id: 'INS-D1', date: td, place: 'villa-aranya', revision: 1, status: 'submitted', score: 84, photos: 5, checklist: '6/10', issues: 0, summary: '84/100 from 5 photos · fix bathroom: photo is blurred', arrival: add(1), submitted_at: td + 'T10:20:00+05:30', submitted_by: 'रमेश' },
+    { insp_id: 'INS-D2', date: td, place: 'rudrangan-suites|classic', revision: 2, status: 'submitted', score: 91, photos: 5, checklist: '10/10', issues: 0, summary: '91/100 from 5 photos', arrival: td, submitted_at: td + 'T11:05:00+05:30', submitted_by: 'रमेश' },
+    { insp_id: 'INS-D0', date: td, place: 'om-shanti-stay', revision: 1, status: 'approved', score: 96, photos: 5, checklist: '', issues: 0, summary: '96/100', submitted_at: td + 'T08:30:00+05:30', submitted_by: 'रमेश', decided_by: 'सुरेश' },
+  ];
+  function mgrBoard() {
+    var rv = places.map(function (p) {
+      var mine = D.photos.filter(function (x) { return x.place === p.key; }), need = p.need.room + p.need.bathroom + p.need.kitchen, missing = [];
+      ['room', 'bathroom', 'kitchen'].forEach(function (a) { var n = p.need[a] - mine.filter(function (x) { return x.area === a; }).length; if (n > 0) missing.push(n + ' ' + a + (n > 1 ? 's' : '')); });
+      var got = mine.reduce(function (s2, x) { return s2 + (x.review === 'ok' ? 1 : x.review === 'redo' ? 0 : x.clean === 'clean' ? x.score / 100 : 0.4); }, 0);
+      var bad = mine.filter(function (x) { return x.review === 'redo' || (!x.review && x.clean !== 'clean'); }).map(function (x) { return { area: x.area, photo_id: x.photo_id, note_en: x.note_en, note_hi: x.note_hi }; });
+      var arr = D.bookings.filter(function (b) { return b.place === p.key && (b.checkin === td || b.checkin === add(1)); }).map(function (b) { return (b.checkin === td ? 'today' : 'tomorrow') + ': ' + b.guest; });
+      return { key: p.key, name: p.name, score: Math.round(100 * Math.min(got, need) / need), status: bad.length ? 'issues' : missing.length ? 'missing' : 'ready', need: need, have: Math.min(mine.length, need), missing: missing, arrival: arr, unchecked: 0, flagged: 0, week: 80 + (p.need.room * 3), items_missing: p.key === 'rudrangan-suites|classic' ? ['fresh towels'] : [], issues: bad };
+    });
+    var need = rv.reduce(function (s2, p) { return s2 + p.need; }, 0);
+    return { ok: true, today: td, staff: D.staff, places: places, ai: true, review: { score: Math.round(rv.reduce(function (s2, p) { return s2 + p.score * p.need; }, 0) / need), places: rv,
+      prep: [{ guest: 'Sample Guest Sharma', place: 'Rudrangan Suites · Classic', checkin: td, done: 6, total: 10, left: ['Soap × 2', 'Toiletries kit (toothpaste, comb) × 6', 'Wi-Fi and house rules card in the room'] }] },
+      readiness: D.readiness.map(function (r) { var i = INSP.filter(function (x) { return x.place === r.key && x.status === 'submitted'; })[0]; return i ? Object.assign({}, r, { status: 'awaiting', cleaning: 'awaiting' }) : r; }),
+      inspections: INSP, photos: D.photos, history: [], issues: D.issues.map(function (x) { return Object.assign({ by: 'रमेश' }, x); }), cameras: true };
+  }
+  var DEMO_CAMS = [['c1', 'मुख्य गेट', ''], ['c2', 'पार्किंग', ''], ['c3', 'Rudrangan लॉबी', 'Rudrangan Suites'], ['c4', 'Villa Aranya लॉन', 'Villa Aranya'], ['c5', 'Divinestay गेट', 'Divinestay']]
+    .map(function (c, i) { return { id: c[0], name: c[1], villa_name: c[2], online: i !== 4, encrypted: false }; });
+  function demoPic(label, hue) {
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(' + hue + ',35%,82%)"/><stop offset="1" stop-color="hsl(' + hue + ',30%,64%)"/></linearGradient></defs><rect width="640" height="400" fill="url(#g)"/>' +
+      '<rect x="70" y="190" width="500" height="130" rx="14" fill="#fff" opacity=".75"/><rect x="90" y="150" width="200" height="60" rx="10" fill="#fff" opacity=".9"/><text x="320" y="370" font-family="sans-serif" font-size="26" text-anchor="middle" fill="#12301F">DEMO · ' + label + '</text></svg>';
+    return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+  }
   var seq = 1, areaTurn = 0;
+  function S_DEMO_CAM() { return /[?&]lang=en\b/.test(location.search) ? 'Demo: live video plays here once the EZVIZ cameras are connected.' : 'डेमो: EZVIZ कैमरे जुड़ने के बाद यहाँ लाइव वीडियो चलेगा।'; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function delay(v) { return new Promise(function (res) { setTimeout(function () { res(clone(v)); }, 350); }); }
   window.StaffDemo = {
     api: function (action, b) {
       if (action === 'f.st.home') return delay(D);
+      if (action === 'f.st.mgr.board') return delay(mgrBoard());
+      if (action === 'f.st.mgr.img') { var px = D.photos.filter(function (x) { return x.photo_id === b.photo_id; })[0] || {}; return delay({ ok: true, image: demoPic((px.area || 'room').toUpperCase(), { room: 40, bathroom: 190, kitchen: 100 }[px.area] || 40) }); }
+      if (action === 'f.st.mgr.photo') { var pr2 = D.photos.filter(function (x) { return x.photo_id === b.photo_id; })[0]; if (b.review === 'redo' && !b.note) return delay({ ok: false, code: 'note' }); pr2.review = b.review; pr2.review_note = b.note || ''; return delay({ ok: true, photo: pr2 }); }
+      if (action === 'f.st.mgr.inspect') { var ix = INSP.filter(function (x) { return x.insp_id === b.insp_id; })[0]; ix.status = b.decision === 'approve' ? 'approved' : 'correction'; ix.decision_note = b.note || ''; D.readiness.forEach(function (r) { if (r.key === ix.place) { r.status = ix.status === 'approved' ? 'guest_ready' : 'correction'; r.cleaning = ix.status; } }); return delay({ ok: true, inspection: ix }); }
+      if (action === 'f.st.mgr.issue') { D.issues = D.issues.filter(function (x) { return x.issue_id !== b.issue_id; }); return delay({ ok: true }); }
+      if (action === 'f.st.mgr.recheck') return delay({ ok: true, rechecked: 1, board: mgrBoard() });
+      if (action === 'f.st.cam.list') return delay({ ok: true, ready: true, cameras: DEMO_CAMS });
+      if (action === 'f.st.cam.log') return delay({ ok: true, log: [
+        { ts: td + 'T01:42:00+05:30', cam_id: 'c1', cam_name: 'मुख्य गेट', kind: 'motion', severity: 'medium', text_en: 'Person detected at 1:42 AM (night)', text_hi: 'व्यक्ति दिखा · 1:42 AM (रात)' },
+        { ts: td + 'T07:00:00+05:30', cam_id: 'c2', cam_name: 'पार्किंग', kind: 'ai', severity: 'low', text_en: 'Parking with two cars, gate closed', text_hi: 'पार्किंग में दो गाड़ियाँ, गेट बंद', people: '0' },
+        { ts: td + 'T09:15:00+05:30', cam_id: 'c5', cam_name: 'Divinestay गेट', kind: 'offline', severity: 'medium', text_en: 'Camera went offline (no power or Wi-Fi).', text_hi: 'कैमरा बंद हो गया (बिजली या वाई-फ़ाई नहीं)।' },
+        { ts: td + 'T13:00:00+05:30', cam_id: 'c4', cam_name: 'Villa Aranya लॉन', kind: 'ai', severity: 'high', text_en: 'Lawn · ⚠ Garden tap left running, water on the path', text_hi: 'लॉन · ⚠ बगीचे का नल खुला है, रास्ते पर पानी', people: '0' }] });
+      if (action === 'f.st.cam.live') return delay({ ok: false, code: 'demo', error: S_DEMO_CAM() });
+      if (action === 'f.st.cam.snap') return delay({ ok: true, image: demoPic('CAMERA', 150) });
       if (action === 'f.st.mark') return delay({ ok: true, at: now() });
       if (action === 'f.st.review') { D.bookings.forEach(function (y) { if (y.id === b.booking_id) y.reviewed = true; }); return delay({ ok: true }); }
       if (action === 'f.st.inspect') {

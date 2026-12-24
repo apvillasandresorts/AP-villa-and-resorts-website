@@ -45,7 +45,7 @@ test('staff portal: noindex, not in sitemap, disallowed in robots, strict CSP on
   const v = JSON.parse(read('vercel.json')).headers.find(h => h.source.startsWith('/staff'));
   const csp = v.headers.find(h => h.key === 'Content-Security-Policy').value;
   assert.match(csp, /script-src 'self'(;|$)/); assert.match(csp, /frame-ancestors 'none'/);
-  for (const f of ['staff/app.js', 'staff/bill.js', 'staff/demo.js']) assert.doesNotMatch(read(f), /\bon(click|load|error)="/, f + ' no inline event handlers');
+  for (const f of ['staff/app.js', 'staff/bill.js', 'staff/demo.js', 'staff/manager.js', 'assets/js/cam-player.js', 'founder/cameras.js']) assert.doesNotMatch(read(f), /\bon(click|load|error)="/, f + ' no inline event handlers');
 });
 
 test('admin login page: noindex, not in sitemap, disallowed in robots, strict CSP, four doors, reduced motion respected', () => {
@@ -63,8 +63,18 @@ test('admin login page: noindex, not in sitemap, disallowed in robots, strict CS
   assert.match(read('scripts/post-template.html'), /href="\/admin\/" rel="nofollow">Admin login</, 'new journal posts get the same footer');
 });
 
+test('cameras: live video allowed only from EZVIZ hosts on the private portals, hls.js served from this site', () => {
+  for (const src of ['/founder', '/staff']) {
+    const csp = JSON.parse(read('vercel.json')).headers.find(h => h.source.startsWith(src)).headers.find(h => h.key === 'Content-Security-Policy').value;
+    assert.match(csp, /media-src 'self' blob: https:\/\/\*\.ezvizlife\.com/, src + ' media-src');
+    assert.match(csp, /script-src 'self'(;|$)/, src + ' still no outside scripts');
+  }
+  assert.ok(read('assets/vendor/hls/LICENSE').includes('Apache') || read('assets/vendor/hls/README.txt').includes('Apache-2.0'));
+  assert.doesNotMatch(read('docs/founder-os/FoCameras.gs'), /EZVIZ_APP_(KEY|SECRET)['"]?\s*[:=]\s*['"][A-Za-z0-9]{8,}/, 'EZVIZ keys belong in Script Properties');
+});
+
 test('no secrets or real personal data in the founder backend source (the repo is public)', () => {
-  for (const f of ['docs/founder-os/FoCore.gs', 'docs/founder-os/FoData.gs', 'docs/founder-os/FoStaff.gs', 'founder/app.js', 'staff/app.js', 'staff/demo.js']) {
+  for (const f of ['docs/founder-os/FoCore.gs', 'docs/founder-os/FoData.gs', 'docs/founder-os/FoStaff.gs', 'docs/founder-os/FoStaffManager.gs', 'docs/founder-os/FoCameras.gs', 'founder/app.js', 'staff/app.js', 'staff/demo.js']) {
     const s = read(f);
     assert.doesNotMatch(s, /apoorv7519/i, f + ' founder email belongs in Script Properties');
     assert.doesNotMatch(s, /FO_PEPPER['"]?\s*[:=]\s*['"][A-Za-z0-9_-]{10,}/, f + ' pepper');

@@ -21,6 +21,7 @@
     rs_guest_ready: 'मेहमान के लिए तैयार', rs_awaiting: 'मंज़ूरी बाकी', rs_correction: 'सुधार चल रहा है', rs_in_progress: 'सफ़ाई चल रही है', rs_pending: 'अभी शुरू नहीं', rs_maintenance: 'मरम्मत ज़रूरी',
     ai_clean: 'AI: साफ़', ai_not: 'AI: साफ़ नहीं', ai_unsure: 'AI: पक्का नहीं', ai_none: 'जाँच बाकी', rv_ok: 'मंज़ूर', rv_redo: 'दोबारा माँगी', fl_dup: 'पहले वाली फोटो', fl_old: 'पुरानी फोटो', fl_room: 'दूसरा कमरा?',
     cam_title: 'कैमरे', cam_none: 'आपके लिए अभी कोई कैमरा चालू नहीं है। मालिक Founder OS में चुनेंगे कि आप कौन से कैमरे देखें।', cam_setup: 'कैमरे अभी जुड़े नहीं हैं। मालिक को बताएं।',
+    cam_alerts: 'हाल की घटनाएँ (3 दिन)', cam_no_alerts: 'अभी कोई घटना नहीं।', k_motion: 'हलचल', k_ai: 'AI', k_offline: 'बंद हुआ', k_online: 'फिर चालू', cam_people: '{n} लोग',
     cam_online: 'चालू', cam_offline: 'बंद', cam_enc: 'एन्क्रिप्शन चालू', cam_common: 'कॉमन एरिया', cam_note: 'सिर्फ़ लाइव देखने के लिए। कुछ रिकॉर्ड नहीं होता, और हर बार देखना लॉग में लिखा जाता है।',
     c_loading: 'कैमरा जुड़ रहा है…', c_hd: 'HD', c_snap: 'फोटो', c_full: 'पूरी स्क्रीन', c_close: 'बंद करें', c_mute: 'आवाज़ बंद', c_unmute: 'आवाज़ चालू', c_retry: 'फिर कोशिश करें', c_live: 'लाइव',
     c_failed: 'वीडियो नहीं चल पाया। कैमरा बंद हो सकता है या उसका एन्क्रिप्शन चालू है।', c_download: 'फोटो सेव करें',
@@ -38,6 +39,7 @@
     rs_guest_ready: 'Guest-ready', rs_awaiting: 'Waiting for approval', rs_correction: 'Correction under way', rs_in_progress: 'Cleaning under way', rs_pending: 'Not started', rs_maintenance: 'Repair needed',
     ai_clean: 'AI: clean', ai_not: 'AI: not clean', ai_unsure: 'AI: unsure', ai_none: 'not checked', rv_ok: 'approved', rv_redo: 'redo asked', fl_dup: 'repeated photo', fl_old: 'old photo', fl_room: 'other room?',
     cam_title: 'Cameras', cam_none: 'No camera is turned on for you yet. The owner chooses your cameras in Founder OS.', cam_setup: 'The cameras are not connected yet. Please tell the owner.',
+    cam_alerts: 'Recent events (3 days)', cam_no_alerts: 'No events yet.', k_motion: 'Movement', k_ai: 'AI', k_offline: 'Went offline', k_online: 'Back online', cam_people: '{n} people',
     cam_online: 'online', cam_offline: 'offline', cam_enc: 'encryption on', cam_common: 'Common area', cam_note: 'Live view only. Nothing is recorded, and every view is logged.',
     c_loading: 'Connecting to the camera…', c_hd: 'HD', c_snap: 'Photo', c_full: 'Full screen', c_close: 'Close', c_mute: 'Sound off', c_unmute: 'Sound on', c_retry: 'Try again', c_live: 'LIVE',
     c_failed: 'The video could not be played. The camera may be offline, or its video encryption is on.', c_download: 'Save photo',
@@ -193,7 +195,16 @@
         return '<button type="button" class="mg-cam" data-cam="' + esc(c.id) + '" style="--i:' + i + '"><span class="mg-cam__shot">' + C.icon('cam') + (c.online ? '<span class="mg-cam__play"><i></i></span>' : '') +
           '<span class="mg-cam__dot' + (c.online ? '' : ' off') + '"><i></i>' + esc(t(c.online ? 'cam_online' : 'cam_offline')) + '</span></span><span class="mg-cam__meta"><b>' + esc(c.name) + '</b><span>' + esc(c.villa_name || t('cam_common')) + (c.encrypted ? ' · ' + esc(t('cam_enc')) : '') + '</span></span></button>';
       }).join('') + '</div>';
+      sec.insertAdjacentHTML('beforeend', '<h2 class="mg-h">' + esc(t('cam_alerts')) + '</h2><div id="mg-log"><div class="st-spin"></div></div>');
       C.$$('[data-cam]', sec).forEach(function (b) { b.onclick = function () { var c = d.cameras.filter(function (x) { return x.id === b.dataset.cam; })[0]; watch(c); }; });
+      C.api('f.st.cam.log').then(function (j) {
+        var box = C.$('#mg-log', sec); if (!box) return;
+        var log = (j.ok && j.log) || [];
+        box.innerHTML = log.length ? log.slice(0, 60).map(function (x) {
+          var sev = x.severity === 'high' ? 'bad' : x.severity === 'medium' ? 'warn' : x.kind === 'online' ? 'ok' : 'muted';
+          return '<div class="st-card mg-ev"><span class="st-pill st-pill--' + sev + '">' + esc(t('k_' + x.kind)) + '</span><div><b>' + esc(x.cam_name) + '</b> <span class="st-muted st-small">' + esc(C.dm(x.ts) + ' ' + hm(x.ts)) + '</span><div>' + esc(C.S.lang === 'en' ? x.text_en : (x.text_hi || x.text_en)) + '</div></div></div>';
+        }).join('') : '<p class="st-empty">' + esc(t('cam_no_alerts')) + '</p>';
+      });
     }, function (j) { C.$('.st-sec', el).innerHTML = '<h2>' + esc(t('cam_title')) + '</h2><p class="st-empty">' + esc(C.errText(j)) + '</p>'; });
   }
   function watch(c) {

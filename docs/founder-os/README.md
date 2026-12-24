@@ -1,6 +1,6 @@
 # AP Villas Founder OS
 
-Private command center for the founder at **www.apvillasandresorts.in/founder/** (small "Admin" link in every footer).
+Private command center for the founder at **www.apvillasandresorts.in/founder/** (one "Admin login" link in every footer opens **/admin/**, the door page for Founder OS, the staff manager, the caretaker app and AP Apeiron).
 Not in the site navigation, not in the sitemap, `noindex`, blocked in robots.txt, strict Content-Security-Policy (vercel.json).
 
 ## Architecture (what really exists)
@@ -37,7 +37,7 @@ Rudrangan Suites is let as three separate suites (content/business-facts.json �
   Units = 1 keeps the villa let whole. **Install:** paste the new FoData.gs and deploy a new version; until then a second overlapping stay in such a villa is refused and unit allotment says the server update is needed.
 
 ## Staff portal (caretaker app, Hindi first) · `staff/` + `docs/founder-os/FoStaff.gs` + `founder/staff-admin.js` (Dec 2026)
-"Staff login" in every website footer, beside Admin → **www.apvillasandresorts.in/staff/**. Hindi by default, English with one tap (words in `staff/i18n.js`;
+Footer "Admin login" → /admin/ → "Staff login" → **www.apvillasandresorts.in/staff/**. Hindi by default, English with one tap (words in `staff/i18n.js`;
 add a language by copying the `en` block). `/staff/?demo=1` shows every screen with sample data and saves nothing.
 - **Sign-in:** mobile number + a 6–12 digit PIN that the founder types in Founder OS → Staff & Housekeeping → Logins & settings (stored as a PBKDF2 digest with
   the server pepper, never in clear). Staff sessions are separate (`FO_SS_*` Script Properties), so a staff token can never open a founder route. 7 days per phone;
@@ -365,3 +365,45 @@ Founder-only module (`#/investments`), built from the "Founder OS Markets — Pr
 - **Live IPO subscription:** the engine reads the free ipos.markets API (NSE / BSE category-wise numbers) into `ipo_feed.subscription`; `foInvAutoIpo_` adds open issues and overwrites `sub_*` (official numbers) with one `sub_history` point a day.
 - **Not on the free plan (sources tried, see ap-markets `config/sources.json`):** company results as a feed (NSE's nsearchives XBRL host drops bot requests, Screener's terms forbid copying, SEC EDGAR covers almost no Indian companies); DII cash flows (NSE website API only); MCX and intraday (MCX refuses bots; needs a broker API); IPO GMP (unofficial, sites do not allow automated use).
 - **Never:** live orders, signals shown to others (SEBI RA rules), or keys in Sheets or pages.
+
+
+## Admin login door page · `admin/` (Dec 2026)
+Every footer has one link, "Admin login" → **www.apvillasandresorts.in/admin/**: an animated page (site colours, Newsreader + Hanken Grotesk, respects
+"reduce motion") with four doors: Founder OS (`/founder/`), Staff manager (`/staff/?as=manager`, same sign-in as the staff app with the manager heading),
+Staff login for caretakers (`/staff/`) and AP Apeiron (`https://ap-apeiron.pages.dev/`, new tab). It signs nothing in itself; each portal checks its own
+sign-in on the server. noindex, Disallow in robots.txt, strict CSP in vercel.json. New journal posts get the same footer from `scripts/post-template.html`.
+
+## Staff manager · `staff/manager.js` + `docs/founder-os/FoStaffManager.gs` (Dec 2026)
+A staff login with **Role: Staff manager** (People & HR → Staff app & housekeeping → Logins & settings → Edit, or from a team member's profile). Same
+mobile + PIN sign-in at /staff/; the manager also gets two tabs, Hindi first:
+- **जाँच / Check:** today's cleaning score for the villas their login may see (ring + guest-ready / waiting / to fix / photos missing), cleaning waiting for
+  approval (approve, or ask for a correction with a reason and the areas to photograph again: the caretaker is emailed, as when the founder decides), every
+  photo of the day with the AI's view (approve / redo with a reason), guest preparation progress, open problems (mark fixed), "check the rest with AI".
+  A manager cannot approve their own cleaning. Every decision carries `staff:<mobile> <name>` and is in the Audit tab; the founder is emailed (Staff alerts).
+- **कैमरे / Cameras:** only cameras the founder ticked "Staff manager can see", in the manager's villas (no villa = common area), plus 3 days of camera events.
+- When a caretaker sends a villa for approval, every active manager who may see that villa is emailed (their language) with a link to /staff/#clean.
+- Demo: `/staff/?demo=1&as=manager`. Server routes `f.st.mgr.*` / `f.st.cam.*` exist only for a manager session; a caretaker gets "Unknown action".
+- Changing a login's role signs that phone out, so the next sign-in shows the right screens.
+
+## Cameras (EZVIZ) · `founder/cameras.js` + `assets/js/cam-player.js` + `docs/founder-os/FoCameras.gs` (Dec 2026)
+Founder OS → **Cameras** (founder and Founder OS managers): Live view, Events & AI, Names, AI & alerts (founder only).
+- **Setup (owner, once):** sign in at https://open.ezvizlife.com with the same EZVIZ account as the cameras → developer console → create an application →
+  copy AppKey and AppSecret → Apps Script → Project Settings → Script properties: `EZVIZ_APP_KEY`, `EZVIZ_APP_SECRET` (typed there only; never in chat or in
+  this public repo). In the EZVIZ app, per camera: **Video encryption off** (the web player cannot show encrypted video) and **Motion detection** (+ Human
+  detection where the model has it) on. Then Founder OS → Cameras → Names, AI & alerts → Test connection. Optional: `EZVIZ_API` (another EZVIZ address),
+  `EZVIZ_CODE_<SERIAL>` (a camera's verification code, sent with live requests for models that accept it).
+- **How it works:** the server keeps an EZVIZ access token (about 7 days, renewed by itself, Script Property `FO_EZ_TOKEN`), reads the camera list, and gives a
+  signed-in viewer a 10-minute HLS address for one camera (`/api/lapp/live/address/get`, protocol 2). The browser plays it (Safari natively, others with
+  `assets/vendor/hls/hls.light.min.js`, hls.js 1.7.5, Apache-2.0). Stills via `/api/lapp/device/capture` are passed through as data, never as EZVIZ links.
+  Nothing is recorded or stored; every live view and still is in the Audit tab. CSP: `media-src` / `connect-src` allow only `*.ezvizlife.com`, `*.ezviz.com`,
+  `*.ys7.com` on /founder/ and /staff/.
+- **Watching (hourly, `foCamHourly_` from foHourly):** offline / back online (email when a camera goes offline); motion / person events the cameras detect
+  themselves (`/api/lapp/alarm/list`) into tab **CameraLog**, email for night events on cameras marked "Night alerts"; **AI look** at the hours you pick
+  (default 7, 13, 19, 22 IST): a still from each camera marked "AI look" (6 per run at most) checked by the free Gemini / Groq key (`GEMINI_API_KEY` /
+  `GROQ_API_KEY`, same as the cleaning photos) for gate open, water, smoke, mess, lights on in daylight, someone climbing, view blocked; it counts people
+  and never identifies anyone; a high concern is emailed at once; **morning property update** email (cameras online, movement, AI notes, yesterday's
+  cleaning score). Settings key `cam_watch` (Names, AI & alerts → Watching & notifications).
+- **Limits:** EZVIZ's free developer quota limits how many API calls a day an app may make; continuous AI on live video, face recognition and cloud recording
+  are not built (recording is EZVIZ CloudPlay, a paid EZVIZ plan, only if the owner chooses it). Keep cameras out of guest rooms and bathrooms.
+- **Go live:** paste `FoStaffManager.gs` and `FoCameras.gs` as new files (after FoStaff), update `FoCore.gs` (StaffLogins `role` column, CameraLog tab, the
+  camera route and hourly hooks) and `FoStaff.gs` (role, manager routes hook, manager email), then deploy a new version on the same deployment.

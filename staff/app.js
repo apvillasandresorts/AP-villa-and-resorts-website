@@ -64,6 +64,7 @@
       if (!j.ok) { if (!S.data) root.innerHTML = '<div class="st-loading"><p>' + esc(errText(j)) + '</p><button class="st-btn st-btn--primary" id="st-retry">' + esc(t('refresh')) + '</button></div>', $('#st-retry').onclick = function () { load(); }; else toast(errText(j), true); return; }
       S.data = j; S.loadedAt = Date.now();
       if (j.staff) { S.staff = j.staff; if (!get('st_lang') && j.staff.lang) S.lang = j.staff.lang; if (!DEMO) set('st_s', JSON.stringify(j.staff)); }
+      if (isMgr() && !S.mgrStart) { S.mgrStart = 1; if (!/^#\w/.test(location.hash)) S.tab = 'clean'; }
       render();
     }).catch(function () {});
   }
