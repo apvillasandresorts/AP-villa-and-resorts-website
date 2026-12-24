@@ -38,7 +38,7 @@ function foCamReady_() { const p = foCamProps_(); return !!(p.getProperty('EZVIZ
 function foCamBase_() { const v = String(foCamProps_().getProperty('EZVIZ_API') || '').trim().replace(/\/+$/, ''); return /^https:\/\/[a-z0-9.-]+\.(ezvizlife\.com|ezviz\.com|ys7\.com)$/i.test(v) ? v : FO_CAM.BASE; }
 function foCamErr_(code, msg) { return FO_CAM_ERR[String(code)] || ('EZVIZ: ' + String(msg || code || 'no answer').slice(0, 160)); }
 function foCamPost_(url, form) {
-  let r; try { r = UrlFetchApp.fetch(url, { method: 'post', payload: form, muteHttpExceptions: true }); } catch (e) { return { code: 'net', msg: 'EZVIZ could not be reached.' }; }
+  let r; try { r = UrlFetchApp.fetch(url, { method: 'post', payload: Object.fromEntries(Object.entries(form || {}).map(([k, v]) => [k, String(v)])), muteHttpExceptions: true }); } catch (e) { return { code: 'net', msg: 'EZVIZ could not be reached.' }; }
   let j = null; try { j = JSON.parse(r.getContentText()); } catch (e) {}
   if (!j) return { code: 'http' + r.getResponseCode(), msg: 'EZVIZ did not answer properly (HTTP ' + r.getResponseCode() + ').' };
   j.code = String(j.code); return j;

@@ -15,6 +15,7 @@ function ezviz(opts = {}) {
   s.http = r => {
     const f = r.payload || {};
     if (/generativelanguage/.test(r.url)) { if (/security camera/.test(String(r.payload))) s.ai = (s.ai || 0) + 1; return { code: 200, body: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(s.aiAnswer || { scene_en: 'Front gate and parking', scene_hi: 'मुख्य गेट और पार्किंग', people: 0, concerns: [] }) }] } }] }) }; }
+    if (/ezvizlife\.com\/api\//.test(r.url) && Object.values(f).some(v => typeof v !== 'string')) return { code: 200, body: JSON.stringify({ code: '10001', msg: 'The start page(pageStart) format error!' }) };
     if (/iindiaopen\.ezviz\.com\//.test(r.url)) { s.consoleHits = (s.consoleHits || 0) + 1; return { code: 404, body: '<html>404</html>' }; }
     if (/^https:\/\/open\.ezvizlife\.com\/api\/lapp\/token\/get$/.test(r.url) && s.goodKey && f.appKey === s.goodKey) return { code: 200, body: JSON.stringify({ code: '10017', msg: 'India key on the global host' }) };
     if (/(^https:\/\/open|iindiaopen)\.ezvizlife\.com\/api\/lapp\/token\/get$/.test(r.url)) {
@@ -131,7 +132,7 @@ test('cameras: not connected until the owner adds the EZVIZ keys; founder names 
   // live view
   const live = env.api({ action: 'f.st.cam.live', token: mgr.token, id: ml.cameras[1].id });
   assert.equal(live.ok, true, live.error); assert.match(live.url, /^https:\/\/isgpopen\.ezvizlife\.com\/.+\.m3u8/);
-  assert.equal(ez.lives.pop().protocol, 2, 'HLS');
+  assert.equal(ez.lives.pop().protocol, '2', 'HLS (sent as text, as EZVIZ India needs)');
   assert.equal(env.api({ action: 'f.st.cam.live', token: mgr.token, id: 'D33333333-1' }).code, 'not_found');
   assert.equal(env.api({ action: 'f.st.cam.live', token: care.token, id: ml.cameras[1].id }).code, 'unknown');
   const enc = env.api({ action: 'f.cam.live', token: ft, id: 'D33333333-1' });
