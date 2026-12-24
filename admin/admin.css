@@ -102,6 +102,7 @@ a { color: inherit; }
   .ad-emblem { width: 92px; height: 92px; margin-top: 18px; } .ad-emblem img { width: 72px; height: 72px; }
   .ad-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 28px; }
   .ad-card { min-height: 0; display: grid; grid-template-columns: 54px 1fr; column-gap: 14px; row-gap: 4px; padding: 18px 18px 16px; border-radius: 20px; }
+  .ad-card__tag, .ad-card__go { justify-self: start; }
   .ad-card__icon { grid-row: 1 / span 4; width: 54px; height: 54px; border-radius: 16px; margin: 0; }
   .ad-card__icon svg { width: 30px; height: 30px; }
   .ad-card__title { font-size: 23px; } .ad-card__title small { font-size: 14px; }
