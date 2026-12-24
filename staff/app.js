@@ -124,6 +124,7 @@
     document.documentElement.lang = S.lang;
     if (!S.token) return renderLogin();
     if (!S.data) return load();
+    if (AS_MGR && S.staff && !isMgr()) return renderNotMgr();   // Staff manager door, but this login is a caretaker
     if (!tabsNow().some(function (x) { return x[0] === S.tab; })) S.tab = isMgr() ? window.StaffManager.home : 'today';
     var d = S.data, mins = Math.round((Date.now() - S.loadedAt) / 6e4);
     root.innerHTML = (DEMO ? '<div class="st-demo">' + esc(t('demo_banner')) + '</div>' : '') +
@@ -135,6 +136,13 @@
     $('#st-reload').onclick = function () { load(true).then(function () { toast(t('updated', { when: t('just_now') })); }); };
     $('#st-more').onclick = moreSheet;
     (Object.assign({ today: viewToday, cal: viewCal, photos: viewPhotos, bills: viewBills }, isMgr() ? window.StaffManager.views : {}))[S.tab]($('#st-view'));
+  }
+  /** Opened from Admin login → Staff manager with a login whose role is not Staff manager: show nothing of the caretaker app. */
+  function renderNotMgr() {
+    root.innerHTML = '<main class="st-login"><div class="st-login__card"><img src="/assets/brand/logo-emblem-96.webp" alt="" width="64" height="64">' +
+      '<h1>' + esc(t('m_not_mgr')) + '</h1><p class="st-muted">' + esc(t('m_not_mgr_help', { name: nm((S.staff && S.staff.name) || '') })) + '</p>' +
+      '<button class="st-btn st-btn--primary st-btn--big" id="st-nm-out">' + esc(t('m_switch')) + '</button></div></main>';
+    $('#st-nm-out').onclick = function () { signOut(); };
   }
   function badgeFor(tab) {
     if (isMgr() && tab === 'clean') { var w = window.StaffManager.badge(tab); return w ? '<i class="st-dot">' + w + '</i>' : ''; }

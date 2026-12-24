@@ -10,7 +10,7 @@
   'use strict';
   var I = window.StaffI18n;
   Object.assign(I.T.hi, {
-    m_login_title: 'मैनेजर लॉगिन', m_login_sub: 'कैमरे और अलर्ट', m_tab_clean: 'जाँच', m_tab_cams: 'कैमरे', m_tab_alerts: 'अलर्ट',
+    m_login_title: 'मैनेजर लॉगिन', m_login_sub: 'कैमरे और अलर्ट', m_not_mgr: 'यह मैनेजर लॉगिन नहीं है', m_not_mgr_help: '{name} का लॉगिन कैरटेकर का है। मैनेजर के लिए मालिक फ़ाउंडर ओएस → People & HR → Staff app → Logins में Role "Staff manager" चुनें।', m_switch: 'दूसरे लॉगिन से जाएँ', m_tab_clean: 'जाँच', m_tab_cams: 'कैमरे', m_tab_alerts: 'अलर्ट',
     m_title: 'आज की सफ़ाई जाँच', m_score: 'आपके सभी विला का स्कोर', m_ready: 'तैयार', m_waiting: 'मंज़ूरी बाकी', m_fix: 'ठीक करना है', m_missing: 'फोटो बाकी',
     m_to_approve: 'आपकी मंज़ूरी के लिए', m_none_waiting: 'अभी कोई सफ़ाई मंज़ूरी के लिए नहीं है।', m_by: '{name} · {time}', m_rev: 'सुधार {n}',
     m_view: 'फोटो देखें', m_approve: 'मंज़ूर करें', m_correct: 'सुधार माँगें', m_corr_title: 'क्या ठीक करना है?', m_corr_note: 'कैरटेकर को क्या करना है, लिखें',
@@ -28,7 +28,7 @@
     e_own: 'अपनी की हुई सफ़ाई को कोई दूसरा मंज़ूर करेगा।', e_note: 'कारण लिखें।', e_encrypted: 'इस कैमरे का वीडियो एन्क्रिप्शन चालू है। मालिक ईज़ीविज़ (EZVIZ) ऐप में इसे बंद करें।', e_offline: 'कैमरा बंद है (बिजली या वाई-फ़ाई नहीं)।', e_setup: 'कैमरे अभी जुड़े नहीं हैं। मालिक को बताएं।',
   });
   Object.assign(I.T.en, {
-    m_login_title: 'Manager login', m_login_sub: 'Cameras and alerts', m_tab_clean: 'Check', m_tab_cams: 'Cameras', m_tab_alerts: 'Alerts',
+    m_login_title: 'Manager login', m_login_sub: 'Cameras and alerts', m_not_mgr: 'This is not a manager login', m_not_mgr_help: '{name} is signed in with a caretaker login. For the manager, the owner sets Role to "Staff manager" in Founder OS → People & HR → Staff app → Logins.', m_switch: 'Sign in with another login', m_tab_clean: 'Check', m_tab_cams: 'Cameras', m_tab_alerts: 'Alerts',
     m_title: "Today's cleanliness check", m_score: 'Score for all your villas', m_ready: 'Ready', m_waiting: 'To approve', m_fix: 'To fix', m_missing: 'Photos missing',
     m_to_approve: 'Waiting for your approval', m_none_waiting: 'No cleaning is waiting for your approval.', m_by: '{name} · {time}', m_rev: 'correction {n}',
     m_view: 'See photos', m_approve: 'Approve', m_correct: 'Ask for a correction', m_corr_title: 'What needs fixing?', m_corr_note: 'Write what the caretaker should do',
