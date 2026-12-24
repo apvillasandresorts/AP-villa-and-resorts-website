@@ -113,7 +113,7 @@ const FO_TABS = {
   Jobs: ['job', 'started', 'finished', 'status', 'detail'],
   // Staff portal (FoStaff.gs): caretaker logins (PIN digests only), daily cleaning photos with the AI check, restaurant / guest-service bills
   StaffLogins: ['login_id', 'name', 'phone', 'emp_id', 'lang', 'property_ids', 'status', 'pin_salt', 'pin_hash', 'pin_set_at', 'last_login', 'created_at', 'created_by', 'updated_at', 'updated_by', 'email', 'role'],
-  GuestReviews: ['review_id', 'booking_id', 'guest_id', 'guest_name', 'property_id', 'checkin', 'checkout', 'rating', 'behaviour', 'room_left', 'rules', 'damage', 'damage_note', 'keys', 'items_left', 'would_host', 'return_hint', 'note', 'by', 'created_at', 'updated_at'],
+  GuestReviews: ['review_id', 'booking_id', 'guest_id', 'guest_name', 'property_id', 'checkin', 'checkout', 'rating', 'behaviour', 'room_left', 'rules', 'damage', 'damage_note', 'keys', 'items_left', 'would_host', 'return_hint', 'note', 'by', 'created_at', 'updated_at', 'checkout_at', 'late_checkout'],
   CameraLog: ['log_id', 'ts', 'date', 'cam_id', 'cam_name', 'villa', 'kind', 'severity', 'text_en', 'text_hi', 'people', 'source', 'event_id'],
   StaffIssues: ['issue_id', 'date', 'property_id', 'unit', 'place', 'text', 'urgent', 'status', 'file_id', 'created_at', 'created_by', 'resolved_at', 'resolved_by', 'resolution', 'severity', 'category', 'area'],
   StaffInspections: ['insp_id', 'date', 'place', 'property_id', 'unit', 'revision', 'status', 'score', 'photos', 'checklist', 'issues', 'summary', 'arrival', 'submitted_at', 'submitted_by', 'decided_at', 'decided_by', 'decision_note', 'fix_areas', 'prev_id'],

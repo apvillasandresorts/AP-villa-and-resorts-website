@@ -25,6 +25,7 @@ const FO_STAFF = {
   SESSION_DAYS: 7, IDLE_DAYS: 3, PIN_MIN: 6, FAILS_PER_LOGIN: 5, FAILS_WINDOW_S: 900, FAILS_ALL_HOUR: 40,
   PHONE_DAYS_BEFORE: 1, AHEAD_DAYS: 60, PHOTO_MAX_B64: 2800000, PHOTOS_PER_DAY: 200, BILL_ITEMS: 40, BILLS_SHOWN: 40,
   FOLDER: 'AP Villas Staff Photos',
+  CHECKOUT_TIME: '09:30', LATE_AFTER: '10:00',   // check-out 9:30 AM (business facts); after 10:00 counts as a late check-out
 };
 // Areas to photograph each day, per villa or per suite ("villa|suite"). Overridden by Settings key staff_areas (same shape, from Founder OS).
 // Bedroom counts from content/business-facts.json; bathroom counts there are TODO for most villas, so 1 is assumed until the founder sets it.
@@ -171,7 +172,7 @@ function foStaffApi_(b) {
   if (!sess.ok) return { ok: false, auth: false, code: 'signed_out', error: 'Please sign in again.' };
   const st = sess.staff, routes = {
     'f.st.home': foStaffHome_, 'f.st.mark': foStaffMark_, 'f.st.pay': foStaffPay_, 'f.st.photo': foStaffPhoto_, 'f.st.photo.area': foStaffPhotoArea_,
-    'f.st.bill.save': foStaffBillSave_, 'f.st.lang': foStaffLang_, 'f.st.check': foStaffCheck_, 'f.st.review': foStaffGuestReview_, 'f.st.issue': foStaffIssueAdd_, 'f.st.inspect': foStaffInspectSubmit_,
+    'f.st.bill.save': foStaffBillSave_, 'f.st.lang': foStaffLang_, 'f.st.check': foStaffCheck_, 'f.st.review': foStaffGuestReview_, 'f.st.checkout': foStaffCheckout_, 'f.st.issue': foStaffIssueAdd_, 'f.st.inspect': foStaffInspectSubmit_,
     'f.st.logout': () => { PropertiesService.getScriptProperties().deleteProperty(sess.key); foAudit_(foStaffActor_(st), 'staff_logout', '', 'ok'); return {}; },
     ...(typeof foSpayStaffRoutes_ === 'function' ? foSpayStaffRoutes_() : {}),   // money received: UPI with screenshot + cash, split (FoStaffPay.gs)
     ...(st.role === 'manager' && typeof foStaffMgrRoutes_ === 'function' ? foStaffMgrRoutes_() : {}),   // staff manager (FoStaffManager.gs): cleanliness checks + cameras
@@ -188,7 +189,7 @@ function foStaffHome_(b, st) {
   const today = foToday_(), until = foStaffAddDays_(today, FO_STAFF.AHEAD_DAYS), settings = foStaffSettings_();
   const props = foRows_('Properties'), pays = foRows_('Payments'), guests = foRows_('Guests'), bills = foRows_('StaffBills');
   const marks = {};
-  foRows_('History').forEach(h => { if (/^staff_(arrived|left)(_undo)?$/.test(h.action)) { const m = marks[h.booking_id] || (marks[h.booking_id] = {}), k = h.action.replace(/^staff_|_undo$/g, ''); m[k] = /_undo$/.test(h.action) ? '' : h.ts; } });
+  foRows_('History').forEach(h => { if (/^staff_(arrived|left)(_undo)?$/.test(h.action)) { const m = marks[h.booking_id] || (marks[h.booking_id] = {}), k = h.action.replace(/^staff_|_undo$/g, ''); let at = h.ts; try { const d = JSON.parse(h.detail || '{}'); if (d.at) at = d.at; if (k === 'left') m.late = /_undo$/.test(h.action) ? '' : (d.late ? 'yes' : ''); } catch (e) {} m[k] = /_undo$/.test(h.action) ? '' : at; } });
   const pname = id => { const p = props.find(x => x.property_id === id); return p ? p.name : id; };
   const allPlaces = foStaffPlaces_(null, settings), checks = foRows_('StaffChecks'), soon = foStaffAddDays_(today, 1);
   const reviewed = {}; foRows_('GuestReviews').forEach(r => { reviewed[r.booking_id] = true; });
@@ -202,7 +203,7 @@ function foStaffHome_(b, st) {
         place: bk.property_id + (FO_UNITS[bk.property_id] && bk.unit ? '|' + bk.unit : ''), guest: bk.guest_name || '', checkin: bk.checkin, checkout: bk.checkout, nights: foNum_(bk.nights) || foNights_(bk.checkin, bk.checkout),
         adults: foNum_(bk.adults), children: foNum_(bk.children), tentative: bk.status === 'tentative', channel: bk.channel || '',
         collect: foStaffCollect_(bk, pays), bills_due: billsDue, phone: showPhone ? (g.phone || '') : '', phone_from: foStaffAddDays_(bk.checkin, -FO_STAFF.PHONE_DAYS_BEFORE),
-        arrived: (marks[bk.booking_id] || {}).arrived || '', left: (marks[bk.booking_id] || {}).left || '',
+        arrived: (marks[bk.booking_id] || {}).arrived || '', left: (marks[bk.booking_id] || {}).left || '', late: (marks[bk.booking_id] || {}).late === 'yes',
         check: bk.checkin <= soon && bk.checkout >= today ? foStaffCheckFor_(bk, foStaffPlaceOf_(bk, allPlaces), settings, checks) : null, reviewed: !!reviewed[bk.booking_id] };
     });
   const blocks = foRows_('Blocks').filter(x => foStaffAllowed_(st, x.property_id) && x.end > today && x.start <= until).map(x => ({ villa: x.property_id, villa_name: pname(x.property_id), start: x.start, end: x.end, reason: x.reason }));
@@ -230,6 +231,19 @@ function foStaffLang_(b, st) {
 }
 
 /** Guest arrived / left (or undo, the same day). Written to the booking's History, so Founder OS shows it too. */
+/** The time staff give for an arrival or a check-out ("HH:MM", today, IST); none = now. Late = after 10:00 on the check-out day, or a day later. */
+function foStaffMarkAt_(b, bk, what) {
+  const today = foToday_(), now = foNow_(), time = String(b.time || '').trim();
+  let at = now;
+  if (time) {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return { ok: false, code: 'time', error: 'Write the time as HH:MM.' };
+    at = today + 'T' + time + ':00+05:30';
+    if (Date.parse(at) > Date.now() + 5 * 60000) return { ok: false, code: 'future', error: 'That time has not come yet.' };
+  }
+  const hhmm = Utilities.formatDate(new Date(Date.parse(at)), FO.TZ, 'HH:mm');
+  const late = what === 'left' && (today > bk.checkout || (today === bk.checkout && hhmm > FO_STAFF.LATE_AFTER));
+  return { at, hhmm, late };
+}
 function foStaffMark_(b, st) {
   const what = String(b.what || ''), today = foToday_();
   if (['arrived', 'left', 'arrived_undo', 'left_undo'].indexOf(what) < 0) return { ok: false, code: 'bad_request', error: 'Unknown step.' };
@@ -237,19 +251,32 @@ function foStaffMark_(b, st) {
   if (!bk || !foStaffAllowed_(st, bk.property_id) || FO_ACTIVE.indexOf(bk.status) < 0) return { ok: false, code: 'not_found', error: 'Booking not found.' };
   if (/^arrived/.test(what) && today < foStaffAddDays_(bk.checkin, -1)) return { ok: false, code: 'too_early', error: 'This guest arrives on ' + bk.checkin + '.' };
   if (/^left/.test(what) && today < bk.checkin) return { ok: false, code: 'too_early', error: 'This guest has not arrived yet.' };
-  foHistory_(bk.booking_id, foStaffActor_(st), 'staff_' + what, { at: foNow_() });
-  foAudit_(foStaffActor_(st), 'staff_' + what, bk.booking_id, 'ok');
+  const t = /_undo$/.test(what) ? { at: foNow_(), hhmm: '', late: false } : foStaffMarkAt_(b, bk, what);
+  if (t.ok === false) return t;
+  foHistory_(bk.booking_id, foStaffActor_(st), 'staff_' + what, what === 'left' ? { at: t.at, late: t.late, recorded: foNow_() } : { at: t.at, recorded: foNow_() });
+  foAudit_(foStaffActor_(st), 'staff_' + what, bk.booking_id + (t.hhmm ? ' ' + t.hhmm : ''), 'ok');
   if (what === 'arrived' || what === 'left') {
     const due = foStaffCollect_(bk, foRows_('Payments'));
-    foStaffAlert_('Staff: ' + (bk.guest_name || 'guest') + (what === 'arrived' ? ' checked in' : ' checked out') + ' · ' + bk.property_id,
-      (st.name || st.login_id) + ' marked ' + (bk.guest_name || 'the guest') + ' as ' + (what === 'arrived' ? 'arrived' : 'left') + ' (' + bk.property_id + (bk.unit ? ' · ' + bk.unit : '') + ', ' + bk.checkin + ' to ' + bk.checkout + ') at ' + Utilities.formatDate(new Date(), FO.TZ, 'd MMM, h:mm a') + ' IST.' +
+    foStaffAlert_('Staff: ' + (bk.guest_name || 'guest') + (what === 'arrived' ? ' checked in' : ' checked out') + ' · ' + bk.property_id + (t.late ? ' · LATE check-out ' + t.hhmm : ''),
+      (st.name || st.login_id) + ' marked ' + (bk.guest_name || 'the guest') + ' as ' + (what === 'arrived' ? 'arrived' : 'left') + ' (' + bk.property_id + (bk.unit ? ' · ' + bk.unit : '') + ', ' + bk.checkin + ' to ' + bk.checkout + ') at ' + t.hhmm + ' IST' +
+      (t.late ? ' (late: check-out time is ' + FO_STAFF.CHECKOUT_TIME + ')' : '') + '.' +
       (due.state === 'due' ? '\nStill to collect: ₹' + due.amount.toLocaleString('en-IN') + '.' : ''));
   }
-  if (what === 'left' && st.email && !foRows_('GuestReviews').some(r => r.booking_id === bk.booking_id))
-    foStaffMail_(st, foStaffT_(st, 'review_subject', { guest: bk.guest_name || '' }), foStaffT_(st, 'review_body', { guest: bk.guest_name || '', villa: bk.property_id, link: 'https://www.apvillasandresorts.in/staff/#review=' + encodeURIComponent(bk.booking_id) }));
-  return { mark: what, at: foNow_() };
+  if (what === 'left' && !b._review_now && st.email && !foRows_('GuestReviews').some(r => r.booking_id === bk.booking_id))
+    foStaffMail_(st, foStaffT_(st, 'review_subject', { guest: foStaffHi_(st, bk.guest_name || '') }), foStaffT_(st, 'review_body', { guest: foStaffHi_(st, bk.guest_name || ''), villa: foStaffHi_(st, (foRows_('Properties').find(p => p.property_id === bk.property_id) || {}).name || bk.property_id), link: 'https://www.apvillasandresorts.in/staff/#review=' + encodeURIComponent(bk.booking_id) }));
+  return { mark: what, at: t.at, late: !!t.late };
 }
-
+/** Check-out in one step: the time the guest left and the caretaker's review of the guest. Nothing is saved if the review is incomplete. */
+function foStaffCheckout_(b, st) {
+  const bk = foRows_('Bookings').find(x => x.booking_id === b.booking_id);
+  if (!bk || !foStaffAllowed_(st, bk.property_id) || FO_ACTIVE.indexOf(bk.status) < 0) return { ok: false, code: 'not_found', error: 'Booking not found.' };
+  if (foToday_() < bk.checkin) return { ok: false, code: 'too_early', error: 'This guest has not arrived yet.' };
+  const t = foStaffMarkAt_(b, bk, 'left'); if (t.ok === false) return t;
+  if (!b.review || !(Math.round(foNum_(b.review.rating)) >= 1)) return { ok: false, code: 'rating', error: 'Choose 1 to 5 stars.' };
+  const m = foStaffMark_({ booking_id: bk.booking_id, what: 'left', time: b.time, _review_now: true }, st); if (m.ok === false) return m;
+  const r = foStaffGuestReview_({ booking_id: bk.booking_id, review: b.review, _checkout: { at: m.at, late: m.late } }, st);
+  return Object.assign({}, r, { mark: 'left', at: m.at, late: m.late });
+}
 /** Tick or untick one checklist item for a stay (kept per booking in tab StaffChecks, shown in Founder OS). */
 function foStaffCheck_(b, st) {
   const settings = foStaffSettings_(), item = settings.checklist.find(i => i.id === b.item_id);
@@ -625,7 +652,7 @@ function foStaffAdminReview_(b, user) {
   x.review = review; x.review_note = foClean_(b.note, 200).replace(/[<>]/g, ''); x.reviewed_by = user.email; x.reviewed_at = foNow_();
   if (FO_STAFF_AREA_KEYS.indexOf(b.area) >= 0) { x.area = b.area; x.area_source = 'manager'; }
   foUpdate_('StaffPhotos', x._row, x); foAudit_(user.email, 'staff_photo_review', x.photo_id + ' ' + review, 'ok');
-  if (review === 'redo') { const who = foRows_('StaffLogins').find(s => String(x.taken_by).indexOf('staff:' + s.login_id) === 0); if (who) foStaffMail_(who, foStaffT_(who, 'redo_subject', {}), foStaffT_(who, 'redo_body', { place: (foStaffPlaces_(null).find(p => p.key === x.place) || {}).name || x.place, area: foStaffT_(who, 'a_' + x.area, {}), note: x.review_note || '' })); }
+  if (review === 'redo') { const who = foRows_('StaffLogins').find(s => String(x.taken_by).indexOf('staff:' + s.login_id) === 0); if (who) foStaffMail_(who, foStaffT_(who, 'redo_subject', { place: foStaffHi_(who, (foStaffPlaces_(null).find(p => p.key === x.place) || {}).name || x.place) }), foStaffT_(who, 'redo_body', { place: foStaffHi_(who, (foStaffPlaces_(null).find(p => p.key === x.place) || {}).name || x.place), area: foStaffT_(who, 'a_' + x.area, {}), note: x.review_note || '' })); }
   return { photo: foStaffPhotoLite_(x) };
 }
 /** Marks a photo as the standard for its villa/suite area (one per area): every new photo of that area is compared with it. */
@@ -725,8 +752,8 @@ function foStaffAdminInspDecide_(b, user) {
   else areas.forEach(a => { const p = photos.filter(q => q.area === a).sort((u, w) => u.taken_at < w.taken_at ? -1 : 1).pop(); if (p) { p.review = 'redo'; p.review_note = note; p.reviewed_by = user.email; p.reviewed_at = foNow_(); foUpdate_('StaffPhotos', p._row, p); } });
   foAudit_(user.email, 'staff_inspection_' + decision, x.insp_id + ' ' + x.place, 'ok');
   const who = foRows_('StaffLogins').find(s => String(x.submitted_by).indexOf('staff:' + s.login_id) === 0), pl = (foStaffPlaces_(null).find(p => p.key === x.place) || {}).name || x.place;
-  if (who) foStaffMail_(who, foStaffT_(who, decision === 'approved' ? 'insp_ok_subject' : 'insp_fix_subject', { place: pl }),
-    foStaffT_(who, decision === 'approved' ? 'insp_ok_body' : 'insp_fix_body', { place: pl, note, areas: areas.map(a => foStaffT_(who, 'a_' + a, {})).join(', ') || '-' }));
+  if (who) foStaffMail_(who, foStaffT_(who, decision === 'approved' ? 'insp_ok_subject' : 'insp_fix_subject', { place: foStaffHi_(who, pl) }),
+    foStaffT_(who, decision === 'approved' ? 'insp_ok_body' : 'insp_fix_body', { place: foStaffHi_(who, pl), note, areas: areas.map(a => foStaffT_(who, 'a_' + a, {})).join(', ') || '-' }));
   return { inspection: foStaffInspLite_(x) };
 }
 /**
@@ -871,6 +898,102 @@ function foStaffHourly_() {
   return out.join('; ');
 }
 
+// HINDI-NAMES:START (same code in docs/founder-os/FoStaff.gs; tests/founder/backend-staff.test.mjs checks they match)
+/**
+ * Writes names in Devanagari for the Hindi staff screens and emails: villas, suites, booking sources, guests and staff.
+ * Known words come from a list (villa names, booking sites, common Indian first names and surnames); any other Latin word is
+ * spelt by sound (Sharma → शर्मा, Mahesh → महेश). Digits, symbols and words already in Devanagari stay as they are.
+ * Spelling by sound is a best guess; the original English name is kept in the data and shown in English mode.
+ */
+var AP_HINDI_WORDS = {
+  // villas, suites and the brand
+  divinestay: 'डिवाइनस्टे', ap: 'एपी', suite: 'सूट', suites: 'सूट्स', om: 'ओम', shanti: 'शांति', stay: 'स्टे', villa: 'विला', villas: 'विलाज़', aranya: 'अरण्य',
+  rudrangan: 'रुद्रांगन', classic: 'क्लासिक', deluxe: 'डीलक्स', supreme: 'सुप्रीम', resorts: 'रिज़ॉर्ट्स', resort: 'रिज़ॉर्ट', and: 'एंड', ujjain: 'उज्जैन', mahakal: 'महाकाल',
+  // booking sources
+  direct: 'सीधी', whatsapp: 'व्हाट्सऐप', phone: 'फ़ोन', website: 'वेबसाइट', airbnb: 'एयरबीएनबी', 'booking.com': 'बुकिंग.कॉम', booking: 'बुकिंग', makemytrip: 'मेकमायट्रिप',
+  goibibo: 'गोआईबीबो', agoda: 'अगोडा', expedia: 'एक्सपीडिया', instagram: 'इंस्टाग्राम', google: 'गूगल', referral: 'रेफ़रल', walk: 'वॉक', 'in': 'इन', repeat: 'रिपीट', guest: 'गेस्ट',
+  email: 'ईमेल', call: 'कॉल', agent: 'एजेंट', travel: 'ट्रैवल', ota: 'ओटीए', other: 'अन्य', sample: 'सैंपल', demo: 'डेमो', team: 'टीम', family: 'फ़ैमिली', group: 'ग्रुप',
+  // titles
+  mr: 'श्री', mrs: 'श्रीमती', ms: 'सुश्री', miss: 'सुश्री', dr: 'डॉ.', shri: 'श्री', smt: 'श्रीमती', ji: 'जी',
+  // surnames
+  sharma: 'शर्मा', verma: 'वर्मा', varma: 'वर्मा', gupta: 'गुप्ता', singh: 'सिंह', kumar: 'कुमार', kumari: 'कुमारी', patel: 'पटेल', khan: 'ख़ान', iyer: 'अय्यर', rao: 'राव',
+  agarwal: 'अग्रवाल', aggarwal: 'अग्रवाल', agrawal: 'अग्रवाल', jain: 'जैन', mishra: 'मिश्रा', tiwari: 'तिवारी', pandey: 'पांडे', yadav: 'यादव', joshi: 'जोशी', mehta: 'मेहता',
+  shah: 'शाह', reddy: 'रेड्डी', nair: 'नायर', chauhan: 'चौहान', thakur: 'ठाकुर', chaudhary: 'चौधरी', choudhary: 'चौधरी', dubey: 'दुबे', dwivedi: 'द्विवेदी', trivedi: 'त्रिवेदी',
+  chaturvedi: 'चतुर्वेदी', srivastava: 'श्रीवास्तव', shrivastava: 'श्रीवास्तव', saxena: 'सक्सेना', kapoor: 'कपूर', malhotra: 'मल्होत्रा', khanna: 'खन्ना', bansal: 'बंसल', goel: 'गोयल',
+  goyal: 'गोयल', mittal: 'मित्तल', garg: 'गर्ग', rathore: 'राठौर', rajput: 'राजपूत', sinha: 'सिन्हा', prasad: 'प्रसाद', das: 'दास', roy: 'रॉय', banerjee: 'बनर्जी', chatterjee: 'चटर्जी',
+  mukherjee: 'मुखर्जी', ghosh: 'घोष', bose: 'बोस', sen: 'सेन', naidu: 'नायडू', pillai: 'पिल्लई', menon: 'मेनन', kulkarni: 'कुलकर्णी', deshpande: 'देशपांडे', patil: 'पाटिल',
+  jadhav: 'जाधव', pawar: 'पवार', shinde: 'शिंदे', sawant: 'सावंत', desai: 'देसाई', bhatt: 'भट्ट', bhat: 'भट', vyas: 'व्यास', soni: 'सोनी', sahu: 'साहू', nayak: 'नायक',
+  tripathi: 'त्रिपाठी', shukla: 'शुक्ला', upadhyay: 'उपाध्याय', dixit: 'दीक्षित', awasthi: 'अवस्थी', bajpai: 'बाजपेयी', rastogi: 'रस्तोगी', arora: 'अरोड़ा', bhatia: 'भाटिया',
+  sethi: 'सेठी', chopra: 'चोपड़ा', grover: 'ग्रोवर', ahuja: 'आहूजा', kohli: 'कोहली', gill: 'गिल', sandhu: 'संधू', dhillon: 'ढिल्लों', rana: 'राणा', negi: 'नेगी', rawat: 'रावत',
+  bisht: 'बिष्ट', parmar: 'परमार', solanki: 'सोलंकी', jadeja: 'जडेजा', modi: 'मोदी', gandhi: 'गांधी', kaur: 'कौर', ali: 'अली', ahmed: 'अहमद', ahmad: 'अहमद', hussain: 'हुसैन',
+  qureshi: 'क़ुरैशी', sheikh: 'शेख़', ansari: 'अंसारी', siddiqui: 'सिद्दीक़ी', fernandes: 'फ़र्नांडिस', dsouza: 'डिसूज़ा', thomas: 'थॉमस', george: 'जॉर्ज', joseph: 'जोसेफ़',
+  mathew: 'मैथ्यू', john: 'जॉन', paul: 'पॉल', kaushik: 'कौशिक', bhardwaj: 'भारद्वाज', vashisht: 'वशिष्ठ', purohit: 'पुरोहित', vaishnav: 'वैष्णव', sharan: 'शरण', lal: 'लाल',
+  nath: 'नाथ', chand: 'चंद', dev: 'देव', bhai: 'भाई', ben: 'बेन', devi: 'देवी', raj: 'राज',
+  // first names
+  mahesh: 'महेश', ramesh: 'रमेश', suresh: 'सुरेश', rajesh: 'राजेश', dinesh: 'दिनेश', ganesh: 'गणेश', naresh: 'नरेश', mukesh: 'मुकेश', rakesh: 'राकेश', umesh: 'उमेश',
+  hitesh: 'हितेश', paresh: 'परेश', jignesh: 'जिग्नेश', amit: 'अमित', sumit: 'सुमित', rahul: 'राहुल', rohit: 'रोहित', mohit: 'मोहित', ankit: 'अंकित', ankur: 'अंकुर',
+  vivek: 'विवेक', vikas: 'विकास', vijay: 'विजय', ajay: 'अजय', sanjay: 'संजय', manoj: 'मनोज', anil: 'अनिल', sunil: 'सुनील', ravi: 'रवि', hari: 'हरि', mani: 'मणि', ram: 'राम', shyam: 'श्याम',
+  krishna: 'कृष्णा', gopal: 'गोपाल', arun: 'अरुण', varun: 'वरुण', karan: 'करण', arjun: 'अर्जुन', aditya: 'आदित्य', abhishek: 'अभिषेक', akash: 'आकाश', aman: 'अमन',
+  anand: 'आनंद', ashok: 'अशोक', deepak: 'दीपक', gaurav: 'गौरव', harsh: 'हर्ष', manish: 'मनीष', nitin: 'नितिन', pankaj: 'पंकज', pradeep: 'प्रदीप', prakash: 'प्रकाश',
+  rajat: 'रजत', sachin: 'सचिन', saurabh: 'सौरभ', shubham: 'शुभम', siddharth: 'सिद्धार्थ', vishal: 'विशाल', yash: 'यश', apoorv: 'अपूर्व', apurv: 'अपूर्व', ayush: 'आयुष',
+  aryan: 'आर्यन', kunal: 'कुणाल', nikhil: 'निखिल', prateek: 'प्रतीक', pratik: 'प्रतीक', rishabh: 'ऋषभ', tarun: 'तरुण', utkarsh: 'उत्कर्ष', vinod: 'विनोद', vipin: 'विपिन',
+  yogesh: 'योगेश', lokesh: 'लोकेश', kamlesh: 'कमलेश', brijesh: 'बृजेश', jitendra: 'जितेंद्र', narendra: 'नरेंद्र', surendra: 'सुरेंद्र', mahendra: 'महेंद्र', rajendra: 'राजेंद्र',
+  devendra: 'देवेंद्र', shailendra: 'शैलेंद्र', dharmendra: 'धर्मेंद्र', ashish: 'आशीष', sandeep: 'संदीप', kuldeep: 'कुलदीप', mandeep: 'मनदीप', gurpreet: 'गुरप्रीत',
+  harpreet: 'हरप्रीत', priya: 'प्रिया', pooja: 'पूजा', puja: 'पूजा', neha: 'नेहा', anjali: 'अंजलि', sneha: 'स्नेहा', kavita: 'कविता', sunita: 'सुनीता', anita: 'अनीता',
+  geeta: 'गीता', gita: 'गीता', sita: 'सीता', seeta: 'सीता', radha: 'राधा', lakshmi: 'लक्ष्मी', laxmi: 'लक्ष्मी', meena: 'मीना', rekha: 'रेखा', shweta: 'श्वेता', swati: 'स्वाति',
+  divya: 'दिव्या', nisha: 'निशा', ritu: 'रितु', shalini: 'शालिनी', sonia: 'सोनिया', ananya: 'अनन्या', aarti: 'आरती', arti: 'आरती', jyoti: 'ज्योति', kiran: 'किरण',
+  preeti: 'प्रीति', priti: 'प्रीति', rashmi: 'रश्मि', poonam: 'पूनम', suman: 'सुमन', usha: 'उषा', asha: 'आशा', manisha: 'मनीषा', monika: 'मोनिका', komal: 'कोमल',
+  kajal: 'काजल', payal: 'पायल', riya: 'रिया', tanvi: 'तन्वी', shruti: 'श्रुति', isha: 'ईशा', khushi: 'ख़ुशी', sakshi: 'साक्षी', simran: 'सिमरन', aditi: 'अदिति',
+  ankita: 'अंकिता', bhavna: 'भावना', deepa: 'दीपा', deepika: 'दीपिका', hema: 'हेमा', jaya: 'जया', mamta: 'ममता', nidhi: 'निधि', pallavi: 'पल्लवी', rachna: 'रचना',
+  sapna: 'सपना', savita: 'सविता', shilpa: 'शिल्पा', smita: 'स्मिता', vandana: 'वंदना', varsha: 'वर्षा', mohammad: 'मोहम्मद', mohammed: 'मोहम्मद', imran: 'इमरान',
+  salman: 'सलमान', irfan: 'इरफ़ान', farhan: 'फ़रहान', ayesha: 'आयशा', fatima: 'फ़ातिमा', zoya: 'ज़ोया',
+};
+var AP_HINDI_LETTERS = { a: 'ए', b: 'बी', c: 'सी', d: 'डी', e: 'ई', f: 'एफ़', g: 'जी', h: 'एच', i: 'आई', j: 'जे', k: 'के', l: 'एल', m: 'एम', n: 'एन', o: 'ओ', p: 'पी', q: 'क्यू', r: 'आर', s: 'एस', t: 'टी', u: 'यू', v: 'वी', w: 'डब्ल्यू', x: 'एक्स', y: 'वाई', z: 'ज़ेड' };
+var AP_HINDI_CONS = [['chh', 'छ'], ['ksh', 'क्ष'], ['kh', 'ख'], ['gh', 'घ'], ['ch', 'च'], ['jh', 'झ'], ['th', 'थ'], ['dh', 'ध'], ['ph', 'फ'], ['bh', 'भ'], ['sh', 'श'], ['ck', 'क'],
+  ['k', 'क'], ['g', 'ग'], ['c', 'क'], ['j', 'ज'], ['t', 'त'], ['d', 'द'], ['n', 'न'], ['p', 'प'], ['b', 'ब'], ['m', 'म'], ['y', 'य'], ['r', 'र'], ['l', 'ल'], ['v', 'व'], ['w', 'व'],
+  ['s', 'स'], ['h', 'ह'], ['f', 'फ़'], ['z', 'ज़'], ['q', 'क'], ['x', 'क्स']];
+var AP_HINDI_VOW = [['aa', 'आ', 'ा'], ['ai', 'ऐ', 'ै'], ['au', 'औ', 'ौ'], ['ee', 'ई', 'ी'], ['ii', 'ई', 'ी'], ['oo', 'ऊ', 'ू'], ['ou', 'औ', 'ौ'], ['ei', 'ए', 'े'], ['ey', 'ए', 'े'],
+  ['a', 'अ', ''], ['e', 'ए', 'े'], ['i', 'इ', 'ि'], ['o', 'ओ', 'ो'], ['u', 'उ', 'ु']];
+/** One Latin word spelt by sound. */
+function apHindiSound(w) {
+  if (w.length > 4 && /[^aeiou]e$/.test(w) && /[aeiou]/.test(w.slice(0, -2))) w = w.slice(0, -1);   // a silent final e (Kishore → किशोर)
+  if (/[^aeiouy]y$/.test(w)) w = w.slice(0, -1) + 'ee';   // Sunny → सन्नी
+  var noA = /ndra$|ntra$/.test(w);   // Jitendra → जितेंद्र, not जितेंद्रा
+  var out = '', i = 0, pend = false, prevN = false;   // pend: the last letter was a consonant with no vowel yet
+  while (i < w.length) {
+    var v = null, c = null, k;
+    for (k = 0; k < AP_HINDI_VOW.length; k++) if (w.substr(i, AP_HINDI_VOW[k][0].length) === AP_HINDI_VOW[k][0]) { v = AP_HINDI_VOW[k]; break; }
+    if (v) {
+      var end = i + v[0].length >= w.length;
+      if (pend) out += end && v[0] === 'a' ? (noA ? '' : 'ा') : end && v[0] === 'i' ? 'ी' : v[2];
+      else out += v[1];
+      i += v[0].length; pend = false; prevN = false; continue;
+    }
+    for (k = 0; k < AP_HINDI_CONS.length; k++) if (w.substr(i, AP_HINDI_CONS[k][0].length) === AP_HINDI_CONS[k][0]) { c = AP_HINDI_CONS[k]; break; }
+    if (!c) { out += w.charAt(i); i++; pend = false; prevN = false; continue; }
+    if (pend) {
+      if (prevN && 'yrhvwnm'.indexOf(c[0].charAt(0)) < 0) out = out.slice(0, -1) + 'ं';   // n/m before a consonant: anusvara (Shankar → शंकर)
+      else out += '्';
+    }
+    out += c[1]; prevN = c[0] === 'n' || (c[0] === 'm' && 'pb'.indexOf(w.charAt(i + 1)) >= 0); pend = true; i += c[0].length;
+  }
+  return out;
+}
+/** A name or label in Devanagari (Hindi screens); anything that is not a Latin word stays as it is. */
+function apHindiName(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[A-Za-z]+(?:\.[A-Za-z]+)*/g, function (word) {
+    var low = word.toLowerCase();
+    if (AP_HINDI_WORDS.hasOwnProperty(low)) return AP_HINDI_WORDS[low];
+    if (/^[A-Z]{2,4}$/.test(word)) return word.split('').map(function (x) { return AP_HINDI_LETTERS[x.toLowerCase()]; }).join('');
+    if (word.length === 1) return AP_HINDI_LETTERS[low] || word;
+    return low.split('.').map(apHindiSound).join('.');
+  });
+}
+// HINDI-NAMES:END
+/** A name for one staff member's email: Devanagari when their app language is Hindi. */
+function foStaffHi_(st, s) { return st && st.lang === 'en' ? String(s == null ? '' : s) : apHindiName(s); }
+
 // ---------------------------------------------------------------- emails to staff (Hindi or English, their setting) ----------------
 const FO_STAFF_MAIL = {
   hi: {
@@ -911,12 +1034,12 @@ function foStaffBriefs_() {
   foRows_('StaffLogins').filter(s => s.status === 'active' && s.email).forEach(s => {
     const mine = books.filter(b => foStaffAllowed_(s, b.property_id));
     const line = b => { const c = foStaffCollect_(b, pays), pl = foStaffPlaceOf_(b, places), k = foStaffCheckFor_(b, pl, set, checks);
-      return '• ' + (b.guest_name || '—') + ' · ' + (pl ? pl.name : b.property_id) + ' · ' + (Number(b.adults || 0) + Number(b.children || 0)) + ' · ' +
+      return '• ' + (foStaffHi_(s, b.guest_name) || '—') + ' · ' + foStaffHi_(s, pl ? pl.name : b.property_id) + ' · ' + (Number(b.adults || 0) + Number(b.children || 0)) + ' · ' +
         (c.state === 'due' ? foStaffT_(s, 'collect', { amt: c.amount.toLocaleString('en-IN') }) : c.state === 'ask' ? foStaffT_(s, 'ask', {}) : foStaffT_(s, 'paid', {})) + ' · ' + foStaffT_(s, 'checklist', { done: k.done, total: k.total }); };
     const sec = (k, list) => foStaffT_(s, k, {}) + ':\n' + (list.length ? list.map(line).join('\n') : '• ' + foStaffT_(s, 'none', {}));
-    const myPlaces = rev.places.filter(p => foStaffAllowed_(s, p.key.split('|')[0]) && p.status !== 'ready').map(p => p.name);
+    const myPlaces = rev.places.filter(p => foStaffAllowed_(s, p.key.split('|')[0]) && p.status !== 'ready').map(p => foStaffHi_(s, p.name));
     const myIssues = issues.filter(x => foStaffAllowed_(s, x.property_id)).map(x => x.text);
-    const body = foStaffT_(s, 'brief_intro', { name: s.name, date: today }) + '\n\n' + sec('arrive', mine.filter(b => b.checkin === today)) + '\n\n' + sec('leave', mine.filter(b => b.checkout === today)) + '\n\n' +
+    const body = foStaffT_(s, 'brief_intro', { name: foStaffHi_(s, s.name), date: today }) + '\n\n' + sec('arrive', mine.filter(b => b.checkin === today)) + '\n\n' + sec('leave', mine.filter(b => b.checkout === today)) + '\n\n' +
       sec('stay', mine.filter(b => b.checkin < today && b.checkout > today)) + '\n\n' + sec('tomorrow', mine.filter(b => b.checkin === tomorrow)) +
       (myPlaces.length ? '\n\n' + foStaffT_(s, 'photos', { list: myPlaces.join(', ') }) : '') + (myIssues.length ? '\n\n' + foStaffT_(s, 'issues', { list: myIssues.join('; ') }) : '') + '\n\n' + foStaffT_(s, 'open_app', {});
     if (foStaffMail_(s, foStaffT_(s, 'brief_subject', { date: today }), body)) n++;
@@ -924,12 +1047,14 @@ function foStaffBriefs_() {
   return n;
 }
 /** Evening: each staff member gets the cleaning review of their own villas (the founder gets the full one). */
+/** "2 rooms, 1 bathroom" in the staff member's language. */
+function foStaffMissing_(s, list) { return list.map(x => s && s.lang === 'en' ? x : x.replace(/^(\d+) (room|bathroom|kitchen)s?$/, (m, n, a) => n + ' ' + foStaffT_(s, 'a_' + a, {}))).join(', '); }
 function foStaffReviewToStaff_(rev) {
   let n = 0;
   foRows_('StaffLogins').filter(s => s.status === 'active' && s.email).forEach(s => {
     const mine = rev.places.filter(p => foStaffAllowed_(s, p.key.split('|')[0])); if (!mine.length) return;
     const all = mine.reduce((a, p) => a + p.need, 0), score = all ? Math.round(mine.reduce((a, p) => a + p.score * p.need, 0) / all) : 100;
-    const body = foStaffT_(s, 'eve_intro', {}) + '\n\n' + mine.map(p => '• ' + p.name + ': ' + p.score + '/100' + (p.missing.length ? '\n   ' + foStaffT_(s, 'missing', {}) + ': ' + p.missing.join(', ') : '') +
+    const body = foStaffT_(s, 'eve_intro', {}) + '\n\n' + mine.map(p => '• ' + foStaffHi_(s, p.name) + ': ' + p.score + '/100' + (p.missing.length ? '\n   ' + foStaffT_(s, 'missing', {}) + ': ' + foStaffMissing_(s, p.missing) : '') +
       p.issues.map(i => '\n   ' + foStaffT_(s, 'fix', {}) + ' ' + foStaffT_(s, 'a_' + i.area, {}) + ': ' + (s.lang === 'en' ? i.note_en : (i.note_hi || i.note_en))).join('')).join('\n') + '\n\n' + foStaffT_(s, 'open_app', {});
     if (foStaffMail_(s, foStaffT_(s, 'eve_subject', { score }), body)) n++;
   });
@@ -950,7 +1075,10 @@ function foStaffGuestReview_(b, st) {
     rules: (Array.isArray(x.rules) ? x.rules : []).filter(r => FO_STAFF_RULE_KEYS.indexOf(r) >= 0).join(','),
     damage: one(x.damage, ['none', 'minor', 'major']), damage_note: foClean_(x.damage_note, 300).replace(/[<>]/g, ''), keys: one(x.keys, ['yes', 'no']),
     items_left: foClean_(x.items_left, 200).replace(/[<>]/g, ''), would_host: one(x.would_host, ['yes', 'maybe', 'no']), return_hint: one(x.return_hint, ['yes', 'maybe', 'no']),
-    note: foClean_(x.note, 600).replace(/[<>]/g, ''), by: foStaffActor_(st), updated_at: foNow_() };
+    note: foClean_(x.note, 600).replace(/[<>]/g, ''), by: foStaffActor_(st), updated_at: foNow_(), checkout_at: '', late_checkout: '' };
+  let co = b._checkout;
+  if (!co) { const h = foRows_('History').filter(r => r.booking_id === bk.booking_id && /^staff_left(_undo)?$/.test(r.action)).pop(); if (h && h.action === 'staff_left') { try { const d = JSON.parse(h.detail || '{}'); co = { at: d.at || h.ts, late: !!d.late }; } catch (e) { co = { at: h.ts, late: false }; } } }
+  if (co) { rec.checkout_at = co.at; rec.late_checkout = co.late ? 'yes' : ''; if (co.late && rec.rules.split(',').indexOf('late_checkout') < 0) rec.rules = rec.rules ? rec.rules + ',late_checkout' : 'late_checkout'; }
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const ex = foRows_('GuestReviews').find(r => r.booking_id === bk.booking_id);

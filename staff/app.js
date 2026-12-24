@@ -24,7 +24,8 @@
   function inr(n) { return Math.round(Number(n) || 0).toLocaleString('en-IN'); }
   function loc() { return I.locale(S.lang); }
   function dm(d, wd) { var x = new Date(String(d).slice(0, 10) + 'T00:00:00Z'); return isNaN(x) ? d : x.toLocaleDateString(loc(), Object.assign({ day: 'numeric', month: 'short', timeZone: 'UTC' }, wd ? { weekday: 'short' } : {})); }
-  function hm(ts) { var x = new Date(ts); return isNaN(x) ? '' : x.toLocaleTimeString(loc(), { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }); }
+  function hm(ts) { return I.time(S.lang, ts); }
+  function nm(s) { return I.name(S.lang, s); }
   function addDays(d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
   function today() { return S.data ? S.data.today : new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 10); }
   function waNum(p) { var d = String(p || '').replace(/\D/g, ''); if (d.length === 10) d = '91' + d; return d.length >= 11 ? d : ''; }
@@ -41,7 +42,7 @@
   };
   function icon(n) { return '<svg class="st-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '"/></svg>'; }
   var PAY = window.StaffPay;   // staff/pay.js: money received (UPI with screenshot + cash, split)
-  if (PAY) PAY.init({ t: t, esc: esc, api: api, sheet: sheet, close: close, toast: toast, errText: errText, inr: inr, icon: icon, hm: hm, dm: dm, lang: function () { return S.lang; }, data: function () { return S.data; } });
+  if (PAY) PAY.init({ t: t, nm: nm, esc: esc, api: api, sheet: sheet, close: close, toast: toast, errText: errText, inr: inr, icon: icon, hm: hm, dm: dm, lang: function () { return S.lang; }, data: function () { return S.data; } });
 
   // ------------------------------------------------------------ server ------------------------------------------------------------
   function api(action, body) {
@@ -125,7 +126,7 @@
     if (!tabsNow().some(function (x) { return x[0] === S.tab; })) S.tab = isMgr() ? 'clean' : 'today';
     var d = S.data, mins = Math.round((Date.now() - S.loadedAt) / 6e4);
     root.innerHTML = (DEMO ? '<div class="st-demo">' + esc(t('demo_banner')) + '</div>' : '') +
-      '<header class="st-head"><img src="/assets/brand/logo-emblem-96.webp" alt="" width="40" height="40"><div class="st-head__txt"><b>' + esc(t('hello', { name: (S.staff && S.staff.name) || '' })) + '</b><span>' + esc(dm(d.today, true)) + ' · ' + esc(t('updated', { when: mins < 1 ? t('just_now') : t('min_ago', { n: mins }) })) + '</span></div>' +
+      '<header class="st-head"><img src="/assets/brand/logo-emblem-96.webp" alt="" width="40" height="40"><div class="st-head__txt"><b>' + esc(t('hello', { name: nm((S.staff && S.staff.name) || '') })) + '</b><span>' + esc(dm(d.today, true)) + ' · ' + esc(t('updated', { when: mins < 1 ? t('just_now') : t('min_ago', { n: mins }) })) + '</span></div>' +
       '<button class="st-iconbtn" id="st-reload" aria-label="' + esc(t('refresh')) + '">' + icon('refresh') + '</button><button class="st-iconbtn" id="st-more" aria-label="' + esc(t('language')) + '">' + icon('menu') + '</button></header>' +
       '<main class="st-main" id="st-view"></main>' +
       '<nav class="st-nav' + (isMgr() ? ' st-nav--mgr' : '') + '">' + tabsNow().map(function (x) { return '<button data-tab="' + x[0] + '" aria-current="' + (S.tab === x[0] ? 'page' : 'false') + '">' + icon(x[1]) + '<span>' + esc(t(x[2])) + '</span>' + badgeFor(x[0]) + '</button>'; }).join('') + '</nav>';
@@ -162,7 +163,8 @@
     var txt = c.state === 'due' ? t('c_due', { amt: inr(c.amount) }) : c.state === 'paid' ? t('c_paid') : c.state === 'online' ? t('c_online') : t('c_ask');
     return '<span class="st-pill st-pill--' + cls + '">' + esc(txt) + '</span>';
   }
-  function placeName(b) { return b.villa_name + (b.unit_name ? ' · ' + b.unit_name : ''); }
+  function placeRaw(b) { return b.villa_name + (b.unit_name ? ' · ' + b.unit_name : ''); }
+  function placeName(b) { return nm(placeRaw(b)); }
   function bookingCard(b) {
     var td = today(), st = placesStatus().filter(function (p) { return p.key === b.place; })[0];
     var who = [t('adults', { n: b.adults || 0 })].concat(b.children ? [t('children', { n: b.children })] : []).join(', ');
@@ -179,12 +181,12 @@
     if (b.reviewed) acts.push('<span class="st-mark">' + icon('check') + esc(t('rv_done')) + '</span>');
     if ((td >= b.checkin || b.arrived) && b.checkout >= td) acts.push('<button class="st-btn" data-bill="' + esc(b.id) + '">' + icon('bill') + esc(t('bill_btn')) + '</button>');
     var marks = (b.arrived ? '<span class="st-mark">' + icon('check') + esc(t('arrived_at', { time: hm(b.arrived) })) + (!b.left && String(b.arrived).slice(0, 10) === td ? ' <button class="st-link" data-mark="arrived_undo" data-id="' + esc(b.id) + '">' + esc(t('undo')) + '</button>' : '') + '</span>' : '') +
-      (b.left ? '<span class="st-mark">' + icon('door') + esc(t('left_at', { time: hm(b.left) })) + (String(b.left).slice(0, 10) === td ? ' <button class="st-link" data-mark="left_undo" data-id="' + esc(b.id) + '">' + esc(t('undo')) + '</button>' : '') + '</span>' : '');
+      (b.left ? '<span class="st-mark' + (b.late ? ' st-mark--late' : '') + '">' + icon('door') + esc(t('left_at', { time: hm(b.left) }) + (b.late ? ' · ' + t('co_late_tag') : '')) + (String(b.left).slice(0, 10) === td ? ' <button class="st-link" data-mark="left_undo" data-id="' + esc(b.id) + '">' + esc(t('undo')) + '</button>' : '') + '</span>' : '');
     var ck = b.check ? '<button class="st-photo-line ' + (b.check.done >= b.check.total ? 'ok' : '') + '" data-check="' + esc(b.id) + '">' + icon('check') + esc(b.check.done >= b.check.total ? t('chk_done') : t('chk_status', { done: b.check.done, total: b.check.total })) + '</button>' : '';
     var ph = st && !b.arrived && b.checkin <= addDays(td, 1) ? '<button class="st-photo-line ' + (st.done ? 'ok' : '') + '" data-goto="photos">' + icon('cam') + esc(st.done ? t('photo_status_ok') : t('photo_status', { done: st.got, total: st.total }) + ' · ' + t('photo_before')) + '</button>' : '';
     return '<article class="st-card st-bk">' +
-      '<div class="st-bk__top"><div><h3>' + esc(b.guest || '—') + '</h3><div class="st-muted">' + esc(placeName(b)) + '</div></div>' + collectPill(b) + '</div>' +
-      '<div class="st-bk__dates"><b>' + esc(dm(b.checkin, true)) + '</b> → <b>' + esc(dm(b.checkout, true)) + '</b> · ' + esc(t('nights', { n: b.nights })) + ' · ' + esc(who) + (b.channel ? ' · <span class="st-muted">' + esc(t('via', { ch: b.channel })) + '</span>' : '') + '</div>' +
+      '<div class="st-bk__top"><div><h3>' + esc(nm(b.guest) || '—') + '</h3><div class="st-muted">' + esc(placeName(b)) + '</div></div>' + collectPill(b) + '</div>' +
+      '<div class="st-bk__dates"><b>' + esc(dm(b.checkin, true)) + '</b> → <b>' + esc(dm(b.checkout, true)) + '</b> · ' + esc(t('nights', { n: b.nights })) + ' · ' + esc(who) + (b.channel ? ' · <span class="st-muted">' + esc(t('via', { ch: nm(b.channel) })) + '</span>' : '') + '</div>' +
       (b.tentative ? '<div class="st-warnline">' + esc(t('tentative')) + '</div>' : '') +
       (b.bills_due > 0 ? '<div class="st-warnline">' + esc(t('bills_due', { amt: inr(b.bills_due) })) + '</div>' : '') +
       (marks ? '<div class="st-marks">' + marks + '</div>' : '') + (PAY ? PAY.lines(b) : '') + phone + ck + ph +
@@ -203,9 +205,9 @@
     el.innerHTML = '<div class="st-summary">' +
       sum(arrive.length, t('s_arrive_today')) + sum(stay.length + arrive.filter(function (b) { return b.arrived; }).length, t('s_in_house')) + sum(leave.length, t('s_leave_today')) +
       '<button class="st-sum ' + (done === ps.length ? 'ok' : 'todo') + '" data-goto="photos"><b>' + done + '/' + ps.length + '</b><span>' + esc(t('tab_photos')) + '</span></button></div>' + (PAY ? PAY.summary() : '') +
-      (S.data.blocks.filter(function (x) { return x.start <= td && x.end > td; }).map(function (x) { return '<div class="st-warnline">' + esc(x.villa_name + ' · ' + t('block_reason', { r: x.reason })) + '</div>'; }).join('')) +
+      (S.data.blocks.filter(function (x) { return x.start <= td && x.end > td; }).map(function (x) { return '<div class="st-warnline">' + esc(nm(x.villa_name) + ' · ' + t('block_reason', { r: x.reason })) + '</div>'; }).join('')) +
       '<div class="st-row" style="margin-top:4px"><button class="st-btn st-btn--soft st-btn--grow" id="st-issue">' + icon('plus') + esc(t('is_btn')) + '</button></div>' +
-      ((S.data.issues || []).length ? '<section class="st-sec"><h2>' + esc(t('is_open')) + ' <small>' + S.data.issues.length + '</small></h2>' + S.data.issues.map(function (x) { var pl = S.data.places.filter(function (p) { return p.key === x.place; })[0]; return '<div class="st-warnline' + (x.severity === 'critical' ? ' st-warnline--bad' : '') + '">' + (x.urgent ? '⚠ ' : '') + esc((pl ? pl.name : x.place) + ': ' + x.text) + (x.severity ? ' · ' + esc(t('sev_' + x.severity)) : '') + '</div>'; }).join('') + '</section>' : '') +
+      ((S.data.issues || []).length ? '<section class="st-sec"><h2>' + esc(t('is_open')) + ' <small>' + S.data.issues.length + '</small></h2>' + S.data.issues.map(function (x) { var pl = S.data.places.filter(function (p) { return p.key === x.place; })[0]; return '<div class="st-warnline' + (x.severity === 'critical' ? ' st-warnline--bad' : '') + '">' + (x.urgent ? '⚠ ' : '') + esc(nm(pl ? pl.name : x.place) + ': ' + x.text) + (x.severity ? ' · ' + esc(t('sev_' + x.severity)) : '') + '</div>'; }).join('') + '</section>' : '') +
       section(t('rv_pending'), pendingRv) +
       section(t('s_arrive_today'), arrive, t('none_today')) + section(t('s_leave_today'), leave) + section(t('s_in_house'), stay) + section(t('s_tomorrow'), tomorrow) +
       section(t('s_upcoming'), later.slice(0, 25), t('none_upcoming'));
@@ -221,7 +223,7 @@
         var q = sheet('<h2>' + esc(t('co_title')) + '</h2>' + (b.collect.state === 'due' ? '<p class="st-warnline">' + esc(t('co_due', { amt: inr(b.collect.amount) })) + '</p>' : '') + (b.bills_due > 0 ? '<p class="st-warnline">' + esc(t('co_bills', { amt: inr(b.bills_due) })) + '</p>' : '') +
           '<div class="st-stack"><button class="st-btn st-btn--gold st-btn--big" id="co-pay">' + icon('rupee') + esc(t('co_collect')) + '</button><button class="st-btn" id="co-any">' + esc(t('co_anyway')) + '</button></div>');
         $('#co-pay', q).onclick = function () { close(q); if (b.collect.state === 'due') payStay(b); else billsFor(b); };
-        $('#co-any', q).onclick = function () { close(q); mark(b.id, 'left'); };
+        $('#co-any', q).onclick = function () { close(q); guestReview(b, true); };
         return;
       }
       if (x.dataset.mark === 'arrived' && b && b.check && b.check.done < b.check.total) {
@@ -229,6 +231,7 @@
         $('#ck-open', p).onclick = function () { close(p); checklist(b); }; $('#ck-any', p).onclick = function () { close(p); mark(b.id, 'arrived'); };
         return;
       }
+      if (x.dataset.mark === 'left' && b) return guestReview(b, true);
       mark(x.dataset.id, x.dataset.mark);
     }; });
     $$('[data-check]', el).forEach(function (x) { x.onclick = function () { checklist(byId(x.dataset.check)); }; });
@@ -243,7 +246,6 @@
     api('f.st.mark', { booking_id: id, what: what }).then(function (j) {
       if (!j.ok) return toast(errText(j), true);
       var b = byId(id), k = what.replace('_undo', ''); b[k] = /_undo$/.test(what) ? '' : j.at; toast(t('mark_saved')); render();
-      if (what === 'left' && !b.reviewed) guestReview(b);
     });
   }
   /** Room-ready checklist for one stay (the list is the founder's, from Founder OS): big ticks, saved one by one. */
@@ -251,7 +253,7 @@
     var defs = S.data.checklist || [];
     function name(id) { var d = defs.filter(function (x) { return x.id === id; })[0] || { en: id, hi: id }; return S.lang === 'en' ? d.en : (d.hi || d.en); }
     function rows() { return b.check.items.map(function (i) { return '<button type="button" class="st-tick' + (i.done ? ' on' : '') + '" data-it="' + esc(i.id) + '"><span class="st-tick__box">' + (i.done ? icon('check') : '') + '</span><span>' + esc(name(i.id)) + '</span>' + (i.qty ? '<b>× ' + i.qty + '</b>' : '') + '</button>'; }).join(''); }
-    var p = sheet('<h2>' + esc(t('chk_title')) + '</h2><p class="st-muted">' + esc(b.guest + ' · ' + placeName(b) + ' · ' + t('adults', { n: b.adults }) + (b.children ? ', ' + t('children', { n: b.children }) : '')) + '</p><div id="ck-n" class="st-ckn"></div><div id="ck-list" class="st-ticks"></div><button class="st-btn st-btn--primary st-btn--big" data-x>' + esc(t('b_close')) + '</button>');
+    var p = sheet('<h2>' + esc(t('chk_title')) + '</h2><p class="st-muted">' + esc(nm(b.guest) + ' · ' + placeName(b) + ' · ' + t('adults', { n: b.adults }) + (b.children ? ', ' + t('children', { n: b.children }) : '')) + '</p><div id="ck-n" class="st-ckn"></div><div id="ck-list" class="st-ticks"></div><button class="st-btn st-btn--primary st-btn--big" data-x>' + esc(t('b_close')) + '</button>');
     function draw() {
       $('#ck-n', p).innerHTML = '<span class="st-pill st-pill--' + (b.check.done >= b.check.total ? 'ok' : 'due') + '">' + esc(b.check.done >= b.check.total ? t('chk_done') : t('chk_status', { done: b.check.done, total: b.check.total })) + '</span>';
       $('#ck-list', p).innerHTML = rows();
@@ -264,11 +266,15 @@
     p.addEventListener('click', function (e) { if (e.target === p || e.target.closest('[data-x]')) render(); });
   }
   /** End of stay: the caretaker's review of the guest (goes to Founder OS: relationship and return chance). */
-  function guestReview(b) {
+  function nowHM() { var p = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).formatToParts(new Date()), h = '00', m = '00'; p.forEach(function (q) { if (q.type === 'hour') h = q.value === '24' ? '00' : q.value; if (q.type === 'minute') m = q.value; }); return h + ':' + m; }
+  function lateAt(b, hmTxt) { var td = today(); return td > b.checkout || (td === b.checkout && hmTxt > '10:00'); }
+  /** End of stay. With co: the check-out itself (the time the guest left) and the review together, in one step. */
+  function guestReview(b, co) {
     if (!b) return;
     var v = { rating: 0, rules: [] };
     function seg(k, opts, label) { return '<div class="st-field">' + esc(t(label || ('rv_' + k))) + '<div class="st-grid3 st-grid3--tight">' + opts.map(function (o) { return '<button type="button" class="st-btn" data-f="' + k + '" data-v="' + o[0] + '" aria-pressed="false">' + esc(t(o[1])) + '</button>'; }).join('') + '</div></div>'; }
-    var p = sheet('<h2>' + esc(t('rv_title')) + '</h2><p class="st-muted">' + esc(b.guest + ' · ' + placeName(b) + ' · ' + dm(b.checkin) + ' → ' + dm(b.checkout)) + '</p>' +
+    var p = sheet('<h2>' + esc(t(co ? 'co_sheet_title' : 'rv_title')) + '</h2><p class="st-muted">' + esc(nm(b.guest) + ' · ' + placeName(b) + ' · ' + dm(b.checkin) + ' → ' + dm(b.checkout)) + '</p>' +
+      (co ? '<div class="st-field">' + esc(t('co_time')) + '<div class="st-row"><input id="co-time" type="time" class="st-time" value="' + nowHM() + '"><button type="button" class="st-btn" id="co-now">' + esc(t('co_now')) + '</button></div><div class="st-warnline" id="co-late" hidden>' + esc(t('co_late')) + '</div></div><h3 class="st-subh">' + esc(t('rv_title')) + '</h3>' : '') +
       '<div class="st-field">' + esc(t('rv_rating')) + '<div class="st-stars">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-star="' + n + '" aria-label="' + n + '">★</button>'; }).join('') + '</div></div>' +
       seg('behaviour', [['good', 'rv_good'], ['ok', 'rv_ok'], ['bad', 'rv_bad']]) + seg('room_left', [['clean', 'rv_clean'], ['normal', 'rv_normal'], ['messy', 'rv_messy']], 'rv_room') +
       '<div class="st-field">' + esc(t('rv_rules')) + '<div class="st-chips">' + ['smoking', 'alcohol', 'noise', 'extra_guests', 'late_checkout', 'other'].map(function (r) { return '<button type="button" class="st-chip" data-rule="' + r + '" aria-pressed="false">' + esc(t('r_' + r)) + '</button>'; }).join('') + '</div></div>' +
@@ -276,21 +282,42 @@
       seg('keys', [['yes', 'yes'], ['no', 'no']]) + '<label class="st-field">' + esc(t('rv_items')) + '<input id="rv-items" maxlength="200"></label>' +
       seg('would_host', [['yes', 'yes'], ['maybe', 'maybe'], ['no', 'no']], 'rv_host') + seg('return_hint', [['yes', 'yes'], ['maybe', 'maybe'], ['no', 'no']], 'rv_return') +
       '<label class="st-field">' + esc(t('rv_note')) + '<textarea id="rv-note" class="st-textarea" style="min-height:90px" maxlength="600"></textarea></label>' +
-      '<div class="st-err" id="rv-e"></div><button class="st-btn st-btn--primary st-btn--big" id="rv-go">' + esc(t('rv_save')) + '</button>', 'st-sheet--full');
+      '<div class="st-err" id="rv-e"></div><button class="st-btn st-btn--primary st-btn--big" id="rv-go">' + esc(t(co ? 'co_save' : 'rv_save')) + '</button>' + (co ? '<button class="st-btn st-btn--big" id="co-only" style="margin-top:8px">' + esc(t('co_only')) + '</button>' : ''), 'st-sheet--full');
     $$('[data-star]', p).forEach(function (s) { s.onclick = function () { v.rating = Number(s.dataset.star); $$('[data-star]', p).forEach(function (y) { y.classList.toggle('on', Number(y.dataset.star) <= v.rating); }); }; });
     $$('[data-f]', p).forEach(function (x) { x.onclick = function () { v[x.dataset.f] = x.dataset.v; $$('[data-f="' + x.dataset.f + '"]', p).forEach(function (y) { y.setAttribute('aria-pressed', y === x); }); if (x.dataset.f === 'damage') $('#rv-dn', p).hidden = x.dataset.v === 'none'; }; });
     $$('[data-rule]', p).forEach(function (x) { x.onclick = function () { var r = x.dataset.rule, i = v.rules.indexOf(r); if (i >= 0) v.rules.splice(i, 1); else v.rules.push(r); x.setAttribute('aria-pressed', i < 0); }; });
+    if (co) {
+      var tm = $('#co-time', p), autoLate = false, lateChip = $('[data-rule="late_checkout"]', p);
+      var checkLate = function () {   // after 10:00 on the check-out day: late check-out, ticked for him (he can untick it)
+        var late = !!tm.value && lateAt(b, tm.value); $('#co-late', p).hidden = !late;
+        var on = v.rules.indexOf('late_checkout') >= 0;
+        if (late && !on) { v.rules.push('late_checkout'); lateChip.setAttribute('aria-pressed', 'true'); autoLate = true; }
+        if (!late && on && autoLate) { v.rules.splice(v.rules.indexOf('late_checkout'), 1); lateChip.setAttribute('aria-pressed', 'false'); autoLate = false; }
+      };
+      tm.onchange = tm.oninput = checkLate; $('#co-now', p).onclick = function () { tm.value = nowHM(); checkLate(); }; checkLate();
+      $('#co-only', p).onclick = function () {
+        if (!/^\d\d:\d\d$/.test(tm.value)) { $('#rv-e', p).textContent = t('e_time'); return; }
+        var btn = this; btn.disabled = true;
+        api('f.st.mark', { booking_id: b.id, what: 'left', time: tm.value }).then(function (j) { btn.disabled = false; if (!j.ok) { $('#rv-e', p).textContent = errText(j); return; } b.left = j.at; b.late = !!j.late; close(p); toast(t('mark_saved')); render(); });
+      };
+    }
     $('#rv-go', p).onclick = function () {
       if (!v.rating) { $('#rv-e', p).textContent = t('e_rating'); return; }
       v.damage_note = $('#rv-dnote', p).value; v.items_left = $('#rv-items', p).value; v.note = $('#rv-note', p).value;
-      var go = this; go.disabled = true;
+      var go = this;
+      if (co) {
+        var tv = $('#co-time', p).value; if (!/^\d\d:\d\d$/.test(tv)) { $('#rv-e', p).textContent = t('e_time'); return; }
+        go.disabled = true;
+        return api('f.st.checkout', { booking_id: b.id, time: tv, review: v }).then(function (j) { go.disabled = false; if (!j.ok) { $('#rv-e', p).textContent = errText(j); return; } b.left = j.at; b.late = !!j.late; b.reviewed = true; close(p); toast(t('co_saved')); render(); });
+      }
+      go.disabled = true;
       api('f.st.review', { booking_id: b.id, review: v }).then(function (j) { go.disabled = false; if (!j.ok) { $('#rv-e', p).textContent = errText(j); return; } b.reviewed = true; close(p); toast(t('rv_saved')); render(); });
     };
   }
   /** Something broken or running out: goes to the manager straight away (urgent ones are marked). */
   function issueForm() {
     var img = '';
-    var p = sheet('<h2>' + esc(t('is_title')) + '</h2><label class="st-field">' + esc(t('b_villa')) + '<select id="is-pl">' + S.data.places.map(function (x) { return '<option value="' + esc(x.key) + '">' + esc(x.name) + '</option>'; }).join('') + '</select></label>' +
+    var p = sheet('<h2>' + esc(t('is_title')) + '</h2><label class="st-field">' + esc(t('b_villa')) + '<select id="is-pl">' + S.data.places.map(function (x) { return '<option value="' + esc(x.key) + '">' + esc(nm(x.name)) + '</option>'; }).join('') + '</select></label>' +
       '<label class="st-field">' + esc(t('is_text')) + '<textarea id="is-t" class="st-textarea" style="min-height:100px" maxlength="400"></textarea></label>' +
       '<label class="st-field">' + esc(t('is_cat')) + '<select id="is-c">' + ['plumbing', 'leak', 'electrical', 'appliance', 'furniture', 'amenities', 'linen', 'pests', 'structure', 'other'].map(function (c) { return '<option value="' + c + '">' + esc(t('ic_' + c)) + '</option>'; }).join('') + '</select></label>' +
       '<div class="st-field">' + esc(t('is_sev')) + '<div class="st-grid2">' + ['low', 'medium', 'high', 'critical'].map(function (v) { return '<button type="button" class="st-btn st-sev st-sev--' + v + '" data-sev="' + v + '" aria-pressed="' + (v === 'medium') + '">' + esc(t('sev_' + v)) + '</button>'; }).join('') + '</div><div class="st-muted st-small">' + esc(t('is_sev_help')) + '</div></div>' +
@@ -308,7 +335,7 @@
   function payStay(b) {
     if (PAY) return PAY.stay(b, function () { render(); if (!DEMO) setTimeout(function () { load(true); }, 1200); });
     var due = b.collect.amount, m = 'cash';
-    var p = sheet('<h2>' + esc(t('pay_title', { guest: b.guest })) + '</h2><p class="st-muted">' + esc(placeName(b)) + ' · <b>' + esc(t('pay_left', { amt: inr(due) })) + '</b></p>' +
+    var p = sheet('<h2>' + esc(t('pay_title', { guest: nm(b.guest) })) + '</h2><p class="st-muted">' + esc(placeName(b)) + ' · <b>' + esc(t('pay_left', { amt: inr(due) })) + '</b></p>' +
       '<label class="st-field">' + esc(t('pay_amount')) + '<input id="pp-a" type="number" inputmode="numeric" min="1" max="' + due + '" value="' + due + '"></label>' + methodPick() +
       '<label class="st-field" id="pp-rf" hidden>' + esc(t('pay_ref')) + '<input id="pp-r" maxlength="40"></label>' +
       '<div class="st-err" id="pp-e"></div><div class="st-row"><button class="st-btn" data-x>' + esc(t('cancel')) + '</button><button class="st-btn st-btn--primary st-btn--grow" id="pp-go">' + esc(t('save')) + '</button></div>');
@@ -328,8 +355,8 @@
   function billsFor(b) { S.tab = 'bills'; S.billFilter = b.id; render(); }
   function guestMsg(b, kind) {
     var gl = S.lang === 'en' ? 'en' : 'hi';
-    function text() { return I.g(gl, kind, { guest: String(b.guest || '').split(' ')[0] || '', staff: (S.staff && S.staff.name) || '', villa: placeName(b), phone: (S.staff && S.staff.phone) || '' }); }
-    var p = sheet('<h2>' + esc(t(kind === 'intro' ? 'intro_title' : 'echeckin_btn')) + '</h2><p class="st-muted">' + esc(b.guest + ' · ' + b.phone) + '</p>' +
+    function text() { return I.g(gl, kind, { guest: String(b.guest || '').split(' ')[0] || '', staff: (S.staff && S.staff.name) || '', villa: placeRaw(b), phone: (S.staff && S.staff.phone) || '' }); }
+    var p = sheet('<h2>' + esc(t(kind === 'intro' ? 'intro_title' : 'echeckin_btn')) + '</h2><p class="st-muted">' + esc(nm(b.guest) + ' · ' + b.phone) + '</p>' +
       '<div class="st-field">' + esc(t('msg_lang')) + '<div class="st-seg" role="group"><button type="button" data-gl="hi" aria-pressed="' + (gl === 'hi') + '">हिन्दी</button><button type="button" data-gl="en" aria-pressed="' + (gl === 'en') + '">English</button></div></div>' +
       '<textarea id="gm-t" rows="10" class="st-textarea"></textarea><div class="st-row"><button class="st-btn" id="gm-c">' + esc(t('copy')) + '</button><a class="st-btn st-btn--wa st-btn--grow" id="gm-go" target="_blank" rel="noopener">' + icon('wa') + esc(t('open_wa')) + '</a></div>');
     var ta = $('#gm-t', p), go = $('#gm-go', p);
@@ -348,7 +375,7 @@
     S.data.bookings.forEach(function (b) { if (!rows.some(function (r) { return r.key === b.place; })) rows.push({ key: b.place, name: b.villa_name + ' · ?', villa: b.villa }); });
     var head = '<tr><th class="st-cal__name"></th>' + days.map(function (d) { var x = new Date(d + 'T00:00:00Z'), w = x.getUTCDay(); return '<th class="' + (w === 0 || w === 6 ? 'we' : '') + (d === td ? ' td' : '') + '" data-day="' + d + '"><span>' + esc(x.toLocaleDateString(loc(), { weekday: 'narrow', timeZone: 'UTC' })) + '</span>' + x.getUTCDate() + '</th>'; }).join('') + '</tr>';
     var body = rows.map(function (r) {
-      return '<tr><th class="st-cal__name">' + esc(r.name) + '</th>' + days.map(function (d) {
+      return '<tr><th class="st-cal__name">' + esc(nm(r.name)) + '</th>' + days.map(function (d) {
         var on = S.data.bookings.filter(function (b) { return b.place === r.key && b.checkin <= d && d < b.checkout; }), arr = on.filter(function (b) { return b.checkin === d; });
         var blk = S.data.blocks.some(function (x) { return x.villa === r.villa && x.start <= d && d < x.end; });
         var cls = blk ? 'blk' : arr.length ? 'arr' : on.length ? 'stay' : '', lbl = arr.length ? esc(String(arr[0].guest || '?').trim().charAt(0)) + (on.length > 1 ? '+' : '') : on.length > 1 ? on.length : '';
@@ -360,7 +387,7 @@
     function showDay(d, key) {
       var list = S.data.bookings.filter(function (b) { return (!key || b.place === key) && b.checkin <= d && d <= b.checkout; });
       var blk = S.data.blocks.filter(function (x) { return x.start <= d && d < x.end; });
-      $('#st-day', el).innerHTML = '<h2>' + esc(t('day_list', { date: dm(d, true) })) + '</h2>' + blk.map(function (x) { return '<div class="st-warnline">' + esc(x.villa_name + ' · ' + t('block_reason', { r: x.reason })) + '</div>'; }).join('') +
+      $('#st-day', el).innerHTML = '<h2>' + esc(t('day_list', { date: dm(d, true) })) + '</h2>' + blk.map(function (x) { return '<div class="st-warnline">' + esc(nm(x.villa_name) + ' · ' + t('block_reason', { r: x.reason })) + '</div>'; }).join('') +
         (list.length ? list.map(bookingCard).join('') : '<p class="st-empty">' + esc(t('cal_free')) + '</p>');
       wireCards($('#st-day', el)); $('#st-day', el).scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -416,11 +443,11 @@
       '<div class="st-score"><div class="st-score__n ' + (score >= 85 ? 'ok' : score >= 60 ? 'warn' : 'bad') + '">' + score + '<small>/100</small></div><div><b>' + esc(t('ph_score')) + '</b><div class="st-muted st-small">' + esc(S.data.ai ? t('ph_help') : t('ph_help_noai')) + '</div></div></div>' +
       (fixes.length ? '<div class="st-card st-fix"><h3>' + esc(t('ph_fix_title')) + ' <small>' + fixes.length + '</small></h3>' + fixes.map(function (f) {
         var note = f.i.photo.review === 'redo' ? (f.i.photo.review_note || t('ph_redo')) : S.lang === 'en' ? (f.i.photo.note_en || t('ph_not_clean')) : (f.i.photo.note_hi || f.i.photo.note_en || t('ph_not_clean'));
-        return '<div class="st-fix__row"><div><b>' + esc(f.p.name) + ' · ' + esc(t('a_' + f.i.area)) + '</b><div class="st-note">' + esc(note) + '</div></div><label class="st-btn st-btn--gold">' + icon('cam') + esc(t('ph_fix_retake')) + '<input type="file" accept="image/*" capture="environment" data-place="' + esc(f.p.key) + '" hidden></label></div>';
+        return '<div class="st-fix__row"><div><b>' + esc(nm(f.p.name)) + ' · ' + esc(t('a_' + f.i.area)) + '</b><div class="st-note">' + esc(note) + '</div></div><label class="st-btn st-btn--gold">' + icon('cam') + esc(t('ph_fix_retake')) + '<input type="file" accept="image/*" capture="environment" data-place="' + esc(f.p.key) + '" hidden></label></div>';
       }).join('') + '</div>' : '') +
       ps.map(function (p) {
         var rd = readyOf(p.key);
-        return '<article class="st-card st-place' + (p.done ? ' done' : '') + '"><div class="st-bk__top"><div><h3>' + esc(p.name) + '</h3>' + (p.arriving ? '<div class="st-warnline">' + esc(t('ph_arriving')) + '</div>' : '') + '</div>' +
+        return '<article class="st-card st-place' + (p.done ? ' done' : '') + '"><div class="st-bk__top"><div><h3>' + esc(nm(p.name)) + '</h3>' + (p.arriving ? '<div class="st-warnline">' + esc(t('ph_arriving')) + '</div>' : '') + '</div>' +
           '<span class="st-pill st-pill--' + (p.done ? 'ok' : 'due') + '">' + esc(p.done ? t('ph_done_place') : p.got + '/' + p.total) + '</span></div>' +
           (rd ? '<div class="st-ready st-ready--' + rd.status + '">' + esc(t('rd_' + rd.status)) + (rd.revision > 1 ? ' · ' + esc(t('rd_rev', { n: rd.revision })) : '') + '</div>' + (rd.status === 'correction' && rd.note ? '<div class="st-note">' + esc(t('rd_fix') + ': ' + rd.note) + '</div>' : '') + (rd.critical ? '<div class="st-note">' + esc(t('rd_critical')) + '</div>' : '') : '') +
           (p.photos.length ? '<div class="st-muted st-small">' + esc(t('ph_score')) + ': <b>' + p.score + '/100</b></div>' : '') +
@@ -436,7 +463,7 @@
   /** The caretaker says a villa is cleaned: the manager gets it for approval. */
   function submitInspection(key, btn) {
     var pl = S.data.places.filter(function (p) { return p.key === key; })[0] || { name: key };
-    var p = sheet('<h2>' + esc(t('ins_confirm_title')) + '</h2><p class="st-muted" style="font-size:17px">' + esc(t('ins_confirm', { place: pl.name })) + '</p><div class="st-err" id="ins-e"></div><div class="st-row"><button class="st-btn" id="ins-no">' + esc(t('cancel')) + '</button><button class="st-btn st-btn--primary st-btn--grow" id="ins-go">' + esc(t('ins_send')) + '</button></div>');
+    var p = sheet('<h2>' + esc(t('ins_confirm_title')) + '</h2><p class="st-muted" style="font-size:17px">' + esc(t('ins_confirm', { place: nm(pl.name) })) + '</p><div class="st-err" id="ins-e"></div><div class="st-row"><button class="st-btn" id="ins-no">' + esc(t('cancel')) + '</button><button class="st-btn st-btn--primary st-btn--grow" id="ins-go">' + esc(t('ins_send')) + '</button></div>');
     $('#ins-no', p).onclick = function () { close(p); };
     $('#ins-go', p).onclick = function () {
       var go = this; go.disabled = true; if (btn) btn.disabled = true;
@@ -509,7 +536,7 @@
     if (f) bills = bills.filter(function (x) { return x.booking_id === f; }).concat(bills.filter(function (x) { return x.booking_id !== f; }));
     el.innerHTML = '<section class="st-sec"><button class="st-btn st-btn--primary st-btn--big" id="b-new">' + icon('plus') + esc(t('b_new')) + '</button>' +
       '<h2>' + esc(t('b_recent')) + '</h2>' + (bills.length ? bills.map(function (x) {
-        return '<article class="st-card st-billrow"><div class="st-bk__top"><div><h3>' + esc(x.bill_no) + ' · ' + esc(x.guest_name) + '</h3><div class="st-muted">' + esc(x.place_name) + ' · ' + esc(dm(x.date)) + '</div></div>' +
+        return '<article class="st-card st-billrow"><div class="st-bk__top"><div><h3>' + esc(x.bill_no) + ' · ' + esc(nm(x.guest_name)) + '</h3><div class="st-muted">' + esc(nm(x.place_name)) + ' · ' + esc(dm(x.date)) + '</div></div>' +
           '<div class="st-right"><b class="st-amt">₹' + inr(x.total) + '</b><br><span class="st-pill st-pill--' + (x.status === 'paid' ? 'ok' : 'due') + '">' + esc(x.status === 'paid' ? t('b_status_paid') : t('b_status_due')) + '</span></div></div>' +
           '<div class="st-actions"><button class="st-btn" data-share="' + esc(x.bill_id) + '">' + icon('share') + esc(t('b_reshare')) + '</button>' + (x.status === 'due' ? '<button class="st-btn st-btn--gold" data-bpay="' + esc(x.bill_id) + '">' + icon('rupee') + esc(t('pay_btn')) + '</button>' : '') + '</div></article>';
       }).join('') : '<p class="st-empty">' + esc(t('b_none')) + '</p>') + '</section>';
@@ -521,7 +548,7 @@
   function payBill(x) {
     if (PAY) return PAY.bill(x, function () { load(true); });
     var m = 'cash';
-    var p = sheet('<h2>' + esc(t('pay_bill_title', { no: x.bill_no })) + '</h2><p class="st-muted">' + esc(x.guest_name) + ' · <b>₹' + inr(x.total) + '</b></p>' + methodPick() +
+    var p = sheet('<h2>' + esc(t('pay_bill_title', { no: x.bill_no })) + '</h2><p class="st-muted">' + esc(nm(x.guest_name)) + ' · <b>₹' + inr(x.total) + '</b></p>' + methodPick() +
       '<label class="st-field" id="bp-rf" hidden>' + esc(t('pay_ref')) + '<input id="bp-r" maxlength="40"></label><div class="st-err" id="bp-e"></div>' +
       '<div class="st-row"><button class="st-btn" data-x>' + esc(t('cancel')) + '</button><button class="st-btn st-btn--primary st-btn--grow" id="bp-go">' + esc(t('save')) + '</button></div>');
     wireMethod(p, function (v) { m = v; $('#bp-rf', p).hidden = v !== 'upi'; });
@@ -537,9 +564,9 @@
     var td = today(), stays = S.data.bookings.filter(function (b) { return b.checkin <= addDays(td, 1) && b.checkout >= td; });
     var cart = [], pay = '', who = bk ? bk.id : (stays[0] ? stays[0].id : 'walkin'), q = '', bshot = PAY ? PAY.billShot() : null;
     var p = sheet('<h2>' + esc(t('b_new')) + '</h2>' +
-      '<label class="st-field">' + esc(t('b_for')) + '<select id="bf-who">' + stays.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(b.guest + ' · ' + placeName(b)) + '</option>'; }).join('') + '<option value="walkin">' + esc(t('b_walkin')) + '</option></select></label>' +
+      '<label class="st-field">' + esc(t('b_for')) + '<select id="bf-who">' + stays.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(nm(b.guest) + ' · ' + placeName(b)) + '</option>'; }).join('') + '<option value="walkin">' + esc(t('b_walkin')) + '</option></select></label>' +
       '<div id="bf-walk" hidden><label class="st-field">' + esc(t('b_guest_name')) + '<input id="bf-name" maxlength="60"></label><label class="st-field">' + esc(t('b_phone')) + '<input id="bf-phone" type="tel" inputmode="numeric" maxlength="14"></label>' +
-      '<label class="st-field">' + esc(t('b_villa')) + '<select id="bf-place">' + S.data.places.map(function (x) { return '<option value="' + esc(x.key) + '">' + esc(x.name) + '</option>'; }).join('') + '</select></label></div>' +
+      '<label class="st-field">' + esc(t('b_villa')) + '<select id="bf-place">' + S.data.places.map(function (x) { return '<option value="' + esc(x.key) + '">' + esc(nm(x.name)) + '</option>'; }).join('') + '</select></label></div>' +
       '<input id="bf-q" class="st-search" type="search" placeholder="' + esc(t('b_search')) + '"><div id="bf-menu" class="st-menu"></div>' +
       '<h3 class="st-h3">' + esc(t('b_items')) + '</h3><div id="bf-cart"></div>' +
       '<details class="st-other"><summary>' + icon('plus') + esc(t('b_add_other')) + '</summary><div class="st-grid2"><label class="st-field">' + esc(t('b_item_name')) + '<input id="bf-on" maxlength="60"></label><label class="st-field">' + esc(t('b_rate')) + '<input id="bf-or" type="number" inputmode="decimal" min="0"></label>' +
@@ -614,7 +641,7 @@
   }
 
   // ------------------------------------------------------------ start ------------------------------------------------------------
-  if (window.StaffManager) window.StaffManager.init({ S: S, api: api, t: t, esc: esc, $: $, $$: $$, toast: toast, sheet: sheet, close: close, icon: icon, render: render, dm: dm, hm: hm, errText: errText });
+  if (window.StaffManager) window.StaffManager.init({ S: S, api: api, t: t, nm: nm, esc: esc, $: $, $$: $$, toast: toast, sheet: sheet, close: close, icon: icon, render: render, dm: dm, hm: hm, errText: errText });
   setInterval(function () { if (S.token && S.data && document.visibilityState === 'visible' && !$('.st-sheet-wrap') && Date.now() - S.loadedAt > 5 * 6e4) load(true); }, 30000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.token && S.data && Date.now() - S.loadedAt > 2 * 6e4 && !$('.st-sheet-wrap')) load(true); });
   function openFromLink() { var m = location.hash.match(/^#review=([^&]+)/); if (!m || !S.data) return; var b = byId(decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname + (DEMO ? '?demo=1' : '') + '#today'); S.tab = 'today'; render(); if (b) guestReview(b); }

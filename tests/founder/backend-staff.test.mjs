@@ -149,7 +149,7 @@ test('staff email: morning brief in Hindi, review form link at checkout; guest r
   env.clock.advance(-3 * 3600e3);
   env.fo.foStaffHourly_();
   const brief = env.mails.find(m => m.to === 'caretaker@example.com' && /आज का काम/.test(m.subject));
-  assert.ok(brief, 'Hindi brief sent'); assert.match(brief.body, /Guest Today/); assert.match(brief.body, /कल आने वाले मेहमान/); assert.ok(!/16500|11600|8400/.test(brief.body), 'no totals');
+  assert.ok(brief, 'Hindi brief sent'); assert.match(brief.body, /गेस्ट .* · विला अरण्य/, 'names in Devanagari for a Hindi login'); assert.match(brief.body, /नमस्ते रमेश जी/); assert.match(brief.body, /कल आने वाले मेहमान/); assert.ok(!/16500|11600|8400/.test(brief.body), 'no totals');
   env.clock.advance(3 * 3600e3);
   // checkout → review link by email → review saved → relationship
   env.clock.advance(2 * 86400e3);
@@ -257,4 +257,46 @@ test('inspections: missing photos block it, one submission per place, the owner 
   const sc = adm.scorecards.find(x => x.name === 'Ramesh');
   assert.equal(sc.inspections, 2); assert.equal(sc.first_time, 0); assert.equal(sc.corrections, 1); assert.equal(sc.reported, 1); assert.equal(sc.on_time, 100);
   assert.ok(env.api({ action: 'f.staffadmin.photo.img', token: ft, photo_id: env.tab('StaffPhotos')[0].photo_id }).image.indexOf('data:image/jpeg;base64,') === 0);
+});
+
+
+test('check-out with the time the guest left and the guest review in one step; a check-out after 10:00 is late and marked as a broken rule', async () => {
+  const { env, ft } = await ready();
+  const t = stLogin(env).token;
+  const b = env.api({ action: 'f.st.home', token: t }).bookings.find(x => x.guest === 'Guest Today');
+  env.api({ action: 'f.st.mark', token: t, booking_id: b.id, what: 'arrived', time: '11:45' });
+  let h = env.api({ action: 'f.st.home', token: t }).bookings.find(x => x.id === b.id);
+  assert.equal(h.arrived, '2026-10-16T11:45:00+05:30', 'the time the staff gave, not the time they pressed');
+  assert.equal(env.api({ action: 'f.st.mark', token: t, booking_id: b.id, what: 'left', time: '18:00' }).code, 'future', 'no future time (clock is 12:00)');
+  assert.equal(env.api({ action: 'f.st.mark', token: t, booking_id: b.id, what: 'left', time: '9.30' }).code, 'time');
+  assert.equal(env.api({ action: 'f.st.checkout', token: t, booking_id: b.id, time: '11:50', review: {} }).code, 'rating', 'no stars: nothing saved');
+  assert.equal(env.tab('History').filter(r => r.action === 'staff_left').length, 0);
+  // the checkout day: 2 days later, at 12:00 → a check-out at 11:20 is late (check-out time 9:30)
+  env.clock.advance(2 * 86400000);
+  const t2 = stLogin(env).token, sent = env.mails.length;
+  const r = env.api({ action: 'f.st.checkout', token: t2, booking_id: b.id, time: '11:20', review: { rating: 4, behaviour: 'good', room_left: 'clean', keys: 'yes', would_host: 'yes', return_hint: 'maybe' } });
+  assert.equal(r.ok, true, r.error); assert.equal(r.late, true); assert.equal(r.at, '2026-10-18T11:20:00+05:30');
+  const gr = env.tab('GuestReviews')[0];
+  assert.equal(gr.checkout_at, '2026-10-18T11:20:00+05:30'); assert.equal(gr.late_checkout, 'yes'); assert.match(gr.rules, /late_checkout/);
+  assert.ok(env.mails.slice(sent).some(m => /LATE check-out 11:20/.test(m.subject)), 'the founder hears about the late check-out');
+  assert.ok(!env.mails.slice(sent).some(m => /रिव्यू दें|Review the guest/.test(m.subject)), 'no review form email: the review was given at check-out');
+  // a check-out by 10:00 is on time
+  const ft2 = await env.login(); void ft2;
+  assert.equal(env.fo.foStaffMarkAt_({ time: '09:55' }, { checkout: '2026-10-18' }, 'left').late, false);
+  assert.equal(env.fo.foStaffMarkAt_({ time: '10:05' }, { checkout: '2026-10-18' }, 'left').late, true);
+  assert.equal(env.fo.foStaffMarkAt_({ time: '08:00' }, { checkout: '2026-10-17' }, 'left').late, true, 'a day after the check-out date');
+});
+
+test('Hindi names: the staff app and the server spell names the same way', async () => {
+  const fs = await import('node:fs');
+  const cut = t => t.slice(t.indexOf('// HINDI-NAMES:START'), t.indexOf('// HINDI-NAMES:END'));
+  const app = cut(fs.readFileSync(new URL('../../staff/hindi-names.js', import.meta.url), 'utf8')), gs = cut(fs.readFileSync(new URL('../../docs/founder-os/FoStaff.gs', import.meta.url), 'utf8'));
+  assert.ok(app.length > 1000); assert.equal(gs, app, 'copy staff/hindi-names.js into FoStaff.gs between the markers');
+  const { env } = await ready();
+  const h = env.fo.apHindiName;
+  assert.equal(h('Rudrangan Suites · Classic Suite'), 'रुद्रांगन सूट्स · क्लासिक सूट');
+  assert.equal(h('Direct · WhatsApp'), 'सीधी · व्हाट्सऐप');
+  assert.equal(h('Mahesh Kumar'), 'महेश कुमार'); assert.equal(h('Sharma'), 'शर्मा'); assert.equal(h('Shankar'), 'शंकर'); assert.equal(h('Jitendra'), 'जितेंद्र');
+  assert.equal(h('Booking.com'), 'बुकिंग.कॉम'); assert.match(h('Room 2'), / 2$/, 'digits stay');
+  assert.equal(h('पहले से हिन्दी'), 'पहले से हिन्दी');
 });

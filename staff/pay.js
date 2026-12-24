@@ -13,17 +13,17 @@
   var H = null;   // helpers from app.js: t, esc, api, sheet, close, toast, errText, inr, icon, hm, dm, lang, data, demo
   var W = {
     hi: {
-      how: 'पैसे कैसे मिले?', m_cash: 'नकद', m_upi: 'UPI / ऑनलाइन', m_both: 'दोनों', both_hint: 'कुछ UPI से, कुछ नकद',
-      upi_amt: 'UPI / ऑनलाइन से कितने मिले? ₹', cash_amt: 'नकद कितने मिले? ₹', shot: 'भुगतान का सबूत (स्क्रीनशॉट या फोटो)',
+      how: 'पैसे कैसे मिले?', m_cash: 'नकद', m_upi: 'यूपीआई / ऑनलाइन', m_both: 'दोनों', both_hint: 'कुछ यूपीआई से, कुछ नकद',
+      upi_amt: 'यूपीआई / ऑनलाइन से कितने मिले? ₹', cash_amt: 'नकद कितने मिले? ₹', shot: 'भुगतान का सबूत (स्क्रीनशॉट या फोटो)',
       shot_cam: 'मेहमान के फ़ोन की फोटो लें', shot_gal: 'गैलरी से स्क्रीनशॉट', shot_from_cam: 'फोटो: मेहमान के फ़ोन की', shot_from_gal: 'फोटो: गैलरी से', shot_remove: 'हटाएं', shot_change: 'बदलें',
-      shot_help: 'मेहमान के फ़ोन पर "Payment successful" वाली स्क्रीन की फोटो लें, या अपने फ़ोन पर आया स्क्रीनशॉट चुनें। रकम और UTR साफ़ दिखें।',
-      utr: 'UTR / ट्रांज़ैक्शन नंबर (अगर हो)', total: 'कुल मिले', left_after: 'इसके बाद बाकी', nothing_left: 'इसके बाद कुछ बाकी नहीं', ask_left: 'इस बुकिंग की कुल राशि मैनेजर डालेंगे। जितने मिले, उतने लिखें।',
-      no_shot_t: 'स्क्रीनशॉट नहीं जोड़ा', no_shot_p: 'UPI के पैसे का स्क्रीनशॉट या मेहमान के फ़ोन की फोटो जोड़ें। इससे मालिक को पक्का पता रहता है कि पैसे आए।', no_shot_add: 'स्क्रीनशॉट जोड़ें', no_shot_go: 'बिना स्क्रीनशॉट सेव करें',
-      e_parts: 'UPI और नकद दोनों की रकम लिखें।', e_bill_full: 'बिल की पूरी रकम लें: ₹{amt}', saving: 'सेव हो रहा है…', saved: '₹{amt} दर्ज हो गए',
+      shot_help: 'मेहमान के फ़ोन पर "पेमेंट सफल" (Payment successful) वाली स्क्रीन की फोटो लें, या अपने फ़ोन पर आया स्क्रीनशॉट चुनें। रकम और यूटीआर साफ़ दिखें।',
+      utr: 'यूटीआर / ट्रांज़ैक्शन नंबर (अगर हो)', total: 'कुल मिले', left_after: 'इसके बाद बाकी', nothing_left: 'इसके बाद कुछ बाकी नहीं', ask_left: 'इस बुकिंग की कुल राशि मैनेजर डालेंगे। जितने मिले, उतने लिखें।',
+      no_shot_t: 'स्क्रीनशॉट नहीं जोड़ा', no_shot_p: 'यूपीआई के पैसे का स्क्रीनशॉट या मेहमान के फ़ोन की फोटो जोड़ें। इससे मालिक को पक्का पता रहता है कि पैसे आए।', no_shot_add: 'स्क्रीनशॉट जोड़ें', no_shot_go: 'बिना स्क्रीनशॉट सेव करें',
+      e_parts: 'यूपीआई और नकद दोनों की रकम लिखें।', e_bill_full: 'बिल की पूरी रकम लें: ₹{amt}', saving: 'सेव हो रहा है…', saved: '₹{amt} दर्ज हो गए',
       old_pic: 'यह फोटो पुरानी है। अगर यह आज का भुगतान नहीं है, तो आज वाला स्क्रीनशॉट लगाएं।', e_image: 'फोटो नहीं खुली। दोबारा कोशिश करें।', e_busy: 'यह भुगतान सेव हो रहा है। थोड़ी देर में रीफ्रेश करें।',
       paid_here: 'यहाँ दर्ज भुगतान', with_proof: 'स्क्रीनशॉट ✓', no_proof: 'स्क्रीनशॉट नहीं', cash_with_you: 'आपके पास', cash_given: 'मालिक को मिल गया',
       today_got: 'आज मिले', with_you: 'आपके पास नकद', give_owner: 'मालिक / मैनेजर को देना है', see_all: 'सब देखें', recent_t: 'आपके दर्ज किए पैसे (7 दिन)', none: 'अभी कुछ दर्ज नहीं।',
-      bill_word: 'बिल {no}', by: '{name} ने', close: 'बंद करें', close: 'बंद करें', upi_short: 'UPI', cash_short: 'नकद',
+      bill_word: 'बिल {no}', by: '{name} ने', close: 'बंद करें', close: 'बंद करें', upi_short: 'यूपीआई', cash_short: 'नकद',
     },
     en: {
       how: 'How was it paid?', m_cash: 'Cash', m_upi: 'UPI / online', m_both: 'Both', both_hint: 'part UPI, part cash',
@@ -39,6 +39,7 @@
       bill_word: 'Bill {no}', by: 'by {name}', close: 'Close', close: 'Close', upi_short: 'UPI', cash_short: 'Cash',
     },
   };
+  function nmp(s) { return H.nm ? H.nm(s) : (s == null ? '' : String(s)); }
   function w(k, o) { var d = W[H.lang() === 'en' ? 'en' : 'hi'], s = d[k] != null ? d[k] : W.en[k] || k; return String(s).replace(/\{(\w+)\}/g, function (m, x) { return o && o[x] != null ? o[x] : m; }); }
   function $(s, el) { return (el || document).querySelector(s); }
   function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -155,7 +156,7 @@
 
   function stay(b, done) {
     var c = b.collect || {}, due = c.state === 'due' ? c.amount : null;
-    return paySheet({ title: H.t('pay_title', { guest: b.guest }), sub: H.esc(b.villa_name + (b.unit_name ? ' · ' + b.unit_name : '')) + (due != null ? ' · <b>' + H.esc(H.t('pay_left', { amt: H.inr(due) })) + '</b>' : ''),
+    return paySheet({ title: H.t('pay_title', { guest: nmp(b.guest) }), sub: H.esc(nmp(b.villa_name + (b.unit_name ? ' · ' + b.unit_name : ''))) + (due != null ? ' · <b>' + H.esc(H.t('pay_left', { amt: H.inr(due) })) + '</b>' : ''),
       due: due, send: function (body) { return H.api('f.st.pay', Object.assign({ booking_id: b.id }, body)); },
       done: function (j, amt) {
         if (j.collect) b.collect = j.collect;
@@ -164,7 +165,7 @@
       } });
   }
   function bill(x, done) {
-    return paySheet({ title: H.t('pay_bill_title', { no: x.bill_no }), sub: H.esc(x.guest_name) + ' · <b>₹' + H.inr(x.total) + '</b>', due: x.total, fixed: true,
+    return paySheet({ title: H.t('pay_bill_title', { no: x.bill_no }), sub: H.esc(nmp(x.guest_name)) + ' · <b>₹' + H.inr(x.total) + '</b>', due: x.total, fixed: true,
       send: function (body) { return H.api('f.st.pay', Object.assign({ kind: 'bill', bill_id: x.bill_id, amount: x.total }, body)); },
       done: function (j) { if (j.bill) Object.assign(x, j.bill); if (done) done(j); } });
   }
@@ -190,7 +191,7 @@
       var m = H.data().money || {}, l = m.recent || [];
       H.sheet('<h2>' + H.esc(w('recent_t')) + '</h2>' + (l.length ? l.map(function (x) {
         return '<div class="sp-line sp-line--row"><div><b>₹' + H.inr(x.amount) + '</b> <span class="sp-tag sp-tag--' + (x.method === 'UPI' ? 'upi' : 'cash') + '">' + H.esc(x.method === 'UPI' ? w('upi_short') : w('cash_short')) + '</span><br><span class="st-muted">' +
-          H.esc((x.kind === 'bill' ? w('bill_word', { no: x.bill_no }) + ' · ' : '') + (x.guest || '') + ' · ' + H.dm(String(x.at).slice(0, 10)) + ' ' + H.hm(x.at)) + '</span></div>' +
+          H.esc((x.kind === 'bill' ? w('bill_word', { no: x.bill_no }) + ' · ' : '') + nmp(x.guest || '') + ' · ' + H.dm(String(x.at).slice(0, 10)) + ' ' + H.hm(x.at)) + '</span></div>' +
           (x.method === 'UPI' ? '<span class="sp-proof' + (x.proof ? '' : ' sp-proof--no') + '">' + H.esc(x.proof ? w('with_proof') : w('no_proof')) + '</span>' : '<span class="sp-proof sp-proof--cash">' + H.esc(x.cash_status === 'received' ? w('cash_given') : w('cash_with_you')) + '</span>') + '</div>';
       }).join('') : '<p class="st-empty">' + H.esc(w('none')) + '</p>') + '<div class="st-row"><button class="st-btn st-btn--grow" data-x>' + H.esc(w('close')) + '</button></div>');
     };

@@ -83,7 +83,7 @@
         return ['<b>' + esc(x.name || '—') + '</b>' + (x.city ? ' <small class="fo-hint">' + esc(x.city) + '</small>' : ''), badge(x.label, REL[x.label]), scoreBadge(x.score), esc(x.return_chance + '%'), esc(x.stays + (x.upcoming ? ' + ' + x.upcoming + ' coming' : '')) + (x.last_stay ? '<br><small class="fo-hint">last ' + esc(dm(x.last_stay)) + '</small>' : ''), x.rating !== '' ? '★ ' + esc(x.rating) : '—', '<small>' + esc(x.why || '') + '</small>'];
       }), 'No guests yet.')) +
       card('Reviews from the caretaker', 'filled in at check-out (the caretaker also gets the form by email)', table(['Date', 'Guest', 'Villa', 'Stars', 'Behaviour / room', 'Rules, damage, keys', 'Host again', 'Note'], revs.map(function (r) {
-        return [esc(dm(r.checkout)), esc(r.guest_name), esc(U.propName(r.property_id)), '★'.repeat(Number(r.rating) || 0), esc((r.behaviour || '—') + ' / ' + (r.room_left || '—')),
+        return [esc(dm(r.checkout)) + (r.checkout_at ? '<br><small class="fo-hint">left ' + esc(String(when(r.checkout_at))) + '</small>' : '') + (r.late_checkout === 'yes' ? ' ' + badge('late check-out', 'fo-badge--warn') : ''), esc(r.guest_name), esc(U.propName(r.property_id)), '★'.repeat(Number(r.rating) || 0), esc((r.behaviour || '—') + ' / ' + (r.room_left || '—')),
           esc([r.rules ? 'broke: ' + r.rules : '', r.damage && r.damage !== 'none' ? r.damage + ' damage' + (r.damage_note ? ' (' + r.damage_note + ')' : '') : '', r.keys === 'no' ? 'keys NOT returned' : '', r.items_left ? 'left: ' + r.items_left : ''].filter(String).join('; ') || 'all fine'),
           badge(r.would_host || '—', r.would_host === 'yes' ? 'fo-badge--ok' : r.would_host === 'no' ? 'fo-badge--bad' : 'fo-badge--muted'), esc(r.note || '')];
       }), 'No reviews yet.'));
@@ -396,7 +396,7 @@
   function vActivity(body) {
     var d = X.data, bk = {}; (S.data.bookings || []).forEach(function (b) { bk[b.booking_id] = b; });
     body.innerHTML = card('What staff did', 'last 14 days, newest first; the same entries are in each booking\'s history', table(['When', 'Staff', 'What', 'Booking', 'Detail'], d.actions.map(function (a) {
-      var b = bk[a.booking_id], det = ''; try { var o = JSON.parse(a.detail || '{}'); det = o.amount ? inr(o.amount) + (o.method ? ' · ' + o.method : '') : o.bill ? o.bill + (o.total ? ' · ' + inr(o.total) : '') + (o.payment ? ' · ' + o.payment : '') : ''; } catch (e) { det = a.detail; }
+      var b = bk[a.booking_id], det = ''; try { var o = JSON.parse(a.detail || '{}'); det = o.at && /^staff_(arrived|left)$/.test(a.action) ? 'at ' + when(o.at) + (o.late ? ' · late check-out' : '') : o.amount ? inr(o.amount) + (o.method ? ' · ' + o.method : '') : o.bill ? o.bill + (o.total ? ' · ' + inr(o.total) : '') + (o.payment ? ' · ' + o.payment : '') : ''; } catch (e) { det = a.detail; }
       return [esc(when(a.ts)), esc(a.actor), esc(ACT[a.action] || a.action), b ? '<a href="#" data-open="' + esc(b.booking_id) + '">' + esc(b.guest_name || b.booking_id) + '</a> <small class="fo-hint">' + esc(U.propName(b.property_id)) + '</small>' : esc(a.booking_id), esc(det)];
     }), 'Nothing yet.'));
     $$('[data-open]', body).forEach(function (a) { a.onclick = function (e) { e.preventDefault(); U.openBooking(a.dataset.open); }; });

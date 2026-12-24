@@ -82,7 +82,7 @@ const FO_STAFF_MGR_MAIL = {
 function foStaffMgrNotify_(place, st, rec, score) {
   try {
     foRows_('StaffLogins').filter(m => m.role === 'manager' && m.status === 'active' && m.email && m.login_id !== st.login_id && foStaffAllowed_(m, place.villa)).forEach(m => {
-      const L = FO_STAFF_MGR_MAIL[m.lang === 'en' ? 'en' : 'hi'], o = { name: m.name || '', who: st.name || st.login_id, place: place.name, score, time: Utilities.formatDate(new Date(), FO.TZ, 'h:mm a'),
+      const L = FO_STAFF_MGR_MAIL[m.lang === 'en' ? 'en' : 'hi'], o = { name: foStaffHi_(m, m.name || ''), who: foStaffHi_(m, st.name || st.login_id), place: foStaffHi_(m, place.name), score, time: Utilities.formatDate(new Date(), FO.TZ, 'HH:mm'),
         arrival: rec.arrival ? (m.lang === 'en' ? '\nNext guest arrives ' : '\nअगले मेहमान आएँगे ') + rec.arrival : '' };
       const fill = t => t.replace(/\{(\w+)\}/g, (x, k) => o[k] != null ? o[k] : x);
       foStaffMail_(m, fill(L.subject), fill(L.body));

@@ -76,7 +76,7 @@ test('staff manager approves or sends back the caretaker\'s cleaning; the careta
   const ph = env.api({ action: 'f.st.photo', token: care.token, place: 'villa-aranya', image: JPEG, area: 'room' }).photo;
   const s1 = env.api({ action: 'f.st.inspect', token: care.token, place: 'villa-aranya' });
   assert.equal(s1.ok, true, s1.error);
-  assert.ok(env.mails.some(m => m.to === 'suresh@example.com' && /सफ़ाई जाँचें: Villa Aranya/.test(m.subject)), 'manager told in Hindi');
+  assert.ok(env.mails.some(m => m.to === 'suresh@example.com' && /सफ़ाई जाँचें: विला अरण्य/.test(m.subject)), 'manager told in Hindi');
   const b = env.api({ action: 'f.st.mgr.board', token: mgr.token });
   assert.equal(b.inspections[0].status, 'submitted'); assert.equal(b.photos.length, 1);
   assert.ok(env.api({ action: 'f.st.mgr.img', token: mgr.token, photo_id: ph.photo_id }).image.startsWith('data:image/jpeg;base64,'));

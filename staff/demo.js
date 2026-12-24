@@ -118,7 +118,14 @@
         { ts: td + 'T13:00:00+05:30', cam_id: 'c4', cam_name: 'Villa Aranya लॉन', kind: 'ai', severity: 'high', text_en: 'Lawn · ⚠ Garden tap left running, water on the path', text_hi: 'लॉन · ⚠ बगीचे का नल खुला है, रास्ते पर पानी', people: '0' }] });
       if (action === 'f.st.cam.live') return delay({ ok: false, code: 'demo', error: S_DEMO_CAM() });
       if (action === 'f.st.cam.snap') return delay({ ok: true, image: demoPic('CAMERA', 150) });
-      if (action === 'f.st.mark') return delay({ ok: true, at: now() });
+      if (action === 'f.st.mark' || action === 'f.st.checkout') {
+        var bb = D.bookings.filter(function (y) { return y.id === b.booking_id; })[0], at = b.time ? td + 'T' + b.time + ':00+05:30' : now();
+        if (b.time && Date.parse(at) > Date.now() + 300000) return delay({ ok: false, code: 'future' });
+        if (action === 'f.st.checkout' && !(b.review && b.review.rating)) return delay({ ok: false, code: 'rating' });
+        var late = (b.what === 'left' || action === 'f.st.checkout') && bb && (td > bb.checkout || (td === bb.checkout && b.time > '10:00'));
+        if (action === 'f.st.checkout' && bb) bb.reviewed = true;
+        return delay({ ok: true, at: at, late: !!late });
+      }
       if (action === 'f.st.review') { D.bookings.forEach(function (y) { if (y.id === b.booking_id) y.reviewed = true; }); return delay({ ok: true }); }
       if (action === 'f.st.inspect') {
         var pr = places.filter(function (p) { return p.key === b.place; })[0], hv = D.photos.filter(function (p) { return p.place === b.place; }), miss = [];

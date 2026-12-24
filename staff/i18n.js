@@ -7,26 +7,26 @@
   var LANGS = [['hi', 'हिन्दी'], ['en', 'English']];
   var T = {
     hi: {
-      app: 'स्टाफ ऐप', greet_morning: 'शुभ प्रभात', greet_day: 'नमस्ते', greet_evening: 'शुभ संध्या', greet_night: 'शुभ रात्रि', brand: 'AP Villas & Resorts', login_title: 'स्टाफ लॉगिन', login_sub: 'केयरटेकर और स्टाफ के लिए',
+      app: 'स्टाफ ऐप', greet_morning: 'शुभ प्रभात', greet_day: 'नमस्ते', greet_evening: 'शुभ संध्या', greet_night: 'शुभ रात्रि', brand: 'एपी विलाज़ एंड रिज़ॉर्ट्स', login_title: 'स्टाफ लॉगिन', login_sub: 'केयरटेकर और स्टाफ के लिए',
       mobile: 'मोबाइल नंबर', pin: 'पिन', login_btn: 'लॉगिन करें', login_help: 'पिन भूल गए? मैनेजर से नया पिन लें।', show_pin: 'पिन दिखाएं',
       e_bad: 'मोबाइल नंबर या पिन सही नहीं है।', e_locked: 'कई बार गलत पिन डाला गया। 15 मिनट रुकें या मैनेजर से बात करें।', e_paused: 'अभी स्टाफ लॉगिन रुका हुआ है। मैनेजर से बात करें।',
       e_net: 'इंटरनेट नहीं मिल रहा। दोबारा कोशिश करें।', e_server: 'सर्वर अभी अपडेट नहीं हुआ है। मैनेजर को बताएं।', e_signed_out: 'आप लॉग आउट हो गए हैं। फिर से लॉगिन करें।', e_generic: 'कुछ गड़बड़ हुई। दोबारा कोशिश करें।',
       tab_today: 'आज', tab_cal: 'कैलेंडर', tab_photos: 'सफ़ाई फोटो', tab_bills: 'बिल',
       hello: 'नमस्ते, {name}', updated: 'अपडेट: {when}', just_now: 'अभी', min_ago: '{n} मिनट पहले', refresh: 'रीफ्रेश', logout: 'लॉग आउट', language: 'भाषा',
-      install_hint: 'इसे ऐप की तरह खोलने के लिए: ब्राउज़र मेन्यू (⋮) → "Add to Home screen"।',
+      install_hint: 'इसे ऐप की तरह खोलने के लिए: ब्राउज़र मेन्यू (⋮) → "होम स्क्रीन पर जोड़ें" (Add to Home screen)।',
       demo_banner: 'डेमो: यह नमूना डेटा है, कुछ भी सेव नहीं होता।',
       s_arrive_today: 'आज आने वाले मेहमान', s_in_house: 'अभी रुके हुए मेहमान', s_leave_today: 'आज जाने वाले मेहमान', s_upcoming: 'आगे की बुकिंग', s_tomorrow: 'कल आने वाले',
       none_today: 'आज कोई मेहमान नहीं आ रहा।', none_upcoming: 'अगले 60 दिन में कोई बुकिंग नहीं।', none_in_house: 'अभी कोई मेहमान नहीं रुका।',
       nights: '{n} रात', adults: '{n} बड़े', children: '{n} बच्चे', tentative: 'बुकिंग अभी पक्की नहीं', via: '{ch} से',
       c_due: '₹{amt} लेना है', c_paid: 'पूरा भुगतान हो गया', c_online: 'ऑनलाइन भुगतान हो गया', c_ask: 'राशि मैनेजर से पूछें', bills_due: 'बिल के ₹{amt} बाकी',
-      call: 'कॉल करें', whatsapp: 'WhatsApp', phone_later: 'मेहमान का नंबर {date} से दिखेगा', no_phone: 'मेहमान का नंबर दर्ज नहीं है',
+      call: 'कॉल करें', whatsapp: 'व्हाट्सऐप', phone_later: 'मेहमान का नंबर {date} से दिखेगा', no_phone: 'मेहमान का नंबर दर्ज नहीं है',
       arrived_btn: 'मेहमान आ गए', left_btn: 'मेहमान चले गए', arrived_at: 'आ गए · {time}', left_at: 'चले गए · {time}', undo: 'गलती? हटाएं',
       pay_btn: 'पैसे मिले', intro_btn: 'अपना परिचय भेजें', echeckin_btn: 'ई-चेक-इन लिंक भेजें', bill_btn: 'बिल बनाएं', photos_btn: 'फोटो लें',
       photo_status: 'सफ़ाई फोटो: {done}/{total}', photo_status_ok: 'सफ़ाई फोटो पूरी ✓', photo_before: 'मेहमान आने से पहले सफ़ाई की फोटो लें',
-      pay_title: 'पैसे मिले: {guest}', pay_left: 'बाकी: ₹{amt}', pay_amount: 'कितने रुपये मिले?', cash: 'नकद', upi: 'UPI', pay_ref: 'UPI नंबर / UTR (अगर हो)', save: 'सेव करें', cancel: 'रद्द करें',
+      pay_title: 'पैसे मिले: {guest}', pay_left: 'बाकी: ₹{amt}', pay_amount: 'कितने रुपये मिले?', cash: 'नकद', upi: 'यूपीआई', pay_ref: 'यूपीआई नंबर / यूटीआर (अगर हो)', save: 'सेव करें', cancel: 'रद्द करें',
       pay_saved: '₹{amt} दर्ज हो गए', e_too_much: 'बाकी रकम से ज़्यादा नहीं ले सकते।', e_already_paid: 'इस बुकिंग का पूरा भुगतान हो चुका है।', e_ask: 'इस बुकिंग की राशि अभी दर्ज नहीं है। मैनेजर से पूछें।', e_amount: 'रकम लिखें।',
       pay_bill_title: 'बिल {no} के पैसे मिले', e_bill_amount: 'बिल की पूरी रकम लें: ₹{amt}',
-      intro_title: 'मेहमान को परिचय भेजें', msg_lang: 'संदेश की भाषा', open_wa: 'WhatsApp खोलें', copy: 'कॉपी करें', copied: 'कॉपी हो गया',
+      intro_title: 'मेहमान को परिचय भेजें', msg_lang: 'संदेश की भाषा', open_wa: 'व्हाट्सऐप खोलें', copy: 'कॉपी करें', copied: 'कॉपी हो गया',
       mark_saved: 'दर्ज हो गया', e_too_early: 'मेहमान के आने की तारीख अभी नहीं आई।',
       cal_title: 'अगले 30 दिन', cal_legend_stay: 'मेहमान रुके हैं', cal_legend_arrive: 'आने का दिन', cal_legend_block: 'बंद / मरम्मत', cal_free: 'खाली', cal_tap: 'किसी दिन पर दबाएं',
       day_list: '{date} को', block_reason: 'बंद: {r}',
@@ -38,9 +38,9 @@
       e_image: 'फोटो पढ़ी नहीं जा सकी। दोबारा लें।', e_drive: 'फोटो सेव नहीं हुई। दोबारा कोशिश करें।', e_limit: 'आज की फोटो की सीमा पूरी हो गई।', e_place: 'पहले विला चुनें।',
       b_new: 'नया बिल', b_recent: 'हाल के बिल', b_none: 'अभी कोई बिल नहीं बना।', b_for: 'बिल किसका है?', b_walkin: 'दूसरा मेहमान (बिना बुकिंग)', b_guest_name: 'मेहमान का नाम', b_phone: 'मोबाइल (अगर हो)', b_villa: 'विला',
       b_search: 'खाना या सेवा खोजें…', b_items: 'बिल में', b_empty: 'ऊपर से खाना या सेवा जोड़ें।', b_add_other: 'दूसरी सेवा या चीज़ जोड़ें', b_item_name: 'नाम', b_rate: 'रेट ₹', b_qty: 'गिनती', b_add: 'जोड़ें',
-      b_discount: 'छूट / कूपन ₹', b_subtotal: 'कुल', b_total: 'कुल रकम', b_pay_how: 'भुगतान कैसे?', b_pay_cash: 'नकद मिला', b_pay_upi: 'UPI मिला', b_pay_villa: 'विला बिल में जोड़ें', b_pay_later: 'बाद में लेना है',
-      b_make: 'बिल बनाएं', b_making: 'बिल बन रहा है…', b_made: 'बिल {no} बन गया', b_share: 'मेहमान को भेजें', b_download: 'PDF डाउनलोड', b_msg: 'मैसेज में भेजें', b_status_due: 'बाकी', b_status_paid: 'भुगतान हुआ', b_reshare: 'फिर से भेजें', b_close: 'बंद करें',
-      e_no_items: 'कम से कम एक चीज़ जोड़ें।', e_payment: 'भुगतान का तरीका चुनें।', e_guest: 'मेहमान का नाम लिखें।', e_villa_needs_booking: 'विला बिल में जोड़ने के लिए मेहमान की बुकिंग चुनें।', b_share_fail: 'शेयर नहीं हो सका, PDF डाउनलोड करें।',
+      b_discount: 'छूट / कूपन ₹', b_subtotal: 'कुल', b_total: 'कुल रकम', b_pay_how: 'भुगतान कैसे?', b_pay_cash: 'नकद मिला', b_pay_upi: 'यूपीआई मिला', b_pay_villa: 'विला बिल में जोड़ें', b_pay_later: 'बाद में लेना है',
+      b_make: 'बिल बनाएं', b_making: 'बिल बन रहा है…', b_made: 'बिल {no} बन गया', b_share: 'मेहमान को भेजें', b_download: 'पीडीएफ़ डाउनलोड', b_msg: 'मैसेज में भेजें', b_status_due: 'बाकी', b_status_paid: 'भुगतान हुआ', b_reshare: 'फिर से भेजें', b_close: 'बंद करें',
+      e_no_items: 'कम से कम एक चीज़ जोड़ें।', e_payment: 'भुगतान का तरीका चुनें।', e_guest: 'मेहमान का नाम लिखें।', e_villa_needs_booking: 'विला बिल में जोड़ने के लिए मेहमान की बुकिंग चुनें।', b_share_fail: 'शेयर नहीं हो सका, पीडीएफ़ डाउनलोड करें।',
       cat_dining: 'खाना', cat_aarti: 'आरती और पूजा', cat_travel: 'गाड़ी / यात्रा', cat_extra_stay: 'अतिरिक्त रुकना / देर से चेक-आउट', cat_laundry: 'कपड़े धुलाई', cat_other: 'अन्य',
       menu_thalis: 'थाली', menu_main: 'सब्ज़ी / दाल', menu_breads: 'रोटी / पराठा', menu_rice: 'चावल', menu_snacks: 'मालवा नाश्ता', menu_sweets: 'मिठाई', menu_drinks: 'चाय / पेय', menu_services: 'सेवाएं',
       today: 'आज', tomorrow: 'कल', yesterday: 'कल',
@@ -50,13 +50,15 @@
       rv_items: 'कुछ छूट गया? (क्या और कहाँ)', rv_host: 'इन्हें दोबारा रखेंगे?', rv_return: 'मेहमान ने कहा दोबारा आएंगे?', rv_note: 'और कुछ (मैनेजर के लिए)', rv_save: 'रिव्यू भेजें', rv_saved: 'रिव्यू भेज दिया, धन्यवाद', e_rating: '1 से 5 स्टार चुनें।',
       co_title: 'चेक-आउट से पहले', co_due: 'अभी ₹{amt} लेना बाकी है।', co_bills: 'बिल के ₹{amt} बाकी हैं।', co_collect: 'पहले पैसे लें', co_anyway: 'फिर भी चेक-आउट करें',
       ph_dup: 'यह फोटो पहले भेजी जा चुकी है। अभी नई फोटो लें।', ph_old: 'यह पुरानी फोटो है (गैलरी से)। अभी कैमरे से नई फोटो लें।', ph_other_room: 'यह दूसरा कमरा लगता है। सही कमरे की फोटो लें।',
-      ph_missing_items: 'AI को नहीं दिखा', ph_match: 'मानक फोटो से मेल: {n}%', ph_damage: 'टूट-फूट दिखी: मैनेजर को बता दिया गया', ph_left_items: 'मेहमान का सामान छूटा लगता है: संभालकर रखें',
+      ph_missing_items: 'एआई को नहीं दिखा', ph_match: 'मानक फोटो से मेल: {n}%', ph_damage: 'टूट-फूट दिखी: मैनेजर को बता दिया गया', ph_left_items: 'मेहमान का सामान छूटा लगता है: संभालकर रखें',
       ph_net_title: 'फोटो नहीं गई', ph_net_kept: 'इंटरनेट नहीं मिला। फोटो फोन में रखी है, दोबारा भेजें।', ph_net_retry: 'दोबारा भेजें',
       chk_bed_made: 'बिस्तर ठीक से लगा', chk_fresh_linen: 'साफ़ चादर', chk_floor_clean: 'साफ़ फ़र्श', chk_dust_free: 'धूल नहीं', chk_towels_fresh: 'साफ़ तौलिये', chk_toiletries: 'साबुन/शैम्पू', chk_water_bottles: 'पानी की बोतलें', chk_bin_empty: 'डस्टबिन खाली', chk_toilet_clean: 'साफ़ टॉयलेट', chk_basin_mirror: 'बेसिन और शीशा', chk_stove_counter: 'चूल्हा और स्लैब', chk_sink_empty: 'सिंक खाली', chk_tidy: 'सामान व्यवस्थित',
       rd_pending: 'सफ़ाई बाकी', rd_in_progress: 'सफ़ाई चल रही है', rd_awaiting: 'मैनेजर की मंज़ूरी का इंतज़ार', rd_approved: 'सफ़ाई मंज़ूर', rd_correction: 'सुधार करें', rd_guest_ready: 'मेहमान के लिए तैयार ✓', rd_maintenance: 'मरम्मत ज़रूरी', rd_rev: '{n}वीं बार', rd_fix: 'मैनेजर', rd_critical: 'गंभीर समस्या खुली है: ठीक होने तक विला तैयार नहीं माना जाएगा',
       ins_submit: 'सफ़ाई पूरी: मैनेजर को भेजें', ins_need_photos: 'पहले सभी फोटो लें', ins_confirm_title: 'सफ़ाई पूरी हो गई?', ins_confirm: '{place} की सभी फोटो और तैयारी मैनेजर को मंज़ूरी के लिए जाएगी।', ins_send: 'हाँ, भेजें', ins_sent: 'मैनेजर को भेज दिया', ins_already: 'यह पहले ही भेजा जा चुका है', ins_missing: 'ये फोटो बाकी हैं: {list}',
       is_cat: 'किस तरह की समस्या?', is_sev: 'कितनी गंभीर?', is_sev_help: 'बहुत गंभीर = खतरा (गैस, करंट, आग, पानी भरना)। ठीक होने तक मेहमान नहीं आ सकते।', sev_low: 'कम', sev_medium: 'मध्यम', sev_high: 'ज़्यादा', sev_critical: 'बहुत गंभीर',
-      ic_plumbing: 'नल / पाइप', ic_leak: 'पानी टपकना / सीलन', ic_electrical: 'बिजली', ic_appliance: 'AC / फ्रिज / गीज़र / मशीन', ic_furniture: 'फ़र्नीचर', ic_amenities: 'सामान खत्म', ic_linen: 'चादर / तौलिया खराब', ic_pests: 'कीड़े / चूहे', ic_structure: 'दीवार / छत / दरवाज़ा', ic_other: 'अन्य',
+      ic_plumbing: 'नल / पाइप', ic_leak: 'पानी टपकना / सीलन', ic_electrical: 'बिजली', ic_appliance: 'एसी / फ्रिज / गीज़र / मशीन', ic_furniture: 'फ़र्नीचर', ic_amenities: 'सामान खत्म', ic_linen: 'चादर / तौलिया खराब', ic_pests: 'कीड़े / चूहे', ic_structure: 'दीवार / छत / दरवाज़ा', ic_other: 'अन्य',
+      co_sheet_title: 'चेक-आउट दर्ज करें', co_time: 'मेहमान कितने बजे निकले?', co_now: 'अभी', co_late: 'देर से चेक-आउट (चेक-आउट का समय सुबह 9:30 है)। नियम में दर्ज कर दिया गया है।', co_late_tag: 'देर से',
+      co_save: 'चेक-आउट और रिव्यू सेव करें', co_only: 'सिर्फ़ चेक-आउट, रिव्यू बाद में', co_saved: 'चेक-आउट और रिव्यू सेव हो गए', e_time: 'समय चुनें (जैसे 09:30)।', e_future: 'यह समय अभी आया नहीं है।',
       is_btn: 'समस्या बताएं', is_title: 'समस्या बताएं (मरम्मत, सामान खत्म)', is_text: 'क्या खराब है या क्या चाहिए?', is_urgent: 'ज़रूरी है (मेहमान परेशान हैं)', is_photo: 'फोटो जोड़ें (अगर हो)', is_send: 'मैनेजर को भेजें', is_sent: 'मैनेजर को भेज दिया', is_open: 'खुली समस्याएं', e_text: 'लिखें कि क्या खराब है।',
       chk_title: 'कमरे की तैयारी', chk_status: 'कमरे की तैयारी: {done}/{total}', chk_done: 'कमरे की तैयारी पूरी ✓', chk_incomplete: 'कमरे की तैयारी अधूरी है ({done}/{total})। पहले चेकलिस्ट पूरी करें, या फिर भी मेहमान आ गए दर्ज करें?', chk_yes: 'फिर भी दर्ज करें', chk_open: 'चेकलिस्ट खोलें',
     },
@@ -111,6 +113,8 @@
       ins_submit: 'Cleaning done: send to manager', ins_need_photos: 'Take all photos first', ins_confirm_title: 'Is the cleaning done?', ins_confirm: 'All photos and the room checklist of {place} go to the manager for approval.', ins_send: 'Yes, send', ins_sent: 'Sent to the manager', ins_already: 'Already sent', ins_missing: 'These photos are still missing: {list}',
       is_cat: 'What kind of problem?', is_sev: 'How serious?', is_sev_help: 'Critical = danger (gas, electric shock, fire, flooding). Guests cannot come until it is fixed.', sev_low: 'Low', sev_medium: 'Medium', sev_high: 'High', sev_critical: 'Critical',
       ic_plumbing: 'tap / pipe', ic_leak: 'leak / damp', ic_electrical: 'electrical', ic_appliance: 'AC / fridge / geyser / machine', ic_furniture: 'furniture', ic_amenities: 'supplies finished', ic_linen: 'linen / towel damaged', ic_pests: 'insects / rats', ic_structure: 'wall / roof / door', ic_other: 'other',
+      co_sheet_title: 'Record the check-out', co_time: 'What time did the guests leave?', co_now: 'Now', co_late: 'Late check-out (check-out time is 9:30 AM). Marked under rules.', co_late_tag: 'late',
+      co_save: 'Save check-out and review', co_only: 'Check-out only, review later', co_saved: 'Check-out and review saved', e_time: 'Choose the time (like 09:30).', e_future: 'That time has not come yet.',
       is_btn: 'Report a problem', is_title: 'Report a problem (repairs, supplies)', is_text: 'What is broken or needed?', is_urgent: 'Urgent (guests are affected)', is_photo: 'Add a photo (if any)', is_send: 'Send to manager', is_sent: 'Sent to the manager', is_open: 'Open problems', e_text: 'Write what is wrong.',
       chk_title: 'Room-ready checklist', chk_status: 'Room ready: {done}/{total}', chk_done: 'Room ready ✓', chk_incomplete: 'The room-ready checklist is not finished ({done}/{total}). Finish it first, or mark the guest arrived anyway?', chk_yes: 'Mark arrived anyway', chk_open: 'Open the checklist',
     },
@@ -136,5 +140,16 @@
     t: function (lang, key, o) { var d = T[lang] || T.hi; return fill(d[key] != null ? d[key] : (T.en[key] != null ? T.en[key] : key), o); },
     g: function (lang, key, o) { return fill((GUEST[lang] || GUEST.hi)[key], o); },
     locale: function (lang) { return lang === 'en' ? 'en-IN' : 'hi-IN'; },
+    /** Names (villas, guests, staff, booking sources) in Devanagari on Hindi screens; unchanged in English. */
+    name: function (lang, s) { return lang === 'en' || typeof apHindiName !== 'function' ? (s == null ? '' : String(s)) : apHindiName(s); },
+    /** A time of day the Hindi way: सुबह 9:30, दोपहर 1:15, शाम 6:00, रात 10:45 (digits stay as they are). */
+    time: function (lang, ts) {
+      var x = new Date(ts); if (isNaN(x)) return '';
+      var p = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).formatToParts(x), h = 0, m = '00';
+      p.forEach(function (q) { if (q.type === 'hour') h = Number(q.value) % 24; if (q.type === 'minute') m = q.value; });
+      var h12 = h % 12 || 12;
+      if (lang === 'en') return h12 + ':' + m + ' ' + (h < 12 ? 'AM' : 'PM');
+      return (h < 4 ? 'रात' : h < 12 ? 'सुबह' : h < 16 ? 'दोपहर' : h < 19 ? 'शाम' : 'रात') + ' ' + h12 + ':' + m;
+    },
   };
 })();
