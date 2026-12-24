@@ -136,7 +136,7 @@
         cols.forEach(function (c) { if (c.method === 'Cash') { D.money.today_cash += c.amount; D.money.with_me += c.amount; D.money.with_me_count++; } else D.money.today_upi += c.amount; });
         if (b.kind === 'bill') { var x = D.bills.filter(function (y) { return y.bill_id === b.bill_id; })[0]; cols.forEach(function (c) { c.bill_no = x.bill_no; c.guest = x.guest_name; }); D.money.recent = cols.concat(D.money.recent); x.status = 'paid'; x.paid_method = cols.map(function (c) { return c.method; }).join(' + '); D.bookings.forEach(function (y) { if (y.id === x.booking_id) y.bills_due = Math.max(0, y.bills_due - x.total); }); return delay({ ok: true, bill: x, collections: cols, money: D.money }); }
         var k = D.bookings.filter(function (y) { return y.id === b.booking_id; })[0]; cols.forEach(function (c) { c.guest = k.guest; }); D.money.recent = cols.concat(D.money.recent);
-        if (k.collect.state === 'due') { var left = k.collect.amount - tot; k.collect = left > 0.5 ? { state: 'due', amount: left } : { state: parts.some(function (x) { return x.method === 'upi'; }) ? 'online' : 'paid', amount: 0 }; }
+        if (k.collect.state === 'due') { var left = k.collect.amount - tot; k.collect = left > 0.5 ? { state: 'due', amount: left } : { state: parts.every(function (x) { return x.method === 'upi'; }) ? 'online' : 'paid', amount: 0 }; }
         k.paid_list = (k.paid_list || []).concat(cols);
         return delay({ ok: true, collect: k.collect, collections: cols, money: D.money });
       }

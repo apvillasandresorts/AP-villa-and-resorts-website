@@ -332,3 +332,4 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sp-money div { display: grid; } .sp-money span { font-size: 13px; color: var(--mut); } .sp-money b { font-size: 17px; color: var(--g2); }
 .sp-money small { font-size: 12px; color: var(--warn); font-weight: 600; } .sp-money__due b { color: var(--warn); }
 .sp-money em { grid-column: 1 / -1; text-align: right; font-style: normal; font-size: 13px; color: var(--gold); font-weight: 700; margin-top: -4px; }
+#sp-tot .big:first-child { border-top: 0; margin-top: 0; padding-top: 0; }

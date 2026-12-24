@@ -93,7 +93,8 @@ function foStaffPlaces_(st, settings) {
 /** What the staff may see about money for one stay: never the total, only what is left to collect or that it is paid. */
 function foStaffCollect_(bk, pays) {
   const mine = pays.filter(p => p.booking_id === bk.booking_id), paidAny = mine.some(p => p.type === 'payment' && foNum_(p.amount) > 0);
-  const online = /booking site/i.test(bk.payment_channel || '') || mine.some(p => p.type === 'payment' && FO_STAFF_ONLINE.test(p.method || ''));
+  const paidRows = mine.filter(p => p.type === 'payment' && foNum_(p.amount) > 0);   // "paid online" only when every payment was online (a split UPI + cash stay is just "paid")
+  const online = /booking site/i.test(bk.payment_channel || '') || (paidRows.length > 0 && paidRows.every(p => FO_STAFF_ONLINE.test(p.method || '')));
   if (/booking site/i.test(bk.payment_channel || '') && !paidAny) return { state: 'online', amount: 0 };   // OTA collected it
   if (!foHasNum_(bk.gross_amount)) return { state: 'ask', amount: 0 };   // amount not entered in Founder OS yet
   const due = Math.round(foBookingDue_(bk, pays));
