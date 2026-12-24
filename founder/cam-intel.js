@@ -172,8 +172,8 @@
       pic();
     };
     var pic = function () {
-      var st = $('#cz-stage', box); st.querySelector('.ci-z__empty') && (st.querySelector('.ci-z__empty').innerHTML = 'Getting a picture…');
-      U.api('f.cam.snap', { id: Z.cam }).then(function (j) { if (j.ok && j.image) { Z.img = j.image; draw(); } else { var e = st.querySelector('.ci-z__empty'); if (e) e.textContent = (j.error || 'No picture') + ' You can still draw zones.'; draw(); } });
+      var cam = Z.cam; Z.picMsg = 'Getting a picture… (about 10 seconds)'; draw();
+      U.api('f.cam.snap', { id: cam }).then(function (j) { if (Z.cam !== cam) return; Z.picMsg = ''; if (j.ok && j.image) Z.img = j.image; else Z.picMsg = (j.error || 'No picture.') + ' You can still draw zones.'; draw(); }, function () { if (Z.cam !== cam) return; Z.picMsg = 'No picture. You can still draw zones.'; draw(); });
     };
     var draw = function () {
       var st = $('#cz-stage', box);
@@ -183,7 +183,7 @@
           z.points.map(function (p) { return '<circle cx="' + Math.round(p[0] * 1000) + '" cy="' + Math.round(p[1] * 562) + '" r="7" fill="#fff" stroke="' + col + '" stroke-width="3"/>'; }).join('') +
           (z.points.length ? '<text x="' + Math.round(z.points[0][0] * 1000 + 10) + '" y="' + Math.round(z.points[0][1] * 562 - 10) + '" fill="#fff" font-size="26" font-weight="700" stroke="#000" stroke-width=".8">' + esc(z.name) + '</text>' : '');
       }).join('') + '</svg>';
-      st.innerHTML = (Z.img ? '<img alt="" src="' + Z.img + '">' : '<div class="ci-z__empty">' + (Z.cur >= 0 ? 'No picture: drawing on a blank frame' : 'No picture yet') + '</div>') + svg;
+      st.innerHTML = (Z.img ? '<img alt="" src="' + Z.img + '">' : '<div class="ci-z__empty">' + esc(Z.picMsg || (Z.cur >= 0 ? 'No picture: drawing on a blank frame' : 'No picture yet')) + '</div>') + svg;
       st.querySelector('svg').onclick = function (e) {
         if (Z.cur < 0) return toast('Tap "New zone" first');
         var r = this.getBoundingClientRect(), z = Z.zones[Z.cur]; if (z.points.length >= 12) return toast('12 points at most', true);
