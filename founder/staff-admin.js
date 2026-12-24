@@ -8,7 +8,7 @@
   var U = window.FoUI, S = U.S;
   var esc = U.esc, $ = U.$, $$ = U.$$, inr = U.inr, dm = U.dm, when = U.when, toast = U.toast;
   var AREA = { room: 'Room', bathroom: 'Bathroom', kitchen: 'Kitchen', other: 'Other', unknown: 'Not known' };
-  var ACT = { staff_arrived: 'Guest arrived', staff_left: 'Guest left', staff_arrived_undo: 'Arrival undone', staff_left_undo: 'Departure undone', payment: 'Collected', staff_bill: 'Bill made', staff_bill_paid: 'Bill paid' };
+  var ACT = { staff_arrived: 'Guest arrived', staff_left: 'Guest left', staff_arrived_undo: 'Arrival undone', staff_left_undo: 'Departure undone', payment: 'Collected', staff_bill: 'Bill made', staff_bill_paid: 'Bill paid', staff_note: 'Note', breakfast_menu_sent: 'Breakfast menu sent', breakfast_preparing: 'Breakfast being prepared', breakfast_served: 'Breakfast served', breakfast_cancelled: 'Breakfast cancelled' };
   var X = { data: null, at: 0 };
   function founder() { return S.user && S.user.role === 'founder'; }
   function editor() { return S.user && (S.user.role === 'founder' || S.user.role === 'manager'); }
@@ -31,14 +31,14 @@
       X.data = j; X.at = Date.now(); return j;
     });
   }
-  var SUBS = [['inspect', 'Inspections & guest-ready'], ['review', 'Daily review'], ['today', 'Cleaning today'], ['checklist', 'Room checklist'], ['guests', 'Guest reviews & retention'], ['issues', 'Problems'], ['photos', 'Photo history'], ['bills', 'Staff bills'], ['activity', 'Staff activity'], ['logins', 'Logins & settings']];
+  var SUBS = [['inspect', 'Inspections & guest-ready'], ['review', 'Daily review'], ['today', 'Cleaning today'], ['checklist', 'Room checklist'], ['breakfast', 'Breakfast menu'], ['guests', 'Guest reviews & retention'], ['issues', 'Problems'], ['photos', 'Photo history'], ['bills', 'Staff bills'], ['activity', 'Staff activity'], ['logins', 'Logins & settings']];
   /** People & HR → Staff app & housekeeping (also #/staffops). Its own sub-tabs, so it can sit inside the HR page. */
   function render(box, sub) {
     if (sub) X.sub = sub; X.sub = X.sub || 'inspect';
     box.innerHTML = '<p class="fo-hint" style="margin:0 0 10px">What your caretakers see and do in the staff app (<a href="/staff/" target="_blank" rel="noopener">/staff/</a>, Hindi first; <a href="/staff/?demo=1" target="_blank" rel="noopener">demo</a>). Give a team member app access from their profile in Team, or under Logins & settings here.</p>' +
       '<div class="fo-tabs" role="tablist">' + SUBS.map(function (t) { return '<button data-sx="' + t[0] + '" class="' + (t[0] === X.sub ? 'is-on' : '') + '">' + esc(t[1]) + '</button>'; }).join('') + '</div><div id="sx"><div class="fo-loading"><div class="fo-spin"></div></div></div>';
     $$('[data-sx]', box).forEach(function (b) { b.onclick = function () { render(box, b.dataset.sx); }; });
-    var go = function () { ({ inspect: vInspect, review: vReview, today: vToday, checklist: vChecklist, guests: vGuests, issues: vIssues, photos: vPhotos, bills: vBills, activity: vActivity, logins: vLogins }[X.sub] || vInspect)($('#sx', box)); };
+    var go = function () { ({ inspect: vInspect, review: vReview, today: vToday, checklist: vChecklist, breakfast: vBreakfast, guests: vGuests, issues: vIssues, photos: vPhotos, bills: vBills, activity: vActivity, logins: vLogins }[X.sub] || vInspect)($('#sx', box)); };
     if (X.data && Date.now() - X.at < 60000) go(); else fetchData().then(go, function (e) { $('#sx', box).innerHTML = '<div class="fo-card"><b>Could not load the staff data.</b><p class="fo-hint">' + esc(e.message) + '</p></div>'; });
   }
   function view(page) {
@@ -97,6 +97,54 @@
     }), 'No problems reported.'));
     $$('[data-fix]', body).forEach(function (b) { b.onclick = function () { var n = prompt('What was done? (optional)', '') ; if (n === null) return; U.api('f.staffadmin.issue.resolve', { issue_id: b.dataset.fix, note: n }).then(function (j) { if (!j.ok) return toast(j.error, true); toast('Marked fixed'); reload(); }); }; });
     $$('[data-reopen]', body).forEach(function (b) { b.onclick = function () { U.api('f.staffadmin.issue.resolve', { issue_id: b.dataset.reopen, status: 'open' }).then(function () { reload(); }); }; });
+  }
+
+  // ---------------------------------------------------------------- breakfast menu (guest page /breakfast/, back end FoBreakfast.gs) ----------------
+  function vBreakfast(body) {
+    var bf = X.data.breakfast;
+    if (!bf) { body.innerHTML = card('Breakfast menu', '', '<p class="fo-hint">This needs the Founder OS server update: add the script file FoBreakfast (docs/founder-os/FoBreakfast.gs) and the new FoCore, FoData and FoStaff, then deploy a new version.</p>'); return; }
+    var m = JSON.parse(JSON.stringify(bf.menu)), ST = { ordered: ['ordered', 'fo-badge--gold'], preparing: ['being prepared', 'fo-badge--warn'], served: ['served', 'fo-badge--ok'], cancelled: ['cancelled', 'fo-badge--muted'] };
+    var nm = function (arr, id) { var x = (arr || []).filter(function (y) { return y.id === id; })[0]; return x ? x.en : id; };
+    var desc = function (o) { var p = []; if (o.items.length) p.push(o.items.map(function (id) { return nm(bf.menu.included, id); }).join(', ') + ' × ' + o.members); if (o.tea) p.push('Tea × ' + o.tea); if (o.coffee) p.push('Coffee × ' + o.coffee); o.extras.forEach(function (e) { p.push(e.en + ' × ' + e.qty); }); return p.join(' · '); };
+    var orders = table(['Morning', 'Guest', 'Villa', 'Members', 'What they chose', 'Extras ₹', 'Status'], bf.orders.map(function (o) {
+      var s = ST[o.status] || [o.status, ''];
+      return [esc(dm(o.date)), '<a href="#" data-bko="' + esc(o.booking_id) + '">' + esc(o.guest || o.booking_id) + '</a>', esc(U.propName(o.villa)) + (o.unit ? ' · ' + esc(o.unit) : ''), esc(o.members),
+        esc(desc(o)) + (o.note ? '<br><small class="fo-hint">' + esc(o.note) + '</small>' : ''), o.extras_total ? inr(o.extras_total) : '—', badge(s[0], s[1])];
+    }), 'No breakfast orders in the last 30 days.', [3, 5]);
+    function row(kind, it, i, price) {
+      return '<tr><td><input data-bk-k="hi" data-bk-l="' + kind + '" data-i="' + i + '" value="' + esc(it.hi || '') + '" placeholder="हिन्दी" style="width:100%"></td><td><input data-bk-k="en" data-bk-l="' + kind + '" data-i="' + i + '" value="' + esc(it.en || '') + '" placeholder="English" style="width:100%"></td>' +
+        (price ? '<td><input data-bk-k="price" data-bk-l="' + kind + '" data-i="' + i + '" type="number" min="0" step="1" value="' + esc(it.price || 0) + '" style="width:84px"></td><td><label><input type="checkbox" data-bk-k="on" data-bk-l="' + kind + '" data-i="' + i + '"' + (it.on !== false ? ' checked' : '') + '> show</label></td>' : '') +
+        '<td><button class="btn btn--sm btn--danger" data-bk-del="' + kind + '" data-i="' + i + '">Remove</button></td></tr>';
+    }
+    function list(kind, title, sub, price) {
+      return '<h4 style="margin:16px 0 6px">' + esc(title) + ' <small class="fo-hint">' + esc(sub) + '</small></h4><div class="fo-tablewrap"><table class="fo-table"><thead><tr><th>Hindi</th><th>English</th>' + (price ? '<th>Price ₹</th><th>Guests see it</th>' : '') + '<th></th></tr></thead><tbody>' +
+        m[kind].map(function (it, i) { return row(kind, it, i, price); }).join('') + '</tbody></table></div><button class="btn btn--sm" data-bk-add="' + kind + '">+ Add</button>';
+    }
+    function txt(k, label) { return '<label class="fo-field" style="display:block;margin:8px 0"><span class="fo-hint">' + esc(label) + '</span><input class="fo-input" data-bk-t="' + k + '" value="' + esc(m[k] || '') + '" style="width:100%"></label>'; }
+    var editor = founder()
+      ? txt('title_hi', 'Page title (Hindi)') + txt('title_en', 'Page title (English)') + txt('included_hi', 'Included items heading (Hindi)') + txt('included_en', 'Included items heading (English)') +
+        txt('extras_hi', 'Extra items heading (Hindi)') + txt('extras_en', 'Extra items heading (English)') + txt('note_hi', 'Order-time line guests see (Hindi)') + txt('note_en', 'Order-time line guests see (English)') +
+        '<div class="fo-toolbar"><label>Serving starts <input class="fo-input" type="time" data-bk-t="start" value="' + esc(m.start) + '" style="width:auto"></label><label>Orders for a morning close at <input class="fo-input" type="time" data-bk-t="end" value="' + esc(m.end) + '" style="width:auto"></label></div>' +
+        list('included', 'Included breakfast', 'made for every member; the guest can untick what they do not want') + list('drinks', 'Drinks', 'tea or coffee, one per member') +
+        list('extras', 'Extra items', 'with a price; empty until you add them; untick "Guests see it" to hide one', true) +
+        '<div class="fo-toolbar" style="margin-top:14px"><button class="btn btn--primary" id="bk-save">Save menu</button><a class="btn" href="/breakfast/?demo=1" target="_blank" rel="noopener">See the guest page (demo)</a></div>' +
+        '<p class="fo-hint">The caretaker sees the extra items total on the order and adds it to the guest\'s bill. A guest can change an order until the caretaker starts making it or the order time ends. Wording here is what guests read: the default does not call the breakfast free or complimentary.</p>'
+      : table(['Item', 'Price'], m.included.map(function (x) { return [esc(x.en + ' · ' + x.hi), 'included']; }).concat(m.extras.map(function (x) { return [esc(x.en + ' · ' + x.hi), inr(x.price) + (x.on === false ? ' (hidden)' : '')]; })), 'No items.');
+    body.innerHTML = card('Breakfast orders', 'last 30 days; the caretaker marks each one being prepared and served in the staff app; click a guest to open the booking', orders) +
+      card('Breakfast menu for guests', 'the caretaker sends each stay its own link from the staff app (Send breakfast menu); the guest picks a morning, members, items and tea or coffee', editor);
+    $$('[data-bko]', body).forEach(function (a) { a.onclick = function (e) { e.preventDefault(); U.openBooking(a.dataset.bko); }; });
+    if (!founder()) return;
+    function sync() {
+      $$('[data-bk-t]', body).forEach(function (inp) { m[inp.dataset.bkT] = inp.value; });
+      $$('[data-bk-k]', body).forEach(function (inp) { var it = m[inp.dataset.bkL][Number(inp.dataset.i)]; if (!it) return; var k = inp.dataset.bkK; it[k] = k === 'on' ? inp.checked : k === 'price' ? Number(inp.value) || 0 : inp.value; });
+    }
+    function redraw() { sync(); bf.menu = m; var y = window.scrollY; vBreakfast(body); window.scrollTo(0, y); }
+    $$('[data-bk-add]', body).forEach(function (b) { b.onclick = function () { sync(); m[b.dataset.bkAdd].push(b.dataset.bkAdd === 'extras' ? { id: '', en: '', hi: '', price: 0, on: true } : { id: '', en: '', hi: '' }); redraw(); }; });
+    $$('[data-bk-del]', body).forEach(function (b) { b.onclick = function () { sync(); m[b.dataset.bkDel].splice(Number(b.dataset.i), 1); redraw(); }; });
+    $('#bk-save', body).onclick = function () {
+      sync(); var btn = this; btn.disabled = true;
+      U.api('f.bf.menu.save', { menu: m }).then(function (j) { btn.disabled = false; if (!j.ok) return toast(j.error === 'Unknown action.' ? 'This needs the Founder OS server update (FoBreakfast.gs).' : j.error, true); bf.menu = j.menu; toast('Breakfast menu saved: guests and the caretaker see it now'); vBreakfast(body); });
+    };
   }
 
   // ---------------------------------------------------------------- room-ready checklist ----------------

@@ -36,4 +36,12 @@ if (existsSync('staff/index.html')) {
   }
   if (f !== o) { writeFileSync('staff/index.html', f); changed++; }
 }
+// Guest breakfast menu (/breakfast/): its own files, linked relatively from breakfast/index.html
+if (existsSync('breakfast/index.html')) {
+  let f = readFileSync('breakfast/index.html', 'utf8'); const o = f;
+  for (const a of ['breakfast.css', 'app.js']) {
+    f = f.replace(new RegExp(`"(${a.replace('.', '\\.')})(\\?v=[0-9a-f]+)?"`, 'g'), `"$1?v=${hash('breakfast/' + a)}"`);
+  }
+  if (f !== o) { writeFileSync('breakfast/index.html', f); changed++; }
+}
 console.log('asset versions', ver, 'pages updated', changed);

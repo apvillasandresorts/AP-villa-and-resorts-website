@@ -245,3 +245,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .st-sev[aria-pressed="true"] { background: var(--g); border-color: var(--g); color: #fff; }
 .st-sev--critical[aria-pressed="true"] { background: var(--bad); border-color: var(--bad); }
 .st-warnline--bad { background: var(--badbg); color: var(--bad); }
+
+/* breakfast orders and caretaker notes on a stay */
+.st-bf, .st-notes { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.st-bf__h { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--g); font-size: 15px; flex-wrap: wrap; }
+.st-bf__h .st-ic { width: 18px; height: 18px; }
+.st-bf__h small { font-weight: 400; font-size: 13px; }
+.st-bf__order { background: var(--cream); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-top: 8px; font-size: 15px; }
+.st-bf__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; }
+.st-bf__order .st-row { margin-top: 8px; }
+.st-bf__order .st-row .st-btn { flex: 1; min-height: 44px; font-size: 15px; }
+.st-bf--today { border-top: 0; padding-top: 0; }
+.st-bf--today h2 { display: flex; align-items: center; gap: 8px; }
+.st-bf__day { font-size: 16px; margin: 12px 0 0; color: var(--mut); }
+.st-bf--today .st-bf__order { background: #fff; }
+.st-notes__n { background: var(--gold2); border-radius: 12px; padding: 8px 12px; margin-top: 6px; font-size: 15px; }

@@ -34,8 +34,11 @@
     staff: { login_id: '9000000000', name: 'रमेश (डेमो)', phone: '+91 90000 00000', lang: 'hi', property_ids: 'all', status: 'active' },
     places: places, checklist: CK.map(function (c) { return { id: c[0], en: c[1], hi: c[2], rule: c[3] }; }),
     bookings: [
-      bk('DEMO-1', 'rudrangan-suites|classic', 'Sample Guest Sharma', td, add(2), 6, 'Direct · WhatsApp', { state: 'due', amount: 5400 }, '9000000001', { check: check('rudrangan-suites|classic', 6, 6) }),
-      bk('DEMO-2', 'ap-suite', 'Sample Guest Iyer', add(-1), add(1), 3, 'Booking.com', { state: 'online', amount: 0 }, '9000000002', { arrived: add(-1) + 'T13:20:00+05:30', bills_due: 257, check: check('ap-suite', 3, 10) }),
+      bk('DEMO-1', 'rudrangan-suites|classic', 'Sample Guest Sharma', td, add(2), 6, 'Direct · WhatsApp', { state: 'due', amount: 5400 }, '9000000001', { check: check('rudrangan-suites|classic', 6, 6), bf: [], bf_sent: '', notes: [] }),
+      bk('DEMO-2', 'ap-suite', 'Sample Guest Iyer', add(-1), add(1), 3, 'Booking.com', { state: 'online', amount: 0 }, '9000000002', { arrived: add(-1) + 'T13:20:00+05:30', bills_due: 257, check: check('ap-suite', 3, 10), bf_sent: add(-1) + 'T14:00:00+05:30',
+        bf: [{ order_id: 'BF-D1', booking_id: 'DEMO-2', date: td, members: 3, tea: 2, coffee: 1, items: ['poha', 'jalebi', 'toast'], extras: [], extras_total: 0, note: 'कम चीनी', status: 'ordered', ordered_at: add(-1) + 'T21:10:00+05:30' },
+          { order_id: 'BF-D2', booking_id: 'DEMO-2', date: add(1), members: 3, tea: 3, coffee: 0, items: ['poha', 'samosa'], extras: [], extras_total: 0, note: '', status: 'ordered', ordered_at: td + 'T07:40:00+05:30' }],
+        notes: [{ text: 'मेहमान ने सुबह 8 बजे नाश्ता मांगा है', at: add(-1) + 'T19:30:00+05:30', by: 'रमेश (डेमो)' }] }),
       bk('DEMO-3', 'divinestay', 'Sample Guest Patel', add(-2), td, 7, 'Airbnb', { state: 'paid', amount: 0 }, '9000000003', { arrived: add(-2) + 'T12:05:00+05:30' }),
       bk('DEMO-4', 'villa-aranya', 'Sample Guest Khan', add(1), add(3), 5, 'Direct · Phone', { state: 'due', amount: 3000 }, '9000000004', { children: 2, check: check('villa-aranya', 7, 0) }),
       bk('DEMO-5', 'om-shanti-stay', 'Sample Guest Rao', add(6), add(8), 4, 'MakeMyTrip', { state: 'ask', amount: 0 }, '', { phone_from: add(5) }),
@@ -60,6 +63,9 @@
     bills: [{ bill_id: 'B1', bill_no: 'E-0001', date: td, booking_id: 'DEMO-2', ref: 'DEMO-2', villa: 'ap-suite', place_name: 'AP Suite', guest_name: 'Sample Guest Iyer', phone: '9000000002',
       items: [{ name: 'Indori Poha', name_hi: 'इंदौरी पोहा', qty: 2, rate: 75 }, { name: 'Masala Chai', name_hi: 'मसाला चाय', qty: 3, rate: 39 }], categories: ['dining'], subtotal: 267, discount: 10, total: 257, payment: 'villa', status: 'due', staff_name: 'रमेश (डेमो)' }],
     villas: [],
+    bf_menu: { title_en: 'Breakfast menu', title_hi: 'नाश्ते का मेन्यू', note_en: 'Breakfast orders are taken 7 AM to 9 AM. Choose here any time before 9 AM on the morning you want it.', note_hi: 'नाश्ते के ऑर्डर सुबह 7 से 9 बजे तक लिए जाते हैं। जिस सुबह नाश्ता चाहिए, उस दिन सुबह 9 बजे से पहले कभी भी यहाँ चुन लें।', start: '07:00', end: '09:00',
+      included: [{ id: 'poha', en: 'Poha', hi: 'पोहा' }, { id: 'samosa', en: 'Samosa', hi: 'समोसा' }, { id: 'jalebi', en: 'Jalebi', hi: 'जलेबी' }, { id: 'toast', en: 'Bread toast', hi: 'ब्रेड टोस्ट' }],
+      drinks: [{ id: 'tea', en: 'Tea', hi: 'चाय' }, { id: 'coffee', en: 'Coffee', hi: 'कॉफ़ी' }], extras: [] },
   };
   var seq = 1, areaTurn = 0;
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -79,6 +85,9 @@
       if (action === 'f.st.issue') { var is = { issue_id: 'I' + Date.now(), place: b.place, text: b.text, urgent: b.severity === 'high' || b.severity === 'critical', severity: b.severity, category: b.category, date: td, status: 'open' }; if (b.severity === 'critical') D.readiness.forEach(function (r) { if (r.key === b.place) { r.critical = 1; r.status = 'maintenance'; } }); D.issues.push(is); return delay({ ok: true, issue: is }); }
       if (action === 'f.st.check') { var kb = D.bookings.filter(function (y) { return y.id === b.booking_id; })[0], ki = kb.check.items.filter(function (i) { return i.id === b.item_id; })[0]; ki.done = b.done ? now() : ''; kb.check.done = kb.check.items.filter(function (i) { return i.done; }).length; return delay({ ok: true, check: kb.check }); }
       if (action === 'f.st.lang' || action === 'f.st.logout') return delay({ ok: true });
+      if (action === 'f.st.bf.link') return delay({ ok: true, url: 'https://www.apvillasandresorts.in/breakfast/?demo=1' });
+      if (action === 'f.st.bf.status') { var fo = null; D.bookings.forEach(function (y) { (y.bf || []).forEach(function (o) { if (o.order_id === b.order_id) { o.status = b.status; fo = o; } }); }); return delay(fo ? { ok: true, order: fo } : { ok: false, error: 'Order not found.' }); }
+      if (action === 'f.st.note') { var nb = D.bookings.filter(function (y) { return y.id === b.booking_id; })[0], nn = { text: b.text, at: now(), by: D.staff.name }; (nb.notes = nb.notes || []).push(nn); return delay({ ok: true, note: nn }); }
       if (action === 'f.st.pay') {
         if (b.kind === 'bill') { var x = D.bills.filter(function (y) { return y.bill_id === b.bill_id; })[0]; x.status = 'paid'; x.paid_method = b.method === 'upi' ? 'UPI' : 'Cash'; D.bookings.forEach(function (y) { if (y.id === x.booking_id) y.bills_due = Math.max(0, y.bills_due - x.total); }); return delay({ ok: true, bill: x }); }
         var k = D.bookings.filter(function (y) { return y.id === b.booking_id; })[0], left = k.collect.amount - Number(b.amount);
