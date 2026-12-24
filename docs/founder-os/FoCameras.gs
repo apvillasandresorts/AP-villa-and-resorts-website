@@ -3,8 +3,10 @@
  *
  * Live view of the property's EZVIZ Wi-Fi cameras inside Founder OS (Cameras) and the staff manager's app (/staff/, Cameras tab).
  * Uses the EZVIZ Open Platform (international): https://open.ezvizlife.com
- *   1. Script Properties (typed by the owner, never in the repo): EZVIZ_APP_KEY, EZVIZ_APP_SECRET from the EZVIZ Open Platform
- *      developer console, for the same EZVIZ account the cameras are on. Optional EZVIZ_API if EZVIZ gives another address.
+ *   1. Script Properties (never in the repo): EZVIZ_APP_KEY, EZVIZ_APP_SECRET from the EZVIZ Open Platform developer console
+ *      (Account Settings → Appkey management), for the same EZVIZ account the cameras are on. The founder pastes them once in
+ *      Founder OS → Cameras → Names, AI & alerts → Connect EZVIZ (f.cam.keys), because the Apps Script settings page turns
+ *      read-only after 50 properties. EZVIZ_API = the regional platform the developer account is on (India: iindiaopen.ezviz.com).
  *   2. The server gets an access token (valid about 7 days, kept in Script Properties and refreshed by itself), reads the camera
  *      list and, when someone taps a camera, asks EZVIZ for a short-lived HLS live address (10 minutes) for that one camera.
  *      The address goes only to a signed-in founder / manager; nothing is recorded or stored here, and every view is in the Audit tab.
@@ -44,7 +46,7 @@ function foCamPost_(url, form) {
 /** Access token + the regional API address EZVIZ gives for this account. Kept until an hour before it expires. */
 function foCamToken_(force) {
   const p = foCamProps_(), key = p.getProperty('EZVIZ_APP_KEY'), secret = p.getProperty('EZVIZ_APP_SECRET');
-  if (!key || !secret) return { ok: false, code: 'setup', error: 'Cameras are not connected yet: add EZVIZ_APP_KEY and EZVIZ_APP_SECRET in Apps Script → Project Settings → Script properties.' };
+  if (!key || !secret) return { ok: false, code: 'setup', error: 'Cameras are not connected yet: paste the EZVIZ AppKey and AppSecret under Cameras → Names, AI & alerts → Connect EZVIZ.' };
   const fp = foHmac_('ez:' + key + ':' + secret).slice(0, 16);
   let t = null; try { t = JSON.parse(p.getProperty('FO_EZ_TOKEN') || 'null'); } catch (e) {}
   if (!force && t && t.fp === fp && t.exp - Date.now() > 3600000) return { ok: true, token: t.token, area: t.area };
@@ -133,8 +135,26 @@ function foCamRoutes_() {
     'f.cam.log': [(b, u) => ({ log: foCamLogRows_({ all: true }, Math.max(1, Math.min(30, Math.round(foNum_(b.days)) || 7))), watch: foCamWatchSet_() }), 'manager'],
     'f.cam.ai.now': [(b, u) => { const cam = foCamFind_({ all: true }, b.id); if (!cam) return { ok: false, error: 'Camera not found.' }; const r = foCamAiCheck_(cam, u.email); return r.ok === false ? r : { note: r }; }, 'manager'],
     'f.cam.watch.save': [foCamWatchSave_, 'founder'],
+    'f.cam.keys': [foCamKeys_, 'founder'],
     'f.cam.test': [(b, u) => { const t = foCamToken_(true); foAudit_(u.email, 'camera_test', t.ok ? 'ok' : t.code, t.ok ? 'ok' : 'failed'); if (!t.ok) return { ok: false, error: t.error, code: t.code }; CacheService.getScriptCache().remove('FO_EZ_LIST'); const d = foCamDevices_(true); return { connected: true, region: t.area.replace(/^https:\/\//, ''), cameras: d.cameras.length, error: d.error }; }, 'founder'],
   };
+}
+/** Founder pastes the AppKey / AppSecret once. They go only into Script Properties; the answer never contains them. */
+const FO_CAM_REGIONS = { india: 'https://iindiaopen.ezviz.com', singapore: 'https://isgpopen.ezviz.com', europe: 'https://ieuopen.ezviz.com', north_america: 'https://iusopen.ezviz.com', south_america: 'https://isaopen.ezviz.com' };
+function foCamKeys_(b, user) {
+  const p = foCamProps_();
+  if (b.remove === true) { ['EZVIZ_APP_KEY', 'EZVIZ_APP_SECRET', 'FO_EZ_TOKEN', 'FO_EZ_STATE'].forEach(k => p.deleteProperty(k)); CacheService.getScriptCache().remove('FO_EZ_LIST'); foAudit_(user.email, 'camera_keys', 'removed', 'ok'); return { ready: false }; }
+  const key = String(b.app_key || '').trim(), secret = String(b.app_secret || '').trim(), region = String(b.region || 'india');
+  if (!/^[A-Za-z0-9]{16,64}$/.test(key)) return { ok: false, error: 'That AppKey does not look right: copy it again from EZVIZ (Account Settings → Appkey management).' };
+  if (!/^[A-Za-z0-9]{16,64}$/.test(secret)) return { ok: false, error: 'That AppSecret does not look right: press Check, then Copy next to Secret in EZVIZ, and paste it again.' };
+  if (!FO_CAM_REGIONS[region]) return { ok: false, error: 'Pick the EZVIZ region your developer account is on.' };
+  p.setProperties({ EZVIZ_APP_KEY: key, EZVIZ_APP_SECRET: secret, EZVIZ_API: FO_CAM_REGIONS[region] });
+  p.deleteProperty('FO_EZ_TOKEN'); CacheService.getScriptCache().remove('FO_EZ_LIST');
+  const t = foCamToken_(true);
+  foAudit_(user.email, 'camera_keys', 'saved · ' + region + ' · ' + (t.ok ? 'token ok' : t.code), t.ok ? 'ok' : 'failed');
+  if (!t.ok) return { ok: false, saved: true, error: 'Keys saved, but EZVIZ did not accept them: ' + t.error };
+  const d = foCamDevices_(true);
+  return { connected: true, region: t.area.replace(/^https:\/\//, ''), cameras: d.cameras.length, error: d.error };
 }
 /** Staff manager app (added by FoStaffManager.gs to the manager's own routes). */
 function foCamStaffRoutes_() {

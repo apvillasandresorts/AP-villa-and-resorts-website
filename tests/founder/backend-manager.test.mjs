@@ -15,9 +15,9 @@ function ezviz(opts = {}) {
   s.http = r => {
     const f = r.payload || {};
     if (/generativelanguage/.test(r.url)) { if (/security camera/.test(String(r.payload))) s.ai = (s.ai || 0) + 1; return { code: 200, body: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(s.aiAnswer || { scene_en: 'Front gate and parking', scene_hi: 'मुख्य गेट और पार्किंग', people: 0, concerns: [] }) }] } }] }) }; }
-    if (/open\.ezvizlife\.com\/api\/lapp\/token\/get$/.test(r.url)) {
-      s.tokens++;
-      if (f.appKey !== 'KEY' || f.appSecret !== 'SECRET') return { code: 200, body: JSON.stringify({ code: '10017', msg: 'appKey不存在' }) };
+    if (/(open\.ezvizlife\.com|iindiaopen\.ezviz\.com)\/api\/lapp\/token\/get$/.test(r.url)) {
+      s.tokens++; s.tokenHost = r.url.split('/api/')[0];
+      if (!(f.appKey === 'KEY' && f.appSecret === 'SECRET') && !(f.appKey === s.goodKey && f.appSecret === s.goodSecret)) return { code: 200, body: JSON.stringify({ code: '10017', msg: 'appKey不存在' }) };
       return { code: 200, body: JSON.stringify({ code: '200', data: { accessToken: 'at.' + s.tokens, expireTime: Date.now() + 7 * 864e5, areaDomain: 'https://isgpopen.ezvizlife.com' } }) };
     }
     if (!/^https:\/\/isgpopen\.ezvizlife\.com\//.test(r.url)) return { code: 404, body: '' };
@@ -105,7 +105,7 @@ test('cameras: not connected until the owner adds the EZVIZ keys; founder names 
   const ez = ezviz();
   const { env, ft, care, mgr } = await ready(ez.http);
   let l = env.api({ action: 'f.cam.list', token: ft });
-  assert.equal(l.ready, false); assert.match(l.error, /EZVIZ_APP_KEY/);
+  assert.equal(l.ready, false); assert.match(l.error, /Connect EZVIZ/);
   assert.equal(env.api({ action: 'f.st.cam.list', token: mgr.token }).ready, false);
   env.props.set('EZVIZ_APP_KEY', 'WRONG'); env.props.set('EZVIZ_APP_SECRET', 'SECRET');
   assert.match(env.api({ action: 'f.cam.test', token: ft }).error, /does not know this AppKey/);
@@ -190,4 +190,21 @@ test('watching: offline alert, motion events (email at night on chosen cameras),
   ez.aiAnswer = { scene_en: 'Quiet hall', scene_hi: 'शांत हॉल', people: 0, concerns: [] };
   const now = env.api({ action: 'f.cam.ai.now', token: ft, id: 'A22222222-1' });
   assert.equal(now.ok, true, now.error); assert.equal(now.note.severity, 'none');
+});
+
+test('cameras: the founder pastes the EZVIZ keys in Founder OS; India region; keys never come back; a staff manager cannot set them', async () => {
+  const ez = ezviz({ goodKey: 'a'.repeat(32), goodSecret: 'b'.repeat(32) });
+  const { env, ft, mgr } = await ready(ez.http);
+  assert.equal(env.api({ action: 'f.st.cam.keys', token: mgr.token, app_key: 'a'.repeat(32), app_secret: 'b'.repeat(32) }).code, 'unknown', 'staff manager cannot set keys');
+  assert.match(env.api({ action: 'f.cam.keys', token: ft, app_key: 'short', app_secret: 'b'.repeat(32) }).error, /AppKey does not look right/);
+  const bad = env.api({ action: 'f.cam.keys', token: ft, app_key: 'c'.repeat(32), app_secret: 'b'.repeat(32), region: 'india' });
+  assert.equal(bad.ok, false); assert.equal(bad.saved, true); assert.match(bad.error, /did not accept/);
+  const r = env.api({ action: 'f.cam.keys', token: ft, app_key: 'a'.repeat(32), app_secret: 'b'.repeat(32), region: 'india' });
+  assert.equal(r.ok, true, r.error); assert.equal(r.cameras, 3); assert.equal(ez.tokenHost, 'https://iindiaopen.ezviz.com');
+  assert.ok(!JSON.stringify(r).includes('a'.repeat(32)) && !JSON.stringify(r).includes('b'.repeat(32)), 'keys never in the answer');
+  assert.equal(env.props.get('EZVIZ_API'), 'https://iindiaopen.ezviz.com');
+  assert.ok(!env.tab('Audit').some(a => JSON.stringify(a).includes('a'.repeat(32))), 'keys never in the Audit log');
+  assert.equal(env.api({ action: 'f.cam.list', token: ft }).ready, true);
+  assert.equal(env.api({ action: 'f.cam.keys', token: ft, remove: true }).ready, false);
+  assert.equal(env.api({ action: 'f.cam.list', token: ft }).ready, false);
 });

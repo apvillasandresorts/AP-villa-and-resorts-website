@@ -31,7 +31,7 @@
       '.fc-play i{display:block;width:0;height:0;border-left:16px solid #12301F;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}' +
       '.fc-dot{position:absolute;top:10px;left:10px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:rgba(14,38,24,.75);color:#FAF6EE;display:flex;gap:6px;align-items:center}.fc-dot i{width:8px;height:8px;border-radius:50%;background:#3FBF7F}.fc-dot.off i{background:#B23B23}' +
       '.fc-meta{padding:12px 14px}.fc-meta b{display:block;font-size:15px}.fc-meta small{color:var(--muted)}' +
-      '.fc-steps{margin:8px 0 0 18px;line-height:1.7}.fc-steps code{background:var(--soft,#f3efe6);padding:1px 6px;border-radius:6px}' +
+      '.fc-keys{margin-top:12px}.fc-keys summary{cursor:pointer;margin-bottom:8px}.fc-steps{margin:8px 0 0 18px;line-height:1.7}.fc-steps code{background:var(--soft,#f3efe6);padding:1px 6px;border-radius:6px}' +
       '@media (prefers-reduced-motion:reduce){.fc-cam,.fc-play{transition:none}}';
     document.head.appendChild(s);
   }
@@ -51,9 +51,9 @@
   }
   function steps() {
     return '<ol class="fc-steps">' +
-      '<li>On a computer, open <a href="https://open.ezvizlife.com" target="_blank" rel="noopener">open.ezvizlife.com</a> and sign in with the <b>same EZVIZ account</b> your cameras are on in the EZVIZ app.</li>' +
-      '<li>Open the developer console, create an application, and copy its <b>AppKey</b> and <b>AppSecret</b>.</li>' +
-      '<li>Apps Script (Founder OS project) → Project Settings → Script properties: add <code>EZVIZ_APP_KEY</code> and <code>EZVIZ_APP_SECRET</code> with those values. Type them there yourself; never send them in chat or email.</li>' +
+      '<li>On a computer, open the EZVIZ Open Platform for India, <a href="https://iindiaopen.ezviz.com" target="_blank" rel="noopener">iindiaopen.ezviz.com</a>, and sign in with the <b>same EZVIZ account</b> your cameras are on in the EZVIZ app.</li>' +
+      '<li>Console → Account Settings → <b>Appkey management</b>: copy the <b>AppKey</b>, then press Check and copy the <b>Secret</b>.</li>' +
+      '<li>Paste both under <b>Names, AI & alerts → Connect EZVIZ</b> here and press Save and test. Never send them in chat or email.</li>' +
       '<li>In the EZVIZ app, for each camera: Settings → <b>Video encryption</b> (Image encryption) → off. The web player cannot show encrypted video.</li>' +
       '<li>For events and alerts: in the EZVIZ app, turn on <b>Motion detection</b> (and <b>Human detection</b> where your model has it) for each camera.</li>' +
       '<li>Come back here, open <b>Names, AI & alerts</b> and press <b>Test connection</b>.</li></ol>';
@@ -98,7 +98,7 @@
         '<td><input data-f="order" type="number" min="0" max="999" style="width:70px" value="' + esc(c.order >= 100 ? '' : c.order) + '"></td>' +
         '<td>' + (c.online ? badge('online', 'fo-badge--ok') : badge('offline', 'fo-badge--bad')) + (c.encrypted ? ' ' + badge('encryption on', 'fo-badge--warn') : '') + '</td></tr>';
     }).join('');
-    box.innerHTML = card('Connection', '', '<div class="fo-toolbar"><button class="btn btn--primary" id="fc-test">Test connection</button><span class="fo-hint" id="fc-tmsg">' + (d.ready ? 'EZVIZ keys found in Script Properties.' : 'No EZVIZ keys yet.') + '</span></div>' + (d.ready ? '' : steps())) +
+    box.innerHTML = card('Connection', '', '<div class="fo-toolbar"><button class="btn btn--primary" id="fc-test">Test connection</button><span class="fo-hint" id="fc-tmsg">' + (d.ready ? 'EZVIZ keys are saved.' : 'No EZVIZ keys yet.') + '</span></div>' + (d.ready ? '' : steps()) + keysForm(d.ready)) +
       card('Cameras', 'name each camera, link it to a villa, and choose what the staff manager sees', d.cameras && d.cameras.length ?
         '<div class="fo-tablewrap"><table class="fo-table"><thead><tr><th>Name</th><th>Villa</th><th>Staff manager</th><th>Watching</th><th>Founder OS</th><th>Order</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
         '<div class="fo-toolbar"><button class="btn btn--primary" id="fc-save">Save</button></div>' +
@@ -110,10 +110,35 @@
       var b = this, m = $('#fc-tmsg', box); b.disabled = true; m.textContent = 'Testing…';
       U.api('f.cam.test', {}).then(function (j) { b.disabled = false; if (!j.ok) { m.textContent = j.error; return; } m.textContent = 'Connected (' + j.region + '): ' + j.cameras + ' camera' + (j.cameras === 1 ? '' : 's') + ' found.' + (j.error ? ' ' + j.error : ''); fetchList(true).then(function (x) { vSetup(box, x); $('#fc-tmsg', box).textContent = m.textContent; }); });
     };
+    wireKeys(box);
     var sv = $('#fc-save', box); if (sv) sv.onclick = function () {
       var out = {}; $$('[data-row]', box).forEach(function (r) { var g = function (f) { return $('[data-f=' + f + ']', r); }; out[r.dataset.row] = { name: g('name').value, villa: g('villa').value, manager: g('manager').checked, ai: g('ai').checked, night: g('night').checked, hidden: g('hidden').checked, order: g('order').value === '' ? 100 : Number(g('order').value) }; });
       sv.disabled = true; U.api('f.cam.save', { cameras: out }).then(function (j) { sv.disabled = false; if (!j.ok) return toast(j.error, true); toast('Saved'); fetchList(true).then(function (x) { vSetup(box, x); }); });
     };
+  }
+
+  /** Founder pastes the EZVIZ AppKey / AppSecret once; they are stored on the server only and never shown again. */
+  function keysForm(ready) {
+    var regions = [['india', 'India (iindiaopen.ezviz.com)'], ['singapore', 'Singapore'], ['europe', 'Europe'], ['north_america', 'North America'], ['south_america', 'South America']];
+    return '<details class="fc-keys"' + (ready ? '' : ' open') + '><summary><b>' + (ready ? 'Change EZVIZ keys' : 'Connect EZVIZ') + '</b></summary><div class="fo-form">' +
+      '<label class="fo-field">AppKey<input id="fk-key" type="password" autocomplete="off" spellcheck="false" maxlength="64"></label>' +
+      '<label class="fo-field">AppSecret<input id="fk-sec" type="password" autocomplete="off" spellcheck="false" maxlength="64"></label>' +
+      '<label class="fo-field">EZVIZ region' + U.sel('fk-reg', regions, 'india') + '</label></div>' +
+      '<div class="fo-toolbar"><button class="btn btn--primary" id="fk-save">Save and test</button>' + (ready ? '<button class="btn" id="fk-del">Remove keys</button>' : '') + '<span class="fo-hint" id="fk-msg">Saved only on your Founder OS server, never shown again.</span></div></details>';
+  }
+  function wireKeys(box) {
+    var s = $('#fk-save', box), m = $('#fk-msg', box), del = $('#fk-del', box);
+    if (s) s.onclick = function () {
+      var k = $('#fk-key', box), sec = $('#fk-sec', box); s.disabled = true; m.textContent = 'Saving and testing…';
+      U.api('f.cam.keys', { app_key: k.value, app_secret: sec.value, region: $('#fk-reg', box).value }).then(function (j) {
+        s.disabled = false;
+        if (!j.ok) { m.textContent = j.error; if (j.saved) { k.value = ''; sec.value = ''; } return; }
+        k.value = ''; sec.value = '';
+        var msg = 'Connected (' + j.region + '): ' + j.cameras + ' camera' + (j.cameras === 1 ? '' : 's') + ' found.' + (j.error ? ' ' + j.error : '');
+        fetchList(true).then(function (x) { vSetup(box, x); $('#fc-tmsg', box).textContent = msg; });
+      }, function (e) { s.disabled = false; m.textContent = e.message; });
+    };
+    if (del) del.onclick = function () { if (!confirm('Remove the EZVIZ keys? The cameras stop working in Founder OS until you add them again.')) return; del.disabled = true; U.api('f.cam.keys', { remove: true }).then(function () { fetchList(true).then(function (x) { vSetup(box, x); }); }); };
   }
 
   /** Founder: when the AI looks, when the morning update comes, what counts as night. */
