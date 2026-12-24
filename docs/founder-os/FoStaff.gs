@@ -7,7 +7,8 @@
  *     Bookings and Blocks tabs as Founder OS, so their calendar always matches the founder's;
  *   - see only what is still to collect ("₹5,400 to collect", "Paid", "Paid online"), never booking totals, commissions or rates;
  *   - see a guest's phone number from one day before check-in until check-out (FO_STAFF.PHONE_DAYS_BEFORE);
- *   - mark a guest arrived / left, record cash or UPI they collected (goes into the Payments ledger as a normal payment);
+ *   - mark a guest arrived / left, record cash or UPI they collected (goes into the Payments ledger as a normal payment; split UPI + cash
+ *     with a payment screenshot: FoStaffPay.gs);
  *   - photograph rooms, bathrooms and kitchens every day: each photo is saved to the private Drive folder "AP Villas Staff Photos"
  *     and checked by AI (which area it shows, clean or not) with the FREE Gemini / Groq keys AP Brain already uses
  *     (Script Properties GEMINI_API_KEY / GROQ_API_KEY). No key, or AI turned off in Settings: the manager reviews the photos;
@@ -171,6 +172,7 @@ function foStaffApi_(b) {
     'f.st.home': foStaffHome_, 'f.st.mark': foStaffMark_, 'f.st.pay': foStaffPay_, 'f.st.photo': foStaffPhoto_, 'f.st.photo.area': foStaffPhotoArea_,
     'f.st.bill.save': foStaffBillSave_, 'f.st.lang': foStaffLang_, 'f.st.check': foStaffCheck_, 'f.st.review': foStaffGuestReview_, 'f.st.issue': foStaffIssueAdd_, 'f.st.inspect': foStaffInspectSubmit_,
     'f.st.logout': () => { PropertiesService.getScriptProperties().deleteProperty(sess.key); foAudit_(foStaffActor_(st), 'staff_logout', '', 'ok'); return {}; },
+    ...(typeof foSpayStaffRoutes_ === 'function' ? foSpayStaffRoutes_() : {}),   // money received: UPI with screenshot + cash, split (FoStaffPay.gs)
     ...(st.role === 'manager' && typeof foStaffMgrRoutes_ === 'function' ? foStaffMgrRoutes_() : {}),   // staff manager (FoStaffManager.gs): cleanliness checks + cameras
   };
   const fn = routes[a]; if (!fn) return { ok: false, code: 'unknown', error: 'Unknown action.' };
@@ -207,7 +209,8 @@ function foStaffHome_(b, st) {
   const myBills = bills.filter(x => foStaffAllowed_(st, x.property_id) && x.void !== 'yes' && x.date >= foStaffAddDays_(today, -14)).slice(-FO_STAFF.BILLS_SHOWN).reverse().map(foStaffBillLite_);
   const places = foStaffPlaces_(st, settings), keys = places.map(p => p.key), rev = foStaffReview_(today, settings);
   const review = { score: rev.score, places: rev.places.filter(p => keys.indexOf(p.key) >= 0).map(p => ({ key: p.key, score: p.score, status: p.status, missing: p.missing, issues: p.issues.map(i => ({ area: i.area, photo_id: i.photo_id, note_en: i.note_en, note_hi: i.note_hi })) })) };
-  return { today, server_time: foNow_(), staff: foStaffLite_(st), places, review, bookings, blocks, photos, bills: myBills,
+  const spay = typeof foSpayHome_ === 'function' ? foSpayHome_(st, bookings) : {};   // FoStaffPay.gs: payments per stay + the caretaker's cash
+  return { today, server_time: foNow_(), staff: foStaffLite_(st), places, review, bookings, blocks, photos, bills: myBills, money: spay.money || null,
     checklist: settings.checklist.map(it => ({ id: it.id, en: it.en, hi: it.hi || it.en, rule: it.rule })),
     issues: foRows_('StaffIssues').filter(x => x.status !== 'fixed' && foStaffAllowed_(st, x.property_id)).map(x => ({ issue_id: x.issue_id, place: x.place, text: x.text, urgent: x.urgent === 'yes', severity: x.severity || (x.urgent === 'yes' ? 'high' : 'medium'), category: x.category || 'other', date: x.date, status: x.status })),
     readiness: foStaffReadiness_(today, settings).filter(r => keys.indexOf(r.key) >= 0), inspections: foRows_('StaffInspections').filter(x => x.date >= foStaffAddDays_(today, -7) && keys.indexOf(x.place) >= 0).slice(-40).reverse().map(foStaffInspLite_),

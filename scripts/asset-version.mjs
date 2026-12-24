@@ -32,7 +32,7 @@ if (existsSync('founder/index.html')) {
 // Staff portal (/staff/): its own files, linked relatively from staff/index.html
 if (existsSync('staff/index.html')) {
   let f = readFileSync('staff/index.html', 'utf8'); const o = f;
-  for (const a of ['staff.css', 'i18n.js', 'menu.js', 'bill.js', 'manager.js', 'app.js']) {
+  for (const a of ['staff.css', 'i18n.js', 'menu.js', 'bill.js', 'manager.js', 'pay.js', 'app.js']) {
     f = f.replace(new RegExp(`"(${a.replace('.', '\\.')})(\\?v=[0-9a-f]+)?"`, 'g'), `"$1?v=${hash('staff/' + a)}"`);
   }
   f = f.replace(/("\/assets\/js\/cam-player\.js)(\?v=[0-9a-f]+)?"/g, `$1?v=${hash('assets/js/cam-player.js')}"`);

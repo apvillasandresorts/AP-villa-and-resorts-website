@@ -306,3 +306,29 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mg-ev { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; padding: 10px 12px; }
 @keyframes mgRing { from { stroke-dashoffset: 290; } }
 @media (prefers-reduced-motion: reduce) { .mg-hero, .mg-insp, .mg-cam, .mg-ring__fg { animation: none; } }
+
+/* Money received (staff/pay.js): UPI / online with a screenshot, cash, or both */
+.sp-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+.sp-modes button { display: grid; gap: 2px; align-content: center; min-height: 60px; padding: 8px 6px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font: inherit; color: var(--ink); cursor: pointer; text-align: center; }
+.sp-modes button b { font-size: 16px; } .sp-modes button small { font-size: 12px; color: var(--mut); font-weight: 500; line-height: 1.2; }
+.sp-modes button[aria-pressed="true"] { background: var(--g); border-color: var(--g); color: #fff; } .sp-modes button[aria-pressed="true"] small { color: #DCE8E1; }
+.sp-shot { margin: 4px 0 8px; padding: 12px; border: 1.5px dashed var(--gold); border-radius: 14px; background: #FFFBF1; }
+.sp-shot__lbl { font-weight: 700; font-size: 16px; margin-bottom: 8px; }
+.sp-shot__btn { flex-direction: column; min-height: 76px; font-size: 15px; text-align: center; line-height: 1.25; gap: 4px; }
+.sp-shot__btn .st-ic { width: 26px; height: 26px; color: var(--gold); }
+.sp-shot__prev { display: flex; gap: 12px; align-items: flex-start; }
+.sp-shot__prev img { width: 96px; max-height: 190px; object-fit: contain; border-radius: 10px; background: #111; flex: none; }
+.sp-shot__prev b { color: var(--ok); font-size: 15px; display: block; } .sp-shot__prev .st-link { color: var(--bad); padding-left: 0; }
+.sp-shot__warn { margin-top: 6px; background: var(--warnbg); color: var(--warn); border-radius: 10px; padding: 6px 8px; font-size: 14px; font-weight: 600; }
+.sp-shot__help { margin: 8px 0 0; }
+.sp-lines { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; }
+.sp-lines__h { font-size: 13px; color: var(--mut); font-weight: 700; margin-bottom: 2px; }
+.sp-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 15px; padding: 3px 0; }
+.sp-line--row { justify-content: space-between; border-bottom: 1px solid var(--line); padding: 10px 0; flex-wrap: nowrap; }
+.sp-line .st-muted { font-size: 13px; }
+.sp-tag { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; } .sp-tag--upi { background: #E5EEF9; color: #1F4E8C; } .sp-tag--cash { background: var(--gold2); color: #6E5012; }
+.sp-proof { font-size: 12px; font-weight: 700; color: var(--ok); white-space: nowrap; } .sp-proof--no { color: var(--bad); } .sp-proof--cash { color: var(--warn); }
+.sp-money { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 4px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.sp-money div { display: grid; } .sp-money span { font-size: 13px; color: var(--mut); } .sp-money b { font-size: 17px; color: var(--g2); }
+.sp-money small { font-size: 12px; color: var(--warn); font-weight: 600; } .sp-money__due b { color: var(--warn); }
+.sp-money em { grid-column: 1 / -1; text-align: right; font-style: normal; font-size: 13px; color: var(--gold); font-weight: 700; margin-top: -4px; }

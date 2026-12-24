@@ -31,14 +31,14 @@
       X.data = j; X.at = Date.now(); return j;
     });
   }
-  var SUBS = [['inspect', 'Inspections & guest-ready'], ['review', 'Daily review'], ['today', 'Cleaning today'], ['checklist', 'Room checklist'], ['guests', 'Guest reviews & retention'], ['issues', 'Problems'], ['photos', 'Photo history'], ['bills', 'Staff bills'], ['activity', 'Staff activity'], ['logins', 'Logins & settings']];
+  var SUBS = [['inspect', 'Inspections & guest-ready'], ['review', 'Daily review'], ['today', 'Cleaning today'], ['checklist', 'Room checklist'], ['guests', 'Guest reviews & retention'], ['issues', 'Problems'], ['photos', 'Photo history'], ['pays', 'Payments & cash'], ['bills', 'Staff bills'], ['activity', 'Staff activity'], ['logins', 'Logins & settings']];
   /** People & HR → Staff app & housekeeping (also #/staffops). Its own sub-tabs, so it can sit inside the HR page. */
   function render(box, sub) {
     if (sub) X.sub = sub; X.sub = X.sub || 'inspect';
     box.innerHTML = '<p class="fo-hint" style="margin:0 0 10px">What your caretakers see and do in the staff app (<a href="/staff/" target="_blank" rel="noopener">/staff/</a>, Hindi first; <a href="/staff/?demo=1" target="_blank" rel="noopener">demo</a>). Give a team member app access from their profile in Team, or under Logins & settings here.</p>' +
       '<div class="fo-tabs" role="tablist">' + SUBS.map(function (t) { return '<button data-sx="' + t[0] + '" class="' + (t[0] === X.sub ? 'is-on' : '') + '">' + esc(t[1]) + '</button>'; }).join('') + '</div><div id="sx"><div class="fo-loading"><div class="fo-spin"></div></div></div>';
     $$('[data-sx]', box).forEach(function (b) { b.onclick = function () { render(box, b.dataset.sx); }; });
-    var go = function () { ({ inspect: vInspect, review: vReview, today: vToday, checklist: vChecklist, guests: vGuests, issues: vIssues, photos: vPhotos, bills: vBills, activity: vActivity, logins: vLogins }[X.sub] || vInspect)($('#sx', box)); };
+    var go = function () { ({ inspect: vInspect, review: vReview, today: vToday, checklist: vChecklist, guests: vGuests, issues: vIssues, photos: vPhotos, pays: vPays, bills: vBills, activity: vActivity, logins: vLogins }[X.sub] || vInspect)($('#sx', box)); };
     if (X.data && Date.now() - X.at < 60000) go(); else fetchData().then(go, function (e) { $('#sx', box).innerHTML = '<div class="fo-card"><b>Could not load the staff data.</b><p class="fo-hint">' + esc(e.message) + '</p></div>'; });
   }
   function view(page) {
@@ -326,6 +326,72 @@
     billLib.then(function () { return window.StaffBill.make(b); }).then(function (r) { var a = document.createElement('a'); a.href = URL.createObjectURL(r.pdf); a.download = r.filename; document.body.appendChild(a); a.click(); a.remove(); }, function () { toast('Could not make the PDF.', true); });
   }
 
+  // ---------------------------------------------------------------- payments the caretaker recorded (FoStaffPay.gs) ----------------
+  var PIMG = {};
+  function payImg(id) { return PIMG[id] ? Promise.resolve(PIMG[id]) : U.api('f.staffadmin.pay.img', { collection_id: id }).then(function (j) { if (!j.ok) throw new Error(j.error); PIMG[id] = j; return j; }); }
+  var FLAG = { no_screenshot: ['no screenshot', 'fo-badge--bad'], same_screenshot: ['same screenshot used before', 'fo-badge--bad'], old_picture: ['old picture from gallery', 'fo-badge--warn'] };
+  function payFlags(r) { return String(r.flags || '').split(',').filter(String).map(function (f) { return badge((FLAG[f] || [f.replace(/_/g, ' ')])[0], (FLAG[f] || ['', 'fo-badge--warn'])[1]); }).join(' '); }
+  function staffName(r) { return r.staff_name || String(r.recorded_by || '').replace(/^staff:\d+\s*/, '') || 'Staff'; }
+  /** One screenshot, full size, with what the caretaker entered next to it. */
+  function shotView(r) {
+    var pan = U.drawer('<div class="fo-drawer__head"><div><h2 class="serif" style="font-size:24px">UPI payment · ' + esc(inr(r.amount)) + '</h2><div class="fo-hint">' + esc((r.guest_name || '') + (r.bill_no ? ' · bill ' + r.bill_no : '') + ' · recorded by ' + staffName(r) + ' · ' + when(r.recorded_at)) + '</div></div><button class="fo-iconbtn" data-close aria-label="Close">' + U.icon('x') + '</button></div>' +
+      '<div class="fo-note" style="margin-bottom:10px">' + (r.source === 'camera' ? 'Live photo of the guest\'s phone screen.' : 'Screenshot picked from the caretaker\'s gallery.') + (r.ref ? ' UTR entered: <b>' + esc(r.ref) + '</b>.' : ' No UTR entered.') + ' Check that the amount, date and UTR on the picture match. ' + payFlags(r) + '</div><div id="sv-img"><div class="fo-loading"><div class="fo-spin"></div></div></div>');
+    payImg(r.collection_id).then(function (j) { $('#sv-img', pan).innerHTML = '<a href="https://drive.google.com/file/d/' + encodeURIComponent(j.file_id || '') + '/view" target="_blank" rel="noopener" title="Open in Drive (private)"><img src="' + j.image + '" alt="Payment screenshot" style="max-width:100%;max-height:75vh;border-radius:10px;display:block;margin:0 auto"></a>'; },
+      function (e) { $('#sv-img', pan).innerHTML = '<div class="fo-empty">' + esc(e.message || 'Could not open the screenshot.') + '</div>'; });
+  }
+  function cashCell(r) {
+    if (r.method !== 'Cash') return '';
+    return r.cash_status === 'received' ? badge('received ' + dm(String(r.received_at).slice(0, 10)), 'fo-badge--ok') + (founder() ? ' <button class="btn btn--sm" data-cundo="' + esc(r.collection_id) + '">Undo</button>' : '')
+      : badge('with ' + staffName(r), 'fo-badge--warn') + (founder() ? ' <button class="btn btn--sm" data-crecv="' + esc(r.collection_id) + '">Mark received</button>' : '');
+  }
+  function proofCell(r) { return r.method === 'UPI' ? (r.has_screenshot ? '<button class="btn btn--sm" data-shot="' + esc(r.collection_id) + '">View screenshot</button> ' : '') + payFlags(r) : cashCell(r); }
+  function cashAct(body, rows, after) {
+    $$('[data-shot]', body).forEach(function (b) { b.onclick = function () { shotView(rows.filter(function (r) { return r.collection_id === b.dataset.shot; })[0]); }; });
+    var go = function (args, msg) { U.api('f.staffadmin.cash.received', args).then(function (j) { if (!j.ok) return toast(j.error, true); toast(msg.replace('{amt}', inr(j.amount))); after(); }); };
+    $$('[data-crecv]', body).forEach(function (b) { b.onclick = function () { go({ ids: [b.dataset.crecv] }, 'Cash received: {amt}'); }; });
+    $$('[data-cundo]', body).forEach(function (b) { b.onclick = function () { go({ ids: [b.dataset.cundo], undo: true }, 'Back to cash with staff: {amt}'); }; });
+    $$('[data-call]', body).forEach(function (b) { b.onclick = function () { if (!confirm('Mark all ' + b.dataset.amt + ' cash from ' + b.dataset.name + ' as received?')) return; go({ login_id: b.dataset.call }, 'Cash received: {amt}'); }; });
+  }
+  var PAYS = { data: null, at: 0 };
+  function vPays(body) {
+    body.innerHTML = '<div class="fo-loading"><div class="fo-spin"></div></div>';
+    var draw = function (d) {
+      var rows = d.rows, td = d.today, month = td.slice(0, 7), sum = function (l) { return l.reduce(function (s, r) { return s + Number(r.amount || 0); }, 0); };
+      var t = rows.filter(function (r) { return r.date === td; }), m = rows.filter(function (r) { return String(r.date).slice(0, 7) === month; });
+      var withStaff = d.cash_with_staff.reduce(function (s, x) { return s + x.amount; }, 0), noShot = rows.filter(function (r) { return /no_screenshot|same_screenshot|old_picture/.test(r.flags || ''); });
+      body.innerHTML = '<div class="fo-grid fo-grid--kpi">' + [['Cash with staff', inr(withStaff)], ['Today', 'Cash ' + inr(sum(t.filter(function (r) { return r.method === 'Cash'; }))) + ' · UPI ' + inr(sum(t.filter(function (r) { return r.method === 'UPI'; })))],
+        ['This month', 'Cash ' + inr(sum(m.filter(function (r) { return r.method === 'Cash'; }))) + ' · UPI ' + inr(sum(m.filter(function (r) { return r.method === 'UPI'; })))], ['To check', noShot.length + ' UPI payment' + (noShot.length === 1 ? '' : 's')]]
+        .map(function (k) { return '<div class="fo-card"><div class="fo-kpi__label">' + esc(k[0]) + '</div><div class="fo-kpi__value">' + esc(k[1]) + '</div></div>'; }).join('') + '</div>' +
+        card('Cash with staff', 'cash the caretakers recorded and still hold; mark it received when they hand it over', d.cash_with_staff.length ? table(['Staff', 'Cash', 'Payments', 'Oldest', ''], d.cash_with_staff.map(function (x) {
+          return ['<b>' + esc(x.name) + '</b>', inr(x.amount), String(x.count), esc(dm(x.since)), founder() && x.login_id ? '<button class="btn btn--sm btn--primary" data-call="' + esc(x.login_id) + '" data-amt="' + esc(inr(x.amount)) + '" data-name="' + esc(x.name) + '">All received</button>' : ''];
+        }), '', [1]) : '<div class="fo-empty">No cash waiting with staff.</div>') +
+        card('Money recorded in the staff app', 'last 90 days, newest first; every stay payment is also in the booking\'s Payments and the ledger', table(['When', 'Guest', 'For', 'Method', 'Amount', 'By', 'Screenshot / cash', 'Balance now'], rows.map(function (r) {
+          return [esc(when(r.recorded_at)), r.booking_id ? '<a href="#" data-open="' + esc(r.booking_id) + '">' + esc(r.guest_name || r.booking_id) + '</a> <small class="fo-hint">' + esc(U.propName(r.property_id)) + '</small>' : esc(r.guest_name || ''),
+            esc(r.kind === 'bill' ? 'Bill ' + (r.bill_no || '') : 'Stay'), esc(r.method) + (r.ref ? ' <small class="fo-hint">UTR ' + esc(r.ref) + '</small>' : ''), inr(r.amount), esc(staffName(r)), proofCell(r),
+            r.kind === 'stay' && r.balance !== '' ? (Number(r.balance) > 0 ? inr(r.balance) + ' due' : badge('paid', 'fo-badge--ok')) : ''];
+        }), 'Nothing recorded in the staff app yet.', [4]));
+      $$('[data-open]', body).forEach(function (a) { a.onclick = function (e) { e.preventDefault(); U.openBooking(a.dataset.open); }; });
+      cashAct(body, rows, function () { PAYS.at = 0; vPays(body); });
+    };
+    if (PAYS.data && Date.now() - PAYS.at < 60000) return draw(PAYS.data);
+    U.api('f.staffadmin.pay.list', { days: 90 }).then(function (j) {
+      if (!j.ok) { body.innerHTML = '<div class="fo-card"><b>Could not load the payments.</b><p class="fo-hint">' + esc(j.error === 'Unknown action.' ? 'This needs the Founder OS server update (FoStaffPay.gs).' : j.error) + '</p></div>'; return; }
+      PAYS.data = j; PAYS.at = Date.now(); draw(j);
+    });
+  }
+  /** Booking drawer → Payments: screenshot button, flags and cash status on the payments the caretaker recorded. */
+  function payDecorate(box, bookingId) {
+    U.api('f.staffadmin.pay.list', { booking_id: bookingId }).then(function (j) {
+      if (!j.ok || !box) return;
+      j.rows.forEach(function (r) {
+        var tr = r.payment_id && $('tr[data-pid="' + r.payment_id + '"]', box), cell = tr && $('.bd-ref', tr); if (!cell) return;
+        cell.innerHTML = (r.ref ? 'UTR ' + esc(r.ref) + ' ' : '') + proofCell(r);
+      });
+      var refresh = function () { PAYS.at = 0; payDecorate(box, bookingId); };
+      cashAct(box, j.rows, refresh);
+    });
+  }
+
   // ---------------------------------------------------------------- activity ----------------
   function vActivity(body) {
     var d = X.data, bk = {}; (S.data.bookings || []).forEach(function (b) { bk[b.booking_id] = b; });
@@ -387,5 +453,5 @@
   }
 
   U.VIEWS.staffops = view;
-  window.FoStaffAdmin = { render: render, profile: profile, badges: badges, loginForm: loginFormFor };
+  window.FoStaffAdmin = { render: render, profile: profile, badges: badges, loginForm: loginFormFor, payDecorate: payDecorate };
 })();

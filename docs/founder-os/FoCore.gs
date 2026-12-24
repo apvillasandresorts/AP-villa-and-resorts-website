@@ -119,6 +119,8 @@ const FO_TABS = {
   StaffInspections: ['insp_id', 'date', 'place', 'property_id', 'unit', 'revision', 'status', 'score', 'photos', 'checklist', 'issues', 'summary', 'arrival', 'submitted_at', 'submitted_by', 'decided_at', 'decided_by', 'decision_note', 'fix_areas', 'prev_id'],
   StaffPhotos: ['photo_id', 'date', 'property_id', 'unit', 'place', 'area', 'area_source', 'clean', 'confidence', 'note_en', 'note_hi', 'provider', 'file_id', 'taken_at', 'taken_by', 'review', 'review_note', 'reviewed_by', 'reviewed_at', 'width', 'height', 'sharp', 'light', 'score', 'ai_tries', 'checks', 'damage', 'left_items', 'match', 'ref', 'hash', 'dup_of', 'age_min', 'flags', 'second', 'orig_name', 'orig_size', 'client_time'],
   StaffChecks: ['booking_id', 'item_id', 'done', 'at', 'by'],
+  // Guest payments the caretaker records in the staff app (FoStaffPay.gs): UPI / online with a screenshot, cash until the founder marks it received
+  StaffCollections: ['collection_id', 'group_id', 'date', 'kind', 'booking_id', 'bill_id', 'bill_no', 'property_id', 'unit', 'guest_name', 'method', 'amount', 'ref', 'payment_id', 'file_id', 'source', 'age_min', 'hash', 'dup_of', 'flags', 'orig_name', 'orig_size', 'cash_status', 'received_at', 'received_by', 'received_note', 'recorded_at', 'recorded_by', 'staff_name', 'login_id'],
   StaffReviews: ['date', 'place', 'name', 'score', 'need', 'have', 'missing', 'issues', 'photos', 'arrival', 'created_at'],
   StaffBills: ['bill_id', 'bill_no', 'client_id', 'date', 'booking_id', 'booking_ref', 'property_id', 'unit', 'place_name', 'guest_name', 'phone', 'items_json', 'categories', 'subtotal', 'discount', 'total', 'payment', 'method_ref', 'status', 'paid_at', 'paid_method', 'paid_ref', 'paid_by', 'created_at', 'created_by', 'staff_name', 'void', 'updated_by'],
 };
@@ -588,6 +590,7 @@ function foRoutes_() {
     ...(typeof foStaffRoutes_ === 'function' ? foStaffRoutes_() : {}),   // Staff & housekeeping (FoStaff.gs): staff logins, photo review, bills
     ...(typeof foAccountRoutes_ === 'function' ? foAccountRoutes_() : {}),   // Account settings (FoAccount.gs): passphrase change by email code, passkeys
     ...(typeof foCamRoutes_ === 'function' ? foCamRoutes_() : {}),   // EZVIZ cameras (FoCameras.gs): live view for founder and managers, never stored
+    ...(typeof foSpayAdminRoutes_ === 'function' ? foSpayAdminRoutes_() : {}),   // Payments the caretaker recorded (FoStaffPay.gs): list, screenshot, cash received
   };
 }
 /** A saved booking or block closes / re-opens the villa's other channels straight away (AP Channel Manager), not just on the hourly run. */

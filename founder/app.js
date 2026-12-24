@@ -764,7 +764,9 @@
     function history() {
       api('f.booking.history', { booking_id: b.booking_id }).then(function (j) {
         if (!j.ok) return;
-        $('#bd-pays', p).innerHTML = j.payments.length ? '<div class="fo-tablewrap"><table class="fo-table"><tr><th>Date</th><th>Type</th><th class="num">Amount</th><th>Method</th><th>Ref</th></tr>' + j.payments.map(function (x) { return '<tr><td>' + dmy(x.date) + '</td><td>' + esc(x.type) + '</td><td class="num">' + (x.type === 'refund' ? '−' : '') + inr(num(x.amount)) + '</td><td>' + esc(x.method) + '</td><td>' + esc(x.reference) + '</td></tr>'; }).join('') + '</table></div>' : '<p class="fo-hint">No payments recorded.</p>';
+        var byWho = function (c) { var m = String(c || '').match(/^staff:\d+\s*(.*)$/); return m ? (m[1] || 'Staff') + ' (staff app)' : String(c || '').split('@')[0]; };
+        $('#bd-pays', p).innerHTML = j.payments.length ? '<div class="fo-tablewrap"><table class="fo-table"><tr><th>Date</th><th>Type</th><th class="num">Amount</th><th>Method</th><th>By</th><th>Ref</th></tr>' + j.payments.map(function (x) { return '<tr data-pid="' + esc(x.payment_id) + '"><td>' + dmy(x.date) + '</td><td>' + esc(x.type) + '</td><td class="num">' + (x.type === 'refund' ? '−' : '') + inr(num(x.amount)) + '</td><td>' + esc(x.method) + '</td><td>' + esc(byWho(x.created_by)) + '</td><td class="bd-ref">' + esc(x.reference) + '</td></tr>'; }).join('') + '</table></div>' : '<p class="fo-hint">No payments recorded.</p>';
+        if (window.FoStaffAdmin && window.FoStaffAdmin.payDecorate && j.payments.some(function (x) { return /^staff:/.test(x.created_by || ''); })) window.FoStaffAdmin.payDecorate($('#bd-pays', p), b.booking_id);   // screenshot + cash status from the staff app
         $('#bd-hist', p).innerHTML = j.history.slice().reverse().map(function (h) { return '<li><b>' + esc(h.action.replace(/_/g, ' ')) + '</b> ' + esc(prettyDetail(h.detail)) + '<small>' + when(h.ts) + ' · ' + esc(h.actor) + '</small></li>'; }).join('') || '<li class="fo-hint">No history.</li>';
         $('#bd-addnote', p).disabled = false;
       });

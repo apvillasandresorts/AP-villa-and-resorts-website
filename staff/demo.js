@@ -32,11 +32,14 @@
   var D = {
     ok: true, today: td, server_time: now(), ai: true,
     staff: { login_id: '9000000000', name: 'रमेश (डेमो)', phone: '+91 90000 00000', lang: 'hi', property_ids: 'all', status: 'active' },
+    money: { today_cash: 2000, today_upi: 3000, with_me: 2000, with_me_count: 1, recent: [
+      { id: 'COL-D2', kind: 'stay', booking_id: 'DEMO-3', guest: 'Sample Guest Patel', method: 'Cash', amount: 2000, proof: false, at: td + 'T13:05:00+05:30', by: 'रमेश (डेमो)', cash_status: 'with_staff' },
+      { id: 'COL-D1', kind: 'stay', booking_id: 'DEMO-3', guest: 'Sample Guest Patel', method: 'UPI', amount: 3000, proof: true, source: 'camera', at: td + 'T13:04:00+05:30', by: 'रमेश (डेमो)' }] },
     places: places, checklist: CK.map(function (c) { return { id: c[0], en: c[1], hi: c[2], rule: c[3] }; }),
     bookings: [
       bk('DEMO-1', 'rudrangan-suites|classic', 'Sample Guest Sharma', td, add(2), 6, 'Direct · WhatsApp', { state: 'due', amount: 5400 }, '9000000001', { check: check('rudrangan-suites|classic', 6, 6) }),
       bk('DEMO-2', 'ap-suite', 'Sample Guest Iyer', add(-1), add(1), 3, 'Booking.com', { state: 'online', amount: 0 }, '9000000002', { arrived: add(-1) + 'T13:20:00+05:30', bills_due: 257, check: check('ap-suite', 3, 10) }),
-      bk('DEMO-3', 'divinestay', 'Sample Guest Patel', add(-2), td, 7, 'Airbnb', { state: 'paid', amount: 0 }, '9000000003', { arrived: add(-2) + 'T12:05:00+05:30' }),
+      bk('DEMO-3', 'divinestay', 'Sample Guest Patel', add(-2), td, 7, 'Airbnb', { state: 'paid', amount: 0 }, '9000000003', { arrived: add(-2) + 'T12:05:00+05:30', paid_list: [{ id: 'COL-D1', method: 'UPI', amount: 3000, proof: true, at: td + 'T13:04:00+05:30', by: 'रमेश (डेमो)' }, { id: 'COL-D2', method: 'Cash', amount: 2000, proof: false, at: td + 'T13:05:00+05:30', by: 'रमेश (डेमो)', cash_status: 'with_staff' }] }),
       bk('DEMO-4', 'villa-aranya', 'Sample Guest Khan', add(1), add(3), 5, 'Direct · Phone', { state: 'due', amount: 3000 }, '9000000004', { children: 2, check: check('villa-aranya', 7, 0) }),
       bk('DEMO-5', 'om-shanti-stay', 'Sample Guest Rao', add(6), add(8), 4, 'MakeMyTrip', { state: 'ask', amount: 0 }, '', { phone_from: add(5) }),
       bk('DEMO-7', 'om-shanti-stay', 'Sample Guest Verma', add(-3), add(-1), 4, 'Direct · WhatsApp', { state: 'paid', amount: 0 }, '9000000007', { arrived: add(-3) + 'T12:30:00+05:30', left: add(-1) + 'T10:40:00+05:30' }),
@@ -128,10 +131,14 @@
       if (action === 'f.st.check') { var kb = D.bookings.filter(function (y) { return y.id === b.booking_id; })[0], ki = kb.check.items.filter(function (i) { return i.id === b.item_id; })[0]; ki.done = b.done ? now() : ''; kb.check.done = kb.check.items.filter(function (i) { return i.done; }).length; return delay({ ok: true, check: kb.check }); }
       if (action === 'f.st.lang' || action === 'f.st.logout') return delay({ ok: true });
       if (action === 'f.st.pay') {
-        if (b.kind === 'bill') { var x = D.bills.filter(function (y) { return y.bill_id === b.bill_id; })[0]; x.status = 'paid'; x.paid_method = b.method === 'upi' ? 'UPI' : 'Cash'; D.bookings.forEach(function (y) { if (y.id === x.booking_id) y.bills_due = Math.max(0, y.bills_due - x.total); }); return delay({ ok: true, bill: x }); }
-        var k = D.bookings.filter(function (y) { return y.id === b.booking_id; })[0], left = k.collect.amount - Number(b.amount);
-        k.collect = left > 0.5 ? { state: 'due', amount: left } : { state: b.method === 'upi' ? 'online' : 'paid', amount: 0 };
-        return delay({ ok: true, collect: k.collect });
+        var parts = b.parts || [{ method: b.method, amount: b.amount, ref: b.ref }], tot = parts.reduce(function (s2, x) { return s2 + Number(x.amount); }, 0);
+        var cols = parts.map(function (x, n) { return { id: 'COL-' + Date.now() + n, kind: b.kind === 'bill' ? 'bill' : 'stay', booking_id: b.booking_id || '', method: x.method === 'upi' ? 'UPI' : 'Cash', amount: Number(x.amount), ref: x.ref || '', proof: !!x.image, source: x.source || '', at: now(), by: D.staff.name, cash_status: x.method === 'cash' ? 'with_staff' : '' }; });
+        cols.forEach(function (c) { if (c.method === 'Cash') { D.money.today_cash += c.amount; D.money.with_me += c.amount; D.money.with_me_count++; } else D.money.today_upi += c.amount; });
+        if (b.kind === 'bill') { var x = D.bills.filter(function (y) { return y.bill_id === b.bill_id; })[0]; cols.forEach(function (c) { c.bill_no = x.bill_no; c.guest = x.guest_name; }); D.money.recent = cols.concat(D.money.recent); x.status = 'paid'; x.paid_method = cols.map(function (c) { return c.method; }).join(' + '); D.bookings.forEach(function (y) { if (y.id === x.booking_id) y.bills_due = Math.max(0, y.bills_due - x.total); }); return delay({ ok: true, bill: x, collections: cols, money: D.money }); }
+        var k = D.bookings.filter(function (y) { return y.id === b.booking_id; })[0]; cols.forEach(function (c) { c.guest = k.guest; }); D.money.recent = cols.concat(D.money.recent);
+        if (k.collect.state === 'due') { var left = k.collect.amount - tot; k.collect = left > 0.5 ? { state: 'due', amount: left } : { state: parts.some(function (x) { return x.method === 'upi'; }) ? 'online' : 'paid', amount: 0 }; }
+        k.paid_list = (k.paid_list || []).concat(cols);
+        return delay({ ok: true, collect: k.collect, collections: cols, money: D.money });
       }
       if (action === 'f.st.photo') {
         var have = D.photos.filter(function (p) { return p.place === b.place; }), pl = places.filter(function (p) { return p.key === b.place; })[0], area = 'room';
