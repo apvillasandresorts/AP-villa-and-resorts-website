@@ -204,7 +204,8 @@ test('cameras: the founder pastes the EZVIZ keys in Founder OS; India region; ke
   assert.ok(!JSON.stringify(r).includes('a'.repeat(32)) && !JSON.stringify(r).includes('b'.repeat(32)), 'keys never in the answer');
   assert.equal(env.props.get('EZVIZ_API'), 'https://iindiaopen.ezviz.com');
   assert.ok(!env.tab('Audit').some(a => JSON.stringify(a).includes('a'.repeat(32))), 'keys never in the Audit log');
-  assert.equal(env.api({ action: 'f.cam.list', token: ft }).ready, true);
+  const fl = env.api({ action: 'f.cam.list', token: ft });
+  assert.equal(fl.ready, true); assert.ok(fl.cameras.every(c => c.ai && c.night && !c.manager), 'a new camera is watched by default; the staff manager sees it only when ticked');
   assert.equal(env.api({ action: 'f.cam.keys', token: ft, remove: true }).ready, false);
   assert.equal(env.api({ action: 'f.cam.list', token: ft }).ready, false);
 });

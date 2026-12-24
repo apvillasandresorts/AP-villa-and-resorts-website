@@ -85,7 +85,7 @@ function foCamConfig_() { let o = {}; try { o = JSON.parse((typeof foSettings_ =
 /** The cameras one viewer may see. scope: { all: true } for Founder OS, or { staff } for a staff manager. */
 function foCamVisible_(scope, fresh) {
   const d = foCamDevices_(fresh), cfg = foCamConfig_(), props = foRows_('Properties'), pname = id => (props.find(p => p.property_id === id) || {}).name || '';
-  const list = d.cameras.map((x, i) => { const k = cfg[x.id] || {}; return Object.assign({}, x, { name: k.name || x.ez_name, villa: k.villa || '', villa_name: k.villa ? pname(k.villa) : '', manager: k.manager === 'yes', hidden: k.hidden === 'yes', ai: k.ai === 'yes', night: k.night === 'yes', order: k.order != null ? foNum_(k.order) : 100 + i }); })
+  const list = d.cameras.map((x, i) => { const k = cfg[x.id] || {}; return Object.assign({}, x, { name: k.name || x.ez_name, villa: k.villa || '', villa_name: k.villa ? pname(k.villa) : '', manager: k.manager === 'yes', hidden: k.hidden === 'yes', ai: cfg[x.id] ? k.ai === 'yes' : true, night: cfg[x.id] ? k.night === 'yes' : true, order: k.order != null ? foNum_(k.order) : 100 + i }); })
     .filter(x => scope.all ? true : !x.hidden && x.manager && (!x.villa || foStaffAllowed_(scope.staff, x.villa)))
     .sort((a, b) => a.order - b.order || (a.name < b.name ? -1 : 1));
   return { cameras: list, error: d.error };
@@ -254,6 +254,7 @@ function foCamHourly_() {
   // 1. offline / back online
   let state = {}; try { state = JSON.parse(p.getProperty('FO_EZ_STATE') || '{}') || {}; } catch (e) {}
   const went = cams.filter(c => state[c.id] === true && !c.online), back = cams.filter(c => state[c.id] === false && c.online);
+  const added = Object.keys(state).length ? cams.filter(c => !(c.id in state)) : []; added.forEach(c => foCamLog_(c, 'added', 'low', 'New camera found on the EZVIZ account: now watched (AI look and night alerts on).', 'EZVIZ खाते में नया कैमरा मिला: अब इस पर नज़र रखी जा रही है।')); if (added.length && set.alerts === 'on') foCamMail_('New camera added: ' + added.map(c => c.name).join(', '), added.map(c => '• ' + c.name).join('\n') + '\n\nFound on your EZVIZ account and now watched: AI look and night alerts are on. Name it and link it to a villa in Founder OS → Cameras → Names, AI & alerts.');
   cams.forEach(c => { state[c.id] = c.online; }); p.setProperty('FO_EZ_STATE', JSON.stringify(state));
   went.forEach(c => foCamLog_(c, 'offline', 'medium', 'Camera went offline (no power or Wi-Fi).', 'कैमरा बंद हो गया (बिजली या वाई-फ़ाई नहीं)।'));
   back.forEach(c => foCamLog_(c, 'online', 'low', 'Camera is back online.', 'कैमरा फिर से चालू है।'));
