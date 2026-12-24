@@ -10,7 +10,7 @@
   'use strict';
   var I = window.StaffI18n;
   Object.assign(I.T.hi, {
-    m_login_title: 'निगरानी टीम लॉगिन', m_login_sub: 'कैमरे और अलर्ट', m_not_mgr: 'यह निगरानी टीम का लॉगिन नहीं है', m_not_mgr_help: '{name} का लॉगिन कैरटेकर का है। निगरानी टीम के लिए मालिक फ़ाउंडर ओएस → People & HR → Staff app → Logins में Role "Surveillance team" चुनें।', m_switch: 'दूसरे लॉगिन से जाएँ', m_tab_clean: 'जाँच', m_tab_cams: 'कैमरे', m_tab_alerts: 'अलर्ट',
+    m_login_title: 'मुख्य निगरानी अधिकारी लॉगिन', m_login_sub: 'कैमरे और अलर्ट', m_not_mgr: 'यह मुख्य निगरानी अधिकारी का लॉगिन नहीं है', m_not_mgr_help: '{name} का लॉगिन कैरटेकर का है। मुख्य निगरानी अधिकारी के लिए मालिक फ़ाउंडर ओएस → People & HR → Staff app → Logins में Role "Chief Surveillance Officer" चुनें।', m_switch: 'दूसरे लॉगिन से जाएँ', m_tab_clean: 'जाँच', m_tab_cams: 'कैमरे', m_tab_alerts: 'अलर्ट',
     m_title: 'आज की सफ़ाई जाँच', m_score: 'आपके सभी विला का स्कोर', m_ready: 'तैयार', m_waiting: 'मंज़ूरी बाकी', m_fix: 'ठीक करना है', m_missing: 'फोटो बाकी',
     m_to_approve: 'आपकी मंज़ूरी के लिए', m_none_waiting: 'अभी कोई सफ़ाई मंज़ूरी के लिए नहीं है।', m_by: '{name} · {time}', m_rev: 'सुधार {n}',
     m_view: 'फोटो देखें', m_approve: 'मंज़ूर करें', m_correct: 'सुधार माँगें', m_corr_title: 'क्या ठीक करना है?', m_corr_note: 'कैरटेकर को क्या करना है, लिखें',
@@ -21,14 +21,23 @@
     rs_guest_ready: 'मेहमान के लिए तैयार', rs_awaiting: 'मंज़ूरी बाकी', rs_correction: 'सुधार चल रहा है', rs_in_progress: 'सफ़ाई चल रही है', rs_pending: 'अभी शुरू नहीं', rs_maintenance: 'मरम्मत ज़रूरी',
     ai_clean: 'एआई: साफ़', ai_not: 'एआई: साफ़ नहीं', ai_unsure: 'एआई: पक्का नहीं', ai_none: 'जाँच बाकी', rv_ok: 'मंज़ूर', rv_redo: 'दोबारा माँगी', fl_dup: 'पहले वाली फोटो', fl_old: 'पुरानी फोटो', fl_room: 'दूसरा कमरा?',
     cam_title: 'कैमरे', cam_none: 'आपके लिए अभी कोई कैमरा चालू नहीं है। मालिक फ़ाउंडर ओएस में चुनेंगे कि आप कौन से कैमरे देखें।', cam_setup: 'कैमरे अभी जुड़े नहीं हैं। मालिक को बताएं।',
-    cam_alerts: 'हाल की घटनाएँ (3 दिन)', cam_no_alerts: 'अभी कोई घटना नहीं।', k_motion: 'हलचल', k_ai: 'एआई', k_offline: 'बंद हुआ', k_online: 'फिर चालू', cam_people: '{n} लोग',
+    cam_alerts: 'हाल की घटनाएँ', cam_no_alerts: 'अभी कोई घटना नहीं।', k_motion: 'हलचल', k_ai: 'एआई', k_offline: 'बंद हुआ', k_online: 'फिर चालू', cam_people: '{n} लोग',
     cam_online: 'चालू', cam_offline: 'बंद', cam_enc: 'एन्क्रिप्शन चालू', cam_common: 'कॉमन एरिया', cam_note: 'सिर्फ़ लाइव देखने के लिए। कुछ रिकॉर्ड नहीं होता, और हर बार देखना लॉग में लिखा जाता है।',
     c_loading: 'कैमरा जुड़ रहा है…', c_hd: 'एचडी', c_snap: 'फोटो', c_full: 'पूरी स्क्रीन', c_close: 'बंद करें', c_mute: 'आवाज़ बंद', c_unmute: 'आवाज़ चालू', c_retry: 'फिर कोशिश करें', c_live: 'लाइव',
     c_failed: 'वीडियो नहीं चल पाया। कैमरा बंद हो सकता है या उसका एन्क्रिप्शन चालू है।', c_download: 'फोटो सेव करें',
+    s_alerts: 'अलर्ट', sum_motion: 'हलचल (24 घं.)', sum_night: 'रात में', sum_ai: 'एआई चिंता', sum_open: 'जाँच बाकी', sum_online: 'कैमरे चालू',
+    f_all: 'सभी', f_open: 'जाँच बाकी', f_motion: 'हलचल', f_ai: 'एआई', f_report: 'रिपोर्ट', f_offline: 'बंद / चालू', d_3: '3 दिन', d_7: '7 दिन', k_report: 'रिपोर्ट', f_none: 'इस फ़िल्टर में कुछ नहीं।',
+    ack_btn: 'जाँच लिया', ack_title: 'यह अलर्ट जाँच लिया?', ack_note: 'नोट (ज़रूरी नहीं), जैसे: मेहमान की गाड़ी थी', ack_done: 'जाँच लिया गया', ack_by: '✓ {name} ने जाँचा · {time}',
+    rep_btn: 'कुछ दिखा? रिपोर्ट करें', rep_title: 'कैमरे पर क्या दिखा?', rep_cam: 'कैमरा', rep_text: 'क्या दिखा, लिखें', rep_sev: 'कितना ज़रूरी?', sev_low: 'सामान्य', sev_medium: 'ध्यान दें', sev_high: 'तुरंत',
+    rep_send: 'मालिक को भेजें', rep_done: 'रिपोर्ट मालिक को भेज दी गई',
+    ai_btn: 'एआई से देखें', ai_busy: 'एआई देख रहा है…', ai_none: 'कुछ गड़बड़ नहीं दिखी', ai_people: '{n} लोग', ai_vehicles: '{n} गाड़ियाँ', gate_open: 'गेट खुला', gate_closed: 'गेट बंद',
+    ai_privacy: 'एआई सिर्फ़ लोग और गाड़ियाँ गिनता है, किसी को पहचानता नहीं।', photos_btn: 'सभी कैमरों की ताज़ा फोटो', photos_busy: 'फोटो आ रही हैं…',
+    c_turn: 'घुमाएँ', c_noptz: 'यह कैमरा घूम या ज़ूम नहीं कर सकता।', c_ai: 'एआई से देखें',
+    e_wait: 'एआई ने अभी इस कैमरे को देखा है। 3 मिनट बाद फिर कोशिश करें।', e_no_ptz: 'यह कैमरा घूम या ज़ूम नहीं कर सकता।',
     e_own: 'अपनी की हुई सफ़ाई को कोई दूसरा मंज़ूर करेगा।', e_note: 'कारण लिखें।', e_encrypted: 'इस कैमरे का वीडियो एन्क्रिप्शन चालू है। मालिक ईज़ीविज़ (EZVIZ) ऐप में इसे बंद करें।', e_offline: 'कैमरा बंद है (बिजली या वाई-फ़ाई नहीं)।', e_setup: 'कैमरे अभी जुड़े नहीं हैं। मालिक को बताएं।',
   });
   Object.assign(I.T.en, {
-    m_login_title: 'Surveillance team login', m_login_sub: 'Cameras and alerts', m_not_mgr: 'This is not a surveillance team login', m_not_mgr_help: '{name} is signed in with a caretaker login. For the surveillance team, the owner sets Role to "Surveillance team" in Founder OS → People & HR → Staff app → Logins.', m_switch: 'Sign in with another login', m_tab_clean: 'Check', m_tab_cams: 'Cameras', m_tab_alerts: 'Alerts',
+    m_login_title: 'Chief Surveillance Officer login', m_login_sub: 'Cameras and alerts', m_not_mgr: 'This is not a Chief Surveillance Officer login', m_not_mgr_help: '{name} is signed in with a caretaker login. For the Chief Surveillance Officer, the owner sets Role to "Chief Surveillance Officer" in Founder OS → People & HR → Staff app → Logins.', m_switch: 'Sign in with another login', m_tab_clean: 'Check', m_tab_cams: 'Cameras', m_tab_alerts: 'Alerts',
     m_title: "Today's cleanliness check", m_score: 'Score for all your villas', m_ready: 'Ready', m_waiting: 'To approve', m_fix: 'To fix', m_missing: 'Photos missing',
     m_to_approve: 'Waiting for your approval', m_none_waiting: 'No cleaning is waiting for your approval.', m_by: '{name} · {time}', m_rev: 'correction {n}',
     m_view: 'See photos', m_approve: 'Approve', m_correct: 'Ask for a correction', m_corr_title: 'What needs fixing?', m_corr_note: 'Write what the caretaker should do',
@@ -39,14 +48,23 @@
     rs_guest_ready: 'Guest-ready', rs_awaiting: 'Waiting for approval', rs_correction: 'Correction under way', rs_in_progress: 'Cleaning under way', rs_pending: 'Not started', rs_maintenance: 'Repair needed',
     ai_clean: 'AI: clean', ai_not: 'AI: not clean', ai_unsure: 'AI: unsure', ai_none: 'not checked', rv_ok: 'approved', rv_redo: 'redo asked', fl_dup: 'repeated photo', fl_old: 'old photo', fl_room: 'other room?',
     cam_title: 'Cameras', cam_none: 'No camera is turned on for you yet. The owner chooses your cameras in Founder OS.', cam_setup: 'The cameras are not connected yet. Please tell the owner.',
-    cam_alerts: 'Recent events (3 days)', cam_no_alerts: 'No events yet.', k_motion: 'Movement', k_ai: 'AI', k_offline: 'Went offline', k_online: 'Back online', cam_people: '{n} people',
+    cam_alerts: 'Recent events', cam_no_alerts: 'No events yet.', k_motion: 'Movement', k_ai: 'AI', k_offline: 'Went offline', k_online: 'Back online', cam_people: '{n} people',
     cam_online: 'online', cam_offline: 'offline', cam_enc: 'encryption on', cam_common: 'Common area', cam_note: 'Live view only. Nothing is recorded, and every view is logged.',
     c_loading: 'Connecting to the camera…', c_hd: 'HD', c_snap: 'Photo', c_full: 'Full screen', c_close: 'Close', c_mute: 'Sound off', c_unmute: 'Sound on', c_retry: 'Try again', c_live: 'LIVE',
     c_failed: 'The video could not be played. The camera may be offline, or its video encryption is on.', c_download: 'Save photo',
+    s_alerts: 'Alerts', sum_motion: 'Movement (24 h)', sum_night: 'At night', sum_ai: 'AI concerns', sum_open: 'Not checked', sum_online: 'Cameras on',
+    f_all: 'All', f_open: 'Not checked', f_motion: 'Movement', f_ai: 'AI', f_report: 'Reports', f_offline: 'Offline', d_3: '3 days', d_7: '7 days', k_report: 'Report', f_none: 'Nothing here for this filter.',
+    ack_btn: 'Mark checked', ack_title: 'Mark this alert checked', ack_note: 'Note (optional), for example: guest car', ack_done: 'Marked checked', ack_by: '✓ Checked by {name} · {time}',
+    rep_btn: 'Report something', rep_title: 'What did you see on a camera?', rep_cam: 'Camera', rep_text: 'Write what you saw', rep_sev: 'How urgent?', sev_low: 'Normal', sev_medium: 'Needs a look', sev_high: 'Urgent',
+    rep_send: 'Send to the owner', rep_done: 'Report sent to the owner',
+    ai_btn: 'AI look', ai_busy: 'The AI is looking…', ai_none: 'Nothing needs attention', ai_people: '{n} people', ai_vehicles: '{n} vehicles', gate_open: 'gate open', gate_closed: 'gate closed',
+    ai_privacy: 'The AI only counts people and vehicles. It never identifies anyone.', photos_btn: 'Fresh photos from all cameras', photos_busy: 'Getting photos…',
+    c_turn: 'Turn', c_noptz: 'This camera cannot turn or zoom.', c_ai: 'AI look',
+    e_wait: 'The AI looked at this camera a moment ago. Try again in 3 minutes.', e_no_ptz: 'This camera cannot turn or zoom.',
     e_own: 'Another person approves your own cleaning.', e_note: 'Write the reason.', e_encrypted: 'Video encryption is on for this camera. The owner can turn it off in the EZVIZ app.', e_offline: 'The camera is offline (no power or Wi-Fi).', e_setup: 'The cameras are not connected yet. Please tell the owner.',
   });
 
-  var C, M = { board: null, at: 0, thumbs: {}, cams: null, camsAt: 0 };
+  var C, M = { board: null, at: 0, thumbs: {}, cams: null, camsAt: 0, log: null, sum: null, filter: 'all', days: 3, shots: {} };
   var AREAS = ['room', 'bathroom', 'kitchen'];
   function t(k, o) { return C.t(k, o); }
   function esc(s) { return C.esc(s); }
@@ -187,40 +205,148 @@
   }
 
   // ------------------------------------------------------------ Cameras (कैमरे) ------------------------------------------------------------
+  function camsGet(force) {
+    if (!force && M.cams && Date.now() - M.camsAt < 120000) return Promise.resolve(M.cams);
+    return C.api('f.st.cam.list').then(function (j) { if (!j.ok) throw j; M.cams = j; M.camsAt = Date.now(); return j; });
+  }
+  function camById(id) { return ((M.cams && M.cams.cameras) || []).filter(function (x) { return x.id === id; })[0]; }
   function viewCams(el) {
     el.innerHTML = '<section class="st-sec"><h2>' + esc(t('cam_title')) + '</h2><div class="st-loading"><div class="st-spin"></div></div></section>';
-    var get = M.cams && Date.now() - M.camsAt < 120000 ? Promise.resolve(M.cams) : C.api('f.st.cam.list').then(function (j) { if (!j.ok) throw j; M.cams = j; M.camsAt = Date.now(); return j; });
-    get.then(function (d) {
+    logGet(false).catch(function () {});   // fills the Alerts badge (alerts nobody has checked)
+    camsGet(false).then(function (d) {
       var sec = C.$('.st-sec', el);
       if (!d.ready) { sec.innerHTML = '<h2>' + esc(t('cam_title')) + '</h2><p class="st-empty">' + esc(t('cam_setup')) + '</p>'; return; }
       if (!d.cameras.length) { sec.innerHTML = '<h2>' + esc(t('cam_title')) + '</h2><p class="st-empty">' + esc(d.error || t('cam_none')) + '</p>'; return; }
-      sec.innerHTML = '<h2>' + esc(t('cam_title')) + ' <small>' + d.cameras.length + '</small></h2><p class="st-muted st-small">' + esc(t('cam_note')) + '</p><div class="mg-cams">' + d.cameras.map(function (c, i) {
-        return '<button type="button" class="mg-cam" data-cam="' + esc(c.id) + '" style="--i:' + i + '"><span class="mg-cam__shot">' + C.icon('cam') + (c.online ? '<span class="mg-cam__play"><i></i></span>' : '') +
-          '<span class="mg-cam__dot' + (c.online ? '' : ' off') + '"><i></i>' + esc(t(c.online ? 'cam_online' : 'cam_offline')) + '</span></span><span class="mg-cam__meta"><b>' + esc(nmx(c.name)) + '</b><span>' + esc(c.villa_name || t('cam_common')) + (c.encrypted ? ' · ' + esc(t('cam_enc')) : '') + '</span></span></button>';
-      }).join('') + '</div>';
-      C.$$('[data-cam]', sec).forEach(function (b) { b.onclick = function () { var c = d.cameras.filter(function (x) { return x.id === b.dataset.cam; })[0]; watch(c); }; });
+      var on = d.cameras.filter(function (c) { return c.online; }).length;
+      sec.innerHTML = '<h2>' + esc(t('cam_title')) + ' <small>' + on + '/' + d.cameras.length + ' ' + esc(t('cam_online')) + '</small></h2><p class="st-muted st-small">' + esc(t('cam_note')) + ' ' + esc(t('ai_privacy')) + '</p>' +
+        '<div class="mg-tools"><button type="button" class="st-btn" id="mg-shots">' + C.icon('cam') + ' ' + esc(t('photos_btn')) + '</button><button type="button" class="st-btn" id="mg-rep">' + C.icon('bell') + ' ' + esc(t('rep_btn')) + '</button></div>' +
+        '<div class="mg-cams">' + d.cameras.map(function (c, i) {
+          var ok = c.online && !c.encrypted;
+          return '<div class="mg-camw" style="--i:' + i + '"><button type="button" class="mg-cam" data-cam="' + esc(c.id) + '"><span class="mg-cam__shot" data-shot="' + esc(c.id) + '">' + (M.shots[c.id] ? '<img alt="" src="' + M.shots[c.id] + '">' : C.icon('cam')) + (c.online ? '<span class="mg-cam__play"><i></i></span>' : '') +
+            '<span class="mg-cam__dot' + (c.online ? '' : ' off') + '"><i></i>' + esc(t(c.online ? 'cam_online' : 'cam_offline')) + '</span></span><span class="mg-cam__meta"><b>' + esc(nmx(c.name)) + '</b><span>' + esc(c.villa_name || t('cam_common')) + (c.encrypted ? ' · ' + esc(t('cam_enc')) : '') + '</span></span></button>' +
+            '<div class="mg-cam__act"><button type="button" class="st-btn st-btn--sm" data-ai="' + esc(c.id) + '"' + (ok ? '' : ' disabled') + '>✦ ' + esc(t('ai_btn')) + '</button></div></div>';
+        }).join('') + '</div><div id="mg-ai-out"></div>';
+      C.$$('[data-cam]', sec).forEach(function (b) { b.onclick = function () { watch(camById(b.dataset.cam)); }; });
+      C.$$('[data-ai]', sec).forEach(function (b) { b.onclick = function () { aiSheet(camById(b.dataset.ai), b); }; });
+      C.$('#mg-rep', sec).onclick = function () { reportSheet(''); };
+      var sh = C.$('#mg-shots', sec); sh.onclick = function () {
+        sh.disabled = true; var label = sh.innerHTML; sh.textContent = t('photos_busy');
+        var list = d.cameras.filter(function (c) { return c.online && !c.encrypted; });
+        var one = function (i) {
+          if (i >= list.length) { sh.disabled = false; sh.innerHTML = label; return; }
+          C.api('f.st.cam.snap', { id: list[i].id }).then(function (j) {
+            if (j.ok && j.image) { M.shots[list[i].id] = j.image; var box = C.$('[data-shot="' + list[i].id + '"]', sec); if (box) { var old = box.querySelector('img,.st-ic'); var im = document.createElement('img'); im.alt = ''; im.src = j.image; if (old) old.replaceWith(im); else box.prepend(im); } }
+            one(i + 1);
+          }, function () { one(i + 1); });
+        };
+        one(0);
+      };
     }, function (j) { C.$('.st-sec', el).innerHTML = '<h2>' + esc(t('cam_title')) + '</h2><p class="st-empty">' + esc(C.errText(j)) + '</p>'; });
   }
-  /** Alerts (अलर्ट): what the cameras saw in the last 3 days (movement, AI look, offline / back online), only for the manager's cameras. */
+  function noteText(n) {
+    var en = C.S.lang === 'en';
+    return { scene: en ? n.scene_en : (n.scene_hi || n.scene_en), people: n.people, vehicles: n.vehicles, gate: n.gate,
+      concerns: (n.concerns || []).map(function (c) { return { text: en ? c.en : (c.hi || c.en), severity: c.severity }; }) };
+  }
+  function aiCall(c) { return C.api('f.st.cam.ai.now', { id: c.id }).then(function (j) { if (j.ok === false) { j.error = C.errText(j); return j; } M.log = null; return { ok: true, note: noteText(j.note) }; }); }
+  function aiSheet(c, btn) {
+    if (!c) return; btn.disabled = true;
+    var p = C.sheet('<h2>✦ ' + esc(t('ai_btn')) + ': ' + esc(nmx(c.name)) + '</h2><div id="mg-aib"><div class="st-loading"><div class="st-spin"></div><p>' + esc(t('ai_busy')) + '</p></div></div><p class="st-muted st-small">' + esc(t('ai_privacy')) + '</p>');
+    aiCall(c).then(function (j) {
+      btn.disabled = false; var box = C.$('#mg-aib', p); if (!box) return;
+      if (!j.ok) { box.innerHTML = '<p class="st-empty">' + esc(j.error) + '</p>'; return; }
+      var n = j.note, facts = [n.people ? t('ai_people', { n: n.people }) : '', n.vehicles ? t('ai_vehicles', { n: n.vehicles }) : '', n.gate ? t('gate_' + n.gate) : ''].filter(String);
+      box.innerHTML = '<div class="st-card mg-aires"><p><b>' + esc(n.scene) + '</b></p>' + (facts.length ? '<div class="st-chips">' + facts.map(function (f) { return '<span class="st-pill st-pill--muted">' + esc(f) + '</span>'; }).join('') + '</div>' : '') +
+        (n.concerns.length ? n.concerns.map(function (x) { return '<p class="mg-concern mg-concern--' + esc(x.severity) + '">⚠ ' + esc(x.text) + '</p>'; }).join('') : '<p class="st-pill st-pill--ok">' + esc(t('ai_none')) + '</p>') + '</div>' +
+        '<div class="mg-tools"><button type="button" class="st-btn st-btn--primary" id="mg-ai-live">' + esc(t('c_live')) + '</button>' + (n.concerns.length ? '<button type="button" class="st-btn" id="mg-ai-rep">' + esc(t('rep_btn')) + '</button>' : '') + '</div>';
+      C.$('#mg-ai-live', p).onclick = function () { C.close(p); watch(c); };
+      var rb = C.$('#mg-ai-rep', p); if (rb) rb.onclick = function () { C.close(p); reportSheet(c.id, n.concerns.map(function (x) { return x.text; }).join('; ')); };
+    }, function () { btn.disabled = false; });
+  }
+  function reportSheet(camId, text) {
+    camsGet(false).then(function (d) {
+      var cams = (d.cameras || []), sev = 'medium';
+      if (!cams.length) return C.toast(t('cam_none'), true);
+      var p = C.sheet('<h2>' + esc(t('rep_title')) + '</h2>' +
+        '<label class="st-field">' + esc(t('rep_cam')) + '<select id="mg-rc">' + cams.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === camId ? ' selected' : '') + '>' + esc(nmx(c.name)) + (c.villa_name ? ' · ' + esc(c.villa_name) : '') + '</option>'; }).join('') + '</select></label>' +
+        '<label class="st-field">' + esc(t('rep_text')) + '<textarea id="mg-rt" rows="3" maxlength="300">' + esc(text || '') + '</textarea></label>' +
+        '<div class="st-field">' + esc(t('rep_sev')) + '<div class="st-chips mg-sev">' + ['low', 'medium', 'high'].map(function (k) { return '<button type="button" class="st-chip" data-sev="' + k + '" aria-pressed="' + (k === sev) + '">' + esc(t('sev_' + k)) + '</button>'; }).join('') + '</div></div>' +
+        '<div class="st-err" id="mg-rerr" role="alert"></div><button class="st-btn st-btn--primary st-btn--big" id="mg-rsend">' + esc(t('rep_send')) + '</button>');
+      C.$$('[data-sev]', p).forEach(function (b) { b.onclick = function () { sev = b.dataset.sev; C.$$('[data-sev]', p).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }; });
+      C.$('#mg-rsend', p).onclick = function () {
+        var go = this, txt = C.$('#mg-rt', p).value.trim(); if (!txt) { C.$('#mg-rerr', p).textContent = t('rep_text'); return; }
+        go.disabled = true;
+        C.api('f.st.cam.report', { id: C.$('#mg-rc', p).value, text: txt, severity: sev }).then(function (j) {
+          go.disabled = false; if (!j.ok) { C.$('#mg-rerr', p).textContent = C.errText(j); return; }
+          C.close(p); C.toast(t('rep_done')); M.log = null; if (C.S.tab === 'alerts') C.render();
+        }, function () { go.disabled = false; });
+      };
+    }, function (j) { C.toast(C.errText(j), true); });
+  }
+
+  // ------------------------------------------------------------ Alerts (अलर्ट) ------------------------------------------------------------
+  /** What the cameras saw (movement, AI look, offline / back online) and what the team reported, only for this login's cameras. */
+  var FILTERS = { all: function () { return true; }, open: function (x) { return needsCheck(x) && !x.ack_at; }, motion: function (x) { return x.kind === 'motion'; }, ai: function (x) { return x.kind === 'ai'; }, report: function (x) { return x.kind === 'report'; }, offline: function (x) { return x.kind === 'offline' || x.kind === 'online'; } };
+  function needsCheck(x) { return x.severity !== 'low' && x.kind !== 'online'; }
+  function logGet(force) {
+    if (!force && M.log && M.log.days === M.days && Date.now() - M.log.at < 60000) return Promise.resolve(M.log);
+    return C.api('f.st.cam.log', { days: M.days }).then(function (j) { if (!j.ok) throw j; M.log = { days: M.days, at: Date.now(), log: j.log || [], summary: j.summary || null }; M.sum = j.summary || null; dot(); return M.log; });
+  }
+  function dot() {
+    var b = document.querySelector('.st-nav [data-tab="alerts"]'); if (!b) return;
+    var n = M.sum ? M.sum.unchecked : 0, i = b.querySelector('.st-dot');
+    if (!n) { if (i) i.remove(); return; }
+    if (!i) { i = document.createElement('i'); i.className = 'st-dot'; b.appendChild(i); }
+    i.textContent = n > 99 ? '99+' : n;
+  }
   function viewAlerts(el) {
-    el.innerHTML = '<section class="st-sec"><h2>' + esc(t('cam_alerts')) + '</h2><div id="mg-log"><div class="st-spin"></div></div></section>';
-    C.api('f.st.cam.log').then(function (j) {
-      var box = C.$('#mg-log', el); if (!box) return;
-      if (!j.ok) { box.innerHTML = '<p class="st-empty">' + esc(C.errText(j)) + '</p>'; return; }
-      var log = j.log || [];
-      box.innerHTML = log.length ? log.slice(0, 60).map(function (x) {
-          var sev = x.severity === 'high' ? 'bad' : x.severity === 'medium' ? 'warn' : x.kind === 'online' ? 'ok' : 'muted';
-          return '<div class="st-card mg-ev"><span class="st-pill st-pill--' + sev + '">' + esc(t('k_' + x.kind)) + '</span><div><b>' + esc(nmx(x.cam_name)) + '</b> <span class="st-muted st-small">' + esc(C.dm(x.ts) + ' ' + hm(x.ts)) + '</span><div>' + esc(C.S.lang === 'en' ? x.text_en : (x.text_hi || x.text_en)) + '</div></div></div>';
-        }).join('') : '<p class="st-empty">' + esc(t('cam_no_alerts')) + '</p>';
-    });
+    el.innerHTML = '<section class="st-sec"><h2>' + esc(t('s_alerts')) + '</h2><div id="mg-log"><div class="st-spin"></div></div></section>';
+    logGet(false).then(function (d) { drawAlerts(el, d); }, function (j) { var box = C.$('#mg-log', el); if (box) box.innerHTML = '<p class="st-empty">' + esc(C.errText(j)) + '</p>'; });
+  }
+  function drawAlerts(el, d) {
+    var box = C.$('#mg-log', el); if (!box) return;
+    var s = d.summary, log = d.log, list = log.filter(FILTERS[M.filter] || FILTERS.all);
+    var count = function (k) { return log.filter(FILTERS[k]).length; };
+    box.innerHTML = (s ? '<div class="mg-sum">' + [[s.movement, 'sum_motion', ''], [s.night, 'sum_night', s.night ? 'warn' : ''], [s.concerns, 'sum_ai', s.concerns ? 'bad' : ''], [s.unchecked, 'sum_open', s.unchecked ? 'warn' : 'ok'], [s.online + '/' + s.cameras, 'sum_online', s.online < s.cameras ? 'warn' : 'ok']]
+        .map(function (k) { return '<div class="mg-sumk ' + k[2] + '"><b>' + esc(k[0]) + '</b><span>' + esc(t(k[1])) + '</span></div>'; }).join('') + '</div>' : '') +
+      '<div class="mg-tools"><button type="button" class="st-btn" id="mg-rep2">' + C.icon('bell') + ' ' + esc(t('rep_btn')) + '</button><div class="st-chips">' + [3, 7].map(function (n) { return '<button type="button" class="st-chip mg-f" data-days="' + n + '" aria-pressed="' + (M.days === n) + '">' + esc(t('d_' + n)) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="st-chips mg-filters">' + ['all', 'open', 'motion', 'ai', 'report', 'offline'].map(function (k) { return '<button type="button" class="st-chip mg-f" data-f="' + k + '" aria-pressed="' + (M.filter === k) + '">' + esc(t('f_' + k)) + ' <b>' + count(k) + '</b></button>'; }).join('') + '</div>' +
+      (list.length ? list.slice(0, 80).map(evCard).join('') : '<p class="st-empty">' + esc(log.length ? t('f_none') : t('cam_no_alerts')) + '</p>');
+    C.$$('[data-f]', box).forEach(function (b) { b.onclick = function () { M.filter = b.dataset.f; drawAlerts(el, d); }; });
+    C.$$('[data-days]', box).forEach(function (b) { b.onclick = function () { M.days = +b.dataset.days; viewAlerts(el); }; });
+    C.$$('[data-ack]', box).forEach(function (b) { b.onclick = function () { ackSheet(b.dataset.ack, el); }; });
+    C.$$('[data-evlive]', box).forEach(function (b) { b.onclick = function () { camsGet(false).then(function () { var c = camById(b.dataset.evlive); if (c) watch(c); else C.toast(t('cam_none'), true); }); }; });
+    C.$('#mg-rep2', box).onclick = function () { reportSheet(''); };
+  }
+  function evCard(x) {
+    var sev = x.severity === 'high' ? 'bad' : x.severity === 'medium' ? 'warn' : x.kind === 'online' ? 'ok' : 'muted';
+    var acked = x.ack_at ? '<div class="mg-ack">' + esc(t('ack_by', { name: nmx(x.ack_by), time: C.dm(x.ack_at) + ' ' + hm(x.ack_at) })) + (x.ack_note ? ' · ' + esc(x.ack_note) : '') + '</div>' : '';
+    var act = '<div class="mg-ev__act">' + (needsCheck(x) && !x.ack_at && x.log_id ? '<button type="button" class="st-btn st-btn--sm" data-ack="' + esc(x.log_id) + '">✓ ' + esc(t('ack_btn')) + '</button>' : '') + (x.cam_id ? '<button type="button" class="st-btn st-btn--sm" data-evlive="' + esc(x.cam_id) + '">' + esc(t('c_live')) + '</button>' : '') + '</div>';
+    return '<div class="st-card mg-ev' + (needsCheck(x) && !x.ack_at ? ' mg-ev--open' : '') + '"><span class="st-pill st-pill--' + sev + '">' + esc(t('k_' + x.kind)) + '</span><div class="mg-ev__body"><b>' + esc(nmx(x.cam_name)) + '</b> <span class="st-muted st-small">' + esc(C.dm(x.ts) + ' ' + hm(x.ts)) + '</span><div>' + esc(C.S.lang === 'en' ? x.text_en : (x.text_hi || x.text_en)) + '</div>' + acked + act + '</div></div>';
+  }
+  function ackSheet(id, el) {
+    var p = C.sheet('<h2>' + esc(t('ack_title')) + '</h2><label class="st-field">' + esc(t('ack_note')) + '<textarea id="mg-an" rows="2" maxlength="200"></textarea></label><div class="st-err" id="mg-ae" role="alert"></div><button class="st-btn st-btn--primary st-btn--big" id="mg-ago">✓ ' + esc(t('ack_btn')) + '</button>');
+    C.$('#mg-ago', p).onclick = function () {
+      var go = this; go.disabled = true;
+      C.api('f.st.cam.ack', { log_id: id, note: C.$('#mg-an', p).value.trim() }).then(function (j) {
+        go.disabled = false; if (!j.ok) { C.$('#mg-ae', p).textContent = C.errText(j); return; }
+        C.close(p); C.toast(t('ack_done'));
+        if (M.log) { M.log.log.forEach(function (x) { if (x.log_id === id) { x.ack_at = j.ack_at; x.ack_by = j.ack_by; x.ack_note = j.ack_note; } }); if (M.log.summary) M.log.summary.unchecked = Math.max(0, M.log.summary.unchecked - 1); M.sum = M.log.summary; dot(); drawAlerts(el, M.log); }
+      }, function () { go.disabled = false; });
+    };
   }
   function watch(c) {
+    if (!c) return;
     if (!window.ApCam) return C.toast(t('e_generic'), true);
-    var L = {}; ['loading', 'hd', 'snap', 'full', 'close', 'mute', 'unmute', 'retry', 'live', 'failed', 'download'].forEach(function (k) { L[k] = t('c_' + k); });
+    var L = {}; ['loading', 'hd', 'snap', 'full', 'close', 'mute', 'unmute', 'retry', 'live', 'failed', 'download', 'turn', 'noptz', 'ai'].forEach(function (k) { L[k] = t('c_' + k); });
+    L.ai_busy = t('ai_busy'); L.ai_none = t('ai_none'); L.people = t('ai_people', { n: '' }).trim(); L.vehicles = t('ai_vehicles', { n: '' }).trim(); L.gate_open = t('gate_open'); L.gate_closed = t('gate_closed');
     var err = function (j) { if (j && j.ok === false) j.error = C.errText(j); return j; };
+    var ok = c.online && !c.encrypted;
     window.ApCam.open({ title: nmx(c.name), sub: nmx(c.villa_name) || t('cam_common'), L: L,
       live: function (hd) { return C.api('f.st.cam.live', { id: c.id, hd: hd }).then(err); },
-      snap: function () { return C.api('f.st.cam.snap', { id: c.id }).then(err); } });
+      snap: function () { return C.api('f.st.cam.snap', { id: c.id }).then(err); },
+      ptz: ok ? function (dir) { return C.api('f.st.cam.ptz', { id: c.id, dir: dir }).then(err); } : null,
+      ai: ok ? function () { return aiCall(c); } : null });
   }
 
   window.StaffManager = {
@@ -230,8 +356,9 @@
     home: 'cams',
     init: function (ctx) { C = ctx; },
     views: { clean: function (el) { viewClean(el); }, cams: function (el) { viewCams(el); }, alerts: function (el) { viewAlerts(el); } },
-    badge: function (tab) { if (tab !== 'clean' || !M.board) return 0; return (M.board.inspections || []).filter(function (x) { return x.status === 'submitted'; }).length; },
-    reset: function () { M.board = null; M.cams = null; M.thumbs = {}; },
-    prefetch: function () {},
+    badge: function (tab) { if (tab === 'alerts') return M.sum ? M.sum.unchecked : 0; if (tab !== 'clean' || !M.board) return 0; return (M.board.inspections || []).filter(function (x) { return x.status === 'submitted'; }).length; },
+    reset: function () { M.board = null; M.cams = null; M.thumbs = {}; M.log = null; M.sum = null; M.shots = {}; },
+    // the Alerts tab shows how many alerts nobody has checked yet
+    prefetch: function () { logGet(false).catch(function () {}); },
   };
 })();

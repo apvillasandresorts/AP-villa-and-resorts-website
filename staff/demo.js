@@ -98,6 +98,11 @@
     return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
   }
   var seq = 1, areaTurn = 0;
+  var CAMLOG = [
+    { log_id: 'L-1', ts: td + 'T01:42:00+05:30', cam_id: 'c1', cam_name: 'मुख्य गेट', kind: 'motion', severity: 'medium', text_en: 'Person detected at 1:42 AM (night)', text_hi: 'व्यक्ति दिखा · 1:42 AM (रात)' },
+    { log_id: 'L-2', ts: td + 'T07:00:00+05:30', cam_id: 'c2', cam_name: 'पार्किंग', kind: 'ai', severity: 'low', text_en: 'Parking · 2 vehicles, gate closed', text_hi: 'पार्किंग · 2 गाड़ियाँ, गेट बंद', people: '0' },
+    { log_id: 'L-3', ts: td + 'T09:15:00+05:30', cam_id: 'c5', cam_name: 'Divinestay गेट', kind: 'offline', severity: 'medium', text_en: 'Camera went offline (no power or Wi-Fi).', text_hi: 'कैमरा बंद हो गया (बिजली या वाई-फ़ाई नहीं)।', ack_by: 'सुरेश (डेमो)', ack_at: td + 'T09:40:00+05:30', ack_note: 'राउटर फिर चालू किया' },
+    { log_id: 'L-4', ts: td + 'T13:00:00+05:30', cam_id: 'c4', cam_name: 'Villa Aranya लॉन', kind: 'ai', severity: 'high', text_en: 'Lawn · ⚠ Garden tap left running, water on the path', text_hi: 'लॉन · ⚠ बगीचे का नल खुला है, रास्ते पर पानी', people: '0' }];
   function S_DEMO_CAM() { return /[?&]lang=en\b/.test(location.search) ? 'Demo: live video plays here once the EZVIZ cameras are connected.' : 'डेमो: EZVIZ कैमरे जुड़ने के बाद यहाँ लाइव वीडियो चलेगा।'; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function delay(v) { return new Promise(function (res) { setTimeout(function () { res(clone(v)); }, 350); }); }
@@ -111,11 +116,24 @@
       if (action === 'f.st.mgr.issue') { D.issues = D.issues.filter(function (x) { return x.issue_id !== b.issue_id; }); return delay({ ok: true }); }
       if (action === 'f.st.mgr.recheck') return delay({ ok: true, rechecked: 1, board: mgrBoard() });
       if (action === 'f.st.cam.list') return delay({ ok: true, ready: true, cameras: DEMO_CAMS });
-      if (action === 'f.st.cam.log') return delay({ ok: true, log: [
-        { ts: td + 'T01:42:00+05:30', cam_id: 'c1', cam_name: 'मुख्य गेट', kind: 'motion', severity: 'medium', text_en: 'Person detected at 1:42 AM (night)', text_hi: 'व्यक्ति दिखा · 1:42 AM (रात)' },
-        { ts: td + 'T07:00:00+05:30', cam_id: 'c2', cam_name: 'पार्किंग', kind: 'ai', severity: 'low', text_en: 'Parking with two cars, gate closed', text_hi: 'पार्किंग में दो गाड़ियाँ, गेट बंद', people: '0' },
-        { ts: td + 'T09:15:00+05:30', cam_id: 'c5', cam_name: 'Divinestay गेट', kind: 'offline', severity: 'medium', text_en: 'Camera went offline (no power or Wi-Fi).', text_hi: 'कैमरा बंद हो गया (बिजली या वाई-फ़ाई नहीं)।' },
-        { ts: td + 'T13:00:00+05:30', cam_id: 'c4', cam_name: 'Villa Aranya लॉन', kind: 'ai', severity: 'high', text_en: 'Lawn · ⚠ Garden tap left running, water on the path', text_hi: 'लॉन · ⚠ बगीचे का नल खुला है, रास्ते पर पानी', people: '0' }] });
+      if (action === 'f.st.cam.log') {
+        var on = DEMO_CAMS.filter(function (c) { return c.online; }).length, open = CAMLOG.filter(function (x) { return x.severity !== 'low' && x.kind !== 'online' && !x.ack_at; }).length;
+        return delay({ ok: true, log: CAMLOG.slice().sort(function (x, y) { return x.ts < y.ts ? 1 : -1; }), summary: { movement: CAMLOG.filter(function (x) { return x.kind === 'motion'; }).length, night: 1, concerns: CAMLOG.filter(function (x) { return (x.kind === 'ai' || x.kind === 'report') && x.severity !== 'low'; }).length, ai_looks: CAMLOG.filter(function (x) { return x.kind === 'ai'; }).length, unchecked: open, online: on, cameras: DEMO_CAMS.length } });
+      }
+      if (action === 'f.st.cam.ack') { var ax = CAMLOG.filter(function (x) { return x.log_id === b.log_id; })[0]; if (!ax) return delay({ ok: false, code: 'not_found' }); ax.ack_by = 'सुरेश (डेमो)'; ax.ack_at = now(); ax.ack_note = b.note || ''; return delay({ ok: true, log_id: ax.log_id, ack_by: ax.ack_by, ack_at: ax.ack_at, ack_note: ax.ack_note }); }
+      if (action === 'f.st.cam.ai.now') {
+        var cm = DEMO_CAMS.filter(function (c) { return c.id === b.id; })[0] || { name: '' };
+        var note = { scene_en: 'Entrance and parking, quiet', scene_hi: 'प्रवेश और पार्किंग, शांत', people: 1, vehicles: 2, gate: 'closed', concerns: [{ en: 'A bag is left alone near the entrance', hi: 'प्रवेश के पास एक बैग अकेला रखा है', severity: 'medium' }], severity: 'medium' };
+        CAMLOG.push({ log_id: 'L' + (seq++), ts: now(), cam_id: b.id, cam_name: cm.name, kind: 'ai', severity: 'medium', text_en: note.scene_en + ' · 1 people, 2 vehicles, gate closed · ⚠ ' + note.concerns[0].en, text_hi: note.scene_hi + ' · 1 लोग, 2 गाड़ियाँ, गेट बंद · ⚠ ' + note.concerns[0].hi, people: '1' });
+        return delay({ ok: true, note: note });
+      }
+      if (action === 'f.st.cam.ptz') return delay(b.id === 'c1' ? { ok: true, moved: b.dir } : { ok: false, code: 'no_ptz' });
+      if (action === 'f.st.cam.report') {
+        if (!b.text) return delay({ ok: false, code: 'note' });
+        var cr = DEMO_CAMS.filter(function (c) { return c.id === b.id; })[0] || { name: '' };
+        CAMLOG.push({ log_id: 'L' + (seq++), ts: now(), cam_id: b.id, cam_name: cr.name, kind: 'report', severity: b.severity || 'medium', text_en: 'Suresh (demo): ' + b.text, text_hi: 'सुरेश (डेमो): ' + b.text });
+        return delay({ ok: true, reported: true });
+      }
       if (action === 'f.st.cam.live') return delay({ ok: false, code: 'demo', error: S_DEMO_CAM() });
       if (action === 'f.st.cam.snap') return delay({ ok: true, image: demoPic('CAMERA', 150) });
       if (action === 'f.st.mark' || action === 'f.st.checkout') {

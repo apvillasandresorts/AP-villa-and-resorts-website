@@ -4,12 +4,13 @@
  * Safari / iPhone play HLS natively; other browsers use hls.js (assets/vendor/hls, Apache-2.0), loaded only when a camera is opened.
  * Nothing is recorded: the video goes from EZVIZ to this screen only, and stops when the player closes.
  *
- * ApCam.open({ title, sub, live: hd => Promise<{ ok, url, error, code, expires_in }>, snap: () => Promise<{ ok, image, error }>, L: labels })
+ * ApCam.open({ title, sub, live: hd => Promise<{ ok, url, error, code, expires_in }>, snap: () => Promise<{ ok, image, error }>, ptz?: dir => Promise<{ ok, code, error }>, ai?: () => Promise<{ ok, note, error }>, L: labels })
+ * ptz shows a turn / zoom pad (up, down, left, right, zoomin, zoomout) for cameras that can move; a fixed camera answers code 'no_ptz' and the pad hides.
  */
 (function () {
   'use strict';
   var HLS_SRC = '/assets/vendor/hls/hls.light.min.js';
-  var L0 = { loading: 'Connecting to the camera…', hd: 'HD', sd: 'Smooth', snap: 'Photo', full: 'Full screen', close: 'Close', mute: 'Sound off', unmute: 'Sound on', retry: 'Try again', live: 'LIVE', failed: 'The video could not be played. The camera may be offline, or its video encryption is on.', saved: 'Photo ready', download: 'Save photo' };
+  var L0 = { loading: 'Connecting to the camera…', hd: 'HD', sd: 'Smooth', snap: 'Photo', full: 'Full screen', close: 'Close', mute: 'Sound off', unmute: 'Sound on', retry: 'Try again', live: 'LIVE', failed: 'The video could not be played. The camera may be offline, or its video encryption is on.', saved: 'Photo ready', download: 'Save photo', turn: 'Turn', noptz: 'This camera cannot turn or zoom.', ai: 'AI look', ai_busy: 'The AI is looking…', ai_none: 'Nothing needs attention', people: 'people', vehicles: 'vehicles', gate_open: 'gate open', gate_closed: 'gate closed' };
   var hlsReady = null;
   function loadHls() {
     if (window.Hls) return Promise.resolve(window.Hls);
@@ -28,6 +29,9 @@
     '.apc-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}' +
     '.apc-btn{font:inherit;font-size:14px;font-weight:600;color:#FAF6EE;background:rgba(220,190,123,.12);border:1px solid rgba(220,190,123,.35);border-radius:999px;padding:9px 16px;cursor:pointer;min-height:40px;text-decoration:none;display:inline-flex;align-items:center}' +
     '.apc-btn:hover,.apc-btn:focus-visible{background:rgba(220,190,123,.25);outline:none}.apc-btn[aria-pressed=true]{background:#DCBE7B;color:#0E2618}.apc-x{margin-left:auto}' +
+    '.apc-pad{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);gap:4px;z-index:2}.apc-pad[hidden]{display:none}' +
+    '.apc-pad button{font:inherit;font-size:16px;color:#FAF6EE;background:rgba(14,38,24,.72);border:1px solid rgba(220,190,123,.45);border-radius:12px;cursor:pointer;backdrop-filter:blur(4px)}.apc-pad button:active,.apc-pad button:focus-visible{background:#DCBE7B;color:#0E2618;outline:none}.apc-pad button:disabled{opacity:.5}' +
+    '.apc-ai{background:rgba(14,38,24,.6);border:1px solid rgba(220,190,123,.3);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.5}.apc-ai b{color:#DCBE7B}.apc-ai .hi{color:#FFB4A2}' +
     '@keyframes apcIn{from{opacity:0}}@keyframes apcSpin{to{transform:rotate(360deg)}}@keyframes apcBlink{50%{opacity:.25}}' +
     '@media (prefers-reduced-motion:reduce){.apc-wrap,.apc-live i{animation:none}.apc-spin{animation-duration:3s}}';
   function css() { if (document.getElementById('apc-css')) return; var s = document.createElement('style'); s.id = 'apc-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -38,8 +42,10 @@
     var L = Object.assign({}, L0, o.L || {}), hd = false, hls = null, timer = 0, closed = false, tries = 0;
     var w = document.createElement('div'); w.className = 'apc-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', o.title || 'Camera');
     w.innerHTML = '<div class="apc-box"><div class="apc-head"><div><b>' + esc(o.title) + '</b>' + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</div><span class="apc-live" hidden><i></i>' + esc(L.live) + '</span><button class="apc-btn apc-x" data-a="close">' + esc(L.close) + '</button></div>' +
-      '<div class="apc-stage"><video playsinline muted autoplay></video><div class="apc-msg"><div class="apc-spin"></div><span>' + esc(L.loading) + '</span></div></div>' +
-      '<div class="apc-bar"><button class="apc-btn" data-a="q" aria-pressed="false">' + esc(L.hd) + '</button><button class="apc-btn" data-a="mute">' + esc(L.unmute) + '</button>' + (o.snap ? '<button class="apc-btn" data-a="snap">' + esc(L.snap) + '</button>' : '') + '<button class="apc-btn" data-a="full">' + esc(L.full) + '</button></div></div>';
+      '<div class="apc-stage"><video playsinline muted autoplay></video><div class="apc-msg"><div class="apc-spin"></div><span>' + esc(L.loading) + '</span></div>' +
+      (o.ptz ? '<div class="apc-pad" role="group" aria-label="' + esc(L.turn) + '"><span></span><button data-p="up" aria-label="up">▲</button><button data-p="zoomin" aria-label="zoom in">+</button><button data-p="left" aria-label="left">◀</button><span></span><button data-p="right" aria-label="right">▶</button><button data-p="zoomout" aria-label="zoom out">−</button><button data-p="down" aria-label="down">▼</button><span></span></div>' : '') + '</div>' +
+      (o.ai ? '<div class="apc-ai" hidden></div>' : '') +
+      '<div class="apc-bar"><button class="apc-btn" data-a="q" aria-pressed="false">' + esc(L.hd) + '</button><button class="apc-btn" data-a="mute">' + esc(L.unmute) + '</button>' + (o.snap ? '<button class="apc-btn" data-a="snap">' + esc(L.snap) + '</button>' : '') + (o.ai ? '<button class="apc-btn" data-a="ai">' + esc(L.ai) + '</button>' : '') + '<button class="apc-btn" data-a="full">' + esc(L.full) + '</button></div></div>';
     document.body.appendChild(w); document.body.style.overflow = 'hidden';
     var v = w.querySelector('video'), msg = w.querySelector('.apc-msg'), badge = w.querySelector('.apc-live'), stage = w.querySelector('.apc-stage');
     function say(t, retry) { msg.style.cssText = ''; msg.hidden = false; msg.innerHTML = '<span>' + esc(t) + '</span>' + (retry ? '<button class="apc-btn" data-a="retry">' + esc(L.retry) + '</button>' : ''); badge.hidden = true; }
@@ -74,13 +80,29 @@
     v.addEventListener('error', function () { if (!hls && !closed) say(L.failed, true); });
     function close() { if (closed) return; closed = true; stop(); w.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', key); if (o.onClose) o.onClose(); }
     function key(e) { if (e.key === 'Escape') close(); }
+    function aiBox(html) { var x = w.querySelector('.apc-ai'); if (!x) { x = document.createElement('div'); x.className = 'apc-ai'; w.querySelector('.apc-bar').before(x); } x.hidden = false; x.innerHTML = html; }
     document.addEventListener('keydown', key);
     w.addEventListener('click', function (e) {
+      var pb = e.target.closest('[data-p]');
+      if (pb && o.ptz) {
+        var pad = w.querySelector('.apc-pad'), all = pad.querySelectorAll('button'); all.forEach(function (x) { x.disabled = true; });
+        o.ptz(pb.dataset.p).then(function (j) { all.forEach(function (x) { x.disabled = false; }); if (closed || !j || j.ok !== false) return; if (j.code === 'no_ptz') { pad.hidden = true; aiBox(esc(L.noptz)); } else aiBox(esc(j.error || L.failed)); }, function () { all.forEach(function (x) { x.disabled = false; }); });
+        return;
+      }
       var b = e.target.closest('[data-a]'); if (!b) { if (e.target === w) close(); return; }
       var a = b.dataset.a;
       if (a === 'close') close();
       else if (a === 'retry') { tries = 0; play(); }
       else if (a === 'q') { hd = !hd; b.setAttribute('aria-pressed', String(hd)); tries = 0; play(); }
+      else if (a === 'ai') {
+        b.disabled = true; aiBox(esc(L.ai_busy));
+        o.ai().then(function (j) {
+          b.disabled = false; if (closed) return;
+          if (!j || j.ok === false || !j.note) { aiBox(esc((j && j.error) || L.failed)); return; }
+          var n = j.note, facts = [n.people ? n.people + ' ' + L.people : '', n.vehicles ? n.vehicles + ' ' + L.vehicles : '', n.gate ? L['gate_' + n.gate] : ''].filter(String).join(' · ');
+          aiBox('<b>' + esc(L.ai) + ':</b> ' + esc(n.scene || n.scene_en || '') + (facts ? ' · ' + esc(facts) : '') + '<br>' + ((n.concerns || []).length ? n.concerns.map(function (c) { return '<span class="' + (c.severity === 'high' ? 'hi' : '') + '">⚠ ' + esc(c.text || c.en) + '</span>'; }).join('<br>') : esc(L.ai_none)));
+        }, function () { b.disabled = false; aiBox(esc(L.failed)); });
+      }
       else if (a === 'mute') { v.muted = !v.muted; b.textContent = v.muted ? L.unmute : L.mute; }
       else if (a === 'full') { var el = stage; if (v.webkitEnterFullscreen && !el.requestFullscreen) v.webkitEnterFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () { if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); }); }
       else if (a === 'snap') {

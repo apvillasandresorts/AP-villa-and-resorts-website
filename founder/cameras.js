@@ -83,26 +83,29 @@
   }
   function watch(c) {
     if (!c) return;
+    var ok = c.online && !c.encrypted;
     window.ApCam.open({ title: c.name, sub: (c.villa_name || 'Common area') + ' · live',
       live: function (hd) { return U.api('f.cam.live', { id: c.id, hd: hd }); },
-      snap: function () { return U.api('f.cam.snap', { id: c.id }); } });
+      snap: function () { return U.api('f.cam.snap', { id: c.id }); },
+      ptz: ok ? function (dir) { return U.api('f.cam.ptz', { id: c.id, dir: dir }); } : null,
+      ai: ok ? function () { return U.api('f.cam.ai.now', { id: c.id }).then(function (j) { return j.ok === false ? j : { ok: true, note: { scene: j.note.scene_en, people: j.note.people, vehicles: j.note.vehicles, gate: j.note.gate, concerns: (j.note.concerns || []).map(function (x) { return { text: x.en, severity: x.severity }; }) } }; }); } : null });
   }
   function vSetup(box, d) {
     var villas = d.villas || [];
     var rows = (d.cameras || []).map(function (c) {
       return '<tr data-row="' + esc(c.id) + '"><td><input data-f="name" maxlength="60" value="' + esc(c.name) + '" style="min-width:150px"><br><small class="fo-hint">EZVIZ: ' + esc(c.ez_name) + ' · ' + esc(c.serial) + (c.channel > 1 ? ' ch ' + c.channel : '') + '</small></td>' +
         '<td><select data-f="villa"><option value="">Common area</option>' + villas.map(function (v) { return '<option value="' + esc(v.id) + '"' + (c.villa === v.id ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('') + '</select></td>' +
-        '<td><label><input type="checkbox" data-f="manager"' + (c.manager ? ' checked' : '') + '> Surveillance team can see</label></td>' +
+        '<td><label><input type="checkbox" data-f="manager"' + (c.manager ? ' checked' : '') + '> Chief Surveillance Officer can see</label></td>' +
         '<td><label><input type="checkbox" data-f="ai"' + (c.ai ? ' checked' : '') + '> AI look</label><br><label><input type="checkbox" data-f="night"' + (c.night ? ' checked' : '') + '> Night alerts</label></td>' +
         '<td><label><input type="checkbox" data-f="hidden"' + (c.hidden ? ' checked' : '') + '> Hide</label></td>' +
         '<td><input data-f="order" type="number" min="0" max="999" style="width:70px" value="' + esc(c.order >= 100 ? '' : c.order) + '"></td>' +
         '<td>' + (c.online ? badge('online', 'fo-badge--ok') : badge('offline', 'fo-badge--bad')) + (c.encrypted ? ' ' + badge('encryption on', 'fo-badge--warn') : '') + '</td></tr>';
     }).join('');
     box.innerHTML = card('Connection', '', '<div class="fo-toolbar"><button class="btn btn--primary" id="fc-test">Test connection</button><span class="fo-hint" id="fc-tmsg">' + (d.ready ? 'EZVIZ keys are saved.' : 'No EZVIZ keys yet.') + '</span></div>' + (d.ready ? '' : steps()) + keysForm(d.ready)) +
-      card('Cameras', 'name each camera, link it to a villa, and choose what the surveillance team sees', d.cameras && d.cameras.length ?
-        '<div class="fo-tablewrap"><table class="fo-table"><thead><tr><th>Name</th><th>Villa</th><th>Surveillance team</th><th>Watching</th><th>Founder OS</th><th>Order</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      card('Cameras', 'name each camera, link it to a villa, and choose what the Chief Surveillance Officer sees', d.cameras && d.cameras.length ?
+        '<div class="fo-tablewrap"><table class="fo-table"><thead><tr><th>Name</th><th>Villa</th><th>Chief Surveillance Officer</th><th>Watching</th><th>Founder OS</th><th>Order</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
         '<div class="fo-toolbar"><button class="btn btn--primary" id="fc-save">Save</button></div>' +
-        '<p class="fo-hint">The surveillance team sees only cameras you tick here, and only in the villas their login may see (People & HR → Staff app → Logins). A camera with no villa counts as a common area. Keep cameras out of guest rooms and bathrooms, and tell guests where cameras are.</p>'
+        '<p class="fo-hint">The Chief Surveillance Officer sees only cameras you tick here, and only in the villas their login may see (People & HR → Staff app → Logins). A camera with no villa counts as a common area. Keep cameras out of guest rooms and bathrooms, and tell guests where cameras are.</p>'
         : '<div class="fo-empty">' + esc(d.error || 'No cameras found yet. Test the connection first.') + '</div>') +
       '<div id="fc-watch"><div class="fo-loading"><div class="fo-spin"></div></div></div>';
     U.api('f.cam.log', { days: 1 }).then(function (j) { var w = $('#fc-watch', box); if (w && j.ok) watchCard(w, j.watch); else if (w) w.innerHTML = ''; });
@@ -147,17 +150,18 @@
     w.innerHTML = card('Watching & notifications', 'checked every hour; no paid EZVIZ service needed', '<div class="fo-form">' +
       '<label class="fo-field">Watching' + U.sel('fw-on', [['on', 'On'], ['off', 'Off']], x.on) + '</label>' +
       '<label class="fo-field">Emails (offline cameras, movement at night, AI concerns, morning update)' + U.sel('fw-al', [['on', 'On'], ['off', 'Off (still saved under Events & AI)']], x.alerts) + '</label>' +
+      '<label class="fo-field">Short alert emails to the Chief Surveillance Officer' + U.sel('fw-tm', [['off', 'Off'], ['on', 'On (offline, night movement, urgent AI concerns)']], x.team || 'off') + '</label>' +
       '<label class="fo-field">AI look at these hours (IST, comma between)<input id="fw-ai" value="' + esc(x.ai_hours.join(', ')) + '" placeholder="7, 13, 19, 22"></label>' +
       '<label class="fo-field">Morning property update' + U.sel('fw-br', hrs, String(x.brief_hour)) + '</label>' +
       '<label class="fo-field">Night starts' + U.sel('fw-nf', hrs, String(x.night_from)) + '</label><label class="fo-field">Night ends' + U.sel('fw-nt', hrs, String(x.night_to)) + '</label></div>' +
       '<div class="fo-toolbar"><button class="btn btn--primary" id="fw-save">Save</button></div>' +
-      '<p class="fo-hint">AI look: at each hour above, a still from every camera marked "AI look" is checked by the same free Gemini / Groq key as the cleaning photos (gate open, water, smoke, mess, lights left on, view blocked). It counts people but never identifies anyone. Night alerts: movement the camera itself detects at night, on cameras marked "Night alerts". Only you get these emails.</p>');
+      '<p class="fo-hint">AI look: at each hour above, a still from every camera marked "AI look" is checked by the same free Gemini / Groq key as the cleaning photos (gate open, water, smoke, mess, lights left on, view blocked). It counts people but never identifies anyone. Night alerts: movement the camera itself detects at night, on cameras marked "Night alerts". The full emails come only to you. When you turn on the Chief Surveillance Officer emails, each login with that role and an email gets a short Hindi + English line for the cameras it can see, and nothing else.</p>');
     $('#fw-save', w).onclick = function () {
-      U.api('f.cam.watch.save', { watch: { on: $('#fw-on', w).value, alerts: $('#fw-al', w).value, ai_hours: $('#fw-ai', w).value, brief_hour: $('#fw-br', w).value, night_from: $('#fw-nf', w).value, night_to: $('#fw-nt', w).value } })
+      U.api('f.cam.watch.save', { watch: { on: $('#fw-on', w).value, alerts: $('#fw-al', w).value, team: $('#fw-tm', w).value, ai_hours: $('#fw-ai', w).value, brief_hour: $('#fw-br', w).value, night_from: $('#fw-nf', w).value, night_to: $('#fw-nt', w).value } })
         .then(function (j) { if (!j.ok) return toast(j.error, true); toast('Saved'); watchCard(w, j.watch); });
     };
   }
-  var KIND = { motion: ['Movement', ''], ai: ['AI look', 'fo-badge--gold'], offline: ['Offline', 'fo-badge--bad'], online: ['Back online', 'fo-badge--ok'] };
+  var KIND = { motion: ['Movement', ''], ai: ['AI look', 'fo-badge--gold'], offline: ['Offline', 'fo-badge--bad'], online: ['Back online', 'fo-badge--ok'], report: ['Reported', 'fo-badge--warn'] };
   /** Events & AI: what the cameras detected and what the AI saw, newest first. */
   function vEvents(box, d) {
     if (!d.ready) { box.innerHTML = notReady(d); return; }
@@ -166,13 +170,15 @@
       if (!j.ok) { box.innerHTML = '<div class="fo-card">' + esc(j.error) + '</div>'; return; }
       var log = j.log || [], today = U.today(), t24 = log.filter(function (x) { return Date.now() - Date.parse(x.ts) < 864e5; });
       var cams = (d.cameras || []).filter(function (c) { return c.online && !c.hidden; });
-      box.innerHTML = '<div class="fo-grid fo-grid--kpi">' + [['Movement, 24 h', t24.filter(function (x) { return x.kind === 'motion'; }).length], ['At night, 24 h', t24.filter(function (x) { return x.kind === 'motion' && x.severity !== 'low'; }).length], ['AI concerns, 24 h', t24.filter(function (x) { return x.kind === 'ai' && x.severity !== 'low'; }).length], ['Cameras online', (d.cameras || []).filter(function (c) { return c.online && !c.hidden; }).length + ' of ' + (d.cameras || []).filter(function (c) { return !c.hidden; }).length]]
+      var sm = j.summary || { movement: t24.filter(function (x) { return x.kind === 'motion'; }).length, night: t24.filter(function (x) { return x.kind === 'motion' && x.severity !== 'low'; }).length, concerns: t24.filter(function (x) { return x.kind === 'ai' && x.severity !== 'low'; }).length, unchecked: 0, online: (d.cameras || []).filter(function (c) { return c.online && !c.hidden; }).length, cameras: (d.cameras || []).filter(function (c) { return !c.hidden; }).length };
+      box.innerHTML = '<div class="fo-grid fo-grid--kpi">' + [['Movement, 24 h', sm.movement], ['At night, 24 h', sm.night], ['Concerns, 24 h', sm.concerns], ['Not checked yet', sm.unchecked], ['Cameras online', sm.online + ' of ' + sm.cameras]]
         .map(function (k) { return '<div class="fo-card"><div class="fo-kpi__label">' + esc(k[0]) + '</div><div class="fo-kpi__value">' + esc(k[1]) + '</div></div>'; }).join('') + '</div>' +
         '<div class="fo-toolbar" style="margin:12px 0"><select id="fe-cam">' + cams.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('') + '</select><button class="btn" id="fe-ai"' + (cams.length ? '' : ' disabled') + '>AI look now</button><span class="fo-hint" id="fe-msg">Events come from the cameras\' own motion / person detection, checked every hour.</span></div>' +
-        card('Last 7 days', 'newest first', log.length ? '<div class="fo-tablewrap"><table class="fo-table"><thead><tr><th>When</th><th>Camera</th><th>What</th><th></th></tr></thead><tbody>' + log.slice(0, 300).map(function (x) {
-          var k = KIND[x.kind] || [x.kind, '']; return '<tr><td>' + esc(U.when(x.ts)) + '</td><td><b>' + esc(x.cam_name) + '</b></td><td>' + badge(k[0], x.severity === 'high' ? 'fo-badge--bad' : x.severity === 'medium' ? 'fo-badge--warn' : k[1]) + ' ' + esc(x.text_en) + (x.people && x.people !== '0' ? ' <span class="fo-hint">· ' + esc(x.people) + ' people</span>' : '') + '</td><td>' + (x.cam_id ? '<button class="btn btn--sm" data-live="' + esc(x.cam_id) + '">Live</button>' : '') + '</td></tr>';
+        card('Last 7 days', 'newest first', log.length ? '<div class="fo-tablewrap"><table class="fo-table"><thead><tr><th>When</th><th>Camera</th><th>What</th><th>Checked</th><th></th></tr></thead><tbody>' + log.slice(0, 300).map(function (x) {
+          var k = KIND[x.kind] || [x.kind, '']; return '<tr><td>' + esc(U.when(x.ts)) + '</td><td><b>' + esc(x.cam_name) + '</b></td><td>' + badge(k[0], x.severity === 'high' ? 'fo-badge--bad' : x.severity === 'medium' ? 'fo-badge--warn' : k[1]) + ' ' + esc(x.text_en) + (x.people && x.people !== '0' ? ' <span class="fo-hint">· ' + esc(x.people) + ' people</span>' : '') + '</td><td>' + (x.ack_at ? '<span class="fo-hint">✓ ' + esc(x.ack_by) + ' · ' + esc(U.when(x.ack_at)) + (x.ack_note ? '<br>' + esc(x.ack_note) : '') + '</span>' : x.severity !== 'low' && x.kind !== 'online' && x.log_id ? '<button class="btn btn--sm" data-ack="' + esc(x.log_id) + '">Mark checked</button>' : '') + '</td><td>' + (x.cam_id ? '<button class="btn btn--sm" data-live="' + esc(x.cam_id) + '">Live</button>' : '') + '</td></tr>';
         }).join('') + '</tbody></table></div>' : '<div class="fo-empty">Nothing yet. Events appear after the first hourly check once the keys are in and motion detection is on in the EZVIZ app.</div>');
       $$('[data-live]', box).forEach(function (b) { b.onclick = function () { watch((d.cameras || []).filter(function (c) { return c.id === b.dataset.live; })[0]); }; });
+      $$('[data-ack]', box).forEach(function (b) { b.onclick = function () { b.disabled = true; U.api('f.cam.ack', { log_id: b.dataset.ack, note: '' }).then(function (r) { if (!r.ok) { b.disabled = false; return toast(r.error, true); } toast('Marked checked'); vEvents(box, d); }); }; });
       var ai = $('#fe-ai', box); if (ai) ai.onclick = function () { ai.disabled = true; var m = $('#fe-msg', box); m.textContent = 'Taking a still and asking the AI…';
         U.api('f.cam.ai.now', { id: $('#fe-cam', box).value }).then(function (r) { ai.disabled = false; if (!r.ok) { m.textContent = r.error; return; } m.textContent = r.note.scene_en + (r.note.concerns.length ? ' · ' + r.note.concerns.map(function (c) { return c.en; }).join(' · ') : ' · nothing needs attention'); vEvents(box, d); }); };
     });

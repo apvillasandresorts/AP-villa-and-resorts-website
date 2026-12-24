@@ -38,6 +38,7 @@ function ezviz(opts = {}) {
     if (/device\/capture$/.test(r.url)) return { code: 200, body: JSON.stringify({ code: '200', data: { picUrl: 'https://isgpopen.ezvizlife.com/pic/' + f.deviceSerial + '.jpg' } }) };
     if (/\/pic\//.test(r.url)) return { code: 200, body: 'JPEGBYTES' };
     if (/alarm\/list$/.test(r.url)) return { code: 200, body: JSON.stringify({ code: '200', data: s.alarms || [] }) };
+    if (/ptz\/(start|stop)$/.test(r.url)) { (s.ptz = s.ptz || []).push(r.url.split('/ptz/')[1] + ':' + f.deviceSerial + ':' + f.direction); return { code: 200, body: JSON.stringify(f.deviceSerial === 'A22222222' ? { code: '60020', msg: 'not supported' } : { code: '200' }) }; }
     return { code: 404, body: '' };
   };
   return s;
@@ -214,4 +215,54 @@ test('cameras: the founder pastes the EZVIZ keys in Founder OS; India region; ke
   assert.equal(fl.ready, true); assert.ok(fl.cameras.every(c => c.ai && c.night && !c.manager), 'a new camera is watched by default; the staff manager sees it only when ticked');
   assert.equal(env.api({ action: 'f.cam.keys', token: ft, remove: true }).ready, false);
   assert.equal(env.api({ action: 'f.cam.list', token: ft }).ready, false);
+});
+
+test('surveillance tools: summary counts, AI look on demand (rate-limited), mark an alert checked, turn a camera, report what you saw, team alert emails only when turned on', async () => {
+  const ez = ezviz();
+  const { env, ft, care, mgr } = await ready(ez.http);
+  env.props.set('EZVIZ_APP_KEY', 'KEY'); env.props.set('EZVIZ_APP_SECRET', 'SECRET'); env.props.set('GEMINI_API_KEY', 'g');
+  env.api({ action: 'f.cam.save', token: ft, cameras: { 'G11111111-1': { name: 'Main gate', manager: true, ai: true, night: true }, 'A22222222-1': { name: 'Aranya hall', villa: 'villa-aranya', manager: true }, 'D33333333-1': { name: 'Divinestay lawn', villa: 'divinestay' } } });
+  for (const a of ['f.st.cam.ai.now', 'f.st.cam.ack', 'f.st.cam.ptz', 'f.st.cam.report']) assert.equal(env.api({ action: a, token: care.token }).code, 'unknown', a + ' closed to caretakers');
+  const cams = env.api({ action: 'f.st.cam.list', token: mgr.token }).cameras, gate = cams.find(c => c.name === 'Main gate'), hall = cams.find(c => c.name === 'Aranya hall');
+  // AI look from the team app: counts people and vehicles, never names anyone; once every 3 minutes per camera
+  ez.aiAnswer = { scene_en: 'Front gate', scene_hi: 'मुख्य गेट', people: 2, vehicles: 1, gate: 'open', concerns: [{ en: 'Bag left near the gate', hi: 'गेट के पास बैग छूटा है', severity: 'medium' }] };
+  const look = env.api({ action: 'f.st.cam.ai.now', token: mgr.token, id: gate.id });
+  assert.equal(look.ok, true, look.error); assert.equal(look.note.vehicles, 1); assert.equal(look.note.gate, 'open');
+  assert.equal(env.api({ action: 'f.st.cam.ai.now', token: mgr.token, id: gate.id }).code, 'wait');
+  assert.equal(env.api({ action: 'f.st.cam.ai.now', token: mgr.token, id: 'D33333333-1' }).code, 'not_found', 'no serials, no hidden cameras');
+  let lg = env.api({ action: 'f.st.cam.log', token: mgr.token });
+  const ai = lg.log.find(x => x.kind === 'ai');
+  assert.match(ai.text_en, /2 people, 1 vehicles, gate open/); assert.match(ai.text_hi, /गेट खुला/);
+  assert.equal(lg.summary.ai_looks, 1); assert.equal(lg.summary.concerns, 1); assert.equal(lg.summary.unchecked, 1); assert.equal(lg.summary.cameras, 2);
+  // mark it checked, with a note
+  const ack = env.api({ action: 'f.st.cam.ack', token: mgr.token, log_id: ai.log_id, note: 'Guest bag, <b>returned</b>' });
+  assert.equal(ack.ok, true, ack.error); assert.equal(ack.ack_by, 'Suresh'); assert.equal(ack.ack_note, 'Guest bag, breturned/b');
+  lg = env.api({ action: 'f.st.cam.log', token: mgr.token });
+  assert.equal(lg.summary.unchecked, 0); assert.ok(lg.log.find(x => x.log_id === ai.log_id).ack_at);
+  assert.equal(env.api({ action: 'f.st.cam.ack', token: mgr.token, log_id: 'nope' }).code, 'not_found');
+  // turn the camera: start then stop; a fixed camera says so
+  const mv = env.api({ action: 'f.st.cam.ptz', token: mgr.token, id: gate.id, dir: 'left' });
+  assert.equal(mv.ok, true, mv.error); assert.deepEqual(ez.ptz, ['start:G11111111:2', 'stop:G11111111:2']);
+  assert.equal(env.api({ action: 'f.st.cam.ptz', token: mgr.token, id: hall.id, dir: 'up' }).code, 'no_ptz');
+  assert.equal(env.api({ action: 'f.st.cam.ptz', token: mgr.token, id: gate.id, dir: 'spin' }).code, 'dir');
+  // report what you saw: logged and emailed to the owner
+  assert.equal(env.api({ action: 'f.st.cam.report', token: mgr.token, id: gate.id, text: '' }).code, 'note');
+  const before = env.mails.length;
+  assert.equal(env.api({ action: 'f.st.cam.report', token: mgr.token, id: gate.id, text: 'Stray dog inside the gate', severity: 'high' }).ok, true);
+  assert.ok(env.mails.slice(before).some(m => /Urgent: Reported by Suresh · Main gate/.test(m.subject)));
+  assert.ok(env.api({ action: 'f.cam.log', token: ft }).log.some(x => x.kind === 'report' && /Stray dog/.test(x.text_en)));
+  assert.equal(env.api({ action: 'f.cam.log', token: ft }).summary.unchecked, 1);
+  // team alert emails: off by default, on when the owner turns them on, only for the team's own cameras
+  ez.alarms = [{ alarmId: 'AL9', deviceSerial: 'G11111111', channelNo: 1, alarmName: 'Person detected', alarmType: 10002, alarmTime: Date.parse('2026-10-15T20:10:00Z') }];
+  env.fo.foHourly();
+  assert.ok(!env.mails.some(m => m.to === 'suresh@example.com'), 'team emails are off until the owner turns them on');
+  assert.equal(env.api({ action: 'f.cam.watch.save', token: ft, watch: { team: 'on' } }).watch.team, 'on');
+  ez.alarms = [{ alarmId: 'AL10', deviceSerial: 'G11111111', channelNo: 1, alarmName: 'Person detected', alarmType: 10002, alarmTime: Date.parse('2026-10-15T20:20:00Z') }];
+  env.cache.clear(); env.fo.foHourly();
+  const tm = env.mails.filter(m => m.to === 'suresh@example.com');
+  assert.ok(tm.some(m => /Movement at night: Main gate/.test(m.subject)), 'the surveillance team hears about night movement');
+  // the founder can check alerts and turn cameras too
+  const fl = env.api({ action: 'f.cam.log', token: ft }).log.find(x => x.kind === 'report');
+  assert.equal(env.api({ action: 'f.cam.ack', token: ft, log_id: fl.log_id }).ok, true);
+  assert.equal(env.api({ action: 'f.cam.ptz', token: ft, id: 'G11111111-1', dir: 'zoomin' }).ok, true);
 });

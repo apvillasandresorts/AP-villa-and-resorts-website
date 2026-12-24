@@ -406,7 +406,7 @@
   function vLogins(body) {
     var d = X.data, st = d.settings;
     var logins = table(['Name', 'Role', 'Login ID (mobile)', 'Villas', 'Language', 'Status', 'Last sign-in', ''], d.logins.map(function (l) {
-      return ['<b>' + esc(l.name) + '</b>', l.role === 'manager' ? badge('Surveillance team', 'fo-badge--gold') : esc('Caretaker'), esc(l.login_id || '—'), esc(String(l.property_ids || 'all').split(',').map(function (id) { return id === 'all' ? 'All villas' : U.propName(id); }).join(', ')), l.lang === 'en' ? 'English' : 'हिन्दी',
+      return ['<b>' + esc(l.name) + '</b>', l.role === 'manager' ? badge('Chief Surveillance Officer', 'fo-badge--gold') : esc('Caretaker'), esc(l.login_id || '—'), esc(String(l.property_ids || 'all').split(',').map(function (id) { return id === 'all' ? 'All villas' : U.propName(id); }).join(', ')), l.lang === 'en' ? 'English' : 'हिन्दी',
         badge(l.status, l.status === 'active' ? 'fo-badge--ok' : 'fo-badge--muted'), esc(l.last_login ? when(l.last_login) : 'never'),
         founder() ? '<button class="btn btn--sm" data-edit="' + esc(l.login_id) + '">Edit / new PIN</button> <button class="btn btn--sm" data-out="' + esc(l.login_id) + '">Sign out phone</button>' : ''];
     }), 'No staff logins yet.');
@@ -439,7 +439,7 @@
       '<label class="fo-field">Email for their daily work list, updates and the guest review form<input id="sl-em" type="email" maxlength="120" value="' + esc(l.email || '') + '"></label>' +
       '<label class="fo-field">Number guests should call (in the WhatsApp introduction)<input id="sl-ph" type="tel" maxlength="16" value="' + esc(l.phone || '') + '"></label>' +
       '<label class="fo-field">' + (l.login_id && !l._new ? 'New PIN (leave empty to keep the old one)' : 'PIN (6 to 12 digits)') + '<input id="sl-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>' +
-      '<label class="fo-field">Role' + U.sel('sl-role', [['caretaker', 'Caretaker: arrivals, cleaning photos, bills'], ['manager', 'Surveillance team: sees only the cameras you allow and their alerts']], l.role || (emp && emp.role === 'manager' ? 'manager' : 'caretaker')) + '</label>' +
+      '<label class="fo-field">Role' + U.sel('sl-role', [['caretaker', 'Caretaker: arrivals, cleaning photos, bills'], ['manager', 'Chief Surveillance Officer: sees only the cameras you allow and their alerts']], l.role || (emp && emp.role === 'manager' ? 'manager' : 'caretaker')) + '</label>' +
       '<label class="fo-field">App language' + U.sel('sl-lang', [['hi', 'हिन्दी (Hindi)'], ['en', 'English']], l.lang || 'hi') + '</label>' +
       '<label class="fo-field">Status' + U.sel('sl-st', [['active', 'Active'], ['disabled', 'Turned off']], l.status || 'active') + '</label>' +
       '<div class="fo-field full">Villas this login may see<div>' + [['all', 'All villas']].concat((S.data.properties || []).map(function (x) { return [x.property_id, x.name]; })).map(function (o) { return '<label style="display:inline-flex;gap:6px;margin:4px 12px 4px 0"><input type="checkbox" data-pid="' + esc(o[0]) + '"' + (ids.indexOf(o[0]) >= 0 ? ' checked' : '') + '> ' + esc(o[1]) + '</label>'; }).join('') + '</div></div></div>' +

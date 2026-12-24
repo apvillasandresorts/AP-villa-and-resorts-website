@@ -133,9 +133,11 @@ function foCamRoutes_() {
     'f.cam.live': [(b, u) => foCamLive_({ all: true }, b, u.email), 'manager'],
     'f.cam.snap': [(b, u) => foCamSnap_({ all: true }, b, u.email), 'manager'],
     'f.cam.save': [foCamSave_, 'founder'],
-    'f.cam.log': [(b, u) => ({ log: foCamLogRows_({ all: true }, Math.max(1, Math.min(30, Math.round(foNum_(b.days)) || 7))), watch: foCamWatchSet_() }), 'manager'],
+    'f.cam.log': [(b, u) => { const log = foCamLogRows_({ all: true }, Math.max(1, Math.min(30, Math.round(foNum_(b.days)) || 7))); return { log, summary: foCamSummary_(log, foCamVisible_({ all: true }).cameras.filter(c => !c.hidden)), watch: foCamWatchSet_() }; }, 'manager'],
     'f.cam.ai.now': [(b, u) => { const cam = foCamFind_({ all: true }, b.id); if (!cam) return { ok: false, error: 'Camera not found.' }; const r = foCamAiCheck_(cam, u.email); return r.ok === false ? r : { note: r }; }, 'manager'],
     'f.cam.watch.save': [foCamWatchSave_, 'founder'],
+    'f.cam.ack': [(b, u) => foCamAck_({ all: true }, b, u.email, u.email), 'manager'],
+    'f.cam.ptz': [(b, u) => foCamPtz_({ all: true }, b, u.email), 'manager'],
     'f.cam.keys': [foCamKeys_, 'founder'],
     'f.cam.test': [(b, u) => { const t = foCamToken_(true); foAudit_(u.email, 'camera_test', t.ok ? 'ok' : t.code, t.ok ? 'ok' : 'failed'); if (!t.ok) return { ok: false, error: t.error, code: t.code }; CacheService.getScriptCache().remove('FO_EZ_LIST'); const d = foCamDevices_(true); return { connected: true, region: t.area.replace(/^https:\/\//, ''), cameras: d.cameras.length, error: d.error }; }, 'founder'],
   };
@@ -163,7 +165,12 @@ function foCamStaffRoutes_() {
     'f.st.cam.list': (b, st) => { if (!foCamReady_()) return { ready: false, cameras: [] }; const r = foCamVisible_({ staff: st }); return { ready: true, cameras: r.cameras.map(x => ({ id: foCamSid_(x.id), name: x.name, villa_name: x.villa_name, online: x.online, encrypted: x.encrypted })), error: r.error }; },
     'f.st.cam.live': (b, st) => foCamLive_({ staff: st }, b, foStaffActor_(st)),
     'f.st.cam.snap': (b, st) => foCamSnap_({ staff: st }, b, foStaffActor_(st)),
-    'f.st.cam.log': (b, st) => ({ log: foCamLogRows_({ staff: st }, 3).map(x => ({ ts: x.ts, cam_id: foCamSid_(x.cam_id), cam_name: x.cam_name, kind: x.kind, severity: x.severity, text_en: x.text_en, text_hi: x.text_hi, people: x.people })) }),
+    'f.st.cam.log': (b, st) => { const scope = { staff: st }, log = foCamLogRows_(scope, Math.max(1, Math.min(7, Math.round(foNum_(b.days)) || 3))); return { summary: foCamSummary_(log, foCamVisible_(scope).cameras),
+      log: log.map(x => ({ log_id: x.log_id, ts: x.ts, cam_id: foCamSid_(x.cam_id), cam_name: x.cam_name, kind: x.kind, severity: x.severity, text_en: x.text_en, text_hi: x.text_hi, people: x.people, ack_by: x.ack_by, ack_at: x.ack_at, ack_note: x.ack_note })) }; },
+    'f.st.cam.ai.now': (b, st) => foCamAiNow_({ staff: st }, b, foStaffActor_(st)),
+    'f.st.cam.ack': (b, st) => foCamAck_({ staff: st }, b, foStaffActor_(st), st.name),
+    'f.st.cam.ptz': (b, st) => foCamPtz_({ staff: st }, b, foStaffActor_(st)),
+    'f.st.cam.report': (b, st) => foCamReport_({ staff: st }, b, foStaffActor_(st), st.name),
   };
 }
 function foCamSave_(b, user) {
@@ -179,25 +186,90 @@ function foCamSave_(b, user) {
   return { saved: Object.keys(out).length };
 }
 
+// ---------------------------------------------------------------- surveillance tools: check alerts, AI on demand, turn / zoom, report ----------------
+/** Counts for the top of Alerts / Events & AI: last 24 hours, plus alerts nobody has checked yet. */
+function foCamSummary_(log, cams) {
+  const since = Date.now() - 864e5, d = log.filter(x => Date.parse(x.ts) >= since), need = x => x.severity !== 'low' && x.kind !== 'online';
+  return { movement: d.filter(x => x.kind === 'motion').length, night: d.filter(x => x.kind === 'motion' && x.severity !== 'low').length,
+    concerns: d.filter(x => (x.kind === 'ai' || x.kind === 'report') && x.severity !== 'low').length, ai_looks: d.filter(x => x.kind === 'ai').length,
+    unchecked: log.filter(x => need(x) && !x.ack_at).length, online: cams.filter(c => c.online).length, cameras: cams.length };
+}
+/** Someone on the team has looked into an alert: who, when and an optional note. */
+function foCamAck_(scope, b, actor, who) {
+  const id = String(b.log_id || ''), ids = scope.all ? null : foCamVisible_(scope).cameras.map(c => c.id);
+  const row = foRows_('CameraLog').find(x => x.log_id === id && (!ids || ids.indexOf(x.cam_id) >= 0));
+  if (!id || !row) return { ok: false, code: 'not_found', error: 'Alert not found.' };
+  const r = Object.assign({}, row, { ack_by: foClean_(who || actor, 60).replace(/[<>]/g, ''), ack_at: foNow_(), ack_note: foClean_(b.note, 200).replace(/[<>]/g, '').trim() });
+  delete r._row; foUpdate_('CameraLog', row._row, r); foAudit_(actor, 'camera_ack', id + (r.ack_note ? ' · ' + r.ack_note : ''), 'ok');
+  return { log_id: id, ack_by: r.ack_by, ack_at: r.ack_at, ack_note: r.ack_note };
+}
+/** The surveillance team asks the AI to look at one camera now (once every 3 minutes per camera). */
+function foCamAiNow_(scope, b, actor) {
+  const cam = foCamFind_(scope, b.id); if (!cam) return { ok: false, code: 'not_found', error: 'Camera not found.' };
+  if (!cam.online) return { ok: false, code: 'offline', error: foCamErr_('20007') };
+  const c = CacheService.getScriptCache(), k = 'FO_EZ_AI_' + cam.id;
+  if (c.get(k)) return { ok: false, code: 'wait', error: 'The AI looked at this camera a moment ago. Try again in 3 minutes.' };
+  const r = foCamAiCheck_(cam, actor); if (r.ok === false) return r;
+  c.put(k, '1', 180);
+  return { note: r };
+}
+/** Turn or zoom a camera that can move (pan / tilt / zoom models). A short nudge: start, wait, stop. */
+const FO_CAM_PTZ = { up: 0, down: 1, left: 2, right: 3, zoomin: 8, zoomout: 9 };
+function foCamPtz_(scope, b, actor) {
+  const cam = foCamFind_(scope, b.id); if (!cam) return { ok: false, code: 'not_found', error: 'Camera not found.' };
+  const dir = FO_CAM_PTZ[String(b.dir || '')]; if (dir === undefined) return { ok: false, code: 'dir', error: 'Pick a direction.' };
+  if (!cam.online) return { ok: false, code: 'offline', error: foCamErr_('20007') };
+  const j = foCamCall_('/api/lapp/device/ptz/start', { deviceSerial: cam.serial, channelNo: cam.channel, direction: dir, speed: 1 });
+  if (j.code !== '200') { const no = ['60000', '60020', '60001'].indexOf(String(j.code)) >= 0; return { ok: false, code: no ? 'no_ptz' : 'ezviz', error: no ? 'This camera cannot turn or zoom.' : foCamErr_(j.code, j.msg) }; }
+  Utilities.sleep(Math.max(200, Math.min(1500, Math.round(foNum_(b.ms)) || 600)));
+  foCamCall_('/api/lapp/device/ptz/stop', { deviceSerial: cam.serial, channelNo: cam.channel, direction: dir });
+  foAudit_(actor, 'camera_ptz', cam.id + ' ' + b.dir, 'ok');
+  return { moved: String(b.dir) };
+}
+/** The surveillance team reports something they saw on a camera: saved as an alert and emailed to the owner. */
+function foCamReport_(scope, b, actor, who) {
+  const cam = foCamFind_(scope, b.id); if (!cam) return { ok: false, code: 'not_found', error: 'Camera not found.' };
+  const text = foClean_(b.text, 300).replace(/[<>]/g, '').trim(); if (!text) return { ok: false, code: 'note', error: 'Write what you saw.' };
+  const sev = ['low', 'medium', 'high'].indexOf(b.severity) >= 0 ? b.severity : 'medium', name = foClean_(who || 'Team', 60).replace(/[<>]/g, '');
+  foCamLog_(cam, 'report', sev, name + ': ' + text, name + ': ' + text, { source: 'team' });
+  foAudit_(actor, 'camera_report', cam.id + ' ' + sev, 'ok');
+  if (foCamWatchSet_().alerts === 'on') foCamMail_((sev === 'high' ? 'Urgent: ' : '') + 'Reported by ' + name + ' · ' + cam.name, '• ' + cam.name + (cam.villa_name ? ' (' + cam.villa_name + ')' : '') + ' · ' + sev + '\n' + text + '\n\nReported from the surveillance team app at ' + Utilities.formatDate(new Date(), FO.TZ, 'd MMM, h:mm a') + '.');
+  return { reported: true };
+}
+/** Short alert emails to the surveillance team (logins with that role and an email), when the owner turns them on. One mail per person. */
+function foCamTeamMail_(cams, subject, line) {
+  if (!cams.length || foCamWatchSet_().team !== 'on') return 0;
+  let sent = 0;
+  foRows_('StaffLogins').filter(m => m.role === 'manager' && m.status === 'active' && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.email || '')).forEach(m => {
+    const mine = cams.filter((c, i, a) => a.indexOf(c) === i && (!c.villa || foStaffAllowed_(m, c.villa)));
+    if (!mine.length) return;
+    try { MailApp.sendEmail({ to: m.email, name: 'AP Villas Cameras', subject: subject + ': ' + mine.map(c => c.name).join(', ').slice(0, 80), body: mine.map(c => '• ' + line(c)).join('\n') + '\n\nकैमरा ऐप / Camera app: https://www.apvillasandresorts.in/staff/?as=manager' }); sent++; } catch (e) {}
+  });
+  return sent;
+}
+
 // ---------------------------------------------------------------- watching: health, events, AI look, morning update ----------------
 const FO_CAM_WATCH = { ai_hours: [7, 13, 19, 22], brief_hour: 8, night_from: 23, night_to: 5, alerts: 'on', on: 'on', AI_MAX: 6, EVENTS_MAX: 200 };
 const FO_CAM_AI_PROMPT = [
   'You look at ONE still photo from a security camera at a small holiday villa in Ujjain, India, for the owner. Report only what you can see.',
   'Return JSON only: {"scene_en": one short sentence, "scene_hi": the same in simple Hindi (Devanagari), "people": how many people are visible (0 if none),',
   '"concerns": [{"en": short English, "hi": short Hindi, "severity": "low"|"medium"|"high"}]}.',
+  'Also give "vehicles": how many cars, bikes or other vehicles are visible (0 if none), and "gate": "open", "closed" or "not visible" for the main gate or door.',
   'Concerns to look for: main gate or door left open, lights on in full daylight, water on the floor or a leak, smoke or fire (high), garbage or mess,',
-  'something broken, a vehicle blocking the entrance, someone climbing a wall, gate or fence (high), the camera view blocked, dark or blurred.',
+  'something broken, a vehicle blocking the entrance, someone climbing a wall, gate or fence (high), the camera view blocked, dark or blurred,',
+  'a person lying on the ground or someone who may need help (high), a bag or parcel left alone near the entrance (medium), a stray animal inside',
+  'the property (medium), a crowd gathering at the gate (medium), a vehicle parked inside the gate area at night with its lights on (low).',
   'Never identify, name or describe a person beyond how many there are, and never guess who they are. If nothing needs attention, "concerns" is [].',
 ].join('\n');
 function foCamWatchSet_() {
   let o = {}; try { o = JSON.parse((typeof foSettings_ === 'function' ? foSettings_() : {}).cam_watch || '{}') || {}; } catch (e) { o = {}; }
   const hours = (Array.isArray(o.ai_hours) ? o.ai_hours : FO_CAM_WATCH.ai_hours).map(h => Math.round(foNum_(h))).filter(h => h >= 0 && h <= 23).filter((h, i, a) => a.indexOf(h) === i).sort((a, b) => a - b).slice(0, 8);
   const hr = (v, d) => { const n = Math.round(foNum_(v)); return v !== undefined && v !== '' && n >= 0 && n <= 23 ? n : d; };
-  return { on: o.on === 'off' ? 'off' : 'on', alerts: o.alerts === 'off' ? 'off' : 'on', ai_hours: hours, brief_hour: hr(o.brief_hour, FO_CAM_WATCH.brief_hour), night_from: hr(o.night_from, FO_CAM_WATCH.night_from), night_to: hr(o.night_to, FO_CAM_WATCH.night_to) };
+  return { on: o.on === 'off' ? 'off' : 'on', alerts: o.alerts === 'off' ? 'off' : 'on', team: o.team === 'on' ? 'on' : 'off', ai_hours: hours, brief_hour: hr(o.brief_hour, FO_CAM_WATCH.brief_hour), night_from: hr(o.night_from, FO_CAM_WATCH.night_from), night_to: hr(o.night_to, FO_CAM_WATCH.night_to) };
 }
 function foCamWatchSave_(b, user) {
   const x = b.watch || {};
-  foSettingSet_('cam_watch', JSON.stringify({ on: x.on === 'off' ? 'off' : 'on', alerts: x.alerts === 'off' ? 'off' : 'on', ai_hours: Array.isArray(x.ai_hours) ? x.ai_hours : String(x.ai_hours || '').split(/[\s,]+/).filter(String),
+  foSettingSet_('cam_watch', JSON.stringify({ on: x.on === 'off' ? 'off' : 'on', alerts: x.alerts === 'off' ? 'off' : 'on', team: x.team === 'on' ? 'on' : 'off', ai_hours: Array.isArray(x.ai_hours) ? x.ai_hours : String(x.ai_hours || '').split(/[\s,]+/).filter(String),
     brief_hour: x.brief_hour, night_from: x.night_from, night_to: x.night_to }));
   const w = foCamWatchSet_(); foAudit_(user.email, 'camera_watch', JSON.stringify(w), 'ok'); return { watch: w };
 }
@@ -239,8 +311,10 @@ function foCamAiCheck_(cam, actor) {
   const r = res.j || {}, sev = ['low', 'medium', 'high'], cl = v => foClean_(v, 160).replace(/[<>]/g, '').trim();
   const concerns = (Array.isArray(r.concerns) ? r.concerns : []).slice(0, 5).map(c => ({ en: cl(c && c.en), hi: cl(c && c.hi), severity: sev.indexOf(c && c.severity) >= 0 ? c.severity : 'low' })).filter(c => c.en || c.hi);
   const top = concerns.reduce((m, c) => sev.indexOf(c.severity) > sev.indexOf(m) ? c.severity : m, concerns.length ? 'low' : 'none');
-  const note = { scene_en: cl(r.scene_en), scene_hi: cl(r.scene_hi), people: Math.max(0, Math.min(99, Math.round(foNum_(r.people)))), concerns, severity: top, provider: res.provider };
-  foCamLog_(cam, 'ai', top === 'none' ? 'low' : top, [note.scene_en].concat(concerns.map(c => '⚠ ' + c.en)).filter(String).join(' · '), [note.scene_hi].concat(concerns.map(c => '⚠ ' + (c.hi || c.en))).filter(String).join(' · '),
+  const note = { scene_en: cl(r.scene_en), scene_hi: cl(r.scene_hi), people: Math.max(0, Math.min(99, Math.round(foNum_(r.people)))), vehicles: Math.max(0, Math.min(99, Math.round(foNum_(r.vehicles)))),
+    gate: ['open', 'closed'].indexOf(String(r.gate)) >= 0 ? String(r.gate) : '', concerns, severity: top, provider: res.provider };
+  const facts = (en) => [note.people ? note.people + (en ? ' people' : ' लोग') : '', note.vehicles ? note.vehicles + (en ? ' vehicles' : ' गाड़ियाँ') : '', note.gate ? (en ? 'gate ' + note.gate : (note.gate === 'open' ? 'गेट खुला' : 'गेट बंद')) : ''].filter(String).join(', ');
+  foCamLog_(cam, 'ai', top === 'none' ? 'low' : top, [note.scene_en, facts(true)].concat(concerns.map(c => '⚠ ' + c.en)).filter(String).join(' · '), [note.scene_hi, facts(false)].concat(concerns.map(c => '⚠ ' + (c.hi || c.en))).filter(String).join(' · '),
     { people: String(note.people), source: res.provider });
   foAudit_(actor || 'system', 'camera_ai', cam.id + ' ' + top, 'ok');
   return note;
@@ -260,6 +334,7 @@ function foCamHourly_() {
   went.forEach(c => foCamLog_(c, 'offline', 'medium', 'Camera went offline (no power or Wi-Fi).', 'कैमरा बंद हो गया (बिजली या वाई-फ़ाई नहीं)।'));
   back.forEach(c => foCamLog_(c, 'online', 'low', 'Camera is back online.', 'कैमरा फिर से चालू है।'));
   if (went.length && set.alerts === 'on') foCamMail_('Camera offline: ' + went.map(c => c.name).join(', '), went.map(c => '• ' + c.name + (c.villa_name ? ' (' + c.villa_name + ')' : '')).join('\n') + '\n\nThese cameras stopped answering in the last hour: check power and Wi-Fi.');
+  if (went.length) foCamTeamMail_(went.filter(c => c.manager), 'कैमरा बंद / Camera offline', c => c.name + ': कैमरा बंद है (बिजली या वाई-फ़ाई देखें) / offline, check power and Wi-Fi');
   if (went.length || back.length) out.push(went.length + ' offline, ' + back.length + ' back');
   // 2. events the cameras detected (motion / person), since the last run
   const since = Math.max(foNum_(p.getProperty('FO_EZ_ALARM_AT')) || now - 3600000, now - 86400000), byId = {}; cams.forEach(c => { byId[c.id] = c; });
@@ -273,13 +348,16 @@ function foCamHourly_() {
     if (isNight && c.night) night.push(c.name + ' · ' + a.name + ' · ' + at);
   });
   if (night.length && set.alerts === 'on') foCamMail_('Movement at night: ' + night.length + ' event' + (night.length > 1 ? 's' : ''), night.map(x => '• ' + x).join('\n') + '\n\nOpen the camera live in Founder OS to check.');
+  const nightTeam = ev.filter(a => byId[a.cam].manager && foCamNight_(set, a.at)); if (nightTeam.length) foCamTeamMail_(nightTeam.map(a => byId[a.cam]), 'रात में हलचल / Movement at night', c => { const a = nightTeam.filter(x => x.cam === c.id)[0]; return c.name + ': ' + a.name + ' · ' + Utilities.formatDate(new Date(a.at), FO.TZ, 'h:mm a'); });
   if (ev.length) out.push(ev.length + ' event(s)' + (night.length ? ', ' + night.length + ' at night' : ''));
   // 3. AI look at the hours the founder picked
   const all = typeof foSettings_ === 'function' ? foSettings_() : {};
   if (set.ai_hours.indexOf(hour) >= 0 && all.cam_ai_last !== today + '-' + hour) {
     foSettingSet_('cam_ai_last', today + '-' + hour);
     const high = []; let n = 0;
-    cams.filter(c => c.ai && c.online && !c.encrypted).slice(0, FO_CAM_WATCH.AI_MAX).forEach(c => { const r = foCamAiCheck_(c, 'system'); if (r && r.ok !== false) { n++; r.concerns.filter(x => x.severity === 'high').forEach(x => high.push(c.name + ': ' + x.en)); } });
+    const highCams = [];
+    cams.filter(c => c.ai && c.online && !c.encrypted).slice(0, FO_CAM_WATCH.AI_MAX).forEach(c => { const r = foCamAiCheck_(c, 'system'); if (r && r.ok !== false) { n++; r.concerns.filter(x => x.severity === 'high').forEach(x => { high.push(c.name + ': ' + x.en); highCams.push({ c, x }); }); } });
+    if (highCams.length) foCamTeamMail_(highCams.filter(h => h.c.manager).map(h => h.c), 'तुरंत देखें / Needs attention', c => c.name + ': ' + highCams.filter(h => h.c === c).map(h => (h.x.hi || h.x.en) + ' / ' + h.x.en).join('; '));
     if (high.length && set.alerts === 'on') foCamMail_('Needs attention: ' + high[0].slice(0, 80), high.map(x => '• ' + x).join('\n') + '\n\nSeen by the AI in a camera still just now. Open the camera live to check; the AI can be wrong.');
     if (n) out.push('AI looked at ' + n + ' camera(s)' + (high.length ? ', ' + high.length + ' high' : ''));
   }

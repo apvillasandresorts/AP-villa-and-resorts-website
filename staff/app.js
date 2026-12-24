@@ -145,7 +145,7 @@
     $('#st-nm-out').onclick = function () { signOut(); };
   }
   function badgeFor(tab) {
-    if (isMgr() && tab === 'clean') { var w = window.StaffManager.badge(tab); return w ? '<i class="st-dot">' + w + '</i>' : ''; }
+    if (isMgr()) { var w = window.StaffManager.badge(tab); return w ? '<i class="st-dot">' + w + '</i>' : ''; }
     if (tab === 'photos') { var left = placesStatus().filter(function (p) { return !p.done; }).length; return left ? '<i class="st-dot">' + left + '</i>' : ''; }
     if (tab === 'today') { var n = S.data.bookings.filter(function (b) { return b.checkin === today() && !b.arrived; }).length; return n ? '<i class="st-dot">' + n + '</i>' : ''; }
     return '';
