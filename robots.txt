@@ -3,6 +3,7 @@ Allow: /
 Disallow: /founder/
 Disallow: /staff/
 Disallow: /admin/
+Disallow: /breakfast/
 
 Sitemap: https://www.apvillasandresorts.in/sitemap.xml
 

@@ -123,6 +123,8 @@ const FO_TABS = {
   StaffCollections: ['collection_id', 'group_id', 'date', 'kind', 'booking_id', 'bill_id', 'bill_no', 'property_id', 'unit', 'guest_name', 'method', 'amount', 'ref', 'payment_id', 'file_id', 'source', 'age_min', 'hash', 'dup_of', 'flags', 'orig_name', 'orig_size', 'cash_status', 'received_at', 'received_by', 'received_note', 'recorded_at', 'recorded_by', 'staff_name', 'login_id'],
   StaffReviews: ['date', 'place', 'name', 'score', 'need', 'have', 'missing', 'issues', 'photos', 'arrival', 'created_at'],
   StaffBills: ['bill_id', 'bill_no', 'client_id', 'date', 'booking_id', 'booking_ref', 'property_id', 'unit', 'place_name', 'guest_name', 'phone', 'items_json', 'categories', 'subtotal', 'discount', 'total', 'payment', 'method_ref', 'status', 'paid_at', 'paid_method', 'paid_ref', 'paid_by', 'created_at', 'created_by', 'staff_name', 'void', 'updated_by'],
+  // Breakfast orders from the guest menu page (FoBreakfast.gs): one row per booking and morning
+  BreakfastOrders: ['order_id', 'booking_id', 'property_id', 'unit', 'for_date', 'members', 'tea', 'coffee', 'items', 'extras_json', 'extras_total', 'guest_note', 'lang', 'status', 'ordered_at', 'updated_at', 'updated_by', 'status_at', 'status_by', 'revision'],
 };
 
 // ---------------------------------------------------------------- setup (run once from the editor) ----------------
@@ -591,6 +593,7 @@ function foRoutes_() {
     ...(typeof foAccountRoutes_ === 'function' ? foAccountRoutes_() : {}),   // Account settings (FoAccount.gs): passphrase change by email code, passkeys
     ...(typeof foCamRoutes_ === 'function' ? foCamRoutes_() : {}),   // EZVIZ cameras (FoCameras.gs): live view for founder and managers, never stored
     ...(typeof foSpayAdminRoutes_ === 'function' ? foSpayAdminRoutes_() : {}),   // Payments the caretaker recorded (FoStaffPay.gs): list, screenshot, cash received
+    ...(typeof foBfRoutes_ === 'function' ? foBfRoutes_() : {}),   // Breakfast menu (FoBreakfast.gs): the founder edits the guest menu
   };
 }
 /** A saved booking or block closes / re-opens the villa's other channels straight away (AP Channel Manager), not just on the hourly run. */
@@ -605,6 +608,7 @@ function foApi_(b) {
     if (a === 'f.login.resend') return foLoginResend_(b);
     if (a === 'f.login.reset') return foLoginReset_(b);
     if (a === 'f.callback') return foCallback_(b);   // public website form: adds a CRM lead only
+    if (a === 'f.bf.menu' || a === 'f.bf.order') return typeof foBfPublicApi_ === 'function' ? foBfPublicApi_(b) : { ok: false, error: 'Unknown action.' };   // guest breakfast page (FoBreakfast.gs): one booking, by its signed key only
     if (a.indexOf('f.login.pk.') === 0) return typeof foPasskeyLoginApi_ === 'function' ? foPasskeyLoginApi_(b) : { ok: false, error: 'Unknown action.' };   // Face ID / fingerprint sign-in (FoAccount.gs)
     if (a.indexOf('f.st.') === 0) return typeof foStaffApi_ === 'function' ? foStaffApi_(b) : { ok: false, code: 'unknown', error: 'Unknown action.' };   // staff portal (FoStaff.gs): own sign-in and sessions, never founder routes
     if (b.agent_key && !b.token) return foAgentApi_(b);   // channel agent (FoChannels.gs): jobs and channel reads only, never guests

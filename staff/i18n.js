@@ -60,6 +60,11 @@
       co_sheet_title: 'चेक-आउट दर्ज करें', co_time: 'मेहमान कितने बजे निकले?', co_now: 'अभी', co_late: 'देर से चेक-आउट (चेक-आउट का समय सुबह 9:30 है)। नियम में दर्ज कर दिया गया है।', co_late_tag: 'देर से',
       co_save: 'चेक-आउट और रिव्यू सेव करें', co_only: 'सिर्फ़ चेक-आउट, रिव्यू बाद में', co_saved: 'चेक-आउट और रिव्यू सेव हो गए', e_time: 'समय चुनें (जैसे 09:30)।', e_future: 'यह समय अभी आया नहीं है।',
       is_btn: 'समस्या बताएं', is_title: 'समस्या बताएं (मरम्मत, सामान खत्म)', is_text: 'क्या खराब है या क्या चाहिए?', is_urgent: 'ज़रूरी है (मेहमान परेशान हैं)', is_photo: 'फोटो जोड़ें (अगर हो)', is_send: 'मैनेजर को भेजें', is_sent: 'मैनेजर को भेज दिया', is_open: 'खुली समस्याएं', e_text: 'लिखें कि क्या खराब है।',
+      bf_btn: 'नाश्ते का मेन्यू भेजें', bf_title: 'मेहमान को नाश्ते का मेन्यू भेजें', bf_sent_at: 'मेन्यू भेजा: {when}', bf_orders: 'नाश्ते के ऑर्डर', bf_today: 'आज सुबह का नाश्ता', bf_tomorrow: 'कल सुबह का नाश्ता',
+      bf_members: '{n} सदस्य', bf_st_ordered: 'नया ऑर्डर', bf_st_preparing: 'बन रहा है', bf_st_served: 'परोस दिया', bf_st_cancelled: 'रद्द', bf_mark_preparing: 'बनाना शुरू किया', bf_mark_served: 'परोस दिया',
+      bf_extra_total: 'अतिरिक्त चीज़ें: ₹{amt} (बिल में जोड़ें)', bf_none: 'अभी कोई ऑर्डर नहीं आया।', bf_no_phone: 'मेहमान का नंबर अभी नहीं दिख रहा। संदेश कॉपी करके भेजें।', bf_share: 'दूसरे ऐप से भेजें',
+      note_btn: 'नोट लिखें', note_title: 'मैनेजर के लिए नोट', note_help: 'मेहमान ने क्या कहा या क्या चाहिए? मैनेजर इसे बुकिंग पर देखेंगे।', note_save: 'नोट सेव करें', note_saved: 'नोट सेव हो गया', notes_h: 'नोट', e_note: 'पहले नोट लिखें।',
+      e_ended: 'यह ठहराव पूरा हो चुका है।',
       chk_title: 'कमरे की तैयारी', chk_status: 'कमरे की तैयारी: {done}/{total}', chk_done: 'कमरे की तैयारी पूरी ✓', chk_incomplete: 'कमरे की तैयारी अधूरी है ({done}/{total})। पहले चेकलिस्ट पूरी करें, या फिर भी मेहमान आ गए दर्ज करें?', chk_yes: 'फिर भी दर्ज करें', chk_open: 'चेकलिस्ट खोलें',
     },
     en: {
@@ -116,6 +121,11 @@
       co_sheet_title: 'Record the check-out', co_time: 'What time did the guests leave?', co_now: 'Now', co_late: 'Late check-out (check-out time is 9:30 AM). Marked under rules.', co_late_tag: 'late',
       co_save: 'Save check-out and review', co_only: 'Check-out only, review later', co_saved: 'Check-out and review saved', e_time: 'Choose the time (like 09:30).', e_future: 'That time has not come yet.',
       is_btn: 'Report a problem', is_title: 'Report a problem (repairs, supplies)', is_text: 'What is broken or needed?', is_urgent: 'Urgent (guests are affected)', is_photo: 'Add a photo (if any)', is_send: 'Send to manager', is_sent: 'Sent to the manager', is_open: 'Open problems', e_text: 'Write what is wrong.',
+      bf_btn: 'Send breakfast menu', bf_title: 'Send the breakfast menu to the guest', bf_sent_at: 'Menu sent: {when}', bf_orders: 'Breakfast orders', bf_today: 'Breakfast this morning', bf_tomorrow: 'Breakfast tomorrow morning',
+      bf_members: '{n} members', bf_st_ordered: 'New order', bf_st_preparing: 'Being prepared', bf_st_served: 'Served', bf_st_cancelled: 'Cancelled', bf_mark_preparing: 'Started making it', bf_mark_served: 'Served',
+      bf_extra_total: 'Extra items: ₹{amt} (add to the bill)', bf_none: 'No order yet.', bf_no_phone: 'The guest\'s number is not shown yet. Copy the message and send it.', bf_share: 'Send with another app',
+      note_btn: 'Write a note', note_title: 'Note for the manager', note_help: 'What did the guest say or ask for? The manager sees it on the booking.', note_save: 'Save note', note_saved: 'Note saved', notes_h: 'Notes', e_note: 'Write the note first.',
+      e_ended: 'This stay has ended.',
       chk_title: 'Room-ready checklist', chk_status: 'Room ready: {done}/{total}', chk_done: 'Room ready ✓', chk_incomplete: 'The room-ready checklist is not finished ({done}/{total}). Finish it first, or mark the guest arrived anyway?', chk_yes: 'Mark arrived anyway', chk_open: 'Open the checklist',
     },
   };
@@ -125,12 +135,14 @@
       intro: 'नमस्ते {guest} जी,\nमैं {staff}, AP Villas & Resorts ({villa}) का केयरटेकर हूँ। उज्जैन में आपका स्वागत है।\n\nआपके ठहरने के दौरान मैं इनमें मदद कर सकता हूँ:\n• चेक-इन, विला तक का रास्ता और लोकेशन\n• सफ़ाई, गरम पानी और वाई-फ़ाई\n• विला पर शुद्ध शाकाहारी खाना (नाश्ते का ऑर्डर सुबह 7 से 9 बजे तक)\n• महाकाल मंदिर के लिए शटल (विला में रुके मेहमानों के लिए), ऑटो और टैक्सी\n• दर्शन, आरती और पूजा की जानकारी\n\nकोई भी ज़रूरत हो तो इसी नंबर पर कॉल या WhatsApp करें: {phone}\nविला में धूम्रपान और शराब की अनुमति नहीं है। धन्यवाद!',
       echeckin: 'नमस्ते {guest} जी,\nकृपया आने से पहले यह ई-चेक-इन फ़ॉर्म भर दें, इससे चेक-इन जल्दी होगा:\nhttps://www.apvillasandresorts.in/checkin\n\n{staff}, AP Villas & Resorts · {phone}',
       bill: 'नमस्ते {guest} जी,\nआपका बिल {no}: ₹{total} ({status})।\n{items}\nधन्यवाद, AP Villas & Resorts',
+      breakfast: 'नमस्ते {guest} जी,\nअपने नाश्ते की पसंद यहाँ चुनें:\n{link}\n\n{note}\n\n{staff}, AP Villas & Resorts · {phone}',
       paid: 'भुगतान हो गया', due: 'बाकी',
     },
     en: {
       intro: 'Namaste {guest} ji,\nI am {staff}, the caretaker at AP Villas & Resorts ({villa}). Welcome to Ujjain.\n\nDuring your stay I can help with:\n• Check-in, directions and the villa location\n• Housekeeping, hot water and Wi-Fi\n• Pure veg meals at the villa (breakfast orders 7 to 9 AM)\n• Mahakal temple shuttle (for in-house guests), autos and taxis\n• Darshan, aarti and puja information\n\nFor anything at all, call or WhatsApp me on this number: {phone}\nSmoking and alcohol are not allowed at the villa. Thank you!',
       echeckin: 'Namaste {guest} ji,\nPlease fill in this e-check-in form before you arrive, so check-in is quick:\nhttps://www.apvillasandresorts.in/checkin\n\n{staff}, AP Villas & Resorts · {phone}',
       bill: 'Namaste {guest} ji,\nYour bill {no}: ₹{total} ({status}).\n{items}\nThank you, AP Villas & Resorts',
+      breakfast: 'Namaste {guest} ji,\nPlease choose your breakfast here:\n{link}\n\n{note}\n\n{staff}, AP Villas & Resorts · {phone}',
       paid: 'paid', due: 'due',
     },
   };
