@@ -12,6 +12,7 @@
   var I = window.StaffI18n, MENU = window.StaffMenu || [], DEMO = /[?&]demo=1\b/.test(location.search);
   var root = document.getElementById('st-root');
   var S = { token: get('st_t'), staff: JSON.parse(get('st_s') || 'null'), lang: get('st_lang') || 'hi', data: null, tab: (location.hash.replace('#', '') || 'today'), loadedAt: 0, thumbs: {}, busy: 0 };
+  var AS_MGR = /[?&]as=manager\b/.test(location.search);   // opened from Admin login → Staff manager
   if (DEMO) { S.token = 'demo'; S.staff = null; }
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -66,7 +67,7 @@
       render();
     }).catch(function () {});
   }
-  function signOut(msg) { if (!DEMO) { set('st_t', null); set('st_s', null); } S.token = null; S.data = null; renderLogin(msg); }
+  function signOut(msg) { if (!DEMO) { set('st_t', null); set('st_s', null); } S.token = null; S.data = null; if (window.StaffManager) window.StaffManager.reset(); renderLogin(msg); }
 
   // ------------------------------------------------------------ sign-in ------------------------------------------------------------
   function langSwitch() { return '<div class="st-lang" role="group" aria-label="' + esc(t('language')) + '">' + I.LANGS.map(function (l) { return '<button type="button" data-lang="' + l[0] + '" aria-pressed="' + (S.lang === l[0]) + '">' + esc(l[1]) + '</button>'; }).join('') + '</div>'; }
@@ -82,7 +83,7 @@
       '<div class="st-login__card">' + langSwitch() +
       '<div class="st-login__logo-wrap"><span class="st-login__halo"></span><img src="/assets/brand/logo-emblem-512.webp" alt="" width="84" height="84" class="st-login__logo"></div>' +
       '<p class="st-login__greet">' + esc(greet) + '</p>' +
-      '<h1>' + esc(t('login_title')) + '</h1><p class="st-muted">' + esc(t('brand')) + ' · ' + esc(t('login_sub')) + '</p>' + (dateTxt ? '<p class="st-login__date">' + esc(dateTxt) + '</p>' : '') +
+      '<h1>' + esc(t(AS_MGR ? 'm_login_title' : 'login_title')) + '</h1><p class="st-muted">' + esc(t('brand')) + ' · ' + esc(t(AS_MGR ? 'm_login_sub' : 'login_sub')) + '</p>' + (dateTxt ? '<p class="st-login__date">' + esc(dateTxt) + '</p>' : '') +
       '<form id="st-lf" novalidate><label class="st-field st-field--ic"><span class="st-field__lbl">' + esc(t('mobile')) + '</span><span class="st-field__box"><svg class="st-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><input id="st-id" type="tel" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="98XXXXXXXX" value="' + esc(S.staff ? S.staff.login_id : '') + '"></span></label>' +
       '<label class="st-field st-field--ic"><span class="st-field__lbl">' + esc(t('pin')) + '</span><span class="st-field__box"><svg class="st-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="st-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" pattern="[0-9]*"></span>' +
         '<span class="st-pindots" id="st-dots" aria-hidden="true"></span></label>' +
@@ -104,30 +105,34 @@
         if (!j.ok) { err.textContent = errText(j); $('#st-pin').value = ''; paintDots(); var c = $('.st-login__card'); c.classList.remove('st-shake'); void c.offsetWidth; c.classList.add('st-shake'); return; }
         S.token = j.token; S.staff = j.staff; set('st_t', j.token); set('st_s', JSON.stringify(j.staff));
         if (!get('st_lang')) { S.lang = j.staff.lang || 'hi'; }
-        S.data = null; load();
+        S.data = null; if (isMgr() && !location.hash) S.tab = 'clean'; load();
       });
     };
   }
 
   // ------------------------------------------------------------ shell ------------------------------------------------------------
   var TABS = [['today', 'today', 'tab_today'], ['cal', 'cal', 'tab_cal'], ['photos', 'cam', 'tab_photos'], ['bills', 'bill', 'tab_bills']];
+  // a staff manager (role set in Founder OS) also gets Check (daily cleanliness) and Cameras: staff/manager.js
+  function isMgr() { return !!(S.staff && S.staff.role === 'manager' && window.StaffManager); }
+  function tabsNow() { return isMgr() ? window.StaffManager.tabs.concat(TABS) : TABS; }
   function render() {
     document.documentElement.lang = S.lang;
     if (!S.token) return renderLogin();
     if (!S.data) return load();
-    if (!TABS.some(function (x) { return x[0] === S.tab; })) S.tab = 'today';
+    if (!tabsNow().some(function (x) { return x[0] === S.tab; })) S.tab = isMgr() ? 'clean' : 'today';
     var d = S.data, mins = Math.round((Date.now() - S.loadedAt) / 6e4);
     root.innerHTML = (DEMO ? '<div class="st-demo">' + esc(t('demo_banner')) + '</div>' : '') +
       '<header class="st-head"><img src="/assets/brand/logo-emblem-96.webp" alt="" width="40" height="40"><div class="st-head__txt"><b>' + esc(t('hello', { name: (S.staff && S.staff.name) || '' })) + '</b><span>' + esc(dm(d.today, true)) + ' · ' + esc(t('updated', { when: mins < 1 ? t('just_now') : t('min_ago', { n: mins }) })) + '</span></div>' +
       '<button class="st-iconbtn" id="st-reload" aria-label="' + esc(t('refresh')) + '">' + icon('refresh') + '</button><button class="st-iconbtn" id="st-more" aria-label="' + esc(t('language')) + '">' + icon('menu') + '</button></header>' +
       '<main class="st-main" id="st-view"></main>' +
-      '<nav class="st-nav">' + TABS.map(function (x) { return '<button data-tab="' + x[0] + '" aria-current="' + (S.tab === x[0] ? 'page' : 'false') + '">' + icon(x[1]) + '<span>' + esc(t(x[2])) + '</span>' + badgeFor(x[0]) + '</button>'; }).join('') + '</nav>';
+      '<nav class="st-nav' + (isMgr() ? ' st-nav--mgr' : '') + '">' + tabsNow().map(function (x) { return '<button data-tab="' + x[0] + '" aria-current="' + (S.tab === x[0] ? 'page' : 'false') + '">' + icon(x[1]) + '<span>' + esc(t(x[2])) + '</span>' + badgeFor(x[0]) + '</button>'; }).join('') + '</nav>';
     $$('[data-tab]').forEach(function (b) { b.onclick = function () { S.tab = b.dataset.tab; history.replaceState(null, '', (DEMO ? '?demo=1' : location.pathname) + '#' + S.tab); render(); window.scrollTo(0, 0); }; });
     $('#st-reload').onclick = function () { load(true).then(function () { toast(t('updated', { when: t('just_now') })); }); };
     $('#st-more').onclick = moreSheet;
-    ({ today: viewToday, cal: viewCal, photos: viewPhotos, bills: viewBills })[S.tab]($('#st-view'));
+    (Object.assign({ today: viewToday, cal: viewCal, photos: viewPhotos, bills: viewBills }, isMgr() ? window.StaffManager.views : {}))[S.tab]($('#st-view'));
   }
   function badgeFor(tab) {
+    if (isMgr() && tab === 'clean') { var w = window.StaffManager.badge(tab); return w ? '<i class="st-dot">' + w + '</i>' : ''; }
     if (tab === 'photos') { var left = placesStatus().filter(function (p) { return !p.done; }).length; return left ? '<i class="st-dot">' + left + '</i>' : ''; }
     if (tab === 'today') { var n = S.data.bookings.filter(function (b) { return b.checkin === today() && !b.arrived; }).length; return n ? '<i class="st-dot">' + n + '</i>' : ''; }
     return '';
@@ -602,6 +607,7 @@
   }
 
   // ------------------------------------------------------------ start ------------------------------------------------------------
+  if (window.StaffManager) window.StaffManager.init({ S: S, api: api, t: t, esc: esc, $: $, $$: $$, toast: toast, sheet: sheet, close: close, icon: icon, render: render, dm: dm, hm: hm, errText: errText });
   setInterval(function () { if (S.token && S.data && document.visibilityState === 'visible' && !$('.st-sheet-wrap') && Date.now() - S.loadedAt > 5 * 6e4) load(true); }, 30000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.token && S.data && Date.now() - S.loadedAt > 2 * 6e4 && !$('.st-sheet-wrap')) load(true); });
   function openFromLink() { var m = location.hash.match(/^#review=([^&]+)/); if (!m || !S.data) return; var b = byId(decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname + (DEMO ? '?demo=1' : '') + '#today'); S.tab = 'today'; render(); if (b) guestReview(b); }

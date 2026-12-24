@@ -112,8 +112,9 @@ const FO_TABS = {
   PartnerLog: ['log_id', 'partner_id', 'at', 'kind', 'summary', 'outcome', 'next_step', 'next_date', 'by'],
   Jobs: ['job', 'started', 'finished', 'status', 'detail'],
   // Staff portal (FoStaff.gs): caretaker logins (PIN digests only), daily cleaning photos with the AI check, restaurant / guest-service bills
-  StaffLogins: ['login_id', 'name', 'phone', 'emp_id', 'lang', 'property_ids', 'status', 'pin_salt', 'pin_hash', 'pin_set_at', 'last_login', 'created_at', 'created_by', 'updated_at', 'updated_by', 'email'],
+  StaffLogins: ['login_id', 'name', 'phone', 'emp_id', 'lang', 'property_ids', 'status', 'pin_salt', 'pin_hash', 'pin_set_at', 'last_login', 'created_at', 'created_by', 'updated_at', 'updated_by', 'email', 'role'],
   GuestReviews: ['review_id', 'booking_id', 'guest_id', 'guest_name', 'property_id', 'checkin', 'checkout', 'rating', 'behaviour', 'room_left', 'rules', 'damage', 'damage_note', 'keys', 'items_left', 'would_host', 'return_hint', 'note', 'by', 'created_at', 'updated_at'],
+  CameraLog: ['log_id', 'ts', 'date', 'cam_id', 'cam_name', 'villa', 'kind', 'severity', 'text_en', 'text_hi', 'people', 'source', 'event_id'],
   StaffIssues: ['issue_id', 'date', 'property_id', 'unit', 'place', 'text', 'urgent', 'status', 'file_id', 'created_at', 'created_by', 'resolved_at', 'resolved_by', 'resolution', 'severity', 'category', 'area'],
   StaffInspections: ['insp_id', 'date', 'place', 'property_id', 'unit', 'revision', 'status', 'score', 'photos', 'checklist', 'issues', 'summary', 'arrival', 'submitted_at', 'submitted_by', 'decided_at', 'decided_by', 'decision_note', 'fix_areas', 'prev_id'],
   StaffPhotos: ['photo_id', 'date', 'property_id', 'unit', 'place', 'area', 'area_source', 'clean', 'confidence', 'note_en', 'note_hi', 'provider', 'file_id', 'taken_at', 'taken_by', 'review', 'review_note', 'reviewed_by', 'reviewed_at', 'width', 'height', 'sharp', 'light', 'score', 'ai_tries', 'checks', 'damage', 'left_items', 'match', 'ref', 'hash', 'dup_of', 'age_min', 'flags', 'second', 'orig_name', 'orig_size', 'client_time'],
@@ -161,6 +162,11 @@ function foHourly() {
   if (typeof foStaffHourly_ === 'function') {   // Staff portal: re-check photos the AI could not read, evening cleanliness review
     try { const r = foStaffHourly_(); if (r) foAppend_('Jobs', { job: 'staff_review', started: foNow_(), finished: foNow_(), status: 'ok', detail: r }); }
     catch (e) { foAppend_('Jobs', { job: 'staff_review', started: foNow_(), finished: foNow_(), status: 'failed', detail: String(e && e.message || e).slice(0, 900) }); }
+    foFlush_();
+  }
+  if (typeof foCamHourly_ === 'function') {   // EZVIZ cameras: offline alerts, motion events, AI look at stills, morning property update
+    try { const r = foCamHourly_(); if (r) foAppend_('Jobs', { job: 'cameras', started: foNow_(), finished: foNow_(), status: 'ok', detail: r }); }
+    catch (e) { foAppend_('Jobs', { job: 'cameras', started: foNow_(), finished: foNow_(), status: 'failed', detail: String(e && e.message || e).slice(0, 900) }); }
     foFlush_();
   }
   if (typeof foCmHourly_ === 'function') {   // AP Channel Manager: bookings anywhere close the other channels; daily rate proposals
@@ -581,6 +587,7 @@ function foRoutes_() {
     ...(typeof foGrowthRoutes_ === 'function' ? foGrowthRoutes_() : {}),   // Growth & Strategy (FoGrowth.gs)
     ...(typeof foStaffRoutes_ === 'function' ? foStaffRoutes_() : {}),   // Staff & housekeeping (FoStaff.gs): staff logins, photo review, bills
     ...(typeof foAccountRoutes_ === 'function' ? foAccountRoutes_() : {}),   // Account settings (FoAccount.gs): passphrase change by email code, passkeys
+    ...(typeof foCamRoutes_ === 'function' ? foCamRoutes_() : {}),   // EZVIZ cameras (FoCameras.gs): live view for founder and managers, never stored
   };
 }
 /** A saved booking or block closes / re-opens the villa's other channels straight away (AP Channel Manager), not just on the hourly run. */

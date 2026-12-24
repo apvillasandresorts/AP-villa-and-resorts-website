@@ -67,7 +67,7 @@ function foStaffSettings_() {
     checklist: Array.isArray(checklist) && checklist.length ? checklist : FO_STAFF_CHECKLIST };
 }
 function foStaffLite_(s) {
-  return { login_id: s.login_id, name: s.name, phone: s.phone || s.login_id, email: s.email || '', lang: s.lang === 'en' ? 'en' : 'hi', property_ids: String(s.property_ids || 'all'), status: s.status, emp_id: s.emp_id || '', last_login: s.last_login || '', pin_set: !!s.pin_hash };
+  return { login_id: s.login_id, name: s.name, phone: s.phone || s.login_id, email: s.email || '', lang: s.lang === 'en' ? 'en' : 'hi', property_ids: String(s.property_ids || 'all'), status: s.status, emp_id: s.emp_id || '', last_login: s.last_login || '', pin_set: !!s.pin_hash, role: s.role === 'manager' ? 'manager' : 'caretaker' };
 }
 /** A login linked to a team member (People & HR) works only while that person is active there. */
 function foStaffEmpOk_(s) { if (!s.emp_id) return true; const e = foRows_('Employees').find(x => x.emp_id === s.emp_id); return !e || e.status === 'active'; }
@@ -171,6 +171,7 @@ function foStaffApi_(b) {
     'f.st.home': foStaffHome_, 'f.st.mark': foStaffMark_, 'f.st.pay': foStaffPay_, 'f.st.photo': foStaffPhoto_, 'f.st.photo.area': foStaffPhotoArea_,
     'f.st.bill.save': foStaffBillSave_, 'f.st.lang': foStaffLang_, 'f.st.check': foStaffCheck_, 'f.st.review': foStaffGuestReview_, 'f.st.issue': foStaffIssueAdd_, 'f.st.inspect': foStaffInspectSubmit_,
     'f.st.logout': () => { PropertiesService.getScriptProperties().deleteProperty(sess.key); foAudit_(foStaffActor_(st), 'staff_logout', '', 'ok'); return {}; },
+    ...(st.role === 'manager' && typeof foStaffMgrRoutes_ === 'function' ? foStaffMgrRoutes_() : {}),   // staff manager (FoStaffManager.gs): cleanliness checks + cameras
   };
   const fn = routes[a]; if (!fn) return { ok: false, code: 'unknown', error: 'Unknown action.' };
   const out = fn(b, st) || {};
@@ -602,14 +603,15 @@ function foStaffAdminLoginSave_(b, user) {
     const rec = Object.assign({}, ex || { login_id: id, created_at: foNow_(), created_by: user.email, last_login: '' }, {
       name: foClean_(x.name, 60).replace(/[<>]/g, '').trim() || (ex && ex.name) || '', phone: String(x.phone || (ex && ex.phone) || id).replace(/[^\d+ ]/g, '').slice(0, 16),
       emp_id: foClean_(x.emp_id, 40), lang: x.lang === 'en' ? 'en' : 'hi', email: x.email !== undefined ? String(x.email || '').trim().toLowerCase().slice(0, 120) : ((ex && ex.email) || ''), property_ids: ids.indexOf('all') >= 0 || !pids.length ? 'all' : pids.join(','),
-      status: x.status === 'disabled' ? 'disabled' : 'active', updated_at: foNow_(), updated_by: user.email });
+      status: x.status === 'disabled' ? 'disabled' : 'active', role: x.role !== undefined ? (x.role === 'manager' ? 'manager' : 'caretaker') : ((ex && ex.role) || 'caretaker'), updated_at: foNow_(), updated_by: user.email });
     if (!rec.name) return { ok: false, error: 'Write the staff member\'s name.' };
     if (rec.email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(rec.email)) return { ok: false, error: 'That email address does not look right.' };
     if (pin) { rec.pin_salt = foRandom_(); rec.pin_hash = foPbkdf2_(pin, rec.pin_salt, FO.PASS_ROUNDS); rec.pin_set_at = foNow_(); }
     if (ex) foUpdate_('StaffLogins', ex._row, rec); else foAppend_('StaffLogins', rec);
     let ended = 0; if (pin && ex || rec.status === 'disabled') ended = foStaffSignOut_(id);   // a new PIN or a disabled login signs the old phone out
     CacheService.getScriptCache().remove('FO_STF_' + id);
-    foAudit_(user.email, ex ? 'staff_login_edit' : 'staff_login_create', id + (pin ? ' · new PIN' : '') + ' · ' + rec.status, 'ok');
+    if (ex && (ex.role || 'caretaker') !== rec.role && !pin) ended = foStaffSignOut_(id);   // a changed role starts a fresh session with the new screens
+    foAudit_(user.email, ex ? 'staff_login_edit' : 'staff_login_create', id + (pin ? ' · new PIN' : '') + ' · ' + rec.status + ' · ' + rec.role, 'ok');
     return { login: foStaffLite_(rec), ended };
   } finally { lock.releaseLock(); }
 }
@@ -700,6 +702,7 @@ function foStaffInspectSubmit_(b, st) {
     foStaffAlert_('Cleaning done at ' + place.name + (rec.revision > 1 ? ' (correction ' + (rec.revision - 1) + ')' : '') + ': ' + pr.score + '/100, waiting for your approval',
       (st.name || st.login_id) + ' finished cleaning ' + place.name + ' at ' + Utilities.formatDate(new Date(), FO.TZ, 'h:mm a') + '.\n' + summary + (rec.checklist ? '\nRoom checklist: ' + rec.checklist : '') +
       (rec.arrival ? '\nNext guest arrives ' + rec.arrival : '') + '\n\nApprove or ask for a correction: https://www.apvillasandresorts.in/founder/#/hr/staffapp\n(The AI check only helps you; the inspection is approved only when you approve it.)');
+    if (typeof foStaffMgrNotify_ === 'function') foStaffMgrNotify_(place, st, rec, pr.score);   // the staff manager checks it too
     return { inspection: foStaffInspLite_(rec) };
   } finally { lock.releaseLock(); }
 }
