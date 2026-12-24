@@ -36,4 +36,10 @@ if (existsSync('staff/index.html')) {
   }
   if (f !== o) { writeFileSync('staff/index.html', f); changed++; }
 }
+// Admin login door page (/admin/): its own files, linked relatively from admin/index.html
+if (existsSync('admin/index.html')) {
+  let f = readFileSync('admin/index.html', 'utf8'); const o = f;
+  for (const a of ['admin.css', 'admin.js']) f = f.replace(new RegExp(`"(${a.replace('.', '\\.')})(\\?v=[0-9a-f]+)?"`, 'g'), `"$1?v=${hash('admin/' + a)}"`);
+  if (f !== o) { writeFileSync('admin/index.html', f); changed++; }
+}
 console.log('asset versions', ver, 'pages updated', changed);

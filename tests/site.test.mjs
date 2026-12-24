@@ -11,15 +11,15 @@ const pages = [
   ...readdirSync(new URL('villas/', root)).filter(f => f.endsWith('.html')).map(f => 'villas/' + f),
 ];
 
-test('every public page keeps canonical (www), shared script, footer, the Admin and Staff login links', () => {
+test('every public page keeps canonical (www), shared script, footer and the one Admin login link', () => {
   for (const p of pages) {
     const s = read(p);
     if (p !== '404.html') assert.match(s, /<link rel="canonical" href="https:\/\/www\.apvillasandresorts\.in/, p + ' canonical');
     if (p === 'mahakal-game.html') continue;   // full-screen game: no site nav/footer by design
     assert.match(s, /assets\/js\/main\.js\?v=[0-9a-f]{8}"/, p + ' main.js');
     assert.match(s, /<footer/, p + ' footer');
-    assert.match(s, /class="footer__admin" href="\/founder\/" rel="nofollow">Admin</, p + ' admin link');
-    assert.match(s, /Admin<\/a> · <a class="footer__admin" href="\/staff\/" rel="nofollow">Staff login<\/a> · <a class="footer__admin" href="https:\/\/ap-apeiron\.pages\.dev\/" rel="nofollow">AP Apeiron</, p + ' Staff login beside Admin, then AP Apeiron');
+    assert.match(s, /<a class="footer__admin" href="\/admin\/" rel="nofollow">Admin login<\/a>/, p + ' Admin login link');
+    assert.equal((s.match(/class="footer__admin"/g) || []).length, 1, p + ' only one admin link in the footer (the portals are on /admin/)');
   }
 });
 
@@ -46,6 +46,21 @@ test('staff portal: noindex, not in sitemap, disallowed in robots, strict CSP on
   const csp = v.headers.find(h => h.key === 'Content-Security-Policy').value;
   assert.match(csp, /script-src 'self'(;|$)/); assert.match(csp, /frame-ancestors 'none'/);
   for (const f of ['staff/app.js', 'staff/bill.js', 'staff/demo.js']) assert.doesNotMatch(read(f), /\bon(click|load|error)="/, f + ' no inline event handlers');
+});
+
+test('admin login page: noindex, not in sitemap, disallowed in robots, strict CSP, four doors, reduced motion respected', () => {
+  const html = read('admin/index.html');
+  assert.match(html, /<meta name="robots" content="noindex/);
+  assert.doesNotMatch(html, /googletagmanager|gtag\(/);
+  assert.doesNotMatch(html, /<script>[^<]|\bon(click|load|error)="/, 'no inline scripts or handlers');
+  for (const href of ['/founder/', '/staff/?as=manager', '/staff/', 'https://ap-apeiron.pages.dev/']) assert.ok(html.includes('href="' + href + '"'), 'door ' + href);
+  assert.doesNotMatch(read('sitemap.xml'), /\/admin\//);
+  assert.match(read('robots.txt'), /Disallow: \/admin\//);
+  const v = JSON.parse(read('vercel.json')).headers.find(h => h.source.startsWith('/admin'));
+  const csp = v.headers.find(h => h.key === 'Content-Security-Policy').value;
+  assert.match(csp, /script-src 'self'(;|$)/); assert.match(csp, /frame-ancestors 'none'/);
+  assert.match(read('admin/admin.css'), /prefers-reduced-motion: reduce/);
+  assert.match(read('scripts/post-template.html'), /href="\/admin\/" rel="nofollow">Admin login</, 'new journal posts get the same footer');
 });
 
 test('no secrets or real personal data in the founder backend source (the repo is public)', () => {
