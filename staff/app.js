@@ -35,6 +35,7 @@
   var IC = {
     phone: 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z',
     wa: 'M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21zM9 8.5c0 3 2.5 6.5 6.5 6.5l1-1.5-2-1-1 1c-1-.5-2.5-2-3-3l1-1-1-2L9 8.5z',
+    bell: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0',
     cam: 'M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
     today: 'M4 5h16v15H4zM4 9h16M8 3v4M16 3v4', cal: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2',
     bill: 'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4', menu: 'M12 5h.01M12 12h.01M12 19h.01', check: 'M5 12l5 5L20 7', rupee: 'M6 4h12M6 9h12M6 4c6 0 8 2 8 5s-2 5-8 5l8 6',
@@ -67,7 +68,7 @@
       if (!j.ok) { if (!S.data) root.innerHTML = '<div class="st-loading"><p>' + esc(errText(j)) + '</p><button class="st-btn st-btn--primary" id="st-retry">' + esc(t('refresh')) + '</button></div>', $('#st-retry').onclick = function () { load(); }; else toast(errText(j), true); return; }
       S.data = j; S.loadedAt = Date.now();
       if (j.staff) { S.staff = j.staff; if (!get('st_lang') && j.staff.lang) S.lang = j.staff.lang; if (!DEMO) set('st_s', JSON.stringify(j.staff)); }
-      if (isMgr() && !S.mgrStart) { S.mgrStart = 1; if (!/^#\w/.test(location.hash)) S.tab = 'clean'; }
+      if (isMgr() && !S.mgrStart) { S.mgrStart = 1; if (!/^#\w/.test(location.hash)) S.tab = window.StaffManager.home; }
       render();
     }).catch(function () {});
   }
@@ -109,21 +110,21 @@
         if (!j.ok) { err.textContent = errText(j); $('#st-pin').value = ''; paintDots(); var c = $('.st-login__card'); c.classList.remove('st-shake'); void c.offsetWidth; c.classList.add('st-shake'); return; }
         S.token = j.token; S.staff = j.staff; set('st_t', j.token); set('st_s', JSON.stringify(j.staff));
         if (!get('st_lang')) { S.lang = j.staff.lang || 'hi'; }
-        S.data = null; if (isMgr() && !location.hash) S.tab = 'clean'; load();
+        S.data = null; if (isMgr() && !location.hash) S.tab = window.StaffManager.home; load();
       });
     };
   }
 
   // ------------------------------------------------------------ shell ------------------------------------------------------------
   var TABS = [['today', 'today', 'tab_today'], ['cal', 'cal', 'tab_cal'], ['photos', 'cam', 'tab_photos'], ['bills', 'bill', 'tab_bills']];
-  // a staff manager (role set in Founder OS) also gets Check (daily cleanliness) and Cameras: staff/manager.js
+  // a staff manager (role set in Founder OS) gets only the manager tabs (for now: Cameras and Alerts): staff/manager.js
   function isMgr() { return !!(S.staff && S.staff.role === 'manager' && window.StaffManager); }
-  function tabsNow() { return isMgr() ? window.StaffManager.tabs.concat(TABS) : TABS; }
+  function tabsNow() { return isMgr() ? window.StaffManager.tabs : TABS; }
   function render() {
     document.documentElement.lang = S.lang;
     if (!S.token) return renderLogin();
     if (!S.data) return load();
-    if (!tabsNow().some(function (x) { return x[0] === S.tab; })) S.tab = isMgr() ? 'clean' : 'today';
+    if (!tabsNow().some(function (x) { return x[0] === S.tab; })) S.tab = isMgr() ? window.StaffManager.home : 'today';
     var d = S.data, mins = Math.round((Date.now() - S.loadedAt) / 6e4);
     root.innerHTML = (DEMO ? '<div class="st-demo">' + esc(t('demo_banner')) + '</div>' : '') +
       '<header class="st-head"><img src="/assets/brand/logo-emblem-96.webp" alt="" width="40" height="40"><div class="st-head__txt"><b>' + esc(t('hello', { name: nm((S.staff && S.staff.name) || '') })) + '</b><span>' + esc(dm(d.today, true)) + ' · ' + esc(t('updated', { when: mins < 1 ? t('just_now') : t('min_ago', { n: mins }) })) + '</span></div>' +

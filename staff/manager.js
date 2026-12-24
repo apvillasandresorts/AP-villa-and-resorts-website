@@ -1,7 +1,7 @@
 /**
  * AP Villas staff app · staff manager screens (Hindi first). Shown only when the signed-in login has role "manager"
  * (set by the founder in Founder OS → People & HR → Staff app → Logins). Back end: docs/founder-os/FoStaffManager.gs + FoCameras.gs.
- *   Check (जाँच): today's cleanliness for the manager's villas, cleaning waiting for approval, every photo with the AI's view,
+ *   (Hidden for now: only Cameras and Alerts show.) Check (जाँच): today's cleanliness for the manager's villas, cleaning waiting for approval, every photo with the AI's view,
  *                 approve or send back, ask for a correction, mark problems fixed.
  *   Cameras (कैमरे): only the cameras the founder allowed, live (assets/js/cam-player.js). Nothing is recorded.
  * The server checks every step again; this file only draws the screens.
@@ -10,7 +10,7 @@
   'use strict';
   var I = window.StaffI18n;
   Object.assign(I.T.hi, {
-    m_login_title: 'मैनेजर लॉगिन', m_login_sub: 'रोज़ की सफ़ाई जाँच और कैमरे', m_tab_clean: 'जाँच', m_tab_cams: 'कैमरे',
+    m_login_title: 'मैनेजर लॉगिन', m_login_sub: 'कैमरे और अलर्ट', m_tab_clean: 'जाँच', m_tab_cams: 'कैमरे', m_tab_alerts: 'अलर्ट',
     m_title: 'आज की सफ़ाई जाँच', m_score: 'आपके सभी विला का स्कोर', m_ready: 'तैयार', m_waiting: 'मंज़ूरी बाकी', m_fix: 'ठीक करना है', m_missing: 'फोटो बाकी',
     m_to_approve: 'आपकी मंज़ूरी के लिए', m_none_waiting: 'अभी कोई सफ़ाई मंज़ूरी के लिए नहीं है।', m_by: '{name} · {time}', m_rev: 'सुधार {n}',
     m_view: 'फोटो देखें', m_approve: 'मंज़ूर करें', m_correct: 'सुधार माँगें', m_corr_title: 'क्या ठीक करना है?', m_corr_note: 'कैरटेकर को क्या करना है, लिखें',
@@ -28,7 +28,7 @@
     e_own: 'अपनी की हुई सफ़ाई को कोई दूसरा मंज़ूर करेगा।', e_note: 'कारण लिखें।', e_encrypted: 'इस कैमरे का वीडियो एन्क्रिप्शन चालू है। मालिक ईज़ीविज़ (EZVIZ) ऐप में इसे बंद करें।', e_offline: 'कैमरा बंद है (बिजली या वाई-फ़ाई नहीं)।', e_setup: 'कैमरे अभी जुड़े नहीं हैं। मालिक को बताएं।',
   });
   Object.assign(I.T.en, {
-    m_login_title: 'Manager login', m_login_sub: 'Daily cleanliness check and cameras', m_tab_clean: 'Check', m_tab_cams: 'Cameras',
+    m_login_title: 'Manager login', m_login_sub: 'Cameras and alerts', m_tab_clean: 'Check', m_tab_cams: 'Cameras', m_tab_alerts: 'Alerts',
     m_title: "Today's cleanliness check", m_score: 'Score for all your villas', m_ready: 'Ready', m_waiting: 'To approve', m_fix: 'To fix', m_missing: 'Photos missing',
     m_to_approve: 'Waiting for your approval', m_none_waiting: 'No cleaning is waiting for your approval.', m_by: '{name} · {time}', m_rev: 'correction {n}',
     m_view: 'See photos', m_approve: 'Approve', m_correct: 'Ask for a correction', m_corr_title: 'What needs fixing?', m_corr_note: 'Write what the caretaker should do',
@@ -198,17 +198,21 @@
         return '<button type="button" class="mg-cam" data-cam="' + esc(c.id) + '" style="--i:' + i + '"><span class="mg-cam__shot">' + C.icon('cam') + (c.online ? '<span class="mg-cam__play"><i></i></span>' : '') +
           '<span class="mg-cam__dot' + (c.online ? '' : ' off') + '"><i></i>' + esc(t(c.online ? 'cam_online' : 'cam_offline')) + '</span></span><span class="mg-cam__meta"><b>' + esc(nmx(c.name)) + '</b><span>' + esc(c.villa_name || t('cam_common')) + (c.encrypted ? ' · ' + esc(t('cam_enc')) : '') + '</span></span></button>';
       }).join('') + '</div>';
-      sec.insertAdjacentHTML('beforeend', '<h2 class="mg-h">' + esc(t('cam_alerts')) + '</h2><div id="mg-log"><div class="st-spin"></div></div>');
       C.$$('[data-cam]', sec).forEach(function (b) { b.onclick = function () { var c = d.cameras.filter(function (x) { return x.id === b.dataset.cam; })[0]; watch(c); }; });
-      C.api('f.st.cam.log').then(function (j) {
-        var box = C.$('#mg-log', sec); if (!box) return;
-        var log = (j.ok && j.log) || [];
-        box.innerHTML = log.length ? log.slice(0, 60).map(function (x) {
+    }, function (j) { C.$('.st-sec', el).innerHTML = '<h2>' + esc(t('cam_title')) + '</h2><p class="st-empty">' + esc(C.errText(j)) + '</p>'; });
+  }
+  /** Alerts (अलर्ट): what the cameras saw in the last 3 days (movement, AI look, offline / back online), only for the manager's cameras. */
+  function viewAlerts(el) {
+    el.innerHTML = '<section class="st-sec"><h2>' + esc(t('cam_alerts')) + '</h2><div id="mg-log"><div class="st-spin"></div></div></section>';
+    C.api('f.st.cam.log').then(function (j) {
+      var box = C.$('#mg-log', el); if (!box) return;
+      if (!j.ok) { box.innerHTML = '<p class="st-empty">' + esc(C.errText(j)) + '</p>'; return; }
+      var log = j.log || [];
+      box.innerHTML = log.length ? log.slice(0, 60).map(function (x) {
           var sev = x.severity === 'high' ? 'bad' : x.severity === 'medium' ? 'warn' : x.kind === 'online' ? 'ok' : 'muted';
           return '<div class="st-card mg-ev"><span class="st-pill st-pill--' + sev + '">' + esc(t('k_' + x.kind)) + '</span><div><b>' + esc(nmx(x.cam_name)) + '</b> <span class="st-muted st-small">' + esc(C.dm(x.ts) + ' ' + hm(x.ts)) + '</span><div>' + esc(C.S.lang === 'en' ? x.text_en : (x.text_hi || x.text_en)) + '</div></div></div>';
         }).join('') : '<p class="st-empty">' + esc(t('cam_no_alerts')) + '</p>';
-      });
-    }, function (j) { C.$('.st-sec', el).innerHTML = '<h2>' + esc(t('cam_title')) + '</h2><p class="st-empty">' + esc(C.errText(j)) + '</p>'; });
+    });
   }
   function watch(c) {
     if (!window.ApCam) return C.toast(t('e_generic'), true);
@@ -220,11 +224,14 @@
   }
 
   window.StaffManager = {
-    tabs: [['clean', 'check', 'm_tab_clean'], ['cams', 'cam', 'm_tab_cams']],
+    // For now (founder's choice, 24 Dec) the manager sees only surveillance: Cameras and Alerts. The cleanliness Check screens stay
+    // in this file and come back by putting ['clean', 'check', 'm_tab_clean'] into tabs again.
+    tabs: [['cams', 'cam', 'm_tab_cams'], ['alerts', 'bell', 'm_tab_alerts']],
+    home: 'cams',
     init: function (ctx) { C = ctx; },
-    views: { clean: function (el) { viewClean(el); }, cams: function (el) { viewCams(el); } },
+    views: { clean: function (el) { viewClean(el); }, cams: function (el) { viewCams(el); }, alerts: function (el) { viewAlerts(el); } },
     badge: function (tab) { if (tab !== 'clean' || !M.board) return 0; return (M.board.inspections || []).filter(function (x) { return x.status === 'submitted'; }).length; },
     reset: function () { M.board = null; M.cams = null; M.thumbs = {}; },
-    prefetch: function () { load(false).then(function () { if (C.S.tab !== 'clean') C.render(); }, function () {}); },
+    prefetch: function () {},
   };
 })();
