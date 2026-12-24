@@ -26,7 +26,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .bf-hero h1 { font-family: var(--serif); font-weight: 500; font-size: 34px; color: var(--g); margin: 2px 0 6px; }
 .bf-stay { margin: 0; color: var(--mut); font-size: 15px; }
 .bf-note { margin: 14px auto 0; background: var(--gold2); border-radius: 14px; padding: 10px 14px; font-size: 15px; max-width: 460px; }
-.bf-card { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 18px 16px; margin-top: 14px; box-shadow: 0 10px 30px rgba(31,77,58,.07); }
+.bf-card { scroll-margin-top: 84px; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 18px 16px; margin-top: 14px; box-shadow: 0 10px 30px rgba(31,77,58,.07); }
 .bf-card h2 { font-size: 18px; color: var(--g); margin: 18px 0 8px; }
 .bf-card h2:first-child, .bf-row h2 { margin-top: 0; margin-bottom: 0; }
 .bf-card h2 small { font-weight: 400; color: var(--mut); font-size: 14px; }
