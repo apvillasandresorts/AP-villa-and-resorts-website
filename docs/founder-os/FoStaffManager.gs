@@ -38,7 +38,7 @@ function foStaffMgrBoard_(b, st) {
   return {
     today, staff: foStaffLite_(st), places, ai: rev.ai,
     review: { score: (() => { const ps = rev.places.filter(p => mine(p.key)), need = ps.reduce((t, p) => t + p.need, 0); return need ? Math.round(ps.reduce((t, p) => t + p.score * p.need, 0) / need) : 100; })(),
-      places: rev.places.filter(p => mine(p.key)).map(p => ({ key: p.key, name: p.name, score: p.score, status: p.status, need: p.need, have: p.have, missing: p.missing, arrival: p.arrival, unchecked: p.unchecked, flagged: p.flagged, week: p.week, items_missing: p.items_missing,
+      places: rev.places.filter(p => mine(p.key)).map(p => ({ key: p.key, name: p.name, score: p.score, status: p.status, need: p.need, have: p.have, missing: p.missing, arrival: p.arrival, unchecked: p.unchecked, flagged: p.flagged, week: p.week, items_missing: p.items_missing, items_missing_keys: p.items_missing_keys,
         issues: p.issues.map(i => ({ area: i.area, photo_id: i.photo_id, note_en: i.note_en, note_hi: i.note_hi })) })),
       prep: rev.prep.filter(x => places.some(p => p.name === x.place)) },
     readiness: foStaffReadiness_(today, settings).filter(r => mine(r.key)),
@@ -82,7 +82,7 @@ const FO_STAFF_MGR_MAIL = {
 function foStaffMgrNotify_(place, st, rec, score) {
   try {
     foRows_('StaffLogins').filter(m => m.role === 'manager' && m.status === 'active' && m.email && m.login_id !== st.login_id && foStaffAllowed_(m, place.villa)).forEach(m => {
-      const L = FO_STAFF_MGR_MAIL[m.lang === 'en' ? 'en' : 'hi'], o = { name: m.name || '', who: st.name || st.login_id, place: place.name, score, time: Utilities.formatDate(new Date(), FO.TZ, 'h:mm a'),
+      const L = FO_STAFF_MGR_MAIL[m.lang === 'en' ? 'en' : 'hi'], o = { name: foStaffHi_(m, m.name || ''), who: foStaffHi_(m, st.name || st.login_id), place: foStaffHi_(m, place.name), score, time: Utilities.formatDate(new Date(), FO.TZ, 'HH:mm'),
         arrival: rec.arrival ? (m.lang === 'en' ? '\nNext guest arrives ' : '\nअगले मेहमान आएँगे ') + rec.arrival : '' };
       const fill = t => t.replace(/\{(\w+)\}/g, (x, k) => o[k] != null ? o[k] : x);
       foStaffMail_(m, fill(L.subject), fill(L.body));

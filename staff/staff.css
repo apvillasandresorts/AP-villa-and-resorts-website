@@ -333,3 +333,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sp-money small { font-size: 12px; color: var(--warn); font-weight: 600; } .sp-money__due b { color: var(--warn); }
 .sp-money em { grid-column: 1 / -1; text-align: right; font-style: normal; font-size: 13px; color: var(--gold); font-weight: 700; margin-top: -4px; }
 #sp-tot .big:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+
+/* check-out time */
+.st-time { font-size: 22px; font-weight: 700; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; min-height: 52px; flex: 1; }
+.st-subh { margin: 18px 0 4px; font-size: 18px; }
+.st-mark--late { color: var(--bad); }
