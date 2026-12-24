@@ -953,6 +953,7 @@ var AP_HINDI_WORDS = {
   kajal: 'काजल', payal: 'पायल', riya: 'रिया', tanvi: 'तन्वी', shruti: 'श्रुति', isha: 'ईशा', khushi: 'ख़ुशी', sakshi: 'साक्षी', simran: 'सिमरन', aditi: 'अदिति',
   ankita: 'अंकिता', bhavna: 'भावना', deepa: 'दीपा', deepika: 'दीपिका', hema: 'हेमा', jaya: 'जया', mamta: 'ममता', nidhi: 'निधि', pallavi: 'पल्लवी', rachna: 'रचना',
   sapna: 'सपना', savita: 'सविता', shilpa: 'शिल्पा', smita: 'स्मिता', vandana: 'वंदना', varsha: 'वर्षा', mohammad: 'मोहम्मद', mohammed: 'मोहम्मद', imran: 'इमरान',
+  apurva: 'अपूर्वा', apoorva: 'अपूर्वा', smriti: 'स्मृति', kriti: 'कृति', srishti: 'सृष्टि', rishi: 'ऋषि', tanaji: 'तानाजी', bhau: 'भाऊ', rajabhau: 'राजाभाऊ', atul: 'अतुल',
   salman: 'सलमान', irfan: 'इरफ़ान', farhan: 'फ़रहान', ayesha: 'आयशा', fatima: 'फ़ातिमा', zoya: 'ज़ोया',
 };
 var AP_HINDI_LETTERS = { a: 'ए', b: 'बी', c: 'सी', d: 'डी', e: 'ई', f: 'एफ़', g: 'जी', h: 'एच', i: 'आई', j: 'जे', k: 'के', l: 'एल', m: 'एम', n: 'एन', o: 'ओ', p: 'पी', q: 'क्यू', r: 'आर', s: 'एस', t: 'टी', u: 'यू', v: 'वी', w: 'डब्ल्यू', x: 'एक्स', y: 'वाई', z: 'ज़ेड' };
@@ -963,7 +964,7 @@ var AP_HINDI_VOW = [['aa', 'आ', 'ा'], ['ai', 'ऐ', 'ै'], ['au', 'औ', '�
   ['a', 'अ', ''], ['e', 'ए', 'े'], ['i', 'इ', 'ि'], ['o', 'ओ', 'ो'], ['u', 'उ', 'ु']];
 /** One Latin word spelt by sound. */
 function apHindiSound(w) {
-  if (w.length > 4 && /[^aeiou]e$/.test(w) && /[aeiou]/.test(w.slice(0, -2))) w = w.slice(0, -1);   // a silent final e (Kishore → किशोर)
+  if (/(or|ur|in)e$/.test(w) && w.length > 4) w = w.slice(0, -1);   // a silent final e (Kishore → किशोर); Shinde, Badadhe keep it
   if (/[^aeiouy]y$/.test(w)) w = w.slice(0, -1) + 'ee';   // Sunny → सन्नी
   var noA = /ndra$|ntra$/.test(w);   // Jitendra → जितेंद्र, not जितेंद्रा
   var out = '', i = 0, pend = false, prevN = false;   // pend: the last letter was a consonant with no vowel yet
