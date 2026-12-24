@@ -308,7 +308,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mg-ev--open { border-left: 4px solid var(--warn); }
 .mg-ev__body { flex: 1; min-width: 0; } .mg-ev__act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .mg-ev__act:empty { display: none; }
 .mg-ack { margin-top: 6px; font-size: 13px; color: var(--ok); }
-.mg-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.mg-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 8px; margin-bottom: 12px; }
 .mg-sumk { background: linear-gradient(160deg, #1F4D3A, #0E2618); color: #FAF6EE; border-radius: 14px; padding: 10px; display: grid; gap: 2px; animation: stUp .5s cubic-bezier(.22,1,.36,1) both; }
 .mg-sumk b { font-size: 22px; line-height: 1.1; } .mg-sumk span { font-size: 12px; opacity: .85; }
 .mg-sumk.ok b { color: #9FE0B8; } .mg-sumk.warn b { color: #F3C86A; } .mg-sumk.bad b { color: #F09A86; }

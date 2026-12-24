@@ -33,6 +33,7 @@
     '.apc-pad button{font:inherit;font-size:16px;color:#FAF6EE;background:rgba(14,38,24,.72);border:1px solid rgba(220,190,123,.45);border-radius:12px;cursor:pointer;backdrop-filter:blur(4px)}.apc-pad button:active,.apc-pad button:focus-visible{background:#DCBE7B;color:#0E2618;outline:none}.apc-pad button:disabled{opacity:.5}' +
     '.apc-ai{background:rgba(14,38,24,.6);border:1px solid rgba(220,190,123,.3);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.5}.apc-ai b{color:#DCBE7B}.apc-ai .hi{color:#FFB4A2}' +
     '@keyframes apcIn{from{opacity:0}}@keyframes apcSpin{to{transform:rotate(360deg)}}@keyframes apcBlink{50%{opacity:.25}}' +
+    '@media (max-width:560px){.apc-pad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);right:8px;bottom:8px}.apc-pad button{font-size:14px;border-radius:10px}}' +
     '@media (prefers-reduced-motion:reduce){.apc-wrap,.apc-live i{animation:none}.apc-spin{animation-duration:3s}}';
   function css() { if (document.getElementById('apc-css')) return; var s = document.createElement('style'); s.id = 'apc-css'; s.textContent = CSS; document.head.appendChild(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
