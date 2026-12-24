@@ -71,9 +71,9 @@
     { photo_id: 'P6', place: 'villa-aranya', area: 'room', clean: 'clean', score: 90, taken_at: td + 'T10:02:00+05:30', note_hi: '', note_en: '' },
     { photo_id: 'P7', place: 'villa-aranya', area: 'bathroom', clean: 'unsure', score: 62, taken_at: td + 'T10:05:00+05:30', note_hi: 'फोटो धुंधली है', note_en: 'photo is blurred', flags: 'old' });
   var INSP = [
-    { insp_id: 'INS-D1', date: td, place: 'villa-aranya', revision: 1, status: 'submitted', score: 84, photos: 5, checklist: '6/10', issues: 0, summary: '84/100 from 5 photos · fix bathroom: photo is blurred', arrival: add(1), submitted_at: td + 'T10:20:00+05:30', submitted_by: 'रमेश' },
-    { insp_id: 'INS-D2', date: td, place: 'rudrangan-suites|classic', revision: 2, status: 'submitted', score: 91, photos: 5, checklist: '10/10', issues: 0, summary: '91/100 from 5 photos', arrival: td, submitted_at: td + 'T11:05:00+05:30', submitted_by: 'रमेश' },
-    { insp_id: 'INS-D0', date: td, place: 'om-shanti-stay', revision: 1, status: 'approved', score: 96, photos: 5, checklist: '', issues: 0, summary: '96/100', submitted_at: td + 'T08:30:00+05:30', submitted_by: 'रमेश', decided_by: 'सुरेश' },
+    { insp_id: 'INS-D1', date: td, place: 'villa-aranya', revision: 1, status: 'submitted', score: 84, photos: 5, checklist: '6/10', issues: 0, summary_hi: '84/100 · 5 फोटो · ठीक करें बाथरूम: फोटो धुंधली है', summary: '84/100 from 5 photos · fix bathroom: photo is blurred', arrival: add(1), submitted_at: td + 'T10:20:00+05:30', submitted_by: 'रमेश' },
+    { insp_id: 'INS-D2', date: td, place: 'rudrangan-suites|classic', revision: 2, status: 'submitted', score: 91, photos: 5, checklist: '10/10', issues: 0, summary_hi: '91/100 · 5 फोटो', summary: '91/100 from 5 photos', arrival: td, submitted_at: td + 'T11:05:00+05:30', submitted_by: 'रमेश' },
+    { insp_id: 'INS-D0', date: td, place: 'om-shanti-stay', revision: 1, status: 'approved', score: 96, photos: 5, checklist: '', issues: 0, summary_hi: '96/100', summary: '96/100', submitted_at: td + 'T08:30:00+05:30', submitted_by: 'रमेश', decided_by: 'सुरेश' },
   ];
   function mgrBoard() {
     var rv = places.map(function (p) {
@@ -86,7 +86,7 @@
     });
     var need = rv.reduce(function (s2, p) { return s2 + p.need; }, 0);
     return { ok: true, today: td, staff: D.staff, places: places, ai: true, review: { score: Math.round(rv.reduce(function (s2, p) { return s2 + p.score * p.need; }, 0) / need), places: rv,
-      prep: [{ guest: 'Sample Guest Sharma', place: 'Rudrangan Suites · Classic', checkin: td, done: 6, total: 10, left: ['Soap × 2', 'Toiletries kit (toothpaste, comb) × 6', 'Wi-Fi and house rules card in the room'] }] },
+      prep: [{ guest: 'Sample Guest Sharma', place: 'Rudrangan Suites · Classic', checkin: td, done: 6, total: 10, left_hi: ['साबुन × 2', 'टॉयलेटरी किट (टूथपेस्ट, कंघी) × 6', 'वाई-फ़ाई और नियम वाला कार्ड कमरे में'], left: ['Soap × 2', 'Toiletries kit (toothpaste, comb) × 6', 'Wi-Fi and house rules card in the room'] }] },
       readiness: D.readiness.map(function (r) { var i = INSP.filter(function (x) { return x.place === r.key && x.status === 'submitted'; })[0]; return i ? Object.assign({}, r, { status: 'awaiting', cleaning: 'awaiting' }) : r; }),
       inspections: INSP, photos: D.photos, history: [], issues: D.issues.map(function (x) { return Object.assign({ by: 'रमेश' }, x); }), cameras: true };
   }

@@ -38,7 +38,7 @@ function foStaffMgrBoard_(b, st) {
   return {
     today, staff: foStaffLite_(st), places, ai: rev.ai,
     review: { score: (() => { const ps = rev.places.filter(p => mine(p.key)), need = ps.reduce((t, p) => t + p.need, 0); return need ? Math.round(ps.reduce((t, p) => t + p.score * p.need, 0) / need) : 100; })(),
-      places: rev.places.filter(p => mine(p.key)).map(p => ({ key: p.key, name: p.name, score: p.score, status: p.status, need: p.need, have: p.have, missing: p.missing, arrival: p.arrival, unchecked: p.unchecked, flagged: p.flagged, week: p.week, items_missing: p.items_missing,
+      places: rev.places.filter(p => mine(p.key)).map(p => ({ key: p.key, name: p.name, score: p.score, status: p.status, need: p.need, have: p.have, missing: p.missing, arrival: p.arrival, unchecked: p.unchecked, flagged: p.flagged, week: p.week, items_missing: p.items_missing, items_missing_keys: p.items_missing_keys,
         issues: p.issues.map(i => ({ area: i.area, photo_id: i.photo_id, note_en: i.note_en, note_hi: i.note_hi })) })),
       prep: rev.prep.filter(x => places.some(p => p.name === x.place)) },
     readiness: foStaffReadiness_(today, settings).filter(r => mine(r.key)),

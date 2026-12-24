@@ -337,6 +337,7 @@ function foStaffAiReady_() { const p = PropertiesService.getScriptProperties(), 
 /** What the AI checks in each photo (answer per item: yes / no / na). */
 const FO_STAFF_CHECKS = ['bed_made', 'fresh_linen', 'floor_clean', 'dust_free', 'towels_fresh', 'toiletries', 'water_bottles', 'bin_empty', 'toilet_clean', 'basin_mirror', 'stove_counter', 'sink_empty', 'tidy'];
 const FO_STAFF_CHECK_EN = { bed_made: 'bed made', fresh_linen: 'fresh linen', floor_clean: 'floor clean', dust_free: 'no dust', towels_fresh: 'fresh towels', toiletries: 'soap & toiletries', water_bottles: 'water bottles', bin_empty: 'bin empty', toilet_clean: 'toilet clean', basin_mirror: 'basin & mirror clean', stove_counter: 'stove & counter clean', sink_empty: 'sink empty', tidy: 'tidy, no clutter' };
+const FO_STAFF_CHECK_HI = { bed_made: 'बिस्तर ठीक से लगा', fresh_linen: 'साफ़ चादर', floor_clean: 'साफ़ फ़र्श', dust_free: 'धूल नहीं', towels_fresh: 'साफ़ तौलिये', toiletries: 'साबुन/शैम्पू', water_bottles: 'पानी की बोतलें', bin_empty: 'डस्टबिन खाली', toilet_clean: 'साफ़ टॉयलेट', basin_mirror: 'बेसिन और शीशा', stove_counter: 'चूल्हा और स्लैब', sink_empty: 'सिंक खाली', tidy: 'सामान व्यवस्थित' };
 const FO_STAFF_OLD_PHOTO_MIN = 720;   // a photo picked from the gallery that is older than 12 hours is flagged
 const FO_STAFF_VISION_PROMPT = [
   'You check daily housekeeping photos for a holiday villa in Ujjain, India. Look at this ONE photo.',
@@ -704,7 +705,7 @@ const FO_STAFF_SEVERITY = ['low', 'medium', 'high', 'critical'];
 const FO_STAFF_ISSUE_CATS = ['furniture', 'electrical', 'plumbing', 'leak', 'amenities', 'appliance', 'linen', 'pests', 'structure', 'damage', 'other'];
 function foStaffInspLite_(x) {
   return { insp_id: x.insp_id, date: x.date, place: x.place, villa: x.property_id, unit: x.unit, revision: foNum_(x.revision) || 1, status: x.status, score: x.score === '' ? '' : foNum_(x.score), photos: foNum_(x.photos),
-    checklist: x.checklist, issues: foNum_(x.issues), summary: x.summary, arrival: x.arrival, submitted_at: x.submitted_at, submitted_by: String(x.submitted_by || '').replace(/^staff:\d+\s*/, ''),
+    checklist: x.checklist, issues: foNum_(x.issues), summary: x.summary, summary_hi: x.summary_hi || x.summary, arrival: x.arrival, submitted_at: x.submitted_at, submitted_by: String(x.submitted_by || '').replace(/^staff:\d+\s*/, ''),
     decided_at: x.decided_at, decided_by: x.decided_by, decision_note: x.decision_note, fix_areas: String(x.fix_areas || '').split(',').filter(String), prev_id: x.prev_id };
 }
 /** The caretaker says a villa/suite is cleaned: one inspection per place and day, never overwritten; a correction starts a new revision. */
@@ -725,8 +726,12 @@ function foStaffInspectSubmit_(b, st) {
     const summary = [pr.score + '/100 from ' + pr.photos + ' photo' + (pr.photos === 1 ? '' : 's')]
       .concat(pr.issues.map(i => 'fix ' + i.area + ': ' + i.note_en)).concat((pr.items_missing || []).length ? ['AI saw missing: ' + pr.items_missing.join(', ')] : [])
       .concat(pr.flagged ? [pr.flagged + ' photo(s) look repeated or old'] : []).concat(open.length ? [open.length + ' open problem' + (open.length > 1 ? 's' : '')] : []).join(' · ');
+    const AH = { room: 'कमरा', bathroom: 'बाथरूम', kitchen: 'रसोई', other: 'अन्य' };
+    const summary_hi = [pr.score + '/100 · ' + pr.photos + ' फोटो'].concat(pr.issues.map(i => 'ठीक करें ' + (AH[i.area] || i.area) + ': ' + (i.note_hi || i.note_en)))
+      .concat((pr.items_missing_keys || []).length ? ['एआई को कमी दिखी: ' + pr.items_missing_keys.map(k => FO_STAFF_CHECK_HI[k] || k).join(', ')] : [])
+      .concat(pr.flagged ? [pr.flagged + ' फोटो पुरानी या दोहराई लगती हैं'] : []).concat(open.length ? [open.length + ' खुली समस्या'] : []).join(' · ');
     const rec = { insp_id: foId_('INS'), date: today, place: place.key, property_id: place.villa, unit: place.unit, revision: last ? foNum_(last.revision) + 1 : 1, status: 'submitted', score: pr.score, photos: pr.photos,
-      checklist: total ? done + '/' + total : '', issues: open.length, summary, arrival: arr.length ? arr.map(bk => bk.checkin).sort()[0] : '', submitted_at: foNow_(), submitted_by: foStaffActor_(st),
+      checklist: total ? done + '/' + total : '', issues: open.length, summary, summary_hi, arrival: arr.length ? arr.map(bk => bk.checkin).sort()[0] : '', submitted_at: foNow_(), submitted_by: foStaffActor_(st),
       decided_at: '', decided_by: '', decision_note: '', fix_areas: '', prev_id: last ? last.insp_id : '' };
     foAppend_('StaffInspections', rec);
     foAudit_(foStaffActor_(st), 'staff_inspection', place.key + ' r' + rec.revision + ' ' + pr.score, 'ok');
@@ -814,7 +819,8 @@ function foStaffReview_(date, settings) {
   const AREA_EN = { room: 'room', bathroom: 'bathroom', kitchen: 'kitchen' };
   const checks = foRows_('StaffChecks'), allPl = foStaffPlaces_(null, set);
   const prep = arrivals.map(b => { const pl = foStaffPlaceOf_(b, allPl), c = foStaffCheckFor_(b, pl, set, checks); return { guest: b.guest_name, place: pl ? pl.name : b.property_id, checkin: b.checkin, done: c.done, total: c.total,
-    left: c.items.filter(i => !i.done).map(i => { const it = set.checklist.find(x => x.id === i.id) || {}; return (it.en || i.id) + (i.qty ? ' × ' + i.qty : ''); }) }; });
+    left: c.items.filter(i => !i.done).map(i => { const it = set.checklist.find(x => x.id === i.id) || {}; return (it.en || i.id) + (i.qty ? ' × ' + i.qty : ''); }),
+    left_hi: c.items.filter(i => !i.done).map(i => { const it = set.checklist.find(x => x.id === i.id) || {}; return (it.hi || it.en || i.id) + (i.qty ? ' × ' + i.qty : ''); }) }; });
   const weekFrom = foStaffAddDays_(date, -7), week = foRows_('StaffReviews').filter(r => r.date >= weekFrom && r.date < date);
   const places = foStaffPlaces_(null, set).map(p => {
     const mine = photos.filter(x => x.place === p.key).sort((a, b) => a.taken_at < b.taken_at ? -1 : 1);
@@ -839,6 +845,7 @@ function foStaffReview_(date, settings) {
     const missingItems = {}; mine.forEach(x => String(x.checks || '').split(',').forEach(c => { const k = c.split(':'); if (k[1] === 'n') missingItems[k[0]] = 1; }));
     return { key: p.key, name: p.name, score, need, have, missing, issues, unchecked, photos: mine.length, arrival, status, week: wk, week_days: past.length,
       items_missing: Object.keys(missingItems).filter(k => !mine.some(x => new RegExp('(^|,)' + k + ':y').test(x.checks || '') && x.taken_at > (mine.filter(y => new RegExp('(^|,)' + k + ':n').test(y.checks || '')).pop() || {}).taken_at)).map(k => FO_STAFF_CHECK_EN[k] || k),
+      items_missing_keys: Object.keys(missingItems).filter(k => !mine.some(x => new RegExp('(^|,)' + k + ':y').test(x.checks || '') && x.taken_at > (mine.filter(y => new RegExp('(^|,)' + k + ':n').test(y.checks || '')).pop() || {}).taken_at)),
       flagged: mine.filter(x => !x.review && /dup|old|other_room/.test(x.flags || '')).length, compared: mine.filter(x => x.match !== '' && x.match != null).map(x => foNum_(x.match)) };
   });
   const need = places.reduce((s, p) => s + p.need, 0);

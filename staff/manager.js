@@ -52,6 +52,8 @@
   function esc(s) { return C.esc(s); }
   function scoreCls(n) { return n >= 85 ? 'ok' : n >= 60 ? 'warn' : 'bad'; }
   function hm(ts) { return C.hm(ts); }
+  function missTxt(list) { return (list || []).map(function (x) { return C.S.lang === 'en' ? x : String(x).replace(/^(\d+) (room|bathroom|kitchen)s?$/, function (m, n, a) { return n + ' ' + t('a_' + a); }); }).join(', '); }
+  function itemsTxt(pr) { return C.S.lang === 'en' || !pr.items_missing_keys ? (pr.items_missing || []).join(', ') : pr.items_missing_keys.map(function (k) { return t('chk_' + k); }).join(', '); }
   function nmx(s) { return C.nm ? C.nm(s) : (s == null ? '' : String(s)); }
   function nm(p) { return C.S.lang === 'en' ? p.note_en : (p.note_hi || p.note_en); }
 
@@ -83,7 +85,7 @@
         (b.ai ? '<button class="st-btn st-btn--soft mg-ai" id="mg-ai">' + C.icon('refresh') + esc(t('m_ai_run')) + '</button>' : '') + '</div></div>' +
       '<h2 class="mg-h">' + esc(t('m_to_approve')) + (waiting.length ? ' <small>' + waiting.length + '</small>' : '') + '</h2>' +
       (waiting.length ? waiting.map(inspCard).join('') : '<p class="st-empty">' + esc(t('m_none_waiting')) + '</p>') +
-      ((rv.prep || []).length ? '<h2 class="mg-h">' + esc(t('m_prep')) + '</h2>' + rv.prep.map(function (x) { return '<div class="st-card mg-prep"><b>' + esc(nmx(x.place)) + '</b> · ' + esc(nmx(x.guest || '')) + ' · ' + esc(C.dm(x.checkin)) + '<div class="mg-bar"><i style="width:' + (x.total ? Math.round(100 * x.done / x.total) : 0) + '%"></i></div><span class="st-muted st-small">' + x.done + '/' + x.total + (x.left.length ? ' · ' + esc(t('m_prep_left', { x: x.left.slice(0, 4).join(', ') })) : '') + '</span></div>'; }).join('') : '') +
+      ((rv.prep || []).length ? '<h2 class="mg-h">' + esc(t('m_prep')) + '</h2>' + rv.prep.map(function (x) { return '<div class="st-card mg-prep"><b>' + esc(nmx(x.place)) + '</b> · ' + esc(nmx(x.guest || '')) + ' · ' + esc(C.dm(x.checkin)) + '<div class="mg-bar"><i style="width:' + (x.total ? Math.round(100 * x.done / x.total) : 0) + '%"></i></div><span class="st-muted st-small">' + x.done + '/' + x.total + (x.left.length ? ' · ' + esc(t('m_prep_left', { x: (C.S.lang === 'en' ? x.left : (x.left_hi || x.left)).slice(0, 4).join(', ') })) : '') + '</span></div>'; }).join('') : '') +
       '<h2 class="mg-h">' + esc(t('m_all')) + '</h2>' + places.map(placeCard).join('') +
       ((b.issues || []).length ? '<h2 class="mg-h">' + esc(t('m_problems')) + ' <small>' + b.issues.length + '</small></h2>' + b.issues.map(issueRow).join('') : '') + '</section>';
     wire(el);
@@ -92,15 +94,15 @@
   function inspCard(x) {
     return '<article class="st-card mg-insp" style="--d:' + 0 + '"><div class="st-bk__top"><div><h3>' + esc(placeName(x.place)) + '</h3><div class="st-muted st-small">' + esc(t('m_by', { name: x.submitted_by || '', time: hm(x.submitted_at) })) + (x.revision > 1 ? ' · ' + esc(t('m_rev', { n: x.revision - 1 })) : '') + '</div></div>' +
       '<div class="st-score__n ' + scoreCls(x.score) + ' mg-mini">' + esc(x.score) + '</div></div>' +
-      (x.checklist ? '<div class="st-muted st-small">✓ ' + esc(x.checklist) + '</div>' : '') + (x.summary ? '<p class="mg-sum">' + esc(x.summary) + '</p>' : '') +
+      (x.checklist ? '<div class="st-muted st-small">✓ ' + esc(x.checklist) + '</div>' : '') + (x.summary ? '<p class="mg-sum">' + esc(C.S.lang === 'en' ? x.summary : (x.summary_hi || x.summary)) + '</p>' : '') +
       '<div class="mg-act"><button class="st-btn" data-place="' + esc(x.place) + '">' + C.icon('cam') + esc(t('m_view')) + '</button><button class="st-btn st-btn--danger" data-corr="' + esc(x.insp_id) + '">' + esc(t('m_correct')) + '</button><button class="st-btn st-btn--primary" data-appr="' + esc(x.insp_id) + '">' + C.icon('check') + esc(t('m_approve')) + '</button></div></article>';
   }
   function placeCard(p) {
-    var r = readyOf(p.key), arr = p.arrival.map(function (a) { var k = a.split(': '); return t(k[0] === 'today' ? 'm_today' : 'm_tomorrow', { g: k.slice(1).join(': ') }); });
+    var r = readyOf(p.key), arr = p.arrival.map(function (a) { var k = a.split(': '); return t(k[0] === 'today' ? 'm_today' : 'm_tomorrow', { g: nmx(k.slice(1).join(': ')) }); });
     return '<button type="button" class="st-card mg-place" data-place="' + esc(p.key) + '"><span class="st-score__n ' + scoreCls(p.score) + ' mg-mini">' + p.score + '</span><span class="mg-place__txt"><b>' + esc(nmx(p.name)) + '</b>' +
       '<span class="st-ready st-ready--' + esc(r.status) + '">' + esc(t('rs_' + r.status)) + '</span>' +
       (arr.length ? '<span class="st-warnline">' + esc(arr.join(' · ')) + '</span>' : '') +
-      '<span class="st-muted st-small">' + esc(t('m_need', { have: p.have, need: p.need })) + (p.missing.length ? ' · ' + esc(t('m_missing')) + ': ' + esc(p.missing.join(', ')) : '') + (p.issues.length ? ' · ' + esc(t('m_fix')) + ': ' + p.issues.length : '') + (p.week !== '' && p.week != null ? ' · ' + esc(t('m_week', { n: p.week })) : '') + '</span></span><span class="mg-chev" aria-hidden="true">›</span></button>';
+      '<span class="st-muted st-small">' + esc(t('m_need', { have: p.have, need: p.need })) + (p.missing.length ? ' · ' + esc(t('m_missing')) + ': ' + esc(missTxt(p.missing)) : '') + (p.issues.length ? ' · ' + esc(t('m_fix')) + ': ' + p.issues.length : '') + (p.week !== '' && p.week != null ? ' · ' + esc(t('m_week', { n: p.week })) : '') + '</span></span><span class="mg-chev" aria-hidden="true">›</span></button>';
   }
   function issueRow(x) {
     return '<div class="st-card mg-issue"><div><b>' + esc(placeName(x.place)) + '</b> <span class="st-pill st-pill--' + (x.severity === 'critical' || x.severity === 'high' ? 'bad' : 'warn') + '">' + esc(t('sev_' + x.severity)) + '</span><div>' + esc(x.text) + '</div><span class="st-muted st-small">' + esc(x.by || '') + ' · ' + esc(C.dm(x.date)) + '</span></div><button class="st-btn" data-fixed="' + esc(x.issue_id) + '">' + C.icon('check') + esc(t('m_fixed')) + '</button></div>';
@@ -140,8 +142,8 @@
     var ph = (b.photos || []).filter(function (x) { return x.place === key; }).sort(function (a, c) { return a.taken_at < c.taken_at ? 1 : -1; });
     var insp = (b.inspections || []).filter(function (x) { return x.place === key && x.status === 'submitted'; })[0];
     var p = C.sheet('<h2>' + esc(nmx(pr.name)) + '</h2><span class="st-ready st-ready--' + esc(readyOf(key).status) + '">' + esc(t('rs_' + readyOf(key).status)) + '</span>' +
-      ((pr.items_missing || []).length ? '<div class="st-warnline">' + esc(t('m_items_missing')) + ': ' + esc(pr.items_missing.join(', ')) + '</div>' : '') +
-      (pr.missing.length ? '<div class="st-warnline">' + esc(t('m_missing')) + ': ' + esc(pr.missing.join(', ')) + '</div>' : '') +
+      ((pr.items_missing || []).length ? '<div class="st-warnline">' + esc(t('m_items_missing')) + ': ' + esc(itemsTxt(pr)) + '</div>' : '') +
+      (pr.missing.length ? '<div class="st-warnline">' + esc(t('m_missing')) + ': ' + esc(missTxt(pr.missing)) + '</div>' : '') +
       '<h3 class="mg-h3">' + esc(t('m_photos')) + ' <small>' + ph.length + '</small></h3>' +
       (ph.length ? '<div class="mg-photos">' + ph.map(photoCard).join('') + '</div>' : '<p class="st-empty">' + esc(t('m_no_photos')) + '</p>') +
       (insp ? '<div class="mg-act mg-act--sheet"><button class="st-btn st-btn--danger" data-corr2="' + esc(insp.insp_id) + '">' + esc(t('m_correct')) + '</button><button class="st-btn st-btn--primary" data-appr2="' + esc(insp.insp_id) + '">' + C.icon('check') + esc(t('m_approve')) + '</button></div>' : ''), 'st-sheet--full');
