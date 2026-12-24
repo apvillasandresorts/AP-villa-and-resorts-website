@@ -392,7 +392,7 @@
     if (o.status === 'ordered' || o.status === 'preparing') btns += '<button class="st-btn st-btn--primary" data-bfs="served" data-order="' + esc(o.order_id) + '">' + icon('check') + esc(t('bf_mark_served')) + '</button>';
     var cls = o.status === 'served' ? 'ok' : o.status === 'preparing' ? 'warn' : 'due';
     return '<div class="st-bf__order">' +
-      '<div class="st-bf__top"><b>' + esc(withGuest ? (b.guest + ' · ' + placeName(b)) : (o.date === td ? t('bf_today') : o.date === addDays(td, 1) ? t('bf_tomorrow') : dm(o.date, true))) + '</b><span class="st-pill st-pill--' + cls + '">' + esc(t('bf_st_' + o.status)) + '</span></div>' +
+      '<div class="st-bf__top"><b>' + esc(withGuest ? (nm(b.guest) + ' · ' + placeName(b)) : (o.date === td ? t('bf_today') : o.date === addDays(td, 1) ? t('bf_tomorrow') : dm(o.date, true))) + '</b><span class="st-pill st-pill--' + cls + '">' + esc(t('bf_st_' + o.status)) + '</span></div>' +
       '<div>' + esc(t('bf_members', { n: o.members })) + ' · ' + esc(bfDescribe(o)) + '</div>' +
       (o.extras_total ? '<div class="st-warnline">' + esc(t('bf_extra_total', { amt: inr(o.extras_total) })) + '</div>' : '') +
       (o.note ? '<div class="st-muted">“' + esc(o.note) + '”</div>' : '') +
@@ -429,15 +429,15 @@
   function breakfastSend(b) {
     if (!b) return;
     var gl = S.lang === 'en' ? 'en' : 'hi', url = '', logged = false;
-    var p = sheet('<h2>' + esc(t('bf_title')) + '</h2><p class="st-muted">' + esc(b.guest + ' · ' + placeName(b) + (b.phone ? ' · ' + b.phone : '')) + '</p>' +
+    var p = sheet('<h2>' + esc(t('bf_title')) + '</h2><p class="st-muted">' + esc(nm(b.guest) + ' · ' + placeName(b) + (b.phone ? ' · ' + b.phone : '')) + '</p>' +
       '<div class="st-field">' + esc(t('msg_lang')) + '<div class="st-seg" role="group"><button type="button" data-gl="hi" aria-pressed="' + (gl === 'hi') + '">हिन्दी</button><button type="button" data-gl="en" aria-pressed="' + (gl === 'en') + '">English</button></div></div>' +
-      '<textarea id="bf-t" rows="8" class="st-textarea" disabled>…</textarea>' + (b.phone ? '' : '<p class="st-hint">' + esc(t('bf_no_phone')) + '</p>') +
-      '<div class="st-row"><button class="st-btn" id="bf-c" disabled>' + esc(t('copy')) + '</button>' + (navigator.share ? '<button class="st-btn" id="bf-sh" disabled>' + icon('share') + esc(t('bf_share')) + '</button>' : '') +
-      (b.phone && waNum(b.phone) ? '<a class="st-btn st-btn--wa st-btn--grow" id="bf-go" target="_blank" rel="noopener" aria-disabled="true">' + icon('wa') + esc(t('open_wa')) + '</a>' : '') + '</div><div class="st-err" id="bf-e"></div>');
-    var ta = $('#bf-t', p), go = $('#bf-go', p);
+      '<textarea id="bm-t" rows="8" class="st-textarea" disabled>…</textarea>' + (b.phone ? '' : '<p class="st-hint">' + esc(t('bf_no_phone')) + '</p>') +
+      '<div class="st-row"><button class="st-btn" id="bm-c" disabled>' + esc(t('copy')) + '</button>' + (navigator.share ? '<button class="st-btn" id="bm-sh" disabled>' + icon('share') + esc(t('bf_share')) + '</button>' : '') +
+      (b.phone && waNum(b.phone) ? '<a class="st-btn st-btn--wa st-btn--grow" id="bm-go" target="_blank" rel="noopener" aria-disabled="true">' + icon('wa') + esc(t('open_wa')) + '</a>' : '') + '</div><div class="st-err" id="bm-e"></div>');
+    var ta = $('#bm-t', p), go = $('#bm-go', p);
     function text() {
       var m = S.data.bf_menu || {};
-      return I.g(gl, 'breakfast', { guest: String(b.guest || '').split(' ')[0] || '', staff: (S.staff && S.staff.name) || '', villa: placeName(b), phone: (S.staff && S.staff.phone) || '',
+      return I.g(gl, 'breakfast', { guest: String(b.guest || '').split(' ')[0] || '', staff: (S.staff && S.staff.name) || '', villa: placeRaw(b), phone: (S.staff && S.staff.phone) || '',
         link: url + (url ? '&l=' + gl : ''), note: (gl === 'en' ? m.note_en : m.note_hi) || '' });
     }
     function upd() { if (go) go.href = 'https://wa.me/' + waNum(b.phone) + '?text=' + encodeURIComponent(ta.value); }
@@ -446,17 +446,17 @@
     $$('[data-gl]', p).forEach(function (x) { x.onclick = function () { gl = x.dataset.gl; $$('[data-gl]', p).forEach(function (y) { y.setAttribute('aria-pressed', y === x); }); fillT(); }; });
     ta.oninput = upd;
     api('f.st.bf.link', { booking_id: b.id }).then(function (j) {
-      if (!j.ok) { $('#bf-e', p).textContent = errText(j); return; }
+      if (!j.ok) { $('#bm-e', p).textContent = errText(j); return; }
       url = j.url; ta.disabled = false; $$('button[disabled]', p).forEach(function (x) { x.disabled = false; }); if (go) go.removeAttribute('aria-disabled'); fillT();
     });
-    $('#bf-c', p).onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(function () { toast(t('copied')); logSent(); }, function () { ta.select(); }); };
-    var sh = $('#bf-sh', p); if (sh) sh.onclick = function () { navigator.share({ text: ta.value }).then(logSent).catch(function () {}); };
+    $('#bm-c', p).onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(function () { toast(t('copied')); logSent(); }, function () { ta.select(); }); };
+    var sh = $('#bm-sh', p); if (sh) sh.onclick = function () { navigator.share({ text: ta.value }).then(logSent).catch(function () {}); };
     if (go) go.addEventListener('click', function (e) { if (!url) { e.preventDefault(); return; } logSent(); setTimeout(function () { close(p); render(); }, 300); });
   }
   /** The caretaker's note on a stay: the manager sees it on the booking in Founder OS. */
   function noteForm(b) {
     if (!b) return;
-    var p = sheet('<h2>' + esc(t('note_title')) + '</h2><p class="st-muted">' + esc(b.guest + ' · ' + placeName(b)) + '</p>' +
+    var p = sheet('<h2>' + esc(t('note_title')) + '</h2><p class="st-muted">' + esc(nm(b.guest) + ' · ' + placeName(b)) + '</p>' +
       ((b.notes || []).length ? '<div class="st-notes">' + b.notes.map(function (x) { return '<div class="st-notes__n">' + esc(x.text) + ' <small class="st-muted">' + esc(dm(x.at) + ' ' + hm(x.at)) + '</small></div>'; }).join('') + '</div>' : '') +
       '<label class="st-field">' + esc(t('note_help')) + '<textarea id="nt-t" class="st-textarea" style="min-height:110px" maxlength="600"></textarea></label>' +
       '<div class="st-err" id="nt-e"></div><button class="st-btn st-btn--primary st-btn--big" id="nt-go">' + esc(t('note_save')) + '</button>');
