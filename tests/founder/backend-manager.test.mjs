@@ -33,7 +33,7 @@ function ezviz(opts = {}) {
     if (/live\/address\/get$/.test(r.url)) {
       s.lives.push(f);
       if (f.deviceSerial === 'D33333333') return { code: 200, body: JSON.stringify({ code: '60019', msg: 'encrypted' }) };
-      return { code: 200, body: JSON.stringify({ code: '200', data: { id: 'x', url: 'https://isgpopen.ezvizlife.com/v3/openlive/' + f.deviceSerial + '_1_2.m3u8?expire=1', expireTime: '2026-10-16 12:10:00' } }) };
+      return { code: 200, body: JSON.stringify({ code: '200', data: { id: 'x', url: 'https://isgpopen.ezvizlife.com:8883/v3/openlive/' + f.deviceSerial + '_1_2.m3u8?expire=1', expireTime: '2026-10-16 12:10:00' } }) };
     }
     if (/device\/capture$/.test(r.url)) return { code: 200, body: JSON.stringify({ code: '200', data: { picUrl: 'https://isgpopen.ezvizlife.com/pic/' + f.deviceSerial + '.jpg' } }) };
     if (/\/pic\//.test(r.url)) return { code: 200, body: 'JPEGBYTES' };
@@ -131,7 +131,7 @@ test('cameras: not connected until the owner adds the EZVIZ keys; founder names 
   assert.ok(!JSON.stringify(ml).includes('G11111111'), 'no serial numbers in the staff app');
   // live view
   const live = env.api({ action: 'f.st.cam.live', token: mgr.token, id: ml.cameras[1].id });
-  assert.equal(live.ok, true, live.error); assert.match(live.url, /^https:\/\/isgpopen\.ezvizlife\.com\/.+\.m3u8/);
+  assert.equal(live.ok, true, live.error); assert.match(live.url, /^https:\/\/isgpopen\.ezvizlife\.com:8883\/.+\.m3u8/, 'EZVIZ India serves live video on port 8883');
   assert.equal(ez.lives.pop().protocol, '2', 'HLS (sent as text, as EZVIZ India needs)');
   assert.equal(env.api({ action: 'f.st.cam.live', token: mgr.token, id: 'D33333333-1' }).code, 'not_found');
   assert.equal(env.api({ action: 'f.st.cam.live', token: care.token, id: ml.cameras[1].id }).code, 'unknown');

@@ -102,7 +102,7 @@ function foCamLive_(scope, b, actor) {
   const code = foCamProps_().getProperty('EZVIZ_CODE_' + cam.serial.toUpperCase()); if (code) form.code = code;
   const j = foCamCall_('/api/lapp/live/address/get', form);
   const url = j.data && String(j.data.url || '');
-  if (j.code !== '200' || !/^https:\/\/[a-z0-9.-]+\.(ezvizlife\.com|ezviz\.com|ys7\.com)\//i.test(url)) {
+  if (j.code !== '200' || !/^https:\/\/[a-z0-9.-]+\.(ezvizlife\.com|ezviz\.com|ys7\.com)(:\d{2,5})?\//i.test(url)) {
     foAudit_(actor, 'camera_live', cam.id + ' ' + j.code, 'failed');
     const enc = j.code === '60019' || j.code === '60060' || (cam.encrypted && !code);
     return { ok: false, code: enc ? 'encrypted' : j.code === '20007' ? 'offline' : 'ezviz', error: enc ? 'Video encryption is on for this camera. Turn it off in the EZVIZ app (camera → Settings → Video encryption), then try again.' : foCamErr_(j.code, j.msg) };
