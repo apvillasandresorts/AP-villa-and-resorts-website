@@ -40,11 +40,15 @@
   function view(page) {
     css();
     if (!canWatch()) { page.innerHTML = U.hello('Cameras', 'Live view') + '<div class="fo-card"><b>Your role cannot watch the cameras.</b><p class="fo-hint">Ask the founder to make you a manager in Settings.</p></div>'; return; }
-    var T = U.tabs('cameras', [['live', 'Live view'], ['events', 'Events & AI']].concat(founder() ? [['setup', 'Names, AI & alerts']] : []));
+    var T = U.tabs('cameras', [['live', 'Live view'], ['incidents', 'Incidents'], ['events', 'Events & AI'], ['insights', 'Insights & search'], ['zones', 'Zones']].concat(founder() ? [['setup', 'Names, AI & alerts']] : []));
     page.innerHTML = U.hello('Cameras', 'EZVIZ cameras across the property · live, nothing is recorded here') + T.html + '<div id="fc"><div class="fo-loading"><div class="fo-spin"></div></div></div>';
     U.wireTabs(page, 'cameras');
     var box = $('#fc', page);
-    fetchList(false).then(function (d) { (T.cur === 'setup' && founder() ? vSetup : T.cur === 'events' ? vEvents : vLive)(box, d); }, function (e) { box.innerHTML = '<div class="fo-card"><b>Could not load the cameras.</b><p class="fo-hint">' + esc(e.message) + '</p></div>'; });
+    var CI = window.FoCamIntel;
+    fetchList(false).then(function (d) {
+      if (CI && d.ready && (T.cur === 'incidents' || T.cur === 'insights' || T.cur === 'zones')) return CI[T.cur](box, d, watch);
+      (T.cur === 'setup' && founder() ? vSetup : T.cur === 'events' ? vEvents : vLive)(box, d);
+    }, function (e) { box.innerHTML = '<div class="fo-card"><b>Could not load the cameras.</b><p class="fo-hint">' + esc(e.message) + '</p></div>'; });
   }
   function notReady(d) {
     return card('Connect your EZVIZ cameras', 'one-time setup, about 10 minutes', '<p>' + esc(d.error || 'Cameras are not connected yet.') + '</p>' + steps());
@@ -107,8 +111,9 @@
         '<div class="fo-toolbar"><button class="btn btn--primary" id="fc-save">Save</button></div>' +
         '<p class="fo-hint">The Chief Surveillance Officer sees only cameras you tick here, and only in the villas their login may see (People & HR → Staff app → Logins). A camera with no villa counts as a common area. Keep cameras out of guest rooms and bathrooms, and tell guests where cameras are.</p>'
         : '<div class="fo-empty">' + esc(d.error || 'No cameras found yet. Test the connection first.') + '</div>') +
-      '<div id="fc-watch"><div class="fo-loading"><div class="fo-spin"></div></div></div>';
+      '<div id="fc-watch"><div class="fo-loading"><div class="fo-spin"></div></div></div><div id="fc-intel"></div>';
     U.api('f.cam.log', { days: 1 }).then(function (j) { var w = $('#fc-watch', box); if (w && j.ok) watchCard(w, j.watch); else if (w) w.innerHTML = ''; });
+    if (window.FoCamIntel) window.FoCamIntel.settings($('#fc-intel', box));
     $('#fc-test', box).onclick = function () {
       var b = this, m = $('#fc-tmsg', box); b.disabled = true; m.textContent = 'Testing…';
       U.api('f.cam.test', {}).then(function (j) { b.disabled = false; if (!j.ok) { m.textContent = j.error; return; } m.textContent = 'Connected (' + j.region + '): ' + j.cameras + ' camera' + (j.cameras === 1 ? '' : 's') + ' found.' + (j.error ? ' ' + j.error : ''); fetchList(true).then(function (x) { vSetup(box, x); $('#fc-tmsg', box).textContent = m.textContent; }); });
@@ -161,7 +166,7 @@
         .then(function (j) { if (!j.ok) return toast(j.error, true); toast('Saved'); watchCard(w, j.watch); });
     };
   }
-  var KIND = { motion: ['Movement', ''], ai: ['AI look', 'fo-badge--gold'], offline: ['Offline', 'fo-badge--bad'], online: ['Back online', 'fo-badge--ok'], report: ['Reported', 'fo-badge--warn'] };
+  var KIND = { motion: ['Movement', ''], ai: ['AI look', 'fo-badge--gold'], offline: ['Offline', 'fo-badge--bad'], online: ['Back online', 'fo-badge--ok'], report: ['Reported', 'fo-badge--warn'], zone: ['Zone count', 'fo-badge--gold'], health: ['Camera check', 'fo-badge--warn'] };
   /** Events & AI: what the cameras detected and what the AI saw, newest first. */
   function vEvents(box, d) {
     if (!d.ready) { box.innerHTML = notReady(d); return; }
@@ -175,9 +180,10 @@
         .map(function (k) { return '<div class="fo-card"><div class="fo-kpi__label">' + esc(k[0]) + '</div><div class="fo-kpi__value">' + esc(k[1]) + '</div></div>'; }).join('') + '</div>' +
         '<div class="fo-toolbar" style="margin:12px 0"><select id="fe-cam">' + cams.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('') + '</select><button class="btn" id="fe-ai"' + (cams.length ? '' : ' disabled') + '>AI look now</button><span class="fo-hint" id="fe-msg">Events come from the cameras\' own motion / person detection, checked every hour.</span></div>' +
         card('Last 7 days', 'newest first', log.length ? '<div class="fo-tablewrap"><table class="fo-table"><thead><tr><th>When</th><th>Camera</th><th>What</th><th>Checked</th><th></th></tr></thead><tbody>' + log.slice(0, 300).map(function (x) {
-          var k = KIND[x.kind] || [x.kind, '']; return '<tr><td>' + esc(U.when(x.ts)) + '</td><td><b>' + esc(x.cam_name) + '</b></td><td>' + badge(k[0], x.severity === 'high' ? 'fo-badge--bad' : x.severity === 'medium' ? 'fo-badge--warn' : k[1]) + ' ' + esc(x.text_en) + (x.people && x.people !== '0' ? ' <span class="fo-hint">· ' + esc(x.people) + ' people</span>' : '') + '</td><td>' + (x.ack_at ? '<span class="fo-hint">✓ ' + esc(x.ack_by) + ' · ' + esc(U.when(x.ack_at)) + (x.ack_note ? '<br>' + esc(x.ack_note) : '') + '</span>' : x.severity !== 'low' && x.kind !== 'online' && x.log_id ? '<button class="btn btn--sm" data-ack="' + esc(x.log_id) + '">Mark checked</button>' : '') + '</td><td>' + (x.cam_id ? '<button class="btn btn--sm" data-live="' + esc(x.cam_id) + '">Live</button>' : '') + '</td></tr>';
+          var k = KIND[x.kind] || [x.kind, '']; return '<tr><td>' + esc(U.when(x.ts)) + '</td><td><b>' + esc(x.cam_name) + '</b></td><td>' + badge(k[0], x.severity === 'high' ? 'fo-badge--bad' : x.severity === 'medium' ? 'fo-badge--warn' : k[1]) + ' ' + esc(x.text_en) + (x.people && x.people !== '0' ? ' <span class="fo-hint">· ' + esc(x.people) + ' people</span>' : '') + '</td><td>' + (x.ack_at ? '<span class="fo-hint">✓ ' + esc(x.ack_by) + ' · ' + esc(U.when(x.ack_at)) + (x.ack_note ? '<br>' + esc(x.ack_note) : '') + '</span>' : x.severity !== 'low' && x.kind !== 'online' && x.log_id ? '<button class="btn btn--sm" data-ack="' + esc(x.log_id) + '">Mark checked</button>' : '') + '</td><td>' + (x.cam_id ? '<button class="btn btn--sm" data-live="' + esc(x.cam_id) + '">Live</button>' : '') + (x.kind === 'motion' && window.FoCamIntel ? ' <button class="btn btn--sm" data-rec="' + esc(x.cam_id) + '" data-at="' + esc(x.ts) + '" title="Needs a memory card or EZVIZ cloud recording">Recording</button>' : '') + '</td></tr>';
         }).join('') + '</tbody></table></div>' : '<div class="fo-empty">Nothing yet. Events appear after the first hourly check once the keys are in and motion detection is on in the EZVIZ app.</div>');
       $$('[data-live]', box).forEach(function (b) { b.onclick = function () { watch((d.cameras || []).filter(function (c) { return c.id === b.dataset.live; })[0]); }; });
+      $$('[data-rec]', box).forEach(function (b) { b.onclick = function () { var c = (d.cameras || []).filter(function (x) { return x.id === b.dataset.rec; })[0]; window.FoCamIntel.recording(c ? c.name : 'Camera', function () { return U.api('f.ci.rec', { id: b.dataset.rec, at: b.dataset.at }); }); }; });
       $$('[data-ack]', box).forEach(function (b) { b.onclick = function () { b.disabled = true; U.api('f.cam.ack', { log_id: b.dataset.ack, note: '' }).then(function (r) { if (!r.ok) { b.disabled = false; return toast(r.error, true); } toast('Marked checked'); vEvents(box, d); }); }; });
       var ai = $('#fe-ai', box); if (ai) ai.onclick = function () { ai.disabled = true; var m = $('#fe-msg', box); m.textContent = 'Taking a still and asking the AI…';
         U.api('f.cam.ai.now', { id: $('#fe-cam', box).value }).then(function (r) { ai.disabled = false; if (!r.ok) { m.textContent = r.error; return; } m.textContent = r.note.scene_en + (r.note.concerns.length ? ' · ' + r.note.concerns.map(function (c) { return c.en; }).join(' · ') : ' · nothing needs attention'); vEvents(box, d); }); };
