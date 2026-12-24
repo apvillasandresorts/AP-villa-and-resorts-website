@@ -92,17 +92,17 @@
     var rows = (d.cameras || []).map(function (c) {
       return '<tr data-row="' + esc(c.id) + '"><td><input data-f="name" maxlength="60" value="' + esc(c.name) + '" style="min-width:150px"><br><small class="fo-hint">EZVIZ: ' + esc(c.ez_name) + ' · ' + esc(c.serial) + (c.channel > 1 ? ' ch ' + c.channel : '') + '</small></td>' +
         '<td><select data-f="villa"><option value="">Common area</option>' + villas.map(function (v) { return '<option value="' + esc(v.id) + '"' + (c.villa === v.id ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('') + '</select></td>' +
-        '<td><label><input type="checkbox" data-f="manager"' + (c.manager ? ' checked' : '') + '> Staff manager can see</label></td>' +
+        '<td><label><input type="checkbox" data-f="manager"' + (c.manager ? ' checked' : '') + '> Surveillance team can see</label></td>' +
         '<td><label><input type="checkbox" data-f="ai"' + (c.ai ? ' checked' : '') + '> AI look</label><br><label><input type="checkbox" data-f="night"' + (c.night ? ' checked' : '') + '> Night alerts</label></td>' +
         '<td><label><input type="checkbox" data-f="hidden"' + (c.hidden ? ' checked' : '') + '> Hide</label></td>' +
         '<td><input data-f="order" type="number" min="0" max="999" style="width:70px" value="' + esc(c.order >= 100 ? '' : c.order) + '"></td>' +
         '<td>' + (c.online ? badge('online', 'fo-badge--ok') : badge('offline', 'fo-badge--bad')) + (c.encrypted ? ' ' + badge('encryption on', 'fo-badge--warn') : '') + '</td></tr>';
     }).join('');
     box.innerHTML = card('Connection', '', '<div class="fo-toolbar"><button class="btn btn--primary" id="fc-test">Test connection</button><span class="fo-hint" id="fc-tmsg">' + (d.ready ? 'EZVIZ keys are saved.' : 'No EZVIZ keys yet.') + '</span></div>' + (d.ready ? '' : steps()) + keysForm(d.ready)) +
-      card('Cameras', 'name each camera, link it to a villa, and choose what the staff manager sees', d.cameras && d.cameras.length ?
-        '<div class="fo-tablewrap"><table class="fo-table"><thead><tr><th>Name</th><th>Villa</th><th>Staff manager</th><th>Watching</th><th>Founder OS</th><th>Order</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      card('Cameras', 'name each camera, link it to a villa, and choose what the surveillance team sees', d.cameras && d.cameras.length ?
+        '<div class="fo-tablewrap"><table class="fo-table"><thead><tr><th>Name</th><th>Villa</th><th>Surveillance team</th><th>Watching</th><th>Founder OS</th><th>Order</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
         '<div class="fo-toolbar"><button class="btn btn--primary" id="fc-save">Save</button></div>' +
-        '<p class="fo-hint">The staff manager sees only cameras you tick here, and only in the villas their login may see (People & HR → Staff app → Logins). A camera with no villa counts as a common area. Keep cameras out of guest rooms and bathrooms, and tell guests where cameras are.</p>'
+        '<p class="fo-hint">The surveillance team sees only cameras you tick here, and only in the villas their login may see (People & HR → Staff app → Logins). A camera with no villa counts as a common area. Keep cameras out of guest rooms and bathrooms, and tell guests where cameras are.</p>'
         : '<div class="fo-empty">' + esc(d.error || 'No cameras found yet. Test the connection first.') + '</div>') +
       '<div id="fc-watch"><div class="fo-loading"><div class="fo-spin"></div></div></div>';
     U.api('f.cam.log', { days: 1 }).then(function (j) { var w = $('#fc-watch', box); if (w && j.ok) watchCard(w, j.watch); else if (w) w.innerHTML = ''; });
