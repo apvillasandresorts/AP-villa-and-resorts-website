@@ -12,6 +12,7 @@
  *
  * Wording guests see (titles, the order-time line) is in the menu settings, so the founder can change it without a code change.
  * Guest page actions: "f.bf.menu", "f.bf.order" (public, key only). Staff: "f.st.bf.link", "f.st.bf.status", "f.st.note". Founder: "f.bf.menu.save".
+ * Install: add this file after FoStaff (and after FoStaffPay / FoCameras). It joins the other files itself (see the end), nothing else to edit.
  */
 const FO_BF = { ORDERS_PER_HOUR: 150, READS_PER_HOUR: 1500, EXTRA_MEMBERS: 4, MAX_MEMBERS: 60, MAX_QTY: 30, EXTRAS_MAX: 30, NOTE_MAX: 300, STAFF_NOTE_MAX: 600 };
 const FO_BF_STATUS = ['ordered', 'preparing', 'served', 'cancelled'];
@@ -246,3 +247,31 @@ function foBfAdmin_() {
   });
   return { menu: foBfMenu_(), orders };
 }
+
+// ---------------------------------------------------------------- install ----------------
+// Joins the other files when the project loads (this file comes after FoCore, FoData and FoStaff), so the live project needs only
+// this one new file and no edits elsewhere: the BreakfastOrders tab, the guest page's two public actions, the staff and founder
+// routes, and breakfast data on the staff home screen, the booking detail, the data bundle and People & HR → Staff app.
+(function foBfInstall_() {
+  if (FO_TABS.BreakfastOrders) return;
+  FO_TABS.BreakfastOrders = ['order_id', 'booking_id', 'property_id', 'unit', 'for_date', 'members', 'tea', 'coffee', 'items', 'extras_json', 'extras_total', 'guest_note', 'lang', 'status',
+    'ordered_at', 'updated_at', 'updated_by', 'status_at', 'status_by', 'revision'];
+  const api0 = foApi_, routes0 = foRoutes_, staff0 = foStaffApi_, home0 = foStaffHome_, admin0 = foStaffAdminGet_, hist0 = foBookingHistory_, build0 = foDataBuild_;
+  foApi_ = function (b) {
+    const a = String((b && b.action) || '');
+    if (a !== 'f.bf.menu' && a !== 'f.bf.order') return api0(b);
+    try { return foBfPublicApi_(b); }
+    catch (e) { foAudit_('system', 'error', a + ': ' + String(e && e.message || e).slice(0, 300), 'error'); return { ok: false, error: 'Something went wrong on the server. It has been logged.' }; }
+  };
+  foRoutes_ = function () { return Object.assign(routes0(), foBfRoutes_()); };
+  foStaffApi_ = function (b) {
+    const fn = foBfStaffRoutes_()[String(b.action || '')]; if (!fn) return staff0(b);
+    const sess = foStaffAuth_(b.token);
+    if (!sess.ok) return { ok: false, auth: false, code: 'signed_out', error: 'Please sign in again.' };
+    const out = fn(b, sess.staff) || {}; foFlush_(); if (out.ok === undefined) out.ok = true; return out;
+  };
+  foStaffHome_ = function (b, st) { const h = home0(b, st); return h && Array.isArray(h.bookings) ? foBfStaffExtend_(h) : h; };
+  foStaffAdminGet_ = function (b, user) { const d = admin0(b, user); if (d && d.ok !== false) d.breakfast = foBfAdmin_(); return d; };
+  foBookingHistory_ = function (b) { return Object.assign(hist0(b), foBfForBooking_(b.booking_id)); };
+  foDataBuild_ = function () { const d = build0(); d.breakfast_orders = foBfBundle_(); return d; };
+})();

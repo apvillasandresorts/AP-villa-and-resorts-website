@@ -102,7 +102,7 @@ add a language by copying the `en` block). `/staff/?demo=1` shows every screen w
 - Founder OS: booking detail → Breakfast orders + Caretaker notes (and "Copy the guest's breakfast link"); bookings list badge; People & HR →
   Staff app → **Breakfast menu**: recent orders and the menu editor (wording guests read, order times, included items, drinks, extra items
   with price and on/off). Settings key `bf_menu`. Owner rule for guest wording: "breakfast orders taken 7 AM to 9 AM", not "free"/"complimentary".
-- **Install:** add script file `FoBreakfast` = `docs/founder-os/FoBreakfast.gs` (after FoStaff), paste the new FoCore, FoData and FoStaff, deploy a new version.
+- **Install:** add script file `FoBreakfast` = `docs/founder-os/FoBreakfast.gs` (after FoStaff), then deploy a new version. It hooks into FoCore, FoData and FoStaff itself when the project loads, so no other file changes.
 
 ## Growth & Strategy (front end `founder/growth.js`, back end `docs/founder-os/FoGrowth.gs`)
 Tab "Growth & Strategy" (Analytics group). Real data only; nothing is sent, published or paid for without the founder's own click.

@@ -176,7 +176,6 @@ function foStaffApi_(b) {
     'f.st.logout': () => { PropertiesService.getScriptProperties().deleteProperty(sess.key); foAudit_(foStaffActor_(st), 'staff_logout', '', 'ok'); return {}; },
     ...(typeof foSpayStaffRoutes_ === 'function' ? foSpayStaffRoutes_() : {}),   // money received: UPI with screenshot + cash, split (FoStaffPay.gs)
     ...(st.role === 'manager' && typeof foStaffMgrRoutes_ === 'function' ? foStaffMgrRoutes_() : {}),   // staff manager (FoStaffManager.gs): cleanliness checks + cameras
-    ...(typeof foBfStaffRoutes_ === 'function' ? foBfStaffRoutes_() : {}),   // breakfast menu link, order status, caretaker notes (FoBreakfast.gs)
   };
   const fn = routes[a]; if (!fn) return { ok: false, code: 'unknown', error: 'Unknown action.' };
   const out = fn(b, st) || {};
@@ -213,12 +212,11 @@ function foStaffHome_(b, st) {
   const places = foStaffPlaces_(st, settings), keys = places.map(p => p.key), rev = foStaffReview_(today, settings);
   const review = { score: rev.score, places: rev.places.filter(p => keys.indexOf(p.key) >= 0).map(p => ({ key: p.key, score: p.score, status: p.status, missing: p.missing, issues: p.issues.map(i => ({ area: i.area, photo_id: i.photo_id, note_en: i.note_en, note_hi: i.note_hi })) })) };
   const spay = typeof foSpayHome_ === 'function' ? foSpayHome_(st, bookings) : {};   // FoStaffPay.gs: payments per stay + the caretaker's cash
-  const home = { today, server_time: foNow_(), staff: foStaffLite_(st), places, review, bookings, blocks, photos, bills: myBills, money: spay.money || null,
+  return { today, server_time: foNow_(), staff: foStaffLite_(st), places, review, bookings, blocks, photos, bills: myBills, money: spay.money || null,
     checklist: settings.checklist.map(it => ({ id: it.id, en: it.en, hi: it.hi || it.en, rule: it.rule })),
     issues: foRows_('StaffIssues').filter(x => x.status !== 'fixed' && foStaffAllowed_(st, x.property_id)).map(x => ({ issue_id: x.issue_id, place: x.place, text: x.text, urgent: x.urgent === 'yes', severity: x.severity || (x.urgent === 'yes' ? 'high' : 'medium'), category: x.category || 'other', date: x.date, status: x.status })),
     readiness: foStaffReadiness_(today, settings).filter(r => keys.indexOf(r.key) >= 0), inspections: foRows_('StaffInspections').filter(x => x.date >= foStaffAddDays_(today, -7) && keys.indexOf(x.place) >= 0).slice(-40).reverse().map(foStaffInspLite_),
     ai: settings.ai === 'on' && foStaffAiReady_().any, villas: props.filter(p => p.active !== 'no' && foStaffAllowed_(st, p.property_id)).map(p => ({ id: p.property_id, name: p.name, units: (FO_UNITS[p.property_id] || []).map(u => ({ id: u[0], name: u[1] })) })) };
-  return typeof foBfStaffExtend_ === 'function' ? foBfStaffExtend_(home) : home;   // breakfast orders and caretaker notes (FoBreakfast.gs)
 }
 function foStaffPhotoLite_(x) { return { photo_id: x.photo_id, date: x.date, place: x.place, villa: x.property_id, unit: x.unit, area: x.area, area_source: x.area_source, clean: x.clean, score: x.score === '' ? '' : foNum_(x.score), confidence: foNum_(x.confidence), note_en: x.note_en, note_hi: x.note_hi, taken_at: x.taken_at, taken_by: x.taken_by, review: x.review, review_note: x.review_note,
   checks: x.checks || '', damage: x.damage || '', left_items: x.left_items || '', match: x.match === '' || x.match == null ? '' : foNum_(x.match), ref: x.ref === 'yes', flags: x.flags || '', dup_of: x.dup_of || '', second: x.second === 'yes', provider: x.provider || '' }; }
@@ -620,7 +618,7 @@ function foStaffAdminGet_(b, user) {
     readiness: foStaffReadiness_(today, settings), inspections: foRows_('StaffInspections').filter(x => x.date >= from).reverse().map(foStaffInspLite_), scorecards: foStaffScorecards_(30),
     refs: foRows_('StaffPhotos').filter(x => x.ref === 'yes').map(x => Object.assign(foStaffPhotoLite_(x), { file_id: x.file_id })),
     logins: founder ? foRows_('StaffLogins').map(foStaffLite_) : foRows_('StaffLogins').map(s => ({ name: s.name, status: s.status, last_login: s.last_login, property_ids: s.property_ids })),
-    villas: props.filter(p => p.active !== 'no').map(p => ({ id: p.property_id, name: pname(p.property_id) })), breakfast: typeof foBfAdmin_ === 'function' ? foBfAdmin_() : null };
+    villas: props.filter(p => p.active !== 'no').map(p => ({ id: p.property_id, name: pname(p.property_id) })) };
 }
 /** Founder creates or edits a staff login. The PIN is typed by the founder and kept only as a salted, peppered digest. */
 function foStaffAdminLoginSave_(b, user) {

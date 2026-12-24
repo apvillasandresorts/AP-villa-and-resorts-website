@@ -341,9 +341,8 @@ function foBookingUnit_(req, user) {
   } finally { lock.releaseLock(); }
 }
 function foBookingHistory_(b) {
-  return Object.assign({ history: foRows_('History').filter(h => h.booking_id === b.booking_id).map(h => { delete h._row; return h; }),
-    payments: foRows_('Payments').filter(p => p.booking_id === b.booking_id).map(p => { delete p._row; return p; }) },
-    typeof foBfForBooking_ === 'function' ? foBfForBooking_(b.booking_id) : {});   // breakfast orders + caretaker notes (FoBreakfast.gs)
+  return { history: foRows_('History').filter(h => h.booking_id === b.booking_id).map(h => { delete h._row; return h; }),
+    payments: foRows_('Payments').filter(p => p.booking_id === b.booking_id).map(p => { delete p._row; return p; }) };
 }
 
 // ---------------------------------------------------------------- payments & refunds ----------------
@@ -520,7 +519,6 @@ function foDataBuild_() {
     employees: foRows_('Employees').map(strip), salary_payments: foRows_('SalaryPayments').slice(-1500).map(strip), employee_reviews: foRows_('EmployeeReviews').slice(-800).map(strip),
     crm_messages: foRows_('CrmMessages').slice(-1500).map(strip), crm_leads: foRows_('CrmLeads').map(strip), crm_tasks: foRows_('CrmTasks').map(strip), crm_templates: foRows_('CrmTemplates').map(strip),
     channel_manager: typeof foCmBundle_ === 'function' ? foCmBundle_() : null,
-    breakfast_orders: typeof foBfBundle_ === 'function' ? foBfBundle_() : [],   // guest breakfast orders (FoBreakfast.gs)
     news: foRows_('News').filter(r => String(r.fetched_at) >= (foDate_(new Date(Date.now() - 30 * 86400000)) || '')).slice(-400).map(strip),
   }, typeof foInsightsData_ === 'function' ? foInsightsData_() : {});
 }
