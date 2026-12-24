@@ -50,9 +50,10 @@ function foCamToken_(force) {
   const fp = foHmac_('ez:' + key + ':' + secret).slice(0, 16);
   let t = null; try { t = JSON.parse(p.getProperty('FO_EZ_TOKEN') || 'null'); } catch (e) {}
   if (!force && t && t.fp === fp && t.exp - Date.now() > 3600000) return { ok: true, token: t.token, area: t.area };
-  const j = foCamPost_(foCamBase_() + '/api/lapp/token/get', { appKey: key, appSecret: secret });
+  const ask = h => foCamPost_(h + '/api/lapp/token/get', { appKey: key, appSecret: secret });
+  let host = foCamBase_(), j = ask(host); if (/^(http|net)/.test(j.code) && host !== FO_CAM.BASE) { host = FO_CAM.BASE; j = ask(host); }
   if (j.code !== '200' || !j.data || !j.data.accessToken) { foAudit_('system', 'camera_token', j.code + ' ' + String(j.msg || '').slice(0, 80), 'failed'); return { ok: false, code: 'token', error: foCamErr_(j.code, j.msg) }; }
-  const area = /^https:\/\/[a-z0-9.-]+\.(ezvizlife\.com|ezviz\.com|ys7\.com)\/?$/i.test(String(j.data.areaDomain || '')) ? String(j.data.areaDomain).replace(/\/+$/, '') : foCamBase_();
+  const area = /^https:\/\/[a-z0-9.-]+\.(ezvizlife\.com|ezviz\.com|ys7\.com)\/?$/i.test(String(j.data.areaDomain || '')) ? String(j.data.areaDomain).replace(/\/+$/, '') : host;
   t = { token: j.data.accessToken, area, exp: foNum_(j.data.expireTime) || Date.now() + 6 * 86400000, fp };
   p.setProperty('FO_EZ_TOKEN', JSON.stringify(t));
   return { ok: true, token: t.token, area };
