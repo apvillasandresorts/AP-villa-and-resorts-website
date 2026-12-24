@@ -66,7 +66,7 @@
     e_own: 'Another person approves your own cleaning.', e_note: 'Write the reason.', e_encrypted: 'Video encryption is on for this camera. The owner can turn it off in the EZVIZ app.', e_offline: 'The camera is offline (no power or Wi-Fi).', e_setup: 'The cameras are not connected yet. Please tell the owner.',
   });
   Object.assign(I.T.hi, {
-    m_tab_inc: 'घटनाएँ', inc_title: 'घटनाएँ (इंसिडेंट)', inc_open: 'खुली', inc_closed: 'बंद', inc_none: 'अभी कोई खुली घटना नहीं। सब ठीक है।', inc_none_closed: 'कोई बंद घटना नहीं।',
+    inc_soon: 'घटनाएँ जल्द यहाँ दिखेंगी (सर्वर अपडेट बाकी है)।', m_tab_inc: 'घटनाएँ', inc_title: 'घटनाएँ (इंसिडेंट)', inc_open: 'खुली', inc_closed: 'बंद', inc_none: 'अभी कोई खुली घटना नहीं। सब ठीक है।', inc_none_closed: 'कोई बंद घटना नहीं।',
     p_critical: 'बहुत ज़रूरी', p_high: 'ज़रूरी', p_medium: 'ध्यान दें', p_low: 'सामान्य', s_new: 'नई', s_acknowledged: 'देख ली', s_investigating: 'जाँच चल रही', s_resolved: 'हल हो गई', s_false_positive: 'गलत अलर्ट',
     inc_ack: 'देख ली', inc_inv: 'जाँच शुरू', inc_res: 'हल हो गई', inc_fp: 'गलत अलर्ट', inc_photo: 'उस समय की फोटो', inc_rec: 'रिकॉर्डिंग', inc_seen: '{n} बार दिखा', inc_with: '{name} देख रहे हैं',
     inc_note_title: 'क्या मिला? लिखें', inc_note: 'नोट, जैसे: मेहमान की गाड़ी थी', inc_need_note: 'बहुत ज़रूरी घटना बंद करने से पहले लिखें कि क्या मिला।', inc_saved: 'सेव हो गया', inc_ai_hint: 'एआई फोटो से अंदाज़ा लगाता है, गलत भी हो सकता है। कैमरा देखकर पक्का करें।',
@@ -74,7 +74,7 @@
     hl_title: 'कैमरों की सेहत', hl_up: '{n}% चालू', hl_ok: 'तस्वीर ठीक', hl_frozen: 'तस्वीर अटकी?', hl_dark: 'अंधेरा या ढका?', hl_nopic: 'तस्वीर नहीं', hl_off: 'बंद', k_zone: 'ज़ोन', k_health: 'कैमरा जाँच', e_no_recording: 'उस समय की रिकॉर्डिंग नहीं है: कैमरे में मेमोरी कार्ड (या EZVIZ क्लाउड) चाहिए।',
   });
   Object.assign(I.T.en, {
-    m_tab_inc: 'Incidents', inc_title: 'Incidents', inc_open: 'Open', inc_closed: 'Closed', inc_none: 'No open incidents. All is well.', inc_none_closed: 'No closed incidents.',
+    inc_soon: 'Incidents will show here soon (a server update is pending).', m_tab_inc: 'Incidents', inc_title: 'Incidents', inc_open: 'Open', inc_closed: 'Closed', inc_none: 'No open incidents. All is well.', inc_none_closed: 'No closed incidents.',
     p_critical: 'Critical', p_high: 'High', p_medium: 'Medium', p_low: 'Low', s_new: 'New', s_acknowledged: 'Acknowledged', s_investigating: 'Investigating', s_resolved: 'Resolved', s_false_positive: 'False alarm',
     inc_ack: 'Acknowledge', inc_inv: 'Start checking', inc_res: 'Resolved', inc_fp: 'False alarm', inc_photo: 'Photo from then', inc_rec: 'Recording', inc_seen: 'seen {n} times', inc_with: 'with {name}',
     inc_note_title: 'What did you find?', inc_note: 'Note, for example: guest car', inc_need_note: 'Write what you found before closing a critical incident.', inc_saved: 'Saved', inc_ai_hint: 'The AI guesses from a photo and can be wrong. Check the camera to be sure.',
@@ -386,7 +386,7 @@
     el.innerHTML = '<section class="st-sec"><h2>' + esc(t('inc_title')) + '</h2><div id="mg-inc"><div class="st-spin"></div></div></section>' +
       '<section class="st-sec"><h2>' + esc(t('srch_title')) + '</h2><div class="mg-srch"><input id="mg-q" maxlength="300" placeholder="' + esc(t('srch_ph')) + '"><button type="button" class="st-btn" id="mg-qgo">' + esc(t('srch_btn')) + '</button></div><div id="mg-qres"></div></section>' +
       '<section class="st-sec"><h2>' + esc(t('hl_title')) + '</h2><div id="mg-hl"><div class="st-spin"></div></div></section>';
-    incGet(true).then(function (d) { drawInc(el, d); }, function (j) { var b = C.$('#mg-inc', el); if (b) b.innerHTML = '<p class="st-empty">' + esc(/Unknown/.test(j.error || '') ? t('cam_setup') : C.errText(j)) + '</p>'; });
+    incGet(true).then(function (d) { drawInc(el, d); }, function (j) { var b = C.$('#mg-inc', el); if (b) b.innerHTML = '<p class="st-empty">' + esc(/Unknown/.test(j.error || '') ? t('inc_soon') : C.errText(j)) + '</p>'; });
     var go = function () {
       var q = C.$('#mg-q', el).value.trim(), out = C.$('#mg-qres', el); if (!q) return; out.innerHTML = '<div class="st-spin"></div>';
       C.api('f.st.ci.search', { q: q }).then(function (r) {
@@ -401,7 +401,7 @@
       var b = C.$('#mg-hl', el); if (!b) return; if (!h.ok) { b.innerHTML = ''; return; }
       var ST = { ok: ['hl_ok', 'ok'], offline: ['hl_off', 'bad'], frozen: ['hl_frozen', 'bad'], dark: ['hl_dark', 'warn'], no_picture: ['hl_nopic', 'warn'] };
       b.innerHTML = h.cameras.map(function (c) { var l = c.last, st = l ? ST[l.status] || ['hl_ok', 'muted'] : [c.online ? 'cam_online' : 'cam_offline', c.online ? 'ok' : 'bad'];
-        return '<div class="st-card mg-ev"><span class="st-pill st-pill--' + st[1] + '">' + esc(t(st[0])) + '</span><div class="mg-ev__body"><b>' + esc(nmx(c.name)) + '</b>' + (c.uptime !== null ? ' <span class="st-muted st-small">' + esc(t('hl_up', { n: c.uptime })) + '</span>' : '') + (l && l.note && l.status !== 'ok' ? '<div class="st-small">' + esc(l.note) + '</div>' : '') + '</div></div>'; }).join('');
+        return '<div class="st-card mg-ev"><span class="st-pill st-pill--' + st[1] + '">' + esc(t(st[0])) + '</span><div class="mg-ev__body"><b>' + esc(nmx(c.name)) + '</b>' + (c.uptime !== null ? ' <span class="st-muted st-small">' + esc(t('hl_up', { n: c.uptime })) + '</span>' : '') + (l && l.note && l.status !== 'ok' && C.S.lang === 'en' ? '<div class="st-small">' + esc(l.note) + '</div>' : '') + '</div></div>'; }).join('');
     }, function () {});
   }
   function drawInc(el, d) {
@@ -442,6 +442,7 @@
       var L = {}; ['loading', 'full', 'close', 'mute', 'unmute', 'retry', 'failed'].forEach(function (k) { L[k] = t('c_' + k); }); L.live = 'REC';
       window.ApCam.open({ title: b.dataset.iname, sub: t('inc_rec'), L: L, live: function () { return C.api('f.st.ci.rec', { incident_id: b.dataset.irec }).then(function (j) { if (j && j.code === 'no_recording') j.error = t('e_no_recording'); else if (j && j.ok === false) j.error = C.errText(j); return j; }); } });
     }; });
+    C.$$('[data-ack]', box).forEach(function (b) { b.onclick = function () { ackSheet(b.dataset.ack, el); }; });
     C.$$('[data-evlive]', box).forEach(function (b) { b.onclick = function () { camsGet(false).then(function () { var c = camById(b.dataset.evlive); if (c) watch(c); else C.toast(t('cam_none'), true); }); }; });
   }
 
