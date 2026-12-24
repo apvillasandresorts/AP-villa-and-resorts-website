@@ -127,7 +127,7 @@
       '<button class="st-iconbtn" id="st-reload" aria-label="' + esc(t('refresh')) + '">' + icon('refresh') + '</button><button class="st-iconbtn" id="st-more" aria-label="' + esc(t('language')) + '">' + icon('menu') + '</button></header>' +
       '<main class="st-main" id="st-view"></main>' +
       '<nav class="st-nav' + (isMgr() ? ' st-nav--mgr' : '') + '">' + tabsNow().map(function (x) { return '<button data-tab="' + x[0] + '" aria-current="' + (S.tab === x[0] ? 'page' : 'false') + '">' + icon(x[1]) + '<span>' + esc(t(x[2])) + '</span>' + badgeFor(x[0]) + '</button>'; }).join('') + '</nav>';
-    $$('[data-tab]').forEach(function (b) { b.onclick = function () { S.tab = b.dataset.tab; history.replaceState(null, '', (DEMO ? '?demo=1' : location.pathname) + '#' + S.tab); render(); window.scrollTo(0, 0); }; });
+    $$('[data-tab]').forEach(function (b) { b.onclick = function () { S.tab = b.dataset.tab; history.replaceState(null, '', (DEMO ? location.search : location.pathname) + '#' + S.tab); render(); window.scrollTo(0, 0); }; });
     $('#st-reload').onclick = function () { load(true).then(function () { toast(t('updated', { when: t('just_now') })); }); };
     $('#st-more').onclick = moreSheet;
     (Object.assign({ today: viewToday, cal: viewCal, photos: viewPhotos, bills: viewBills }, isMgr() ? window.StaffManager.views : {}))[S.tab]($('#st-view'));
