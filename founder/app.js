@@ -603,7 +603,7 @@
         slice.map(function (o) {
           var b = o.b, flags = openEx().filter(function (e) { return e.booking_id === b.booking_id; }).length;
           return '<tr class="fo-row" data-id="' + esc(b.booking_id) + '">' + (isFounder() ? '<td class="fo-chk"><input type="checkbox" data-sel="' + esc(b.booking_id) + '"' + (SEL[b.booking_id] ? ' checked' : '') + ' aria-label="Select ' + esc(b.booking_id) + '"></td>' : '') + '<td><b>' + esc(b.booking_id) + '</b>' + (b.external_id ? '<br><small class="fo-hint">' + esc(b.external_id) + '</small>' : '') + (flags ? ' <span class="fo-badge fo-badge--warn" title="Open data issues">⚑ ' + flags + '</span>' : '') + '</td>' +
-            '<td>' + esc(b.guest_name || '—') + '</td><td>' + esc(propName(b.property_id)) + (unitsOf(b.property_id).length ? '<br>' + unitBadge(b).trim() : '') + '</td><td>' + esc(b.channel) + '</td><td class="nw">' + dm(b.checkin) + ' → ' + dm(b.checkout) + '<br><small class="fo-hint">' + esc(b.nights) + ' nights</small></td>' +
+            '<td>' + esc(b.guest_name || '—') + bfChip(b) + '</td><td>' + esc(propName(b.property_id)) + (unitsOf(b.property_id).length ? '<br>' + unitBadge(b).trim() : '') + '</td><td>' + esc(b.channel) + '</td><td class="nw">' + dm(b.checkin) + ' → ' + dm(b.checkout) + '<br><small class="fo-hint">' + esc(b.nights) + ' nights</small></td>' +
             '<td>' + statusBadge(b) + '</td><td class="num">' + (has(b.gross_amount) ? inr(num(b.gross_amount)) : '<span class="fo-hint">not set</span>') + '</td><td class="num">' + inr(o.paid) + '</td><td class="num">' + (o.balance == null ? '—' : o.balance > 0.5 ? '<b>' + inr(o.balance) + '</b>' : inr(o.balance)) + '</td>' +
             '<td>' + dmy(M.dateOf(b.created_at)) + (/proxy/.test(b.created_basis) ? '<br><small class="fo-hint" title="Real booking date not on the check-in form">≈ e-check-in</small>' : '') + '</td></tr>';
         }).join('') + '</tbody></table></div><div class="fo-pager">' + r.length + ' bookings · page ' + (L2.page + 1) + ' of ' + pages + ' <button class="btn btn--sm" id="bl-prev"' + (L2.page ? '' : ' disabled') + '>‹ Prev</button><button class="btn btn--sm" id="bl-next"' + (L2.page < pages - 1 ? '' : ' disabled') + '>Next ›</button></div>'
@@ -733,6 +733,12 @@
     document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { d.remove(); document.removeEventListener('keydown', k); } });
     return d.firstChild;
   }
+  /** Bookings list: a small badge when the guest has ordered breakfast (today, upcoming or still open). */
+  function bfChip(b) {
+    var td = S.data.today, list = (S.data.breakfast_orders || []).filter(function (o) { return o.booking_id === b.booking_id; }); if (!list.length) return '';
+    var open = list.filter(function (o) { return o.date >= td && o.status !== 'served'; });
+    return '<br><span class="fo-badge ' + (open.length ? 'fo-badge--gold' : 'fo-badge--muted') + '" title="' + esc(list.map(function (o) { return o.date + ': ' + o.members + ' members, ' + o.status; }).join('\n')) + '">Breakfast · ' + list.length + (open.length ? ' (' + open.length + ' to serve)' : '') + '</span>';
+  }
   function openBooking(id) {
     var b = S.data.bookings.filter(function (x) { return x.booking_id === id; })[0]; if (!b) return toast('Booking not found', true);
     var g = S.data.guests.filter(function (x) { return x.guest_id === b.guest_id; })[0] || {}, x = balanceOf(b), ex = S.data.exceptions.filter(function (e) { return e.booking_id === id && e.status === 'open'; });
@@ -751,6 +757,8 @@
       (b.notes ? '<dt>Notes</dt><dd>' + esc(b.notes) + '</dd>' : '') + '</dl>' +
       '<div class="fo-toolbar"><button class="btn btn--primary" id="bd-edit">Edit booking</button>' + (liveStay(b) && S.user && S.user.role !== 'viewer' ? '<button class="btn" id="bd-move">Move / allot</button>' : '') + '<button class="btn" id="bd-pay">+ Payment</button><button class="btn" id="bd-ref">+ Refund</button></div>' +
       '<div id="bd-payform"></div><h3 style="margin:16px 0 8px">Payments</h3><div id="bd-pays" class="fo-hint">Loading…</div>' +
+      '<h3 style="margin:18px 0 8px">Breakfast orders</h3><div id="bd-bf" class="fo-hint">Loading…</div>' +
+      '<h3 style="margin:18px 0 8px">Caretaker notes</h3><div id="bd-sn" class="fo-hint">Loading…</div>' +
       '<h3 style="margin:18px 0 8px">History &amp; notes</h3><div class="fo-toolbar"><input class="fo-input" id="bd-note" placeholder="Add an internal note…" maxlength="1000"><button class="btn" id="bd-addnote">Add note</button></div><ul class="fo-timeline" id="bd-hist"><li class="fo-hint">Loading…</li></ul>');
     $('#bd-edit', p).onclick = function () { p.parentNode.remove(); bookingForm(b); };
     if ($('#bd-move', p)) $('#bd-move', p).onclick = function () { p.parentNode.remove(); moveSheet(b); };
@@ -767,6 +775,14 @@
         var byWho = function (c) { var m = String(c || '').match(/^staff:\d+\s*(.*)$/); return m ? (m[1] || 'Staff') + ' (staff app)' : String(c || '').split('@')[0]; };
         $('#bd-pays', p).innerHTML = j.payments.length ? '<div class="fo-tablewrap"><table class="fo-table"><tr><th>Date</th><th>Type</th><th class="num">Amount</th><th>Method</th><th>By</th><th>Ref</th></tr>' + j.payments.map(function (x) { return '<tr data-pid="' + esc(x.payment_id) + '"><td>' + dmy(x.date) + '</td><td>' + esc(x.type) + '</td><td class="num">' + (x.type === 'refund' ? '−' : '') + inr(num(x.amount)) + '</td><td>' + esc(x.method) + '</td><td>' + esc(byWho(x.created_by)) + '</td><td class="bd-ref">' + esc(x.reference) + '</td></tr>'; }).join('') + '</table></div>' : '<p class="fo-hint">No payments recorded.</p>';
         if (window.FoStaffAdmin && window.FoStaffAdmin.payDecorate && j.payments.some(function (x) { return /^staff:/.test(x.created_by || ''); })) window.FoStaffAdmin.payDecorate($('#bd-pays', p), b.booking_id);   // screenshot + cash status from the staff app
+        var BFS = { ordered: ['ordered', 'fo-badge--gold'], preparing: ['being prepared', 'fo-badge--warn'], served: ['served', 'fo-badge--ok'] };
+        $('#bd-bf', p).innerHTML = j.breakfast ? (j.breakfast.length ? '<div class="fo-tablewrap"><table class="fo-table"><tr><th>Morning</th><th>Members</th><th>What they chose</th><th class="num">Extras</th><th>Status</th></tr>' + j.breakfast.map(function (o) {
+            var s = BFS[o.status] || [o.status, ''];
+            return '<tr><td class="nw">' + dmy(o.date) + '</td><td>' + esc(o.members) + '</td><td>' + esc(o.text || '') + (o.note ? '<br><small class="fo-hint">Guest note: ' + esc(o.note) + '</small>' : '') + '<br><small class="fo-hint">ordered ' + when(o.ordered_at) + (o.revision ? ' · changed ' + o.revision + '×' : '') + '</small></td><td class="num">' + (o.extras_total ? inr(o.extras_total) : '—') + '</td><td><span class="fo-badge ' + s[1] + '">' + esc(s[0]) + '</span>' + (o.status_by ? '<br><small class="fo-hint">' + esc(o.status_by) + ' · ' + when(o.status_at) + '</small>' : '') + '</td></tr>';
+          }).join('') + '</table></div>' : '<p class="fo-hint">No breakfast ordered yet. The caretaker sends the guest the menu link from the staff app.</p>') +
+          (j.breakfast_link ? '<div class="fo-toolbar"><button class="btn btn--sm" id="bd-bflink">Copy the guest\'s breakfast link</button></div>' : '') : '<p class="fo-hint">Needs the Founder OS server update (FoBreakfast.gs).</p>';
+        $('#bd-sn', p).innerHTML = (j.staff_notes || []).length ? '<ul class="fo-timeline">' + j.staff_notes.slice().reverse().map(function (n) { return '<li>' + esc(n.text) + '<small>' + when(n.at) + ' · ' + esc(n.by || 'caretaker') + '</small></li>'; }).join('') + '</ul>' : '<p class="fo-hint">No notes from the caretaker yet.</p>';
+        var bl = $('#bd-bflink', p); if (bl) bl.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(j.breakfast_link) : Promise.reject()).then(function () { toast('Link copied: it opens only this booking'); }, function () { prompt('Copy this link', j.breakfast_link); }); };
         $('#bd-hist', p).innerHTML = j.history.slice().reverse().map(function (h) { return '<li><b>' + esc(h.action.replace(/_/g, ' ')) + '</b> ' + esc(prettyDetail(h.detail)) + '<small>' + when(h.ts) + ' · ' + esc(h.actor) + '</small></li>'; }).join('') || '<li class="fo-hint">No history.</li>';
         $('#bd-addnote', p).disabled = false;
       });
