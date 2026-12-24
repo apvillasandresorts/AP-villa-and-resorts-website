@@ -25,9 +25,12 @@ const FO_BF_DEFAULT = {
   start: '07:00', end: '09:00',
   included: [{ id: 'poha', en: 'Poha', hi: 'पोहा' }, { id: 'samosa', en: 'Samosa', hi: 'समोसा' }, { id: 'jalebi', en: 'Jalebi', hi: 'जलेबी' }, { id: 'toast', en: 'Bread toast', hi: 'ब्रेड टोस्ट' }],
   drinks: [{ id: 'tea', en: 'Tea', hi: 'चाय' }, { id: 'coffee', en: 'Coffee', hi: 'कॉफ़ी' }],
-  // Extra items with the owner's prices (24 Dec 2026): tea and coffee ₹40 each beyond the included cup, water bottles 500 ml ₹20 and 1 litre ₹30.
+  // Extra items (24 Dec 2026). Owner's prices: tea and coffee ₹40 each beyond the included cup, water bottles 500 ml ₹20 and 1 litre ₹30, jalebi ₹100.
+  // Poha ₹75 and samosa (2) ₹50 follow the printed menu card; bread toast ₹60 was Claude's pick when the owner left the rest to it.
   // More items and prices are added in Founder OS (People & HR → Staff app → Breakfast menu).
-  extras: [{ id: 'extra-tea', en: 'Extra tea', hi: 'अतिरिक्त चाय', price: 40, on: true }, { id: 'extra-coffee', en: 'Extra coffee', hi: 'अतिरिक्त कॉफ़ी', price: 40, on: true },
+  extras: [{ id: 'extra-poha', en: 'Extra poha (plate)', hi: 'अतिरिक्त पोहा (प्लेट)', price: 75, on: true }, { id: 'extra-samosa', en: 'Extra samosa (2 pcs)', hi: 'अतिरिक्त समोसा (2)', price: 50, on: true },
+    { id: 'extra-jalebi', en: 'Extra jalebi (plate)', hi: 'अतिरिक्त जलेबी (प्लेट)', price: 100, on: true }, { id: 'extra-toast', en: 'Extra bread toast (2 slices)', hi: 'अतिरिक्त ब्रेड टोस्ट (2 स्लाइस)', price: 60, on: true },
+    { id: 'extra-tea', en: 'Extra tea', hi: 'अतिरिक्त चाय', price: 40, on: true }, { id: 'extra-coffee', en: 'Extra coffee', hi: 'अतिरिक्त कॉफ़ी', price: 40, on: true },
     { id: 'water-500', en: 'Water bottle (500 ml)', hi: 'पानी की बोतल (500 ml)', price: 20, on: true }, { id: 'water-1l', en: 'Water bottle (1 litre)', hi: 'पानी की बोतल (1 लीटर)', price: 30, on: true }],
 };
 
