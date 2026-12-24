@@ -125,6 +125,7 @@
     if (!S.token) return renderLogin();
     if (!S.data) return load();
     if (AS_MGR && S.staff && !isMgr()) return renderNotMgr();   // Staff manager door, but this login is a caretaker
+    if (!AS_MGR && S.staff && isMgr()) return renderNotStaff();   // Staff door, but this login is the Chief Surveillance Officer (cameras only)
     if (!tabsNow().some(function (x) { return x[0] === S.tab; })) S.tab = isMgr() ? window.StaffManager.home : 'today';
     var d = S.data, mins = Math.round((Date.now() - S.loadedAt) / 6e4);
     root.innerHTML = (DEMO ? '<div class="st-demo">' + esc(t('demo_banner')) + '</div>' : '') +
@@ -138,6 +139,13 @@
     (Object.assign({ today: viewToday, cal: viewCal, photos: viewPhotos, bills: viewBills }, isMgr() ? window.StaffManager.views : {}))[S.tab]($('#st-view'));
   }
   /** Opened from Admin login → Staff manager with a login whose role is not Staff manager: show nothing of the caretaker app. */
+  function renderNotStaff() {
+    root.innerHTML = '<main class="st-login"><div class="st-login__card"><img src="/assets/brand/logo-emblem-96.webp" alt="" width="64" height="64">' +
+      '<h1>' + esc(t('m_not_staff')) + '</h1><p class="st-muted">' + esc(t('m_not_staff_help', { name: nm((S.staff && S.staff.name) || '') })) + '</p>' +
+      '<a class="st-btn st-btn--primary st-btn--big" href="/staff/?as=manager">' + esc(t('m_go_cams')) + '</a>' +
+      '<button class="st-btn st-btn--big" id="st-ns-out" style="margin-top:10px">' + esc(t('m_switch')) + '</button></div></main>';
+    $('#st-ns-out').onclick = function () { signOut(); };
+  }
   function renderNotMgr() {
     root.innerHTML = '<main class="st-login"><div class="st-login__card"><img src="/assets/brand/logo-emblem-96.webp" alt="" width="64" height="64">' +
       '<h1>' + esc(t('m_not_mgr')) + '</h1><p class="st-muted">' + esc(t('m_not_mgr_help', { name: nm((S.staff && S.staff.name) || '') })) + '</p>' +
