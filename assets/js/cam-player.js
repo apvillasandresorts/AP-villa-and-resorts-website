@@ -5,12 +5,14 @@
  * Nothing is recorded: the video goes from EZVIZ to this screen only, and stops when the player closes.
  *
  * ApCam.open({ title, sub, live: hd => Promise<{ ok, url, error, code, expires_in }>, snap: () => Promise<{ ok, image, error }>, ptz?: dir => Promise<{ ok, code, error }>, ai?: () => Promise<{ ok, note, error }>, L: labels })
+ * stills: true opens in photo view (a fresh still every few seconds), for a camera that sends H.265 video, which browsers cannot play;
+ *   any camera with snap can switch to it with the Photo view button.
  * ptz shows a turn / zoom pad (up, down, left, right, zoomin, zoomout) for cameras that can move; a fixed camera answers code 'no_ptz' and the pad hides.
  */
 (function () {
   'use strict';
   var HLS_SRC = '/assets/vendor/hls/hls.light.min.js';
-  var L0 = { loading: 'Connecting to the camera…', hd: 'HD', sd: 'Smooth', snap: 'Photo', full: 'Full screen', close: 'Close', mute: 'Sound off', unmute: 'Sound on', retry: 'Try again', live: 'LIVE', failed: 'The video could not be played. The camera may be offline, or its video encryption is on.', saved: 'Photo ready', download: 'Save photo', turn: 'Turn', noptz: 'This camera cannot turn or zoom.', ai: 'AI look', ai_busy: 'The AI is looking…', ai_none: 'Nothing needs attention', people: 'people', vehicles: 'vehicles', gate_open: 'gate open', gate_closed: 'gate closed' };
+  var L0 = { loading: 'Connecting to the camera…', hd: 'HD', sd: 'Smooth', snap: 'Photo', full: 'Full screen', close: 'Close', mute: 'Sound off', unmute: 'Sound on', retry: 'Try again', live: 'LIVE', failed: 'The video could not be played. The camera may be offline, or its video encryption is on.', saved: 'Photo ready', download: 'Save photo', stills: 'Photo view', stills_on: 'A new photo every few seconds', turn: 'Turn', noptz: 'This camera cannot turn or zoom.', ai: 'AI look', ai_busy: 'The AI is looking…', ai_none: 'Nothing needs attention', people: 'people', vehicles: 'vehicles', gate_open: 'gate open', gate_closed: 'gate closed' };
   var hlsReady = null;
   function loadHls() {
     if (window.Hls) return Promise.resolve(window.Hls);
@@ -40,19 +42,37 @@
 
   function open(o) {
     css();
-    var L = Object.assign({}, L0, o.L || {}), hd = false, hls = null, timer = 0, closed = false, tries = 0;
+    var L = Object.assign({}, L0, o.L || {}), hd = false, hls = null, timer = 0, closed = false, tries = 0, stillMode = !!(o.stills && o.snap), stillTimer = 0, stillN = 0;
     var w = document.createElement('div'); w.className = 'apc-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', o.title || 'Camera');
     w.innerHTML = '<div class="apc-box"><div class="apc-head"><div><b>' + esc(o.title) + '</b>' + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</div><span class="apc-live" hidden><i></i>' + esc(L.live) + '</span><button class="apc-btn apc-x" data-a="close">' + esc(L.close) + '</button></div>' +
       '<div class="apc-stage"><video playsinline muted autoplay></video><div class="apc-msg"><div class="apc-spin"></div><span>' + esc(L.loading) + '</span></div>' +
       (o.ptz ? '<div class="apc-pad" role="group" aria-label="' + esc(L.turn) + '"><span></span><button data-p="up" aria-label="up">▲</button><button data-p="zoomin" aria-label="zoom in">+</button><button data-p="left" aria-label="left">◀</button><span></span><button data-p="right" aria-label="right">▶</button><button data-p="zoomout" aria-label="zoom out">−</button><button data-p="down" aria-label="down">▼</button><span></span></div>' : '') + '</div>' +
       (o.ai ? '<div class="apc-ai" hidden></div>' : '') +
-      '<div class="apc-bar"><button class="apc-btn" data-a="q" aria-pressed="false">' + esc(L.hd) + '</button><button class="apc-btn" data-a="mute">' + esc(L.unmute) + '</button>' + (o.snap ? '<button class="apc-btn" data-a="snap">' + esc(L.snap) + '</button>' : '') + (o.ai ? '<button class="apc-btn" data-a="ai">' + esc(L.ai) + '</button>' : '') + '<button class="apc-btn" data-a="full">' + esc(L.full) + '</button></div></div>';
+      '<div class="apc-bar"><button class="apc-btn" data-a="q" aria-pressed="false">' + esc(L.hd) + '</button><button class="apc-btn" data-a="mute">' + esc(L.unmute) + '</button>' + (o.snap ? '<button class="apc-btn" data-a="snap">' + esc(L.snap) + '</button>' : '') + (o.ai ? '<button class="apc-btn" data-a="ai">' + esc(L.ai) + '</button>' : '') + (o.snap ? '<button class="apc-btn" data-a="stills" aria-pressed="' + stillMode + '">' + esc(L.stills) + '</button>' : '') + '<button class="apc-btn" data-a="full">' + esc(L.full) + '</button></div></div>';
     document.body.appendChild(w); document.body.style.overflow = 'hidden';
     var v = w.querySelector('video'), msg = w.querySelector('.apc-msg'), badge = w.querySelector('.apc-live'), stage = w.querySelector('.apc-stage');
     function say(t, retry) { msg.style.cssText = ''; msg.hidden = false; msg.innerHTML = '<span>' + esc(t) + '</span>' + (retry ? '<button class="apc-btn" data-a="retry">' + esc(L.retry) + '</button>' : ''); badge.hidden = true; }
     function busy() { msg.style.cssText = ''; msg.hidden = false; msg.innerHTML = '<div class="apc-spin"></div><span>' + esc(L.loading) + '</span>'; }
-    function stop() { clearTimeout(timer); if (hls) { try { hls.destroy(); } catch (e) {} hls = null; } try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
+    function stop() { clearTimeout(timer); clearTimeout(stillTimer); if (hls) { try { hls.destroy(); } catch (e) {} hls = null; } try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
+    /** Photo view: a fresh still every few seconds (about 3 minutes, then it waits for a tap so the camera is not asked forever). */
+    function stills() {
+      stop(); badge.hidden = true; stillN = 0; busy();
+      var shot = function () {
+        if (closed || !stillMode) return;
+        o.snap().then(function (j) {
+          if (closed || !stillMode) return;
+          if (!j || j.ok === false || !j.image) { say((j && j.error) || L.failed, true); return; }
+          var im = stage.querySelector('img'); if (!im) { im = document.createElement('img'); im.alt = o.title || ''; stage.insertBefore(im, msg); }
+          im.src = j.image; msg.hidden = false; msg.style.cssText = 'inset:auto 0 10px 0;justify-content:flex-start;flex-direction:row;padding:0 12px;pointer-events:none';
+          msg.innerHTML = '<span class="apc-live" style="background:#1F4D3A"><i></i>' + esc(L.stills_on) + ' · ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }) + '</span>';
+          if (++stillN < 36) stillTimer = setTimeout(shot, 5000);
+          else { msg.style.cssText = 'inset:auto 0 10px 0;justify-content:center;flex-direction:row'; msg.innerHTML = '<button class="apc-btn" data-a="stills-go">' + esc(L.stills_on) + '</button>'; }
+        }, function () { if (!closed) say(L.failed, true); });
+      };
+      shot();
+    }
     function play() {
+      if (stillMode) { stills(); return; }
       stop(); busy(); var old = stage.querySelector('img'); if (old) old.remove();
       o.live(hd).then(function (j) {
         if (closed) return;
@@ -94,6 +114,7 @@
       var a = b.dataset.a;
       if (a === 'close') close();
       else if (a === 'retry') { tries = 0; play(); }
+      else if (a === 'stills' || a === 'stills-go') { if (a === 'stills') stillMode = !stillMode; var sb = w.querySelector('[data-a=stills]'); if (sb) sb.setAttribute('aria-pressed', String(stillMode)); if (!stillMode) { var oi = stage.querySelector('img'); if (oi) oi.remove(); } tries = 0; play(); }
       else if (a === 'q') { hd = !hd; b.setAttribute('aria-pressed', String(hd)); tries = 0; play(); }
       else if (a === 'ai') {
         b.disabled = true; aiBox(esc(L.ai_busy));

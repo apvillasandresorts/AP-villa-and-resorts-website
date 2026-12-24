@@ -91,7 +91,7 @@
       inspections: INSP, photos: D.photos, history: [], issues: D.issues.map(function (x) { return Object.assign({ by: 'रमेश' }, x); }), cameras: true };
   }
   var DEMO_CAMS = [['c1', 'मुख्य गेट', ''], ['c2', 'पार्किंग', ''], ['c3', 'Rudrangan लॉबी', 'Rudrangan Suites'], ['c4', 'Villa Aranya लॉन', 'Villa Aranya'], ['c5', 'Divinestay गेट', 'Divinestay']]
-    .map(function (c, i) { return { id: c[0], name: c[1], villa_name: c[2], online: i !== 4, encrypted: false }; });
+    .map(function (c, i) { return { id: c[0], name: c[1], villa_name: c[2], online: i !== 4, encrypted: false, stills: i === 2 }; });
   function demoPic(label, hue) {
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(' + hue + ',35%,82%)"/><stop offset="1" stop-color="hsl(' + hue + ',30%,64%)"/></linearGradient></defs><rect width="640" height="400" fill="url(#g)"/>' +
       '<rect x="70" y="190" width="500" height="130" rx="14" fill="#fff" opacity=".75"/><rect x="90" y="150" width="200" height="60" rx="10" fill="#fff" opacity=".9"/><text x="320" y="370" font-family="sans-serif" font-size="26" text-anchor="middle" fill="#12301F">DEMO · ' + label + '</text></svg>';

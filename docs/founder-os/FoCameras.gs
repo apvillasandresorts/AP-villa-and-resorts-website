@@ -86,7 +86,7 @@ function foCamConfig_() { let o = {}; try { o = JSON.parse((typeof foSettings_ =
 /** The cameras one viewer may see. scope: { all: true } for Founder OS, or { staff } for a staff manager. */
 function foCamVisible_(scope, fresh) {
   const d = foCamDevices_(fresh), cfg = foCamConfig_(), props = foRows_('Properties'), pname = id => (props.find(p => p.property_id === id) || {}).name || '';
-  const list = d.cameras.map((x, i) => { const k = cfg[x.id] || {}; return Object.assign({}, x, { name: k.name || x.ez_name, villa: k.villa || '', villa_name: k.villa ? pname(k.villa) : '', manager: k.manager === 'yes', hidden: k.hidden === 'yes', ai: cfg[x.id] ? k.ai === 'yes' : true, night: cfg[x.id] ? k.night === 'yes' : true, order: k.order != null ? foNum_(k.order) : 100 + i }); })
+  const list = d.cameras.map((x, i) => { const k = cfg[x.id] || {}; return Object.assign({}, x, { name: k.name || x.ez_name, villa: k.villa || '', villa_name: k.villa ? pname(k.villa) : '', manager: k.manager === 'yes', hidden: k.hidden === 'yes', ai: cfg[x.id] ? k.ai === 'yes' : true, night: cfg[x.id] ? k.night === 'yes' : true, stills: k.stills === 'yes', order: k.order != null ? foNum_(k.order) : 100 + i }); })
     .filter(x => scope.all ? true : !x.hidden && x.manager && (!x.villa || foStaffAllowed_(scope.staff, x.villa)))
     .sort((a, b) => a.order - b.order || (a.name < b.name ? -1 : 1));
   return { cameras: list, error: d.error };
@@ -162,7 +162,7 @@ function foCamKeys_(b, user) {
 /** Staff manager app (added by FoStaffManager.gs to the manager's own routes). */
 function foCamStaffRoutes_() {
   return {
-    'f.st.cam.list': (b, st) => { if (!foCamReady_()) return { ready: false, cameras: [] }; const r = foCamVisible_({ staff: st }); return { ready: true, cameras: r.cameras.map(x => ({ id: foCamSid_(x.id), name: x.name, villa_name: x.villa_name, online: x.online, encrypted: x.encrypted })), error: r.error }; },
+    'f.st.cam.list': (b, st) => { if (!foCamReady_()) return { ready: false, cameras: [] }; const r = foCamVisible_({ staff: st }); return { ready: true, cameras: r.cameras.map(x => ({ id: foCamSid_(x.id), name: x.name, villa_name: x.villa_name, online: x.online, encrypted: x.encrypted, stills: x.stills })), error: r.error }; },
     'f.st.cam.live': (b, st) => foCamLive_({ staff: st }, b, foStaffActor_(st)),
     'f.st.cam.snap': (b, st) => foCamSnap_({ staff: st }, b, foStaffActor_(st)),
     'f.st.cam.log': (b, st) => { const scope = { staff: st }, log = foCamLogRows_(scope, Math.max(1, Math.min(7, Math.round(foNum_(b.days)) || 3))); return { summary: foCamSummary_(log, foCamVisible_(scope).cameras),
@@ -179,7 +179,7 @@ function foCamSave_(b, user) {
     if (!/^[A-Za-z0-9]{1,32}-\d{1,3}$/.test(id)) return;
     const x = b.cameras[id] || {};
     const yes = v => v === true || v === 'yes' ? 'yes' : '';
-    out[id] = { name: foClean_(x.name, 60).replace(/[<>]/g, '').trim(), villa: known.indexOf(x.villa) >= 0 ? x.villa : '', manager: yes(x.manager), hidden: yes(x.hidden), ai: yes(x.ai), night: yes(x.night), order: Math.max(0, Math.min(999, Math.round(foNum_(x.order)))) };
+    out[id] = { name: foClean_(x.name, 60).replace(/[<>]/g, '').trim(), villa: known.indexOf(x.villa) >= 0 ? x.villa : '', manager: yes(x.manager), hidden: yes(x.hidden), ai: yes(x.ai), night: yes(x.night), stills: yes(x.stills), order: Math.max(0, Math.min(999, Math.round(foNum_(x.order)))) };
   });
   foSettingSet_('cameras', JSON.stringify(out));
   foAudit_(user.email, 'camera_settings', Object.keys(out).length + ' cameras · manager can see ' + Object.keys(out).filter(k => out[k].manager).length, 'ok');

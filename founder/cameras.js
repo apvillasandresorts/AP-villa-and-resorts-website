@@ -84,7 +84,7 @@
   function watch(c) {
     if (!c) return;
     var ok = c.online && !c.encrypted;
-    window.ApCam.open({ title: c.name, sub: (c.villa_name || 'Common area') + ' · live',
+    window.ApCam.open({ title: c.name, sub: (c.villa_name || 'Common area') + ' · live', stills: !!c.stills,
       live: function (hd) { return U.api('f.cam.live', { id: c.id, hd: hd }); },
       snap: function () { return U.api('f.cam.snap', { id: c.id }); },
       ptz: ok ? function (dir) { return U.api('f.cam.ptz', { id: c.id, dir: dir }); } : null,
@@ -96,7 +96,7 @@
       return '<tr data-row="' + esc(c.id) + '"><td><input data-f="name" maxlength="60" value="' + esc(c.name) + '" style="min-width:150px"><br><small class="fo-hint">EZVIZ: ' + esc(c.ez_name) + ' · ' + esc(c.serial) + (c.channel > 1 ? ' ch ' + c.channel : '') + '</small></td>' +
         '<td><select data-f="villa"><option value="">Common area</option>' + villas.map(function (v) { return '<option value="' + esc(v.id) + '"' + (c.villa === v.id ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('') + '</select></td>' +
         '<td><label><input type="checkbox" data-f="manager"' + (c.manager ? ' checked' : '') + '> Chief Surveillance Officer can see</label></td>' +
-        '<td><label><input type="checkbox" data-f="ai"' + (c.ai ? ' checked' : '') + '> AI look</label><br><label><input type="checkbox" data-f="night"' + (c.night ? ' checked' : '') + '> Night alerts</label></td>' +
+        '<td><label><input type="checkbox" data-f="ai"' + (c.ai ? ' checked' : '') + '> AI look</label><br><label><input type="checkbox" data-f="night"' + (c.night ? ' checked' : '') + '> Night alerts</label><br><label title="For a camera that sends H.265 video, which browsers cannot play: shows a fresh photo every few seconds instead"><input type="checkbox" data-f="stills"' + (c.stills ? ' checked' : '') + '> Photo view (H.265)</label></td>' +
         '<td><label><input type="checkbox" data-f="hidden"' + (c.hidden ? ' checked' : '') + '> Hide</label></td>' +
         '<td><input data-f="order" type="number" min="0" max="999" style="width:70px" value="' + esc(c.order >= 100 ? '' : c.order) + '"></td>' +
         '<td>' + (c.online ? badge('online', 'fo-badge--ok') : badge('offline', 'fo-badge--bad')) + (c.encrypted ? ' ' + badge('encryption on', 'fo-badge--warn') : '') + '</td></tr>';
@@ -115,7 +115,7 @@
     };
     wireKeys(box);
     var sv = $('#fc-save', box); if (sv) sv.onclick = function () {
-      var out = {}; $$('[data-row]', box).forEach(function (r) { var g = function (f) { return $('[data-f=' + f + ']', r); }; out[r.dataset.row] = { name: g('name').value, villa: g('villa').value, manager: g('manager').checked, ai: g('ai').checked, night: g('night').checked, hidden: g('hidden').checked, order: g('order').value === '' ? 100 : Number(g('order').value) }; });
+      var out = {}; $$('[data-row]', box).forEach(function (r) { var g = function (f) { return $('[data-f=' + f + ']', r); }; out[r.dataset.row] = { name: g('name').value, villa: g('villa').value, manager: g('manager').checked, ai: g('ai').checked, night: g('night').checked, stills: g('stills').checked, hidden: g('hidden').checked, order: g('order').value === '' ? 100 : Number(g('order').value) }; });
       sv.disabled = true; U.api('f.cam.save', { cameras: out }).then(function (j) { sv.disabled = false; if (!j.ok) return toast(j.error, true); toast('Saved'); fetchList(true).then(function (x) { vSetup(box, x); }); });
     };
   }

@@ -224,6 +224,9 @@ test('surveillance tools: summary counts, AI look on demand (rate-limited), mark
   env.api({ action: 'f.cam.save', token: ft, cameras: { 'G11111111-1': { name: 'Main gate', manager: true, ai: true, night: true }, 'A22222222-1': { name: 'Aranya hall', villa: 'villa-aranya', manager: true }, 'D33333333-1': { name: 'Divinestay lawn', villa: 'divinestay' } } });
   for (const a of ['f.st.cam.ai.now', 'f.st.cam.ack', 'f.st.cam.ptz', 'f.st.cam.report']) assert.equal(env.api({ action: a, token: care.token }).code, 'unknown', a + ' closed to caretakers');
   const cams = env.api({ action: 'f.st.cam.list', token: mgr.token }).cameras, gate = cams.find(c => c.name === 'Main gate'), hall = cams.find(c => c.name === 'Aranya hall');
+  assert.equal(gate.stills, false);
+  env.api({ action: 'f.cam.save', token: ft, cameras: { 'G11111111-1': { name: 'Main gate', manager: true, ai: true, night: true, stills: true }, 'A22222222-1': { name: 'Aranya hall', villa: 'villa-aranya', manager: true } } });
+  assert.equal(env.api({ action: 'f.st.cam.list', token: mgr.token }).cameras.find(c => c.name === 'Main gate').stills, true, 'photo view for an H.265 camera reaches the team app');
   // AI look from the team app: counts people and vehicles, never names anyone; once every 3 minutes per camera
   ez.aiAnswer = { scene_en: 'Front gate', scene_hi: 'मुख्य गेट', people: 2, vehicles: 1, gate: 'open', concerns: [{ en: 'Bag left near the gate', hi: 'गेट के पास बैग छूटा है', severity: 'medium' }] };
   const look = env.api({ action: 'f.st.cam.ai.now', token: mgr.token, id: gate.id });

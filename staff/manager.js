@@ -32,7 +32,7 @@
     rep_send: 'मालिक को भेजें', rep_done: 'रिपोर्ट मालिक को भेज दी गई',
     ai_btn: 'एआई से देखें', ai_busy: 'एआई देख रहा है…', ai_none: 'कुछ गड़बड़ नहीं दिखी', ai_people: '{n} लोग', ai_vehicles: '{n} गाड़ियाँ', gate_open: 'गेट खुला', gate_closed: 'गेट बंद',
     ai_privacy: 'एआई सिर्फ़ लोग और गाड़ियाँ गिनता है, किसी को पहचानता नहीं।', photos_btn: 'सभी कैमरों की ताज़ा फोटो', photos_busy: 'फोटो आ रही हैं…',
-    c_turn: 'घुमाएँ', c_noptz: 'यह कैमरा घूम या ज़ूम नहीं कर सकता।', c_ai: 'एआई से देखें',
+    c_stills: 'फोटो व्यू', c_stills_on: 'हर कुछ सेकंड में नई फोटो', c_turn: 'घुमाएँ', c_noptz: 'यह कैमरा घूम या ज़ूम नहीं कर सकता।', c_ai: 'एआई से देखें',
     e_wait: 'एआई ने अभी इस कैमरे को देखा है। 3 मिनट बाद फिर कोशिश करें।', e_no_ptz: 'यह कैमरा घूम या ज़ूम नहीं कर सकता।',
     e_own: 'अपनी की हुई सफ़ाई को कोई दूसरा मंज़ूर करेगा।', e_note: 'कारण लिखें।', e_encrypted: 'इस कैमरे का वीडियो एन्क्रिप्शन चालू है। मालिक ईज़ीविज़ (EZVIZ) ऐप में इसे बंद करें।', e_offline: 'कैमरा बंद है (बिजली या वाई-फ़ाई नहीं)।', e_setup: 'कैमरे अभी जुड़े नहीं हैं। मालिक को बताएं।',
   });
@@ -59,7 +59,7 @@
     rep_send: 'Send to the owner', rep_done: 'Report sent to the owner',
     ai_btn: 'AI look', ai_busy: 'The AI is looking…', ai_none: 'Nothing needs attention', ai_people: '{n} people', ai_vehicles: '{n} vehicles', gate_open: 'gate open', gate_closed: 'gate closed',
     ai_privacy: 'The AI only counts people and vehicles. It never identifies anyone.', photos_btn: 'Fresh photos from all cameras', photos_busy: 'Getting photos…',
-    c_turn: 'Turn', c_noptz: 'This camera cannot turn or zoom.', c_ai: 'AI look',
+    c_stills: 'Photo view', c_stills_on: 'A new photo every few seconds', c_turn: 'Turn', c_noptz: 'This camera cannot turn or zoom.', c_ai: 'AI look',
     e_wait: 'The AI looked at this camera a moment ago. Try again in 3 minutes.', e_no_ptz: 'This camera cannot turn or zoom.',
     e_own: 'Another person approves your own cleaning.', e_note: 'Write the reason.', e_encrypted: 'Video encryption is on for this camera. The owner can turn it off in the EZVIZ app.', e_offline: 'The camera is offline (no power or Wi-Fi).', e_setup: 'The cameras are not connected yet. Please tell the owner.',
   });
@@ -338,11 +338,11 @@
   function watch(c) {
     if (!c) return;
     if (!window.ApCam) return C.toast(t('e_generic'), true);
-    var L = {}; ['loading', 'hd', 'snap', 'full', 'close', 'mute', 'unmute', 'retry', 'live', 'failed', 'download', 'turn', 'noptz', 'ai'].forEach(function (k) { L[k] = t('c_' + k); });
+    var L = {}; ['loading', 'hd', 'snap', 'full', 'close', 'mute', 'unmute', 'retry', 'live', 'failed', 'download', 'turn', 'noptz', 'ai', 'stills', 'stills_on'].forEach(function (k) { L[k] = t('c_' + k); });
     L.ai_busy = t('ai_busy'); L.ai_none = t('ai_none'); L.people = t('ai_people', { n: '' }).trim(); L.vehicles = t('ai_vehicles', { n: '' }).trim(); L.gate_open = t('gate_open'); L.gate_closed = t('gate_closed');
     var err = function (j) { if (j && j.ok === false) j.error = C.errText(j); return j; };
     var ok = c.online && !c.encrypted;
-    window.ApCam.open({ title: nmx(c.name), sub: nmx(c.villa_name) || t('cam_common'), L: L,
+    window.ApCam.open({ title: nmx(c.name), sub: nmx(c.villa_name) || t('cam_common'), L: L, stills: !!c.stills,
       live: function (hd) { return C.api('f.st.cam.live', { id: c.id, hd: hd }).then(err); },
       snap: function () { return C.api('f.st.cam.snap', { id: c.id }).then(err); },
       ptz: ok ? function (dir) { return C.api('f.st.cam.ptz', { id: c.id, dir: dir }).then(err); } : null,
