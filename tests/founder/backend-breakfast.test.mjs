@@ -24,6 +24,7 @@ test('caretaker gets a signed link per booking; the key opens only that booking 
   const { env, ft, st, home, bk } = await ready();
   assert.ok(home.bf_menu && home.bf_menu.included.some(i => i.id === 'poha'), 'staff app gets the menu');
   assert.ok(!/free|complimentary/i.test(JSON.stringify(home.bf_menu)), 'default wording never says free or complimentary');
+  assert.deepEqual(home.bf_menu.extras.map(e => [e.id, e.price]), [['extra-tea', 40], ['extra-coffee', 40], ['water-500', 20], ['water-1l', 30]], 'owner prices (24 Dec 2026)');
   const b = bk('Guest Tomorrow'); assert.deepEqual(b.bf, []); assert.equal(b.bf_sent, ''); assert.deepEqual(b.notes, []);
   const r = env.api({ action: 'f.st.bf.link', token: st, booking_id: b.id, sent: true });
   assert.equal(r.ok, true, r.error); assert.match(r.url, /^https:\/\/www\.apvillasandresorts\.in\/breakfast\/\?k=[\w-]+\.[0-9a-f]{32}$/);

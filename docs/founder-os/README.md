@@ -95,7 +95,7 @@ add a language by copying the `en` block). `/staff/?demo=1` shows every screen w
   `/breakfast/?k=<booking id>.<HMAC>`. The key is signed with the server pepper, so it opens only that booking; the guest page shows the villa,
   dates and first name, never the phone, amounts or other bookings. Sending is written to the booking's history.
 - Guest page: pick a morning (check-in day to check-out day; a morning closes at the menu's end time, default 09:00 IST), members, the
-  included items (default poha, samosa, jalebi, bread toast; made for every member), tea or coffee per member, extra items with prices, a note.
+  included items (default poha, samosa, jalebi, bread toast; made for every member), tea or coffee per member, extra items with prices (default: extra tea ₹40, extra coffee ₹40, water bottle 500 ml ₹20, 1 litre ₹30, owner's prices 24 Dec 2026), a note.
   One order per stay and morning (tab BreakfastOrders); the guest can change it until the caretaker starts it. The founder gets an email.
 - Staff app: today's and tomorrow's orders on top of Today and on each stay; **बनाना शुरू किया** / **परोस दिया**; **नोट लिखें**
   (caretaker notes, kept in History as `staff_note`).
