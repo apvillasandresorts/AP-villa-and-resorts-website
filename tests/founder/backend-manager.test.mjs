@@ -16,7 +16,8 @@ function ezviz(opts = {}) {
     const f = r.payload || {};
     if (/generativelanguage/.test(r.url)) { if (/security camera/.test(String(r.payload))) s.ai = (s.ai || 0) + 1; return { code: 200, body: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(s.aiAnswer || { scene_en: 'Front gate and parking', scene_hi: 'मुख्य गेट और पार्किंग', people: 0, concerns: [] }) }] } }] }) }; }
     if (/iindiaopen\.ezviz\.com\//.test(r.url)) { s.consoleHits = (s.consoleHits || 0) + 1; return { code: 404, body: '<html>404</html>' }; }
-    if (/open\.ezvizlife\.com\/api\/lapp\/token\/get$/.test(r.url)) {
+    if (/^https:\/\/open\.ezvizlife\.com\/api\/lapp\/token\/get$/.test(r.url) && s.goodKey && f.appKey === s.goodKey) return { code: 200, body: JSON.stringify({ code: '10017', msg: 'India key on the global host' }) };
+    if (/(^https:\/\/open|iindiaopen)\.ezvizlife\.com\/api\/lapp\/token\/get$/.test(r.url)) {
       s.tokens++; s.tokenHost = r.url.split('/api/')[0];
       if (!(f.appKey === 'KEY' && f.appSecret === 'SECRET') && !(f.appKey === s.goodKey && f.appSecret === s.goodSecret)) return { code: 200, body: JSON.stringify({ code: '10017', msg: 'appKey不存在' }) };
       return { code: 200, body: JSON.stringify({ code: '200', data: { accessToken: 'at.' + s.tokens, expireTime: Date.now() + 7 * 864e5, areaDomain: 'https://isgpopen.ezvizlife.com' } }) };
@@ -201,9 +202,12 @@ test('cameras: the founder pastes the EZVIZ keys in Founder OS; India region; ke
   const bad = env.api({ action: 'f.cam.keys', token: ft, app_key: 'c'.repeat(32), app_secret: 'b'.repeat(32), region: 'india' });
   assert.equal(bad.ok, false); assert.equal(bad.saved, true); assert.match(bad.error, /did not accept/);
   const r = env.api({ action: 'f.cam.keys', token: ft, app_key: 'a'.repeat(32), app_secret: 'b'.repeat(32), region: 'india' });
-  assert.equal(r.ok, true, r.error); assert.equal(r.cameras, 3); assert.equal(ez.tokenHost, 'https://open.ezvizlife.com', 'the console host answers 404, so the token comes from the global API'); assert.ok(ez.consoleHits >= 1);
+  assert.equal(r.ok, true, r.error); assert.equal(r.cameras, 3); assert.equal(ez.tokenHost, 'https://iindiaopen.ezvizlife.com', 'India keys are checked on the India API host');
   assert.ok(!JSON.stringify(r).includes('a'.repeat(32)) && !JSON.stringify(r).includes('b'.repeat(32)), 'keys never in the answer');
-  assert.equal(env.props.get('EZVIZ_API'), 'https://iindiaopen.ezviz.com');
+  assert.equal(env.props.get('EZVIZ_API'), 'https://iindiaopen.ezvizlife.com');
+  env.props.set('EZVIZ_API', 'https://iindiaopen.ezviz.com'); env.props.deleteProperty ? env.props.deleteProperty('FO_EZ_TOKEN') : env.props.delete('FO_EZ_TOKEN');
+  const old = env.api({ action: 'f.cam.test', token: ft });
+  assert.equal(old.connected, true, old.error); assert.equal(ez.tokenHost, 'https://iindiaopen.ezvizlife.com', 'keys saved with the old console address still work');
   assert.ok(!env.tab('Audit').some(a => JSON.stringify(a).includes('a'.repeat(32))), 'keys never in the Audit log');
   const fl = env.api({ action: 'f.cam.list', token: ft });
   assert.equal(fl.ready, true); assert.ok(fl.cameras.every(c => c.ai && c.night && !c.manager), 'a new camera is watched by default; the staff manager sees it only when ticked');

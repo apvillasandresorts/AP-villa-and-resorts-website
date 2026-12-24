@@ -51,7 +51,7 @@ function foCamToken_(force) {
   let t = null; try { t = JSON.parse(p.getProperty('FO_EZ_TOKEN') || 'null'); } catch (e) {}
   if (!force && t && t.fp === fp && t.exp - Date.now() > 3600000) return { ok: true, token: t.token, area: t.area };
   const ask = h => foCamPost_(h + '/api/lapp/token/get', { appKey: key, appSecret: secret });
-  let host = foCamBase_(), j = ask(host); if (/^(http|net)/.test(j.code) && host !== FO_CAM.BASE) { host = FO_CAM.BASE; j = ask(host); }
+  let host = foCamBase_().replace(/\.ezviz\.com$/i, '.ezvizlife.com'), j = ask(host); if (/^(http|net)/.test(j.code) && host !== FO_CAM.BASE) { host = FO_CAM.BASE; j = ask(host); }
   if (j.code !== '200' || !j.data || !j.data.accessToken) { foAudit_('system', 'camera_token', j.code + ' ' + String(j.msg || '').slice(0, 80), 'failed'); return { ok: false, code: 'token', error: foCamErr_(j.code, j.msg) }; }
   const area = /^https:\/\/[a-z0-9.-]+\.(ezvizlife\.com|ezviz\.com|ys7\.com)\/?$/i.test(String(j.data.areaDomain || '')) ? String(j.data.areaDomain).replace(/\/+$/, '') : host;
   t = { token: j.data.accessToken, area, exp: foNum_(j.data.expireTime) || Date.now() + 6 * 86400000, fp };
@@ -141,7 +141,7 @@ function foCamRoutes_() {
   };
 }
 /** Founder pastes the AppKey / AppSecret once. They go only into Script Properties; the answer never contains them. */
-const FO_CAM_REGIONS = { india: 'https://iindiaopen.ezviz.com', singapore: 'https://isgpopen.ezviz.com', europe: 'https://ieuopen.ezviz.com', north_america: 'https://iusopen.ezviz.com', south_america: 'https://isaopen.ezviz.com' };
+const FO_CAM_REGIONS = { india: 'https://iindiaopen.ezvizlife.com', singapore: 'https://isgpopen.ezvizlife.com', europe: 'https://ieuopen.ezvizlife.com', north_america: 'https://iusopen.ezvizlife.com', south_america: 'https://isaopen.ezvizlife.com' };
 function foCamKeys_(b, user) {
   const p = foCamProps_();
   if (b.remove === true) { ['EZVIZ_APP_KEY', 'EZVIZ_APP_SECRET', 'FO_EZ_TOKEN', 'FO_EZ_STATE'].forEach(k => p.deleteProperty(k)); CacheService.getScriptCache().remove('FO_EZ_LIST'); foAudit_(user.email, 'camera_keys', 'removed', 'ok'); return { ready: false }; }
