@@ -112,7 +112,7 @@
     return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
   }
   var IDS = {
-    'DEMO-1': { checkins: [{ ref: 'ECI-DEMO1', guest: 'Sample Guest Sharma', adults: '6', children: '0', members: 'Sample Member A, 34, F, wife; Sample Member B, 60, M, father; Sample Member C, 58, F, mother', id_type: 'Aadhaar (masked)', id_last4: '0000' }],
+    'DEMO-1': { checkins: [{ ref: 'ECI-DEMO1', guest: 'Sample Guest Sharma', adults: '6', children: '0', members: 'Sample Member A (34, Female, wife); Sample Member B (60, Male, father); Sample Member C (58, Female, mother)', id_type: 'Aadhaar (masked)', id_last4: '0000' }],
       files: [{ key: 'G1-d1', source: 'echeckin', who: 'Sample Guest Sharma', side: 'front', id_type: 'Aadhaar (masked)', added_at: td + 'T09:10:00+05:30', added_by: 'guest (e-check-in)', check: '', pic: 'front' },
         { key: 'G2-d1', source: 'echeckin', who: 'other adult', side: 'front', id_type: 'Aadhaar (masked)', added_at: td + 'T09:10:00+05:30', added_by: 'guest (e-check-in)', check: '', pic: 'front' }], checks: [] },
     'DEMO-4': { checkins: [], files: [], checks: [] },

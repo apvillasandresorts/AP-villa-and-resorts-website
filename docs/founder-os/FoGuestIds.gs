@@ -19,7 +19,7 @@
  * Install: add this file at the end. It joins the other files itself (see the end), nothing else to edit.
  */
 const FO_GID = { FOLDER: 'AP Villas E-Check-in IDs', MAX_B64: 2800000, PER_DAY: 120, VIEWS_PER_HOUR: 400, BEFORE_DAYS: 1, AFTER_DAYS: 3, WHO_MAX: 60, NOTE_MAX: 300, MAX_FILE: 8 * 1024 * 1024 };
-const FO_GID_LABELS = ['id_front', 'id_back', 'other_ids', 'passport_page', 'visa_page'];   // e-check-in file labels that are IDs (payment_proof / booking_voucher are not)
+const FO_GID_LABELS = ['id_front', 'id_back', 'other_ids', 'passport_page', 'visa_page'];   // e-check-in files that are IDs (payment screenshots / booking vouchers are not)
 const FO_GID_TYPES = ['Aadhaar (masked)', 'Aadhaar', 'Passport', 'Driving licence', 'Voter ID', 'Other'];
 const FO_GID_SIDES = ['front', 'back', 'one'];
 
@@ -62,9 +62,11 @@ function foGidParent_() {
   const it = DriveApp.getRootFolder().getFoldersByName(FO_GID.FOLDER);
   return it.hasNext() ? it.next() : DriveApp.getRootFolder().createFolder(FO_GID.FOLDER);
 }
-function foGidLabelOf_(name, ref) {
-  const m = String(name).match(/^[A-Za-z0-9-]+_([a-z_]+?)_\d+_/);
-  return m ? m[1] : '';
+/** E-check-in names files "<ref>_<label>_<n>_<name>", label as assets/js/checkin.js sends it (ID-front, ID-back, Other-adult-ID, Passport, Visa, …). */
+const FO_GID_LABEL_MAP = { 'ID-front': 'id_front', 'ID-back': 'id_back', 'Other-adult-ID': 'other_ids', Passport: 'passport_page', Visa: 'visa_page', id_front: 'id_front', id_back: 'id_back', other_ids: 'other_ids', passport_page: 'passport_page', visa_page: 'visa_page' };
+function foGidLabelOf_(name) {
+  const m = String(name).match(/^[A-Za-z0-9-]+?_(ID-front|ID-back|Other-adult-ID|Passport|Visa|id_front|id_back|other_ids|passport_page|visa_page)_\d+_/);
+  return m ? FO_GID_LABEL_MAP[m[1]] : '';
 }
 /** Every ID file of a booking: the guest's own from e-check-in, and the photos staff added. Each item knows its Drive file (kept server-side). */
 function foGidFiles_(bk, cis) {

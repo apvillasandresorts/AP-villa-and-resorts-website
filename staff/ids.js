@@ -103,7 +103,7 @@
     var whoOpts = [];
     (j.checkins || []).forEach(function (c) {
       if (c.guest) whoOpts.push(c.guest);
-      String(c.members || '').split(/[;\n]+/).forEach(function (m) { var n = m.split(',')[0].trim(); if (n && n.length < 40) whoOpts.push(n); });
+      String(c.members || '').split(/[;\n]+/).forEach(function (m) { var n = m.split(/[(,]/)[0].trim(); if (n && n.length < 40) whoOpts.push(n); });   // "Name (age, gender, relation); …"
     });
     if (!whoOpts.length && b.guest) whoOpts.push(b.guest);
     body.innerHTML =

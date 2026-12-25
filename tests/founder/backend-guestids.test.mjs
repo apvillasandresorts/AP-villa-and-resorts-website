@@ -20,11 +20,11 @@ async function ready() {
   const sh = env.checkinSheet, extra = ['Other guests (name, age, gender, relation)', 'ID type', 'ID last 4', 'ID files (Drive)'], base = sh.getLastColumn();
   extra.forEach((h, i) => sh.set(1, base + 1 + i, h));
   [2, 3, 4].forEach((r, i) => { sh.set(r, base + 2, 'Aadhaar (masked)'); sh.set(r, base + 3, '0000'); });
-  sh.set(2, base + 1, 'Sample Member A, 30, F, wife; Sample Member B, 60, M, father');
+  sh.set(2, base + 1, 'Sample Member A (30, Female, wife); Sample Member B (60, Male, father)');
   sh.set(2, base + 4, 'https://drive.google.com/drive/folders/SAMPLEFOLDER123');   // ECI-G1 sent files; ECI-G2 sent none
-  env.files.set('E1', file('ECI-G1_id_front_1_front.jpg', 'image/jpeg'));
-  env.files.set('E2', file('ECI-G1_other_ids_2_member.jpg', 'image/jpeg'));
-  env.files.set('E3', file('ECI-G1_payment_proof_3_upi.jpg', 'image/jpeg'));   // not an ID: never listed
+  env.files.set('E1', file('ECI-261001-AB12_ID-front_1_front.jpg', 'image/jpeg'));
+  env.files.set('E2', file('ECI-261001-AB12_Other-adult-ID_2_member.jpg', 'image/jpeg'));
+  env.files.set('E3', file('ECI-261001-AB12_Payment-screenshot_3_upi.jpg', 'image/jpeg'));   // not an ID: never listed
   env.fo.foSetup();
   const ft = await env.login();
   const save = l => env.api({ action: 'f.staffadmin.login.save', token: ft, login: l });
