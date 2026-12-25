@@ -257,7 +257,7 @@ var FoRevenue = (function () {
       var suite = factsBy[pl.pid] && factsBy[pl.pid].suites[pl.unit], published = suite ? suite.from : c.from;
       c.list.forEach(function (x) {
         var steps = [], net = Math.round((published || c.base) * x.mult);
-        steps.push({ label: (suite ? suite.name + ' from-price' : 'From-price') + (c.desk ? ' × market' : ' × calendar signals'), value: net, basis: x.src + (published ? '; published from-price ₹' + published : '') });
+        steps.push({ label: (suite ? suite.name + ' from-price' : 'From-price') + (c.desk ? ' × market' : ' × calendar signals'), value: net, basis: x.src + (published ? '; published from-price ₹' + Number(published).toLocaleString('en-IN') : '') });
         var occ = occAt[x.date] || 0;
         if (occ >= 0.75) { net = Math.round(net * 1.08); steps.push({ label: 'Your villas ' + Math.round(occ * 100) + '% full that night', value: net, basis: '+8% when 75% or more of your places are taken (projected calendar)' }); }
         else if (occ >= 0.5) { net = Math.round(net * 1.04); steps.push({ label: 'Your villas ' + Math.round(occ * 100) + '% full that night', value: net, basis: '+4% when half or more of your places are taken (projected calendar)' }); }

@@ -78,7 +78,14 @@
     $('#pj-prev', body).onclick = function () { shift(-1); }; $('#pj-next', body).onclick = function () { shift(1); }; $('#pj-today', body).onclick = function () { st.pjMonth = t.slice(0, 7); renderProjected(body, P); };
     $$('[data-open]', body).forEach(function (x) { x.onclick = function () { U.openBooking(x.dataset.open); }; });
     $$('td[data-id]', body).forEach(function (x) { x.onclick = function () { U.openBooking(x.dataset.id); }; });
-    $$('[data-do]', body).forEach(function (x) { x.onclick = function () { var b = S.data.bookings.filter(function (y) { return y.booking_id === x.dataset.do; })[0]; if (b) U.moveSheet(b); }; });
+    $$('[data-do]', body).forEach(function (x) { x.onclick = function () {
+      var b = S.data.bookings.filter(function (y) { return y.booking_id === x.dataset.do; })[0], m = P.plan[x.dataset.do]; if (!b) return;
+      U.moveSheet(b);
+      // mark the place the plan suggests inside the normal Move sheet (you still pick it and confirm there)
+      var pl = m && m.to[0] && P.byKey[m.to[0]], sheets = $$('.fo-drawer'), d = sheets[sheets.length - 1];
+      var btn = pl && d && $$('[data-pid]', d).filter(function (e) { return e.dataset.pid === pl.pid && e.dataset.u === pl.unit; })[0];
+      if (btn) { btn.classList.add('pj-suggest'); var sm = btn.querySelector('small'); if (sm) sm.textContent = 'suggested · ' + sm.textContent; btn.scrollIntoView({ block: 'center' }); }
+    }; });
     var wrap = $('.pj-cal', body), now = $('.pj-cal td.today', body); if (wrap && now && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = Math.max(0, now.offsetLeft - (window.innerWidth < 600 ? 120 : 190));
   }
 

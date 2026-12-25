@@ -678,3 +678,4 @@ table.fo-table { width: 100%; border-collapse: collapse; font-size: 13px; backgr
 .ps-otas span { display: block; white-space: nowrap; line-height: 1.5; }
 .ps-otas small { color: var(--muted); font-size: 10.5px; margin-right: 2px; }
 .ps-table td small.fo-hint { font-size: 10.5px; }
+.fo-seg__btn.pj-suggest { box-shadow: 0 0 0 2px var(--gold); border-color: var(--gold); }
