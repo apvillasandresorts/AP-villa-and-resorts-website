@@ -156,3 +156,10 @@ test('channel earnings for upcoming stays: commission, GST on it, TDS, payout, c
   assert.equal(dir.keep, 6000); assert.equal(dir.collected, 2000);
   assert.equal(e.total.gross, 16000);
 });
+
+test('founder/business-facts.json matches content/business-facts.json (content/ is not deployed, so Founder OS reads the copy)', () => {
+  const copy = JSON.parse(readFileSync(new URL('../../founder/business-facts.json', import.meta.url), 'utf8'));
+  const keep = ['name', 'bedrooms', 'sleeps', 'from_price_inr_per_night', 'max_price_inr_per_night', 'units'];
+  const want = FACTS.villas.map(v => Object.fromEntries(keep.filter(k => k in v).map(k => [k, v[k]])));
+  assert.deepEqual(copy.villas, want, 'copy the villas from content/business-facts.json into founder/business-facts.json');
+});
