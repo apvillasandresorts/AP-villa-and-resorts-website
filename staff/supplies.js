@@ -80,7 +80,7 @@
   function row(r) {
     var meta = [];
     if (r.kind === 'claim') { meta.push(H.dm(r.paid_on)); if (r.shop) meta.push(r.shop); if (r.status === 'approved' || r.status === 'reimbursed') { if (Number(r.approved_amount) !== Number(r.amount)) meta.push(w('approved_amt', { a: H.inr(r.approved_amount) })); } }
-    else { if (r.place && r.property_id !== 'all') meta.push(r.place); if (r.urgency === 'today' && OPEN.indexOf(r.status) >= 0) meta.push('⚠ ' + L().g.today); if (r.order_ref) meta.push(w('via', { x: r.order_ref })); if (r.expected && r.status === 'ordered') meta.push(w('expected', { d: H.dm(r.expected) })); }
+    else { if (r.place && r.property_id !== 'all') meta.push(H.nm ? H.nm(r.place) : r.place); if (r.urgency === 'today' && OPEN.indexOf(r.status) >= 0) meta.push('⚠ ' + L().g.today); if (r.order_ref) meta.push(w('via', { x: r.order_ref })); if (r.expected && r.status === 'ordered') meta.push(w('expected', { d: H.dm(r.expected) })); }
     var acts = '';
     if (r.kind === 'request' && r.status === 'requested') acts = '<button class="st-link" data-sup-cancel="' + H.esc(r.req_id) + '">' + H.esc(w('cancel_req')) + '</button>';
     if (r.kind === 'request' && (r.status === 'approved' || r.status === 'ordered')) acts = '<button class="st-btn st-btn--sm st-btn--primary" data-sup-recv="' + H.esc(r.req_id) + '">' + H.esc(w('received')) + '</button>';
