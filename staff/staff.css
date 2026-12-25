@@ -395,3 +395,28 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .gid-add .gid-h { margin-top: 0; }
 .gid-prev { display: flex; gap: 12px; align-items: flex-start; margin: 10px 0; } .gid-prev img { width: 140px; max-height: 200px; object-fit: contain; border-radius: 10px; background: #111; flex: none; }
 .gid-check { margin-top: 18px; } .gid-check .st-textarea { min-height: 80px; }
+
+/* supplies and bill claims (staff/supplies.js) */
+.sup .sup-big { flex-direction: column; min-height: 76px; gap: 4px; font-size: 16px; }
+.sup .sup-big .st-ic { width: 26px; height: 26px; color: var(--gold); }
+.sup-money { display: flex; gap: 8px; margin: 10px 0; }
+.sup-money > div { flex: 1; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; display: grid; }
+.sup-money span { font-size: 13px; color: var(--mut); }
+.sup-money b { font-size: 20px; color: var(--g2); }
+.sup-row { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-top: 8px; }
+.sup-row__top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.sup-row__top b { font-size: 16px; line-height: 1.3; }
+.sup-row__act { margin-top: 8px; display: flex; justify-content: flex-end; }
+.sup-note { background: var(--warnbg); color: var(--warn); border-radius: 10px; padding: 6px 10px; margin-top: 6px; font-size: 14px; }
+.sup-all { margin-top: 10px; width: 100%; }
+.sup-h { margin: 18px 2px 4px; color: var(--g2); font-size: 17px; }
+.sup-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 6px; }
+.sup-q { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 12px; font-size: 15px; min-height: 40px; cursor: pointer; }
+.sup-q:active { background: var(--gold2); }
+.sup-urg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.sup-urg button { border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 8px 6px; min-height: 52px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.sup-urg button[aria-pressed="true"] { background: var(--g); border-color: var(--g); color: #fff; }
+.sup-urg button[data-urg="today"][aria-pressed="true"] { background: var(--bad); border-color: var(--bad); }
+.sup-prev { display: flex; gap: 12px; align-items: flex-start; }
+.sup-prev img { width: 120px; max-height: 160px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.sup-warn { color: var(--warn); font-weight: 600; font-size: 14px; margin-bottom: 6px; }

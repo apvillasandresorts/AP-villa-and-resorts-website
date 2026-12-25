@@ -131,6 +131,29 @@
   ];
   function incCounts() { var o = INCS.filter(function (x) { return ['new', 'acknowledged', 'investigating'].indexOf(x.status) >= 0; }); return { open: o.length, critical: o.filter(function (x) { return x.priority === 'critical'; }).length, high: o.filter(function (x) { return x.priority === 'high'; }).length, today: INCS.length, resolved: 1, false_positive: 0 }; }
   function S_DEMO_CAM() { return /[?&]lang=en\b/.test(location.search) ? 'Demo: live video plays here once the EZVIZ cameras are connected.' : 'डेमो: EZVIZ कैमरे जुड़ने के बाद यहाँ लाइव वीडियो चलेगा।'; }
+  // supplies and bill claims (staff/supplies.js): sample rows, kept on the phone only
+  var SUPV = [{ id: 'ap-suite', name: 'AP Suite' }, { id: 'divinestay', name: 'Divinestay' }, { id: 'villa-aranya', name: 'Villa Aranya' }, { id: 'om-shanti-stay', name: 'Om Shanti Stay' }, { id: 'rudrangan-suites', name: 'Rudrangan Suites' }];
+  function supPlace(id) { var v = SUPV.filter(function (x) { return x.id === id; })[0]; return v ? v.name : 'सभी विला'; }
+  function supRow(o) { return Object.assign({ req_id: 'S' + Math.random().toString(36).slice(2, 8), kind: 'request', status: 'requested', created_at: now(), staff_name: 'महेश', property_id: 'ap-suite', item: '', qty: '', unit: 'pcs', urgency: 'normal', note: '', amount: '', paid_on: '', shop: '', has_bill: false, link_req: '', who_buys: '', order_ref: '', expected: '', approved_amount: '', founder_note: '', status_at: '' }, o, { place: supPlace(o.property_id || 'ap-suite') }); }
+  D.supplies = { villas: SUPV, units: ['pcs', 'bottle', 'litre', 'kg', 'packet', 'box', 'roll', 'set'], owed: 340, pending: 180, paid: 950,
+    requests: [
+      supRow({ item: 'फिनाइल / Phenyl', qty: 2, unit: 'bottle', urgency: 'today', status: 'ordered', order_ref: 'Blinkit', expected: add(1) }),
+      supRow({ item: 'झाड़ू / Broom', qty: 1, status: 'requested', property_id: 'divinestay' }),
+      supRow({ item: 'कोलिन / Colin', qty: 1, unit: 'bottle', status: 'approved_buy' }),
+      supRow({ item: 'बल्ब / Bulb', qty: 3, status: 'delivered', property_id: 'villa-aranya' }),
+      supRow({ item: 'रूम फ्रेशनर / Room freshener', qty: 4, unit: 'bottle', status: 'rejected', founder_note: 'पिछले हफ्ते 6 आए थे, पहले वो इस्तेमाल करें।' }),
+    ],
+    claims: [
+      supRow({ kind: 'claim', status: 'submitted', item: 'पोछा / Mop', amount: 180, paid_on: add(-1), shop: 'गुप्ता किराना', has_bill: true }),
+      supRow({ kind: 'claim', status: 'approved', item: 'डिटर्जेंट / Detergent', amount: 340, approved_amount: 340, paid_on: add(-4), shop: 'महाकाल जनरल स्टोर', has_bill: true }),
+      supRow({ kind: 'claim', status: 'reimbursed', item: 'बिजली मिस्त्री / Electrician', amount: 950, approved_amount: 950, paid_on: add(-12), has_bill: true }),
+    ] };
+  function supBack() { var s = D.supplies; s.owed = 0; s.pending = 0; s.paid = 0; s.claims.forEach(function (c) { if (c.status === 'approved') s.owed += c.approved_amount; if (c.status === 'submitted') s.pending += c.amount; if (c.status === 'reimbursed') s.paid += c.approved_amount; }); return delay({ ok: true, supplies: s }); }
+  function supBill(amount) {
+    var c = document.createElement('canvas'); c.width = 360; c.height = 480; var g = c.getContext('2d');
+    g.fillStyle = '#fffdf6'; g.fillRect(0, 0, 360, 480); g.fillStyle = '#333'; g.font = 'bold 22px sans-serif'; g.fillText('SAMPLE BILL', 100, 50); g.font = '16px sans-serif';
+    g.fillText('डेमो · NOT REAL', 115, 80); g.fillText('Item ........ 1', 40, 160); g.font = 'bold 26px sans-serif'; g.fillText('Total ₹' + amount, 90, 260); return c.toDataURL('image/jpeg', 0.8);
+  }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function delay(v) { return new Promise(function (res) { setTimeout(function () { res(clone(v)); }, 350); }); }
   window.StaffDemo = {
@@ -220,6 +243,11 @@
           items: x2.items, categories: x2.categories, subtotal: sub, discount: x2.discount, total: sub - x2.discount, payment: x2.payment, method_ref: x2.ref, status: x2.payment === 'cash' || x2.payment === 'upi' ? 'paid' : 'due', staff_name: D.staff.name };
         D.bills.unshift(bill); return delay({ ok: true, bill: bill });
       }
+      if (action === 'f.st.sup.request') { if (!b.item) return delay({ ok: false, code: 'item' }); var nr = supRow({ item: b.item, qty: b.qty, unit: b.unit, urgency: b.urgency, note: b.note || '', property_id: b.property_id || 'all' }); D.supplies.requests.unshift(nr); return supBack(); }
+      if (action === 'f.st.sup.cancel' || action === 'f.st.sup.received') { var sr = D.supplies.requests.filter(function (y) { return y.req_id === b.req_id; })[0]; if (!sr) return delay({ ok: false, code: 'not_found' }); sr.status = action === 'f.st.sup.cancel' ? 'cancelled' : 'delivered'; sr.status_at = now(); return supBack(); }
+      if (action === 'f.st.sup.claim') { if (!b.image) return delay({ ok: false, code: 'image' }); D.supplies.claims.unshift(supRow({ kind: 'claim', status: 'submitted', item: b.item, amount: Number(b.amount), paid_on: b.paid_on, shop: b.shop || '', has_bill: true, img: b.image, property_id: b.property_id || 'all' }));
+        if (b.link_req) D.supplies.requests.forEach(function (y) { if (y.req_id === b.link_req) y.status = 'delivered'; }); return supBack(); }
+      if (action === 'f.st.sup.img') { var sc = D.supplies.claims.filter(function (y) { return y.req_id === b.req_id; })[0]; if (!sc) return delay({ ok: false, code: 'not_found' }); return delay({ ok: true, image: sc.img || supBill(sc.amount) }); }
       return delay({ ok: false, error: 'Unknown action.' });
     },
   };

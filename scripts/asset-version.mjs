@@ -23,7 +23,7 @@ for (const p of pages) {
 // Founder portal (/founder/): its own files, linked relatively from founder/index.html
 if (existsSync('founder/index.html')) {
   let f = readFileSync('founder/index.html', 'utf8'); const o = f;
-  for (const a of ['founder.css', 'fx.js', 'metrics.js', 'charts.js', 'insights.js', 'desk.js', 'accounts.js', 'account.js', 'app.js', 'pricing.js', 'seo.js', 'people.js', 'channels-calendar.js', 'channels-prices.js', 'channels.js', 'invest-calc.js', 'invest-academy.js', 'invest.js', 'growth.js', 'cameras.js', 'cam-intel.js', 'guest-ids.js', 'staff-admin.js', 'payedit.js', 'modules.js']) {
+  for (const a of ['founder.css', 'fx.js', 'metrics.js', 'charts.js', 'insights.js', 'desk.js', 'accounts.js', 'account.js', 'app.js', 'pricing.js', 'seo.js', 'people.js', 'channels-calendar.js', 'channels-prices.js', 'channels.js', 'invest-calc.js', 'invest-academy.js', 'invest.js', 'growth.js', 'cameras.js', 'cam-intel.js', 'guest-ids.js', 'supplies.js', 'staff-admin.js', 'payedit.js', 'modules.js']) {
     f = f.replace(new RegExp(`(${a.replace('.', '\\.')})(\\?v=[0-9a-f]+)?"`, 'g'), `$1?v=${hash('founder/' + a)}"`);
   }
   f = f.replace(/("\/assets\/js\/cam-player\.js)(\?v=[0-9a-f]+)?"/g, `$1?v=${hash('assets/js/cam-player.js')}"`);   // live camera player, shared with /staff/
@@ -32,7 +32,7 @@ if (existsSync('founder/index.html')) {
 // Staff portal (/staff/): its own files, linked relatively from staff/index.html
 if (existsSync('staff/index.html')) {
   let f = readFileSync('staff/index.html', 'utf8'); const o = f;
-  for (const a of ['staff.css', 'hindi-names.js', 'i18n.js', 'menu.js', 'bill.js', 'manager.js', 'pay.js', 'ids.js', 'app.js']) {
+  for (const a of ['staff.css', 'hindi-names.js', 'i18n.js', 'menu.js', 'bill.js', 'manager.js', 'pay.js', 'ids.js', 'supplies.js', 'app.js']) {
     f = f.replace(new RegExp(`"(${a.replace('.', '\\.')})(\\?v=[0-9a-f]+)?"`, 'g'), `"$1?v=${hash('staff/' + a)}"`);
   }
   f = f.replace(/("\/assets\/js\/cam-player\.js)(\?v=[0-9a-f]+)?"/g, `$1?v=${hash('assets/js/cam-player.js')}"`);

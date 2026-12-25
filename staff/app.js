@@ -48,6 +48,8 @@
   if (PAY) PAY.init({ t: t, nm: nm, esc: esc, api: api, sheet: sheet, close: close, toast: toast, errText: errText, inr: inr, icon: icon, hm: hm, dm: dm, lang: function () { return S.lang; }, data: function () { return S.data; } });
   var IDS = window.StaffIds;   // staff/ids.js: guest ID check and missing ID photos (FoGuestIds.gs)
   if (IDS) IDS.init({ t: t, nm: nm, esc: esc, api: api, sheet: sheet, close: close, toast: toast, errText: errText, icon: icon, hm: hm, dm: dm, lang: function () { return S.lang; }, data: function () { return S.data; }, render: function () { render(); } });
+  var SUP = window.StaffSupplies;   // staff/supplies.js: ask for supplies, claim bills he paid (FoSupplies.gs)
+  if (SUP) SUP.init({ t: t, nm: nm, esc: esc, api: api, sheet: sheet, close: close, toast: toast, errText: errText, inr: inr, icon: icon, hm: hm, dm: dm, lang: function () { return S.lang; }, data: function () { return S.data; }, render: function () { render(); } });
 
   // ------------------------------------------------------------ server ------------------------------------------------------------
   function api(action, body) {
@@ -229,13 +231,13 @@
       sum(arrive.length, t('s_arrive_today')) + sum(stay.length + arrive.filter(function (b) { return b.arrived; }).length, t('s_in_house')) + sum(leave.length, t('s_leave_today')) +
       '<button class="st-sum ' + (done === ps.length ? 'ok' : 'todo') + '" data-goto="photos"><b>' + done + '/' + ps.length + '</b><span>' + esc(t('tab_photos')) + '</span></button></div>' + (PAY ? PAY.summary() : '') +
       (S.data.blocks.filter(function (x) { return x.start <= td && x.end > td; }).map(function (x) { return '<div class="st-warnline">' + esc(nm(x.villa_name) + ' · ' + t('block_reason', { r: x.reason })) + '</div>'; }).join('')) +
-      '<div class="st-row" style="margin-top:4px"><button class="st-btn st-btn--soft st-btn--grow" id="st-issue">' + icon('plus') + esc(t('is_btn')) + '</button></div>' +
+      '<div class="st-row" style="margin-top:4px"><button class="st-btn st-btn--soft st-btn--grow" id="st-issue">' + icon('plus') + esc(t('is_btn')) + '</button></div>' + (SUP ? SUP.summary() : '') +
       ((S.data.issues || []).length ? '<section class="st-sec"><h2>' + esc(t('is_open')) + ' <small>' + S.data.issues.length + '</small></h2>' + S.data.issues.map(function (x) { var pl = S.data.places.filter(function (p) { return p.key === x.place; })[0]; return '<div class="st-warnline' + (x.severity === 'critical' ? ' st-warnline--bad' : '') + '">' + (x.urgent ? '⚠ ' : '') + esc(nm(pl ? pl.name : x.place) + ': ' + x.text) + (x.severity ? ' · ' + esc(t('sev_' + x.severity)) : '') + '</div>'; }).join('') + '</section>' : '') +
       bfToday() +
       section(t('rv_pending'), pendingRv) +
       section(t('s_arrive_today'), arrive, t('none_today')) + section(t('s_leave_today'), leave) + section(t('s_in_house'), stay) + section(t('s_tomorrow'), tomorrow) +
       section(t('s_upcoming'), later.slice(0, 25), t('none_upcoming'));
-    wireCards(el); if (PAY) PAY.wireSummary(el);
+    wireCards(el); if (PAY) PAY.wireSummary(el); if (SUP) SUP.wireSummary(el);
     $('#st-issue', el).onclick = issueForm;
     function sum(n, label) { return '<div class="st-sum"><b>' + n + '</b><span>' + esc(label) + '</span></div>'; }
   }
