@@ -364,7 +364,6 @@
     window.ApCam.open({ title: nmx(c.name), sub: nmx(c.villa_name) || t('cam_common'), L: L, stills: !!c.stills,
       live: function (hd) { return C.api('f.st.cam.live', { id: c.id, hd: hd }).then(err); },
       snap: function () { return C.api('f.st.cam.snap', { id: c.id }).then(err); },
-      ptz: ok ? function (dir) { return C.api('f.st.cam.ptz', { id: c.id, dir: dir }).then(err); } : null,
       ai: ok ? function () { return aiCall(c); } : null });
   }
 
