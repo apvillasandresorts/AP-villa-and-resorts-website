@@ -36,6 +36,13 @@ Rudrangan Suites is let as three separate suites (content/business-facts.json �
   is 2 or more gets units `1`…`N` (`foUnitsOf_` in FoData.gs, `unitsOf` in founder/app.js): two stays may then share a night, each can be allotted a unit.
   Units = 1 keeps the villa let whole. **Install:** paste the new FoData.gs and deploy a new version; until then a second overlapping stay in such a villa is refused and unit allotment says the server update is needed.
 
+## Fix payments on a booking · `founder/payedit.js` + `docs/founder-os/FoPayEdit.gs` (25 Dec 2026)
+Booking → **Fix payments** (or **Edit** on a payment row): change the amount, date, method or reference of any payment or refund, remove a wrong row, add a missing one, and correct the booking amount or discount, with the new Collected and Balance shown before you save. Why: the guest's "amount paid" on the e-check-in form becomes a payment row, and a typo there (₹1,23,500 for ₹12,350) could not be fixed before.
+- Every change: one row per change in the **PaymentEdits** tab (who, when, before → after as JSON, why, collected and balance before/after, email result), a `payments_fixed` line in the booking history, and the audit log. A removed row is kept whole in **DeletedRecords** (kind `payment`). Optional tick: mark the booking's open amount/payment/refund issues resolved.
+- Refused when the payments changed since the sheet opened (another device, the staff app), when refunds would be more than collected, or for a zero amount.
+- Email: after a fix, choose "send the corrected details to the guest" or "don't email for this change"; **Preview** shows the exact email with your unsaved changes, **Send a test to me** goes to your own address. **Email guest** on a booking sends the current details any time (for example after Edit booking). Sent with MailApp as "AP Villas & Resorts", reply-to the business Gmail; the email never shows the guest's phone or payment references. The e-check-in sync imports a payment only when it first creates the booking, so a fixed row is never brought back.
+- Server: one new file, self-installing (routes `f.payment.list`, `f.payment.fix`, `f.booking.mail`, role manager). Add it as the last file in the Apps Script project; no other file changes. Tests: `tests/founder/backend-payedit.test.mjs`.
+
 ## Staff portal (caretaker app, Hindi first) · `staff/` + `docs/founder-os/FoStaff.gs` + `founder/staff-admin.js` (Dec 2026)
 Footer "Admin login" → /admin/ → "Staff login" → **www.apvillasandresorts.in/staff/**. Hindi by default, English with one tap (words in `staff/i18n.js`;
 add a language by copying the `en` block). `/staff/?demo=1` shows every screen with sample data and saves nothing.
