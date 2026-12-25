@@ -556,11 +556,13 @@
       (rows.length ? '<div class="fo-tablewrap"><table class="fo-table"><thead><tr><th>Deleted</th><th>Booking</th><th>What</th><th>Reason</th><th>By</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr><td class="nw">' + when(r.deleted_at) + '</td><td>' + esc(r.record_id) + '</td><td>' + esc(r.summary) + '</td><td>' + esc(r.reason || '—') + '</td><td>' + esc(r.deleted_by) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="fo-empty">Nothing deleted yet.</div>');
   }
   function viewBookings(page) {
-    var T = tabs('bookings', [['list', 'All bookings'], ['calendar', 'Calendar'], ['reconcile', 'Reconciliation center (' + openEx().length + ')'], ['import', 'Import & sync'], ['blocks', 'Maintenance blocks'], ['deleted', 'Deleted records']]);
+    var extra = (window.FoUI && window.FoUI.bookingsExtra) || {}, views = { list: bookingList, calendar: bookingCalendar, reconcile: reconcileCenter, import: importView, blocks: blocksView, deleted: deletedView };
+    Object.keys(extra).forEach(function (k) { views[k] = extra[k].view; });   // founder/revenue.js: projected calendar, AI price setter
+    var T = tabs('bookings', [['list', 'All bookings'], ['calendar', 'Calendar']].concat(Object.keys(extra).map(function (k) { return [k, extra[k].label]; }), [['reconcile', 'Reconciliation center (' + openEx().length + ')'], ['import', 'Import & sync'], ['blocks', 'Maintenance blocks'], ['deleted', 'Deleted records']]));
     page.innerHTML = hello('Booking management', 'One ledger for every channel: e-check-in, OTA exports, WhatsApp and phone bookings.') + T.html + '<div id="bk-body"></div>';
     wireTabs(page, 'bookings');
     var body = $('#bk-body');
-    ({ list: bookingList, calendar: bookingCalendar, reconcile: reconcileCenter, import: importView, blocks: blocksView, deleted: deletedView }[T.cur] || bookingList)(body);
+    (views[T.cur] || bookingList)(body);
   }
   function bookingList(body) {
     var L2 = S.list, pi = payIndex(), D = S.data;
@@ -1398,7 +1400,7 @@
     S: S, M: M, C: C, api: api, load: load, render: render, renderPage: renderPage, hello: hello, tabs: tabs, wireTabs: wireTabs, chartCard: chartCard, kv: kv,
     esc: esc, $: $, $$: $$, inr: inr, pct: pct, n1: n1, dmy: dmy, dm: dm, when: when, ago: ago, toast: toast, sel: sel, uniq: uniq, drill: drill, bucketRange: bucketRange,
     currentRange: currentRange, filt: filt, propName: propName, unitsOf: unitsOf, unitName: unitName, unitBadge: unitBadge, today: today, csvDownload: csvDownload, drawer: drawer, icon: icon, openBooking: openBooking, bookingForm: bookingForm,
-    channelTable: channelTable, openEx: openEx, MODULES: MODULES, VIEWS: VIEWS, PLANNED: PLANNED, settingsExtra: {}, savePrefs: savePrefs,
+    channelTable: channelTable, openEx: openEx, MODULES: MODULES, VIEWS: VIEWS, PLANNED: PLANNED, settingsExtra: {}, bookingsExtra: {}, savePrefs: savePrefs, moveSheet: moveSheet, unitWord: unitWord, liveStay: liveStay, isFounder: isFounder,
     start: function () { render(); },
   };
   if (!root.hasAttribute("data-wait-modules")) render();   // modules.js starts the app after registering its views
