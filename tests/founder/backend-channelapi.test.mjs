@@ -121,7 +121,7 @@ test('reservations: fetched every run into the ledger with the channel commissio
 
 test('webhook: wrong token changes nothing; the right one saves the booking and answers like the channel manager expects', async () => {
   const { env, token } = await connected();
-  const url = env.api({ action: 'f.cm.api.hook', token }).url, t = url.split('cx=')[1];
+  env.props.set('FO_CX_HOOK', 'hooktoken-for-test'); const t = 'hooktoken-for-test';   // the link button comes once doPost routes ?cx=
   const body = { action: 'book', hotelCode: 'AP-HOTEL', channel: 'Agoda', bookingId: 'AG-5', checkin: '2026-11-20', checkout: '2026-11-21', amount: { amountAfterTax: 5000, commission: 900 }, guest: { firstName: 'A' }, rooms: [{ roomCode: 'APS', occupancy: { adults: 2 } }] };
   const call = cx => JSON.parse(JSON.stringify(env.fo.foCxWebhook_({ parameter: { cx }, postData: { contents: JSON.stringify(body) } })));
   assert.equal(call('nope').success, false); assert.equal(env.tab('Bookings').filter(x => x.external_id === 'AG-5').length, 0);

@@ -12,6 +12,7 @@
  * - Reservations from every channel are fetched every 5 minutes (and can be pushed to the web app by the channel manager), go into the
  *   ledger with the channel's own commission, taxes, TCS and TDS, and close the villa's nights on the other channels.
  * Config: script property FO_CX (JSON, no secrets) · FO_CX_SECRET (API credential, write-only from the portal) · FO_CX_HOOK (webhook token).
+ * The push webhook (foCxWebhook_) needs one line in doPost (docs/echeckin-apps-script.gs) and is not wired yet: bookings are fetched every 5 minutes.
  * A job is "done" when the channel manager accepted it (read_back "accepted by Aiosell"); the nightly reconciler and the channel's own
  * read-backs still check what guests see.
  */
@@ -323,7 +324,7 @@ function foCxHookNew_(b, user) {
 }
 function foCxRoutes_() {
   return { 'f.cm.api.get': [() => ({ api: foCxStatus_() }), 'viewer'], 'f.cm.api.save': [foCxSave_, 'founder'], 'f.cm.api.test': [foCxTest_, 'founder'],
-    'f.cm.api.run': [foCxRun_, 'founder'], 'f.cm.api.hook': [foCxHookNew_, 'founder'] };
+    'f.cm.api.run': [foCxRun_, 'founder'] };   // f.cm.api.hook (foCxHookNew_) comes once doPost routes ?cx= here
 }
 
 // ---------------------------------------------------------------- install ----------------
@@ -363,6 +364,16 @@ function foCxRoutes_() {
     const wrapped = after0(fn);
     return (b, u, sess) => { if (foRows_('Listings').some(l => l.role === 'own') || !foCxActive_()) return wrapped(b, u, sess); const out = fn(b, u, sess); if (out && out.ok !== false) { try { foCmSyncAvailability_(u.email); } catch (e) {} } return out; };
   };
-  foCmHourly_ = function () { const r = hourly0(); foCxEnsureTick_(); return r; };
+  foCmHourly_ = function () {   // the hourly run skips villas with no browser listing; API channels need none, so run the same steps for them
+    if (!foRows_('Listings').some(r => r.role === 'own') && foCxActive_()) {
+      const out = { availability: foCmSyncAvailability_('system') }, p = PropertiesService.getScriptProperties(), today = foToday_(), hour = Number(Utilities.formatDate(new Date(), FO.TZ, 'H'));
+      if (p.getProperty('FO_CM_RECON_DAY') !== today && hour >= FO_CM.RECON_HOUR) { out.reconcile = foCmReconcile_('reconciler'); p.setProperty('FO_CM_RECON_DAY', today); }
+      const slot = FO_CM.PROPOSE_HOURS.filter(h => hour >= h).pop(), slotKey = slot == null ? '' : today + '@' + slot;
+      if (slotKey && p.getProperty('FO_CM_PROPOSED') !== slotKey) { out.pricing = foCmProposeFromDesk_('system', { days: 30 }); p.setProperty('FO_CM_PROPOSED', slotKey); }
+      out.schedules = foCmScheduleTick_(); foCmEnsureTick_(); foCxEnsureTick_();
+      return JSON.stringify(out);
+    }
+    const r = hourly0(); foCxEnsureTick_(); return r;
+  };
   foCmBundle_ = function () { const o = bundle0(); try { o.api = foCxStatus_(); } catch (e) {} return o; };
 })();

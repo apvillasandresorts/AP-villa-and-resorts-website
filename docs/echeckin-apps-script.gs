@@ -53,7 +53,6 @@ const COLUMNS = [
 
 function doPost(e) {
   try {
-    if (e && e.parameter && e.parameter.cx) return json_(typeof foCxWebhook_ === 'function' ? foCxWebhook_(e) : { success: false, message: 'Not set up' });   // channel manager pushes a reservation (FoChannelApi.gs)
     const body = JSON.parse(e.postData.contents);
     if (String(body.action || '').indexOf('f.') === 0) return json_(foApi_(body));   // Founder OS (docs/founder-os/), every action checks its own session
     if (String(body.action || '').indexOf('agent.') === 0) return json_(foApi_(body));   // Channel agent (FoChannels.gs): needs the agent key

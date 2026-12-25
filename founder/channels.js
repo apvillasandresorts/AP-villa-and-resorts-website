@@ -157,7 +157,7 @@
       })) + '<p class="fo-hint">Agoda appears in the other tabs once it is switched on here; enter its commission in Settings before turning it on there.</p>') +
       card('Room mapping', 'codes from the channel manager', '<p class="fo-hint">Room code and rate plan code for each villa (each suite for Rudrangan). Channel columns are only needed when an OTA uses its own rate plan code. Factor scales the villa price for that room (e.g. 1.2 for a bigger suite). MakeMyTrip per-adult codes are optional.</p>' +
         '<div class="fo-tablewrap"><table class="fo-table"><thead><tr><th>Villa</th><th>Room code</th><th>Rate plan</th>' + ALL.map(function (ch) { return '<th>' + esc(SHORT[ch] || ch) + ' plan</th>'; }).join('') + '<th>Factor</th><th>MMT per adult</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>') +
-      (f ? '<div class="fo-toolbar"><button class="btn btn--primary" id="cx-save">Save</button><button class="btn" id="cx-test"' + (a.ready ? '' : ' disabled') + '>Test the connection</button><button class="btn" id="cx-run"' + (a.active ? '' : ' disabled') + '>Send now</button><button class="btn" id="cx-hook">' + (a.hook_set ? 'New booking webhook link' : 'Booking webhook link') + '</button></div><div id="cx-out"></div>' : '') +
+      (f ? '<div class="fo-toolbar"><button class="btn btn--primary" id="cx-save">Save</button><button class="btn" id="cx-test"' + (a.ready ? '' : ' disabled') + '>Test the connection</button><button class="btn" id="cx-run"' + (a.active ? '' : ' disabled') + '>Send now</button></div><div id="cx-out"></div>' : '') +
       ((last.send || last.res || last.test || last.hook) ? card('Last runs', '', '<ul>' + lastLine('test', 'Test') + lastLine('send', 'Send') + lastLine('res', 'Bookings read') + lastLine('hook', 'Webhook') + '</ul>') : '');
     if (!f) return;
     var collect = function () {
@@ -182,10 +182,6 @@
     };
     $('#cx-test', body).onclick = function () { U.api('f.cm.api.test', {}).then(function (j) { $('#cx-out', body).innerHTML = j.ok ? '<div class="fo-alert">Connected. ' + (j.result.rooms.length ? 'Room / rate plan codes it knows: ' + esc(j.result.rooms.join(', ')) : 'No rates for tomorrow yet.') + '</div>' : '<div class="fo-alert fo-alert--bad">' + esc(j.error) + '</div>'; }); };
     $('#cx-run', body).onclick = function () { U.api('f.cm.api.run', {}).then(function (j) { if (!j.ok) return toast(j.error, true); var x = j.result.send || {}, r = j.result.res || {}; toast((x.sent || 0) + ' sent · ' + (x.dry || 0) + ' dry-run · ' + (x.failed || 0) + ' failed · ' + (r.created || 0) + ' new bookings'); return U.load(true); }); };
-    $('#cx-hook', body).onclick = function () {
-      if (a.hook_set && !confirm('Make a new link? The old one stops working.')) return;
-      U.api('f.cm.api.hook', {}).then(function (j) { if (!j.ok) return toast(j.error, true); $('#cx-out', body).innerHTML = '<div class="fo-alert"><b>Give this link to the channel manager as your booking push address (shown once):</b><br><input readonly value="' + esc(j.url) + '" class="cm-copy" style="width:100%"></div>'; $$('.cm-copy', body).forEach(function (e) { e.onfocus = function () { e.select(); }; }); });
-    };
   }
 
   /** The owner's on/off buttons for what may change on the channels without a tap. */
