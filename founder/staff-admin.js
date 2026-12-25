@@ -31,14 +31,14 @@
       X.data = j; X.at = Date.now(); return j;
     });
   }
-  var SUBS = [['inspect', 'Inspections & guest-ready'], ['review', 'Daily review'], ['today', 'Cleaning today'], ['checklist', 'Room checklist'], ['breakfast', 'Breakfast menu'], ['guests', 'Guest reviews & retention'], ['issues', 'Problems'], ['photos', 'Photo history'], ['pays', 'Payments & cash'], ['bills', 'Staff bills'], ['activity', 'Staff activity'], ['logins', 'Logins & settings']];
+  var SUBS = [['inspect', 'Inspections & guest-ready'], ['review', 'Daily review'], ['today', 'Cleaning today'], ['checklist', 'Room checklist'], ['breakfast', 'Breakfast menu'], ['guests', 'Guest reviews & retention'], ['issues', 'Problems'], ['photos', 'Photo history'], ['pays', 'Payments & cash'], ['bills', 'Staff bills'], ['academy', 'Training & manuals'], ['activity', 'Staff activity'], ['logins', 'Logins & settings']];
   /** People & HR → Staff app & housekeeping (also #/staffops). Its own sub-tabs, so it can sit inside the HR page. */
   function render(box, sub) {
     if (sub) X.sub = sub; X.sub = X.sub || 'inspect';
     box.innerHTML = '<p class="fo-hint" style="margin:0 0 10px">What your caretakers see and do in the staff app (<a href="/staff/" target="_blank" rel="noopener">/staff/</a>, Hindi first; <a href="/staff/?demo=1" target="_blank" rel="noopener">demo</a>). Give a team member app access from their profile in Team, or under Logins & settings here.</p>' +
       '<div class="fo-tabs" role="tablist">' + SUBS.map(function (t) { return '<button data-sx="' + t[0] + '" class="' + (t[0] === X.sub ? 'is-on' : '') + '">' + esc(t[1]) + '</button>'; }).join('') + '</div><div id="sx"><div class="fo-loading"><div class="fo-spin"></div></div></div>';
     $$('[data-sx]', box).forEach(function (b) { b.onclick = function () { render(box, b.dataset.sx); }; });
-    var go = function () { ({ inspect: vInspect, review: vReview, today: vToday, checklist: vChecklist, breakfast: vBreakfast, guests: vGuests, issues: vIssues, photos: vPhotos, pays: vPays, bills: vBills, activity: vActivity, logins: vLogins }[X.sub] || vInspect)($('#sx', box)); };
+    var go = function () { ({ inspect: vInspect, review: vReview, today: vToday, checklist: vChecklist, breakfast: vBreakfast, guests: vGuests, issues: vIssues, photos: vPhotos, pays: vPays, bills: vBills, academy: function (el) { if (window.FoStaffAcademy) window.FoStaffAcademy.view(el); else el.innerHTML = '<p class="fo-hint">Needs founder/staff-academy.js.</p>'; }, activity: vActivity, logins: vLogins }[X.sub] || vInspect)($('#sx', box)); };
     if (X.data && Date.now() - X.at < 60000) go(); else fetchData().then(go, function (e) { $('#sx', box).innerHTML = '<div class="fo-card"><b>Could not load the staff data.</b><p class="fo-hint">' + esc(e.message) + '</p></div>'; });
   }
   function view(page) {

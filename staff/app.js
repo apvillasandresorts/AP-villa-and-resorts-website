@@ -41,6 +41,7 @@
     today: 'M4 5h16v15H4zM4 9h16M8 3v4M16 3v4', cal: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2',
     bill: 'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4', menu: 'M12 5h.01M12 12h.01M12 19h.01', check: 'M5 12l5 5L20 7', rupee: 'M6 4h12M6 9h12M6 4c6 0 8 2 8 5s-2 5-8 5l8 6',
     door: 'M14 4H5v16h9M10 12h11M18 9l3 3-3 3', share: 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', x: 'M18 6 6 18M6 6l12 12', refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
+    learn: 'M2 9l10-5 10 5-10 5zM6 11v5c2 2 10 2 12 0v-5M22 9v6',
     cup: 'M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 9h1.5a2.5 2.5 0 0 1 0 5H17M8 2v3M12 2v3', note: 'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6',
   };
   function icon(n) { return '<svg class="st-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '"/></svg>'; }
@@ -48,6 +49,8 @@
   if (PAY) PAY.init({ t: t, nm: nm, esc: esc, api: api, sheet: sheet, close: close, toast: toast, errText: errText, inr: inr, icon: icon, hm: hm, dm: dm, lang: function () { return S.lang; }, data: function () { return S.data; } });
   var IDS = window.StaffIds;   // staff/ids.js: guest ID check and missing ID photos (FoGuestIds.gs)
   if (IDS) IDS.init({ t: t, nm: nm, esc: esc, api: api, sheet: sheet, close: close, toast: toast, errText: errText, icon: icon, hm: hm, dm: dm, lang: function () { return S.lang; }, data: function () { return S.data; }, render: function () { render(); } });
+  var ACAD = window.StaffAcademy;   // staff/academy.js: training courses, exams and manuals (FoAcademy.gs)
+  if (ACAD) ACAD.init({ t: t, esc: esc, api: api, sheet: sheet, close: close, toast: toast, errText: errText, icon: icon, dm: dm, lang: function () { return S.lang; }, demo: function () { return DEMO; } });
 
   // ------------------------------------------------------------ server ------------------------------------------------------------
   function api(action, body) {
@@ -76,7 +79,7 @@
       render();
     }).catch(function () {});
   }
-  function signOut(msg) { if (!DEMO) { set('st_t', null); set('st_s', null); } S.token = null; S.data = null; if (window.StaffManager) window.StaffManager.reset(); renderLogin(msg); }
+  function signOut(msg) { if (!DEMO) { set('st_t', null); set('st_s', null); } S.token = null; S.data = null; if (window.StaffManager) window.StaffManager.reset(); if (ACAD) ACAD.reset(); renderLogin(msg); }
 
   // ------------------------------------------------------------ sign-in ------------------------------------------------------------
   function langSwitch() { return '<div class="st-lang" role="group" aria-label="' + esc(t('language')) + '">' + I.LANGS.map(function (l) { return '<button type="button" data-lang="' + l[0] + '" aria-pressed="' + (S.lang === l[0]) + '">' + esc(l[1]) + '</button>'; }).join('') + '</div>'; }
@@ -120,7 +123,7 @@
   }
 
   // ------------------------------------------------------------ shell ------------------------------------------------------------
-  var TABS = [['today', 'today', 'tab_today'], ['cal', 'cal', 'tab_cal'], ['photos', 'cam', 'tab_photos'], ['bills', 'bill', 'tab_bills']];
+  var TABS = [['today', 'today', 'tab_today'], ['cal', 'cal', 'tab_cal'], ['photos', 'cam', 'tab_photos'], ['bills', 'bill', 'tab_bills']].concat(window.StaffAcademy ? [['learn', 'learn', 'tab_learn']] : []);
   // a staff manager (role set in Founder OS) gets only the manager tabs (for now: Cameras and Alerts): staff/manager.js
   function isMgr() { return !!(S.staff && S.staff.role === 'manager' && window.StaffManager); }
   function tabsNow() { return isMgr() ? window.StaffManager.tabs : TABS; }
@@ -140,7 +143,7 @@
     $$('[data-tab]').forEach(function (b) { b.onclick = function () { S.tab = b.dataset.tab; history.replaceState(null, '', (DEMO ? location.search : location.pathname) + '#' + S.tab); render(); window.scrollTo(0, 0); }; });
     $('#st-reload').onclick = function () { load(true).then(function () { toast(t('updated', { when: t('just_now') })); }); };
     $('#st-more').onclick = moreSheet;
-    (Object.assign({ today: viewToday, cal: viewCal, photos: viewPhotos, bills: viewBills }, isMgr() ? window.StaffManager.views : {}))[S.tab]($('#st-view'));
+    (Object.assign({ today: viewToday, cal: viewCal, photos: viewPhotos, bills: viewBills, learn: function (el) { ACAD.view(el); } }, isMgr() ? window.StaffManager.views : {}))[S.tab]($('#st-view'));
   }
   /** Opened from Admin login → Staff manager with a login whose role is not Staff manager: show nothing of the caretaker app. */
   function renderNotStaff() {
