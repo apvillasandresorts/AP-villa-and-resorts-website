@@ -154,6 +154,20 @@
     g.fillStyle = '#fffdf6'; g.fillRect(0, 0, 360, 480); g.fillStyle = '#333'; g.font = 'bold 22px sans-serif'; g.fillText('SAMPLE BILL', 100, 50); g.font = '16px sans-serif';
     g.fillText('डेमो · NOT REAL', 115, 80); g.fillText('Item ........ 1', 40, 160); g.font = 'bold 26px sans-serif'; g.fillText('Total ₹' + amount, 90, 260); return c.toDataURL('image/jpeg', 0.8);
   }
+  // profile: KYC and monthly pay (staff/profile.js): sample payouts, nothing is sent
+  var prevMonth = function (n) { var d = new Date(Date.parse(td + 'T00:00:00Z')); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - n); return d.toISOString().slice(0, 7); };
+  D.kyc = { status: '', has_front: false, front_type: '', has_back: false, back_type: '', family: null, agree_version: '', agreed_at: '', sign_name: '', signed_at: '', has_sign: false, has_pdf: false, submitted_at: '', review_note: '', current_version: 'v1-2026-12',
+    payouts: [
+      { payout_id: 'SPO-1', period: prevMonth(1), amount: 12000, paid_on: add(-3), mode: 'UPI', ref: 'UTR 4XXXXXXXX812', note: '', has_proof: true, status: 'active' },
+      { payout_id: 'SPO-2', period: prevMonth(2), amount: 12000, paid_on: add(-33), mode: 'UPI', ref: 'UTR 4XXXXXXXX377', note: '', has_proof: true, status: 'active' },
+      { payout_id: 'SPO-3', period: prevMonth(2), amount: 1500, paid_on: add(-40), mode: 'Cash', ref: '', note: 'दिवाली बोनस', has_proof: false, status: 'active' },
+    ] };
+  function kycBack() { return delay({ ok: true, kyc: D.kyc }); }
+  function proofPic(amount) {
+    var c = document.createElement('canvas'); c.width = 360; c.height = 560; var g = c.getContext('2d');
+    g.fillStyle = '#f4f7fb'; g.fillRect(0, 0, 360, 560); g.fillStyle = '#1E7A4B'; g.beginPath(); g.arc(180, 130, 44, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 44px sans-serif'; g.fillText('✓', 162, 146);
+    g.fillStyle = '#222'; g.font = 'bold 30px sans-serif'; g.fillText('₹' + amount, 120, 240); g.font = '16px sans-serif'; g.fillText('SAMPLE PAYMENT · डेमो', 88, 280); g.fillText('NOT A REAL SCREENSHOT', 80, 310); return c.toDataURL('image/jpeg', 0.8);
+  }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function delay(v) { return new Promise(function (res) { setTimeout(function () { res(clone(v)); }, 350); }); }
   window.StaffDemo = {
@@ -243,6 +257,11 @@
           items: x2.items, categories: x2.categories, subtotal: sub, discount: x2.discount, total: sub - x2.discount, payment: x2.payment, method_ref: x2.ref, status: x2.payment === 'cash' || x2.payment === 'upi' ? 'paid' : 'due', staff_name: D.staff.name };
         D.bills.unshift(bill); return delay({ ok: true, bill: bill });
       }
+      if (action === 'f.st.kyc.doc') { if (!b.file) return delay({ ok: false, code: 'file' }); var pdf = /^data:application\/pdf/.test(b.file); if (b.side === 'front') { D.kyc.has_front = true; D.kyc.front_type = pdf ? 'application/pdf' : 'image/jpeg'; if (pdf) D.kyc.has_back = false; } else { D.kyc.has_back = true; D.kyc.back_type = 'image/jpeg'; } if (!D.kyc.status) D.kyc.status = 'in_progress'; return kycBack(); }
+      if (action === 'f.st.kyc.family') { D.kyc.family = { name: b.name, relation: b.relation, phone: b.phone }; if (!D.kyc.status) D.kyc.status = 'in_progress'; return kycBack(); }
+      if (action === 'f.st.kyc.submit') { if (!b.agree) return delay({ ok: false, code: 'agree' }); Object.assign(D.kyc, { status: 'submitted', agree_version: b.agreement_version, agreed_at: now(), signed_at: now(), sign_name: b.sign_name, has_sign: true, has_pdf: false, submitted_at: now() }); return kycBack(); }
+      if (action === 'f.st.kyc.file') { var po = D.kyc.payouts.filter(function (y) { return y.payout_id === b.payout_id; })[0]; return delay(po ? { ok: true, data: proofPic(po.amount), type: 'image/jpeg' } : { ok: false, code: 'not_found' }); }
+      if (action === 'f.st.kyc.get') return kycBack();
       if (action === 'f.st.sup.request') { if (!b.item) return delay({ ok: false, code: 'item' }); var nr = supRow({ item: b.item, qty: b.qty, unit: b.unit, urgency: b.urgency, note: b.note || '', property_id: b.property_id || 'all' }); D.supplies.requests.unshift(nr); return supBack(); }
       if (action === 'f.st.sup.cancel' || action === 'f.st.sup.received') { var sr = D.supplies.requests.filter(function (y) { return y.req_id === b.req_id; })[0]; if (!sr) return delay({ ok: false, code: 'not_found' }); sr.status = action === 'f.st.sup.cancel' ? 'cancelled' : 'delivered'; sr.status_at = now(); return supBack(); }
       if (action === 'f.st.sup.claim') { if (!b.image) return delay({ ok: false, code: 'image' }); D.supplies.claims.unshift(supRow({ kind: 'claim', status: 'submitted', item: b.item, amount: Number(b.amount), paid_on: b.paid_on, shop: b.shop || '', has_bill: true, img: b.image, property_id: b.property_id || 'all' }));

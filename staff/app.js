@@ -53,6 +53,8 @@
   if (SUP) SUP.init({ t: t, nm: nm, esc: esc, api: api, sheet: sheet, close: close, toast: toast, errText: errText, inr: inr, icon: icon, hm: hm, dm: dm, lang: function () { return S.lang; }, data: function () { return S.data; }, render: function () { render(); } });
   var ACAD = window.StaffAcademy;   // staff/academy.js: training courses, exams and manuals (FoAcademy.gs)
   if (ACAD) ACAD.init({ t: t, esc: esc, api: api, sheet: sheet, close: close, toast: toast, errText: errText, icon: icon, dm: dm, lang: function () { return S.lang; }, demo: function () { return DEMO; } });
+  var PROF = window.StaffProfile;   // staff/profile.js: KYC, caretaker agreement, monthly pay, first sign-in code (FoKyc.gs)
+  if (PROF) PROF.init({ t: t, nm: nm, esc: esc, api: api, sheet: sheet, close: close, toast: toast, errText: errText, inr: inr, icon: icon, hm: hm, dm: dm, lang: function () { return S.lang; }, data: function () { return S.data; }, staff: function () { return S.staff; }, render: function () { render(); } });
 
   // ------------------------------------------------------------ server ------------------------------------------------------------
   function api(action, body) {
@@ -103,12 +105,14 @@
         '<span class="st-pindots" id="st-dots" aria-hidden="true"></span></label>' +
       '<label class="st-check"><input type="checkbox" id="st-show"> ' + esc(t('show_pin')) + '</label>' +
       '<div class="st-err" id="st-err" role="alert">' + esc(msg || '') + '</div><button class="st-btn st-btn--primary st-btn--big st-btn--shine" type="submit">' + esc(t('login_btn')) + '</button></form>' +
+      (PROF && !AS_MGR ? '<button type="button" class="st-link st-login__first" id="st-first">' + esc(PROF.firstLabel()) + '</button>' : '') +
       '<p class="st-muted st-small">' + esc(t('login_help')) + '</p></div></main>';
     var dots = $('#st-dots'), pinEl = $('#st-pin');
     function paintDots() { var n = pinEl.value.length, o = ''; for (var k = 0; k < Math.max(6, n); k++) o += '<i' + (k < n ? ' class="on"' : '') + '></i>'; dots.innerHTML = o; }
     pinEl.addEventListener('input', paintDots); paintDots();
     if (msg) { var card = $('.st-login__card'); card.classList.add('st-shake'); setTimeout(function () { card.classList.remove('st-shake'); }, 600); }
     wireLang(root);
+    var first = $('#st-first'); if (first) first.onclick = function () { PROF.setupForm(signedIn, $('#st-id').value.replace(/\D/g, '')); };
     $('#st-show').onchange = function () { $('#st-pin').type = this.checked ? 'text' : 'password'; };
     $('#st-lf').onsubmit = function (e) {
       e.preventDefault();
@@ -117,11 +121,14 @@
       err.textContent = '';
       api('f.st.login', { login_id: id, pin: pin }).then(function (j) {
         if (!j.ok) { err.textContent = errText(j); $('#st-pin').value = ''; paintDots(); var c = $('.st-login__card'); c.classList.remove('st-shake'); void c.offsetWidth; c.classList.add('st-shake'); return; }
-        S.token = j.token; S.staff = j.staff; set('st_t', j.token); set('st_s', JSON.stringify(j.staff));
-        if (!get('st_lang')) { S.lang = j.staff.lang || 'hi'; }
-        S.data = null; if (isMgr() && !location.hash) S.tab = window.StaffManager.home; load();
+        signedIn(j);
       });
     };
+  }
+  function signedIn(j) {
+    S.token = j.token; S.staff = j.staff; set('st_t', j.token); set('st_s', JSON.stringify(j.staff));
+    if (!get('st_lang')) { S.lang = j.staff.lang || 'hi'; }
+    S.data = null; if (isMgr() && !location.hash) S.tab = window.StaffManager.home; load();
   }
 
   // ------------------------------------------------------------ shell ------------------------------------------------------------
@@ -168,9 +175,10 @@
     return '';
   }
   function moreSheet() {
-    var p = sheet('<h2>' + esc(t('language')) + '</h2>' + langSwitch() + '<div class="st-stack"><button class="st-btn" id="st-m-ref">' + icon('refresh') + esc(t('refresh')) + '</button>' +
+    var p = sheet('<h2>' + esc(t('language')) + '</h2>' + langSwitch() + '<div class="st-stack">' + (PROF && !isMgr() ? '<button class="st-btn st-btn--soft" id="st-m-prof"><svg class="st-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6"/></svg>' + esc(PROF.label()) + '</button>' : '') + '<button class="st-btn" id="st-m-ref">' + icon('refresh') + esc(t('refresh')) + '</button>' +
       (DEMO ? '' : '<button class="st-btn st-btn--danger" id="st-m-out">' + icon('door') + esc(t('logout')) + '</button>') + '</div><p class="st-muted st-small">' + esc(t('install_hint')) + '</p>');
     wireLang(p); $('#st-m-ref', p).onclick = function () { close(p); load(true); };
+    var pf = $('#st-m-prof', p); if (pf) pf.onclick = function () { close(p); PROF.open(); };
     var o = $('#st-m-out', p); if (o) o.onclick = function () { close(p); api('f.st.logout').then(function () { signOut(); }); };
   }
   function sheet(html, cls) {
@@ -230,7 +238,7 @@
     var arrive = bk.filter(function (b) { return b.checkin === td; }), stay = bk.filter(function (b) { return b.checkin < td && b.checkout > td; }),
       leave = bk.filter(function (b) { return b.checkout === td; }), tomorrow = bk.filter(function (b) { return b.checkin === tm; }), later = bk.filter(function (b) { return b.checkin > tm; });
     var ps = placesStatus(), done = ps.filter(function (p) { return p.done; }).length;
-    el.innerHTML = '<div class="st-summary">' +
+    el.innerHTML = (PROF ? PROF.banner() : '') + '<div class="st-summary">' +
       sum(arrive.length, t('s_arrive_today')) + sum(stay.length + arrive.filter(function (b) { return b.arrived; }).length, t('s_in_house')) + sum(leave.length, t('s_leave_today')) +
       '<button class="st-sum ' + (done === ps.length ? 'ok' : 'todo') + '" data-goto="photos"><b>' + done + '/' + ps.length + '</b><span>' + esc(t('tab_photos')) + '</span></button></div>' + (PAY ? PAY.summary() : '') +
       (S.data.blocks.filter(function (x) { return x.start <= td && x.end > td; }).map(function (x) { return '<div class="st-warnline">' + esc(nm(x.villa_name) + ' · ' + t('block_reason', { r: x.reason })) + '</div>'; }).join('')) +
@@ -240,7 +248,7 @@
       section(t('rv_pending'), pendingRv) +
       section(t('s_arrive_today'), arrive, t('none_today')) + section(t('s_leave_today'), leave) + section(t('s_in_house'), stay) + section(t('s_tomorrow'), tomorrow) +
       section(t('s_upcoming'), later.slice(0, 25), t('none_upcoming'));
-    wireCards(el); if (PAY) PAY.wireSummary(el); if (SUP) SUP.wireSummary(el);
+    wireCards(el); if (PAY) PAY.wireSummary(el); if (SUP) SUP.wireSummary(el); if (PROF) PROF.wire(el);
     $('#st-issue', el).onclick = issueForm;
     function sum(n, label) { return '<div class="st-sum"><b>' + n + '</b><span>' + esc(label) + '</span></div>'; }
   }

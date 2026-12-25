@@ -23,16 +23,17 @@ for (const p of pages) {
 // Founder portal (/founder/): its own files, linked relatively from founder/index.html
 if (existsSync('founder/index.html')) {
   let f = readFileSync('founder/index.html', 'utf8'); const o = f;
-  for (const a of ['founder.css', 'fx.js', 'metrics.js', 'charts.js', 'insights.js', 'desk.js', 'accounts.js', 'account.js', 'app.js', 'pricing.js', 'seo.js', 'people.js', 'channels-calendar.js', 'channels-prices.js', 'channels.js', 'invest-calc.js', 'invest-academy.js', 'invest.js', 'growth.js', 'cameras.js', 'cam-intel.js', 'guest-ids.js', 'supplies.js', 'staff-admin.js', 'staff-academy.js', 'payedit.js', 'modules.js']) {
+  for (const a of ['founder.css', 'fx.js', 'metrics.js', 'charts.js', 'insights.js', 'desk.js', 'accounts.js', 'account.js', 'app.js', 'pricing.js', 'seo.js', 'people.js', 'channels-calendar.js', 'channels-prices.js', 'channels.js', 'invest-calc.js', 'invest-academy.js', 'invest.js', 'growth.js', 'cameras.js', 'cam-intel.js', 'guest-ids.js', 'supplies.js', 'staff-admin.js', 'staff-academy.js', 'staff-kyc.js', 'payedit.js', 'modules.js']) {
     f = f.replace(new RegExp(`(${a.replace('.', '\\.')})(\\?v=[0-9a-f]+)?"`, 'g'), `$1?v=${hash('founder/' + a)}"`);
   }
   f = f.replace(/("\/assets\/js\/cam-player\.js)(\?v=[0-9a-f]+)?"/g, `$1?v=${hash('assets/js/cam-player.js')}"`);   // live camera player, shared with /staff/
+  f = f.replace(/("\/staff\/kyc-agreement\.js)(\?v=[0-9a-f]+)?"/g, `$1?v=${hash('staff/kyc-agreement.js')}"`);   // caretaker agreement text, shared with /staff/
   if (f !== o) { writeFileSync('founder/index.html', f); changed++; }
 }
 // Staff portal (/staff/): its own files, linked relatively from staff/index.html
 if (existsSync('staff/index.html')) {
   let f = readFileSync('staff/index.html', 'utf8'); const o = f;
-  for (const a of ['staff.css', 'hindi-names.js', 'i18n.js', 'menu.js', 'bill.js', 'manager.js', 'pay.js', 'ids.js', 'academy.js', 'academy-data.js', 'supplies.js', 'app.js']) {
+  for (const a of ['staff.css', 'hindi-names.js', 'i18n.js', 'menu.js', 'bill.js', 'manager.js', 'pay.js', 'ids.js', 'academy.js', 'academy-data.js', 'supplies.js', 'kyc-agreement.js', 'profile.js', 'app.js']) {
     f = f.replace(new RegExp(`"(${a.replace('.', '\\.')})(\\?v=[0-9a-f]+)?"`, 'g'), `"$1?v=${hash('staff/' + a)}"`);
   }
   f = f.replace(/("\/assets\/js\/cam-player\.js)(\?v=[0-9a-f]+)?"/g, `$1?v=${hash('assets/js/cam-player.js')}"`);
