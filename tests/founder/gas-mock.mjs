@@ -15,7 +15,7 @@ function formatDate(date, tz, fmt) {
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][M - 1];
   return fmt.replace("yyyy-MM-dd'T'HH:mm:ssXXX", `${Y}-${pad(M)}-${pad(D)}T${pad(h)}:${pad(m)}:${pad(s)}+05:30`)
     .replace("yyyy-MM-dd'T'HH:mm:ss", `${Y}-${pad(M)}-${pad(D)}T${pad(h)}:${pad(m)}:${pad(s)}`)
-    .replace('yyyy-MM-dd', `${Y}-${pad(M)}-${pad(D)}`).replace('yyMMdd', `${String(Y).slice(2)}${pad(M)}${pad(D)}`)
+    .replace('yyyy-MM-dd HH:mm:ss', `${Y}-${pad(M)}-${pad(D)} ${pad(h)}:${pad(m)}:${pad(s)}`).replace('yyyy-MM-dd', `${Y}-${pad(M)}-${pad(D)}`).replace('yyMMdd', `${String(Y).slice(2)}${pad(M)}${pad(D)}`)
     .replace('d MMM yyyy, h:mm a', `${D} ${MON} ${Y}, ${h % 12 || 12}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`);
 }
 

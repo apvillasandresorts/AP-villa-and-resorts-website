@@ -86,8 +86,38 @@
     var lv = $('#ci-live', el); if (lv) lv.onclick = function () { watch(cam); };
     var rc = $('#ci-rec', el); if (rc) rc.onclick = function () { recording(x.cam_name, function () { return U.api('f.ci.rec', { incident_id: x.incident_id }); }); };
   }
-  function recording(name, fn) {
-    window.ApCam.open({ title: name, sub: 'Recording from about a minute before to two minutes after', live: function () { return fn(); }, L: { live: 'REC' } });
+  function recording(name, fn, sub) {
+    window.ApCam.open({ title: name, sub: sub || 'Recording from about a minute before to two minutes after', live: function () { return fn(); }, L: { live: 'REC' } });
+  }
+
+  /* ---------------------------------------------------------------- recordings at an exact date and time ---------------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function istParts(ms) { var d = new Date(ms + 330 * 60000); return { date: d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()), time: pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) }; }
+  function recordings(box, d) {
+    css();
+    var cams = (d.cameras || []).filter(function (c) { return !c.hidden; }), now = istParts(Date.now() - 15 * 60000), min = istParts(Date.now() - 60 * 864e5);
+    box.innerHTML = card('Play a recording', 'pick a camera, a date and the exact time (India time)', '<div class="fo-form">' +
+      '<label class="fo-field">Camera<select id="cr-cam">' + cams.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.encrypted ? ' disabled' : '') + '>' + esc(c.name) + (c.encrypted ? ' (encryption on)' : '') + '</option>'; }).join('') + '</select></label>' +
+      '<label class="fo-field">Date<input id="cr-date" type="date" min="' + min.date + '" max="' + now.date + '" value="' + now.date + '"></label>' +
+      '<label class="fo-field">From (time)<input id="cr-time" type="time" step="60" value="' + now.time + '"></label>' +
+      '<label class="fo-field">Length' + U.sel('cr-len', [['1', '1 minute'], ['5', '5 minutes'], ['10', '10 minutes'], ['15', '15 minutes'], ['30', '30 minutes']], '5') + '</label></div>' +
+      '<div class="fo-toolbar"><button class="btn btn--primary" id="cr-play"' + (cams.length ? '' : ' disabled') + '>Play</button><button class="btn" id="cr-save"' + (cams.length ? '' : ' disabled') + '>Save for a report</button></div>' +
+      '<div class="fo-form" id="cr-notebox" hidden><label class="fo-field">What happened (for the report)<input id="cr-note" maxlength="300" placeholder="e.g. car touched the main gate"></label><div class="fo-toolbar"><button class="btn btn--primary" id="cr-saveok">Save</button></div></div>' +
+      '<p class="fo-hint" id="cr-msg"></p>' +
+      '<p class="fo-hint">The video comes from the memory card in the camera (or EZVIZ cloud recording, if you have it). The card keeps only as many days as fit on it, then records over the oldest, so save anything important soon. "Save for a report" adds the exact time to Incidents, where its Recording button plays the same minutes again.</p>');
+    var m = $('#cr-msg', box), pick = function () { var c = $('#cr-cam', box), t = $('#cr-time', box).value, dt = $('#cr-date', box).value; return { id: c.value, name: c.options[c.selectedIndex] ? c.options[c.selectedIndex].text : 'Camera', from: dt && t ? dt + 'T' + t.slice(0, 5) : '', minutes: Number($('#cr-len', box).value) }; };
+    $('#cr-play', box).onclick = function () {
+      var p = pick(); if (!p.from) { m.textContent = 'Pick a date and time.'; return; } m.textContent = '';
+      recording(p.name, function () { return U.api('f.cb.rec', { id: p.id, from: p.from, minutes: p.minutes }).then(function (r) { if (serverOld(r)) return { ok: false, error: 'This needs the latest Founder OS server update.' }; if (r.ok) m.textContent = r.from_nice + ' to ' + r.to_nice.split(', ').pop() + ', from the ' + r.source + '.'; return r; }); },
+        'Recording from ' + p.from.replace('T', ' ') + ', ' + p.minutes + ' min');
+    };
+    $('#cr-save', box).onclick = function () { $('#cr-notebox', box).hidden = false; $('#cr-note', box).focus(); };
+    $('#cr-saveok', box).onclick = function () {
+      var p = pick(), b = this; if (!p.from) { m.textContent = 'Pick a date and time.'; return; } b.disabled = true;
+      U.api('f.cb.mark', { id: p.id, from: p.from, minutes: p.minutes, note: $('#cr-note', box).value }).then(function (r) { b.disabled = false;
+        if (serverOld(r)) { m.textContent = 'This needs the latest Founder OS server update.'; return; }
+        if (!r.ok) { m.textContent = r.error; return; } $('#cr-note', box).value = ''; $('#cr-notebox', box).hidden = true; toast('Saved to Incidents'); m.textContent = 'Saved to Incidents: ' + r.when + '.'; });
+    };
   }
 
   /* ---------------------------------------------------------------- insights: search, charts, health, report ---------------- */
@@ -273,5 +303,5 @@
     });
   }
 
-  window.FoCamIntel = { incidents: incidents, insights: insights, zones: zones, settings: settings, recording: recording, backup: backup };
+  window.FoCamIntel = { incidents: incidents, insights: insights, zones: zones, settings: settings, recording: recording, backup: backup, recordings: recordings };
 })();

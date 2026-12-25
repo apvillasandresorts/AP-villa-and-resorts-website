@@ -37,8 +37,8 @@ function fake(opts = {}) {
     if (/\/pic\//.test(r.url)) { s.pics++; return { code: 200, body: s.samePic ? 'SAMEJPEG'.repeat(50) : 'JPEG' + s.pics + 'x'.repeat(400 + (s.pics % 7)) }; }
     if (/alarm\/list$/.test(r.url)) return { code: 200, body: JSON.stringify({ code: '200', data: s.alarms || [] }) };
     if (/live\/address\/get$/.test(r.url)) {
-      s.rec.push(f.type);
-      if (f.type === '2') return { code: 200, body: JSON.stringify({ code: '60062', msg: 'no SD card' }) };
+      s.rec.push(f.type); (s.recAt = s.recAt || []).push([f.startTime, f.stopTime]);
+      if (f.type === '2' && !s.card) return { code: 200, body: JSON.stringify({ code: '60062', msg: 'no SD card' }) };
       if (f.type === '3' && !s.cloud) return { code: 200, body: JSON.stringify({ code: '60062', msg: 'no cloud recording' }) };
       return { code: 200, body: JSON.stringify({ code: '200', data: { url: 'https://isgpopen.ezvizlife.com:8883/v3/openlive/' + f.deviceSerial + '_1_2.m3u8?type=' + f.type } }) };
     }
@@ -236,4 +236,28 @@ test('photo backup in Drive: every hourly still saved per day folder, founder se
   assert.equal(env.files.size, before, 'no new photos while off');
   assert.ok(env.tab('CameraHealth').length >= 6, 'the health check itself goes on');
   g = env.api({ action: 'f.cb.save', token: ft2, set: { on: 'on', keep_days: 14 } }); assert.equal(g.set.keep_days, 14);
+});
+
+test('recordings: play a camera from an exact date and time (card first), save it for a report, play the saved window again', async () => {
+  const s = fake({ card: true }); const { env, ft } = await ready(s);
+  // now is 16 Oct 2026, 12:00 India time
+  let r = env.api({ action: 'f.cb.rec', token: ft, id: 'G11111111-1', from: '2026-10-15T21:40', minutes: 10 });
+  assert.equal(r.ok, true, r.error); assert.equal(r.source, 'memory card'); assert.match(r.url, /^https:\/\/isgpopen\.ezvizlife\.com/);
+  assert.deepEqual(s.recAt.pop(), ['2026-10-15 21:40:00', '2026-10-15 21:50:00']); assert.equal(r.from_nice, '15 Oct 2026, 9:40 PM');
+  assert.equal(env.api({ action: 'f.cb.rec', token: ft, id: 'G11111111-1', from: '2026-10-16T13:00', minutes: 5 }).code, 'time', 'the future is refused');
+  assert.equal(env.api({ action: 'f.cb.rec', token: ft, id: 'G11111111-1', from: 'yesterday' }).code, 'time');
+  assert.equal(env.api({ action: 'f.cb.rec', token: ft, id: 'G11111111-1', from: '2026-10-16T11:58', minutes: 30 }).to, '2026-10-16 12:00:00', 'never past now');
+  assert.equal(env.api({ action: 'f.cb.rec', token: ft, id: 'G11111111-1', from: '2026-10-15T08:00', minutes: 99 }).minutes, 30, 'at most 30 minutes');
+  assert.equal(env.api({ action: 'f.cb.rec', token: ft, id: 'D33333333-1', from: '2026-10-15T08:00' }).code, 'encrypted');
+  // save for a report: a low incident with the exact window; its Recording button plays that window
+  const m = env.api({ action: 'f.cb.mark', token: ft, id: 'G11111111-1', from: '2026-10-15T21:40', minutes: 10, note: 'Car hit the gate' });
+  assert.equal(m.ok, true, m.error); assert.equal(m.when, '15 Oct 2026, 9:40 PM to 9:50 PM (India time)');
+  const inc = env.tab('CameraIncidents').find(x => x.incident_id === m.incident_id);
+  assert.equal(inc.category, 'recording'); assert.equal(inc.priority, 'low'); assert.match(inc.detail_en, /Main gate, 15 Oct 2026, 9:40 PM to 9:50 PM \(India time\)\. Car hit the gate/);
+  assert.equal(env.mails.filter(x => /Recording saved/.test(x.subject || '')).length, 0, 'no alert for a saved recording');
+  r = env.api({ action: 'f.ci.rec', token: ft, incident_id: m.incident_id });
+  assert.equal(r.ok, true, r.error); assert.deepEqual(s.recAt.pop(), ['2026-10-15 21:40:00', '2026-10-15 21:50:00']);
+  // no card and no cloud: a plain message
+  s.card = false; r = env.api({ action: 'f.cb.rec', token: ft, id: 'G11111111-1', from: '2026-10-15T21:40' });
+  assert.equal(r.code, 'no_recording'); assert.match(r.error, /memory card/);
 });
