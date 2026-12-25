@@ -111,9 +111,9 @@
         '<div class="fo-toolbar"><button class="btn btn--primary" id="fc-save">Save</button></div>' +
         '<p class="fo-hint">The Chief Surveillance Officer sees only cameras you tick here, and only in the villas their login may see (People & HR → Staff app → Logins). A camera with no villa counts as a common area. Keep cameras out of guest rooms and bathrooms, and tell guests where cameras are.</p>'
         : '<div class="fo-empty">' + esc(d.error || 'No cameras found yet. Test the connection first.') + '</div>') +
-      '<div id="fc-watch"><div class="fo-loading"><div class="fo-spin"></div></div></div><div id="fc-intel"></div>';
+      '<div id="fc-watch"><div class="fo-loading"><div class="fo-spin"></div></div></div><div id="fc-intel"></div><div id="fc-backup"></div>';
     U.api('f.cam.log', { days: 1 }).then(function (j) { var w = $('#fc-watch', box); if (w && j.ok) watchCard(w, j.watch); else if (w) w.innerHTML = ''; });
-    if (window.FoCamIntel) window.FoCamIntel.settings($('#fc-intel', box));
+    if (window.FoCamIntel) { window.FoCamIntel.settings($('#fc-intel', box)); if (window.FoCamIntel.backup) window.FoCamIntel.backup($('#fc-backup', box)); }
     $('#fc-test', box).onclick = function () {
       var b = this, m = $('#fc-tmsg', box); b.disabled = true; m.textContent = 'Testing…';
       U.api('f.cam.test', {}).then(function (j) { b.disabled = false; if (!j.ok) { m.textContent = j.error; return; } m.textContent = 'Connected (' + j.region + '): ' + j.cameras + ' camera' + (j.cameras === 1 ? '' : 's') + ' found.' + (j.error ? ' ' + j.error : ''); fetchList(true).then(function (x) { vSetup(box, x); $('#fc-tmsg', box).textContent = m.textContent; }); });

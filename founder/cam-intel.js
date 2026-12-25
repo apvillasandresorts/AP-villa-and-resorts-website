@@ -258,5 +258,20 @@
     });
   }
 
-  window.FoCamIntel = { incidents: incidents, insights: insights, zones: zones, settings: settings, recording: recording };
+  /* ---------------------------------------------------------------- photo backup in Google Drive (founder) ---------------- */
+  function backup(w) {
+    U.api('f.cb.get', {}).then(function (j) {
+      if (!j || !j.ok) { w.innerHTML = ''; return; }
+      var s = j.set, when = j.last_at ? new Date(j.last_at) : null;
+      w.innerHTML = card('Photo backup in Google Drive', 'free, private to your Drive', '<div class="fo-form">' +
+        '<label class="fo-field">Save every camera picture to Drive' + U.sel('cb-on', [['on', 'On'], ['off', 'Off']], s.on) + '</label>' +
+        '<label class="fo-field">Keep for (days)<input id="cb-keep" type="number" min="7" max="60" value="' + esc(s.keep_days) + '"></label></div>' +
+        '<div class="fo-toolbar"><button class="btn btn--primary" id="cb-save">Save</button>' + (j.url ? '<a class="btn" href="' + esc(j.url) + '" target="_blank" rel="noopener">Open the Drive folder</a>' : '') + '</div>' +
+        '<p class="fo-hint">' + (when ? 'Today: ' + esc(j.today) + ' picture' + (j.today === 1 ? '' : 's') + ' saved. Last at ' + esc(when.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })) + '.' : 'No pictures saved yet. The first ones come with the next hourly camera check.') + '</p>' +
+        '<p class="fo-hint">The hourly camera health check takes one picture from each online camera; each one is kept in "AP Villas Camera Backup", one folder per day, and day folders older than the keep period go to the Drive trash. That is about 100 pictures a day for 4 cameras, well under 1 GB a month. These are photos, not video: for continuous video, use a memory card in each camera (the Recording button plays it). Turn the hourly health check on above, or no pictures are taken.</p>');
+      $('#cb-save', w).onclick = function () { U.api('f.cb.save', { set: { on: $('#cb-on', w).value, keep_days: $('#cb-keep', w).value } }).then(function (r) { if (!r.ok) return toast(r.error, true); toast('Saved'); backup(w); }); };
+    });
+  }
+
+  window.FoCamIntel = { incidents: incidents, insights: insights, zones: zones, settings: settings, recording: recording, backup: backup };
 })();

@@ -214,3 +214,26 @@ test('stats and weekly report come only from the log; Telegram alerts after the 
   const ss = env.api({ action: 'f.ci.set.save', token: ft, set: { tg_min: 'critical', quiet: 'on', quiet_from: 22, quiet_to: 7, keep_days: 14 } });
   assert.equal(ss.set.keep_days, 14); assert.equal(ss.set.tg_min, 'critical');
 });
+
+test('photo backup in Drive: every hourly still saved per day folder, founder sees the folder, old days trashed, can be turned off', async () => {
+  const s = fake(); const { env, ft } = await ready(s);
+  env.fo.foHourly();
+  const day = d => env.folder.kids.find(k => k.getName() === d && !k.trashed);
+  const filesIn = f => [...env.files.values()].filter(b => b.parent === f.getId());
+  const d1 = day('2026-10-16'); assert.ok(d1, 'a folder for today');
+  const pics = filesIn(d1); assert.equal(pics.length, 2, 'the two online cameras without encryption');
+  assert.ok(pics.every(b => /^(Main gate|Aranya hall) 2026-10-16 12-00\.jpg$/.test(b.name) && b.type === 'image/jpeg'), pics.map(b => b.name).join());
+  let g = env.api({ action: 'f.cb.get', token: ft });
+  assert.equal(g.ok, true, g.error); assert.equal(g.set.on, 'on'); assert.equal(g.set.keep_days, 30); assert.equal(g.today, 2); assert.match(g.url, /^https:\/\/drive\.google\.com\//);
+  // 31 days later the old day goes to the trash, the new day is kept
+  env.clock.advance(31 * 864e5); env.cache.clear(); env.fo.foHourly();
+  assert.equal(day('2026-10-16'), undefined, 'older than 30 days: trashed'); assert.ok(day('2026-11-16'));
+  // keep period is limited to 7..60 days; off stops new photos
+  const ft2 = await env.login();
+  g = env.api({ action: 'f.cb.save', token: ft2, set: { on: 'off', keep_days: 500 } });
+  assert.equal(g.ok, true, g.error); assert.equal(g.set.on, 'off'); assert.equal(g.set.keep_days, 30);
+  const before = env.files.size; env.clock.advance(3600e3); env.cache.clear(); env.fo.foHourly();
+  assert.equal(env.files.size, before, 'no new photos while off');
+  assert.ok(env.tab('CameraHealth').length >= 6, 'the health check itself goes on');
+  g = env.api({ action: 'f.cb.save', token: ft2, set: { on: 'on', keep_days: 14 } }); assert.equal(g.set.keep_days, 14);
+});
