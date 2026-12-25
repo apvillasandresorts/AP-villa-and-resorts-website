@@ -439,11 +439,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .ac-speak { margin-bottom: 6px; }
 .ac-foot { margin-top: 18px; align-items: center; }
 .ac-q { border: 1.5px solid var(--line); margin: 12px 0; }
-.ac-q legend { padding: 0 2px 8px; font-size: 17px; line-height: 1.5; }
+.ac-qt { margin: 0 0 6px; font-size: 17px; line-height: 1.5; }
 .ac-opt { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 12px 14px; min-height: 48px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }
 .ac-opt[aria-pressed="true"] { border-color: var(--g); background: #E7F0EA; font-weight: 700; box-shadow: inset 0 0 0 1px var(--g); }
-.ac-submit { position: sticky; bottom: 0; background: var(--card); padding: 12px 0 4px; border-top: 1px solid var(--line); }
-.ac-submit .st-btn { width: 100%; }
+.ac-submit { position: sticky; bottom: 0; display: flex; align-items: center; gap: 12px; background: var(--cream); padding: 10px 0 4px; border-top: 1px solid var(--line); }
+.ac-submit .st-btn { flex: 1; }
 .ac-result { text-align: center; padding: 18px 12px; border-radius: 16px; margin-bottom: 8px; }
 .ac-result .st-ic { width: 44px; height: 44px; }
 .ac-result.is-pass { background: var(--okbg); color: var(--ok); } .ac-result.is-fail { background: var(--warnbg); color: var(--warn); }

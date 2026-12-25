@@ -214,11 +214,11 @@
     var p = H.sheet('<div class="ac-read ac-exam"><p class="ac-lv">' + esc(w('level', { n: c.level })) + ' · ' + esc(c.hi) + '</p><h2>' + esc(w('exam_h', { name: c.hi })) + '</h2><p class="st-muted">' + esc(w('exam_help', { n: c.exam.length, p: A.home.pass })) + '</p>' +
       order.map(function (qi, n) {
         var q = c.exam[qi];
-        return '<fieldset class="st-card ac-q" data-q="' + qi + '"><legend><b>' + (n + 1) + '.</b> ' + esc(q.q) + '</legend>' + opts[qi].map(function (oi) {
+        return '<div class="st-card ac-q" role="group" data-q="' + qi + '"><p class="ac-qt"><b>' + (n + 1) + '.</b> ' + esc(q.q) + '</p>' + opts[qi].map(function (oi) {
           return '<button type="button" class="ac-opt" data-o="' + oi + '" aria-pressed="false">' + esc(q.o[oi]) + '</button>';
-        }).join('') + '</fieldset>';
+        }).join('') + '</div>';
       }).join('') +
-      '<div class="ac-submit"><span class="st-small" id="ac-n">' + esc(w('answered', { a: 0, b: c.exam.length })) + '</span><div class="st-err" id="ac-e"></div><button class="st-btn st-btn--primary st-btn--big" id="ac-go" disabled>' + esc(w('submit')) + '</button></div></div>', 'st-sheet--full ac-noclose');
+      '<div class="st-err" id="ac-e"></div><div class="ac-submit"><span class="st-small" id="ac-n">' + esc(w('answered', { a: 0, b: c.exam.length })) + '</span><button class="st-btn st-btn--primary" id="ac-go" disabled>' + esc(w('submit')) + '</button></div></div>', 'st-sheet--full ac-noclose');
     // a tap outside or the close button asks first, so the answers are not lost by mistake
     var x = $('[data-x]', p); if (x) x.removeAttribute('data-x');
     var leave = function () { if (done || !ans.some(function (v) { return v >= 0; }) || window.confirm(w('sure_leave'))) H.close(p); };
