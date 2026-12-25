@@ -33,6 +33,7 @@ function foCamAiNow_(scope, b, actor) {
 /** Turn or zoom a camera that can move (pan / tilt / zoom models). A short nudge: start, wait, stop. */
 const FO_CAM_PTZ = { up: 0, down: 1, left: 2, right: 3, zoomin: 8, zoomout: 9 };
 function foCamPtz_(scope, b, actor) {
+  if (!scope || !scope.all) return { ok: false, code: 'no_ptz', error: 'Only the owner can turn or zoom cameras, from Founder OS.' };
   const cam = foCamFind_(scope, b.id); if (!cam) return { ok: false, code: 'not_found', error: 'Camera not found.' };
   const dir = FO_CAM_PTZ[String(b.dir || '')]; if (dir === undefined) return { ok: false, code: 'dir', error: 'Pick a direction.' };
   if (!cam.online) return { ok: false, code: 'offline', error: foCamErr_('20007') };

@@ -145,7 +145,6 @@
         CAMLOG.push({ log_id: 'L' + (seq++), ts: now(), cam_id: b.id, cam_name: cm.name, kind: 'ai', severity: 'medium', text_en: note.scene_en + ' · 1 people, 2 vehicles, gate closed · ⚠ ' + note.concerns[0].en, text_hi: note.scene_hi + ' · 1 लोग, 2 गाड़ियाँ, गेट बंद · ⚠ ' + note.concerns[0].hi, people: '1' });
         return delay({ ok: true, note: note });
       }
-      if (action === 'f.st.cam.ptz') return delay(b.id === 'c1' ? { ok: true, moved: b.dir } : { ok: false, code: 'no_ptz' });
       if (action === 'f.st.cam.report') {
         if (!b.text) return delay({ ok: false, code: 'note' });
         var cr = DEMO_CAMS.filter(function (c) { return c.id === b.id; })[0] || { name: '' };

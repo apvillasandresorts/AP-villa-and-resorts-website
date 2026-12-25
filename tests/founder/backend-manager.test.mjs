@@ -217,7 +217,7 @@ test('cameras: the founder pastes the EZVIZ keys in Founder OS; India region; ke
   assert.equal(env.api({ action: 'f.cam.list', token: ft }).ready, false);
 });
 
-test('surveillance tools: summary counts, AI look on demand (rate-limited), mark an alert checked, turn a camera, report what you saw, team alert emails only when turned on', async () => {
+test('surveillance tools: summary counts, AI look on demand (rate-limited), mark an alert checked, team cannot turn cameras (founder only), report what you saw, team alert emails only when turned on', async () => {
   const ez = ezviz();
   const { env, ft, care, mgr } = await ready(ez.http);
   env.props.set('EZVIZ_APP_KEY', 'KEY'); env.props.set('EZVIZ_APP_SECRET', 'SECRET'); env.props.set('GEMINI_API_KEY', 'g');
@@ -243,11 +243,9 @@ test('surveillance tools: summary counts, AI look on demand (rate-limited), mark
   lg = env.api({ action: 'f.st.cam.log', token: mgr.token });
   assert.equal(lg.summary.unchecked, 0); assert.ok(lg.log.find(x => x.log_id === ai.log_id).ack_at);
   assert.equal(env.api({ action: 'f.st.cam.ack', token: mgr.token, log_id: 'nope' }).code, 'not_found');
-  // turn the camera: start then stop; a fixed camera says so
+  // the surveillance team cannot turn or zoom: the owner fixes the view in Founder OS
   const mv = env.api({ action: 'f.st.cam.ptz', token: mgr.token, id: gate.id, dir: 'left' });
-  assert.equal(mv.ok, true, mv.error); assert.deepEqual(ez.ptz, ['start:G11111111:2', 'stop:G11111111:2']);
-  assert.equal(env.api({ action: 'f.st.cam.ptz', token: mgr.token, id: hall.id, dir: 'up' }).code, 'no_ptz');
-  assert.equal(env.api({ action: 'f.st.cam.ptz', token: mgr.token, id: gate.id, dir: 'spin' }).code, 'dir');
+  assert.equal(mv.ok, false); assert.equal(mv.code, 'no_ptz'); assert.equal(ez.ptz, undefined, 'the camera never moved');
   // report what you saw: logged and emailed to the owner
   assert.equal(env.api({ action: 'f.st.cam.report', token: mgr.token, id: gate.id, text: '' }).code, 'note');
   const before = env.mails.length;
@@ -267,5 +265,8 @@ test('surveillance tools: summary counts, AI look on demand (rate-limited), mark
   // the founder can check alerts and turn cameras too
   const fl = env.api({ action: 'f.cam.log', token: ft }).log.find(x => x.kind === 'report');
   assert.equal(env.api({ action: 'f.cam.ack', token: ft, log_id: fl.log_id }).ok, true);
-  assert.equal(env.api({ action: 'f.cam.ptz', token: ft, id: 'G11111111-1', dir: 'zoomin' }).ok, true);
+  const fm = env.api({ action: 'f.cam.ptz', token: ft, id: 'G11111111-1', dir: 'zoomin' });
+  assert.equal(fm.ok, true, fm.error); assert.deepEqual(ez.ptz, ['start:G11111111:8', 'stop:G11111111:8'], 'only the founder moves cameras');
+  assert.equal(env.api({ action: 'f.cam.ptz', token: ft, id: 'A22222222-1', dir: 'up' }).code, 'no_ptz');
+  assert.equal(env.api({ action: 'f.cam.ptz', token: ft, id: 'G11111111-1', dir: 'spin' }).code, 'dir');
 });
