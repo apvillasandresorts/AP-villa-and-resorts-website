@@ -77,13 +77,14 @@ test('budget vs actual per category', () => {
   assert.equal(staff.variance, 5000); assert.equal(rev.actual, M.compute(D, '2026-09-01', '2026-09-30').net_accommodation_revenue);
 });
 
-test('forecast: refuses with too little history; with history it backtests 4 methods and keeps nights already booked as a floor', () => {
+test('forecast: refuses with too little history; with history it backtests 4 classic + 3 dated methods and keeps nights already booked as a floor', () => {
   const short = { today: '2026-10-16', properties: props, channels, bookings: history().bookings.filter(b => b.checkin > '2026-10-01'), payments: [], blocks: [] };
   const s = I.forecast(short, 'occupied', 30);
   assert.equal(s.sufficient, false); assert.match(s.reason, /history/);
   const D = history(), f = I.forecast(D, 'occupied', 14);
   assert.equal(f.sufficient, true);
-  assert.equal(f.accuracy.length, 4);
+  assert.equal(f.accuracy.length, 7);
+  assert.equal(I.forecast(D, 'occupied', 14, null, { dated: false }).accuracy.length, 4);
   f.accuracy.forEach(a => { assert.ok(a.mae >= 0 && a.rmse >= a.mae - 1e-9); });
   assert.equal(f.points.length, 14);
   f.points.forEach(p => { assert.ok(p.forecast >= p.on_books && p.forecast <= 5 && p.lower <= p.forecast + 1e-9 && p.upper >= p.forecast - 1e-9); });

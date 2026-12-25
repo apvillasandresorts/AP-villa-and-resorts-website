@@ -248,6 +248,67 @@ var FoInsights = (function () {
     return { mae: abs / n, rmse: Math.sqrt(sq / n), wape: act ? abs / act : null, bias: bias / n, n: n, errors: errs };
   }
   function quantile(a, q) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }); var i = (s.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); }
+  // ---- demand models that use more than the daily history (Dec 2026): booking pace (pickup) and the Ujjain event calendar ----
+  // Pickup is the method hotel revenue managers rely on most (Weatherford & Kimes 2003): final = on the books today + the pickup
+  // usually seen between that lead time and the night. Both are backtested like the others and only win when they are more accurate.
+  /** For each night: the bookings that use it, with the date each was made (IST) and its value that night. Built once per data object. */
+  function nightBook(data, kind, f) {
+    var memo = data.__nb || (function () { var o = {}; try { Object.defineProperty(data, '__nb', { value: o, enumerable: false, writable: true }); } catch (e) { data.__nb = o; } return o; })();
+    var key = kind + '|' + (f && f.property || 'all'); if (memo[key]) return memo[key];
+    var Mx = M(), by = {};
+    Mx.nights(data, '2000-01-01', '2100-12-31', f).forEach(function (n) {
+      var made = Mx.dateOf(n.booking.created_at) || n.booking.checkin;
+      if (made > n.date) made = n.date;
+      (by[n.date] = by[n.date] || []).push({ made: made, v: kind === 'occupied' ? 1 : n.revenue });
+    });
+    return (memo[key] = by);
+  }
+  function otbOf(nb, night, cut) { var s = 0; (nb[night] || []).forEach(function (x) { if (x.made < cut) s += x.v; }); return s; }
+  function finalOf(nb, night) { var s = 0; (nb[night] || []).forEach(function (x) { s += x.v; }); return s; }
+  function wkType(d) { var w = new Date(t(d)).getUTCDay(); return w === 5 || w === 6 ? 'we' : 'wd'; }
+  /** Average pickup by lead time (and Fri/Sat vs other nights when there are 8+ examples) learned from the 120 nights before `cut`. */
+  function pickupCurve(nb, cut, h) {
+    var curve = [];
+    for (var L = 0; L < h; L++) {
+      var all = [], by = { we: [], wd: [] };
+      for (var i = 1; i <= 120; i++) { var d = add(cut, -i); if (add(d, -L) < '2000-01-01') continue; var pu = finalOf(nb, d) - otbOf(nb, d, add(d, -L)); all.push(pu); by[wkType(d)].push(pu); }
+      var mean = function (a) { return a.length ? sum(a) / a.length : 0; };
+      curve.push({ all: mean(all), we: by.we.length >= 8 ? mean(by.we) : mean(all), wd: by.wd.length >= 8 ? mean(by.wd) : mean(all) });
+    }
+    return curve;
+  }
+  function pickupForecast(nb, cut, h) { var c = pickupCurve(nb, cut, h), o = []; for (var L = 0; L < h; L++) { var d = add(cut, L); o.push(otbOf(nb, d, cut) + c[L][wkType(d)]); } return o; }
+  /** Event uplift: how much busier event and long-weekend nights were than the weekday-pattern fit, shrunk towards 1 when few were seen. */
+  function eventDays(data) { var set = {}; allEvents(data.events).forEach(function (e) { for (var d = e.start; d <= e.end; d = add(d, 1)) set[d] = 1; }); return set; }
+  function calendarFit(y, dates, ev) {
+    var base = METHODS.seasonal_smoothing.fit(y), n = y.length, mean = sum(y) / n || 0, idx = [0, 0, 0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0, 0, 0];
+    for (var i = 0; i < n; i++) if (!ev[dates[i]]) { idx[i % 7] += y[i]; cnt[i % 7]++; }
+    var plain = idx.map(function (v, k) { return cnt[k] ? v / cnt[k] : mean; }), evY = 0, evB = 0, k2 = 0;
+    for (var j = 0; j < n; j++) if (ev[dates[j]]) { evY += y[j]; evB += plain[j % 7]; k2++; }
+    var raw = evB > 0 ? evY / evB : 1, lift = 1 + (raw - 1) * k2 / (k2 + 10);   // 10 event nights = half weight
+    lift = Math.max(0.7, Math.min(2.5, lift));
+    return { lift: lift, events: k2, fc: function (h, startDate) { var f0 = base(h); return f0.map(function (v, i) { return ev[add(startDate, i)] ? v * lift : v; }); } };
+  }
+  /** Rolling-origin backtest for the methods that need dates or bookings (same folds and error measures as backtest()). */
+  function backtestDated(data, kind, f, y, dates, h, method, folds) {
+    var nb = kind === 'occupied' || kind === 'revenue' ? nightBook(data, kind, f) : null, ev = eventDays(data);
+    if ((method === 'pickup' || method === 'ensemble') && !nb) return null;
+    var errs = [], abs = 0, sq = 0, act = 0, bias = 0, n = 0;
+    for (var k = folds; k >= 1; k--) {
+      var cut = y.length - k * h; if (cut < 28) continue;
+      var c = dates[cut], fc = datedFit(method, nb, ev, y.slice(0, cut), dates.slice(0, cut), c, h);
+      y.slice(cut, cut + h).forEach(function (r, i) { var e = fc[i] - r; abs += Math.abs(e); sq += e * e; act += Math.abs(r); bias += e; n++; errs.push(e); });
+    }
+    if (!n) return null;
+    return { mae: abs / n, rmse: Math.sqrt(sq / n), wape: act ? abs / act : null, bias: bias / n, n: n, errors: errs };
+  }
+  function datedFit(method, nb, ev, y, dates, cut, h) {
+    if (method === 'calendar') return calendarFit(y, dates, ev).fc(h, cut);
+    var pu = pickupForecast(nb, cut, h); if (method === 'pickup') return pu;
+    var cal = calendarFit(y, dates, ev).fc(h, cut); return pu.map(function (v, i) { return (v + cal[i]) / 2; });   // ensemble: pace and calendar together
+  }
+  var DATED = { calendar: 'Weekday pattern + Ujjain event calendar', pickup: 'Booking pace (on the books + usual pickup)', ensemble: 'Blend of booking pace and event calendar' };
+
   /**
    * Forecast a daily series h days ahead. History = [historyFrom, today-1]. Picks the method with the lowest backtest error (WAPE, else MAE).
    * Returns sufficiency info instead of a forecast when history is too short.
@@ -264,9 +325,11 @@ var FoInsights = (function () {
     if (y.length < need || nonzero < 10) return Object.assign(info, { sufficient: false, reason: 'Needs at least ' + need + ' days of history with 10+ active days (have ' + y.length + ' days, ' + nonzero + ' active).' });
     var folds = Math.min(6, Math.floor((y.length - 28) / h)) || 1, results = [];
     Object.keys(METHODS).forEach(function (k) { var b = backtest(y, h, k, folds); if (b) results.push({ method: k, label: METHODS[k].label, mae: b.mae, rmse: b.rmse, wape: b.wape, bias: b.bias, n: b.n, errors: b.errors }); });
+    var dates = hist.map(function (p) { return p.date; });
+    if (opts.dated !== false && y.length >= 56) Object.keys(DATED).forEach(function (k) { var b = backtestDated(data, kind, f, y, dates, h, k, folds); if (b) results.push({ method: k, label: DATED[k], mae: b.mae, rmse: b.rmse, wape: b.wape, bias: b.bias, n: b.n, errors: b.errors, dated: true }); });
     if (!results.length) return Object.assign(info, { sufficient: false, reason: 'Not enough history to backtest.' });
     results.sort(function (a, b) { return (a.wape != null && b.wape != null ? a.wape - b.wape : a.mae - b.mae); });
-    var best = results[0], fc = METHODS[best.method].fit(y)(h), lo = quantile(best.errors, 0.1), hi = quantile(best.errors, 0.9);
+    var best = results[0], fc = best.dated ? datedFit(best.method, kind === 'occupied' || kind === 'revenue' ? nightBook(data, kind, f) : null, eventDays(data), y, dates, today, h) : METHODS[best.method].fit(y)(h), lo = quantile(best.errors, 0.1), hi = quantile(best.errors, 0.9);
     var cap = kind === 'occupied' ? Mx.available : null;
     var points = fc.map(function (v, i) {
       var d = add(today, i), mean = Math.max(0, v), upper = Math.max(0, v - lo), lower = Math.max(0, v - hi);
@@ -579,7 +642,7 @@ var FoInsights = (function () {
     EVENTS: EVENTS, allEvents: allEvents, longWeekends: longWeekends, eventImpact: eventImpact,
     decompose: decompose, channelProfit: channelProfit, seasonality: seasonality, weekendByVilla: weekendByVilla, discountEffect: discountEffect, cancellationLeakage: cancellationLeakage, forwardOccupancy: forwardOccupancy,
     EXPENSE_CATEGORIES: EXPENSE_CATEGORIES, finance: finance, receivablesAging: receivablesAging, cashflow: cashflow, budgetVsActual: budgetVsActual, expensesIn: expensesIn,
-    METHODS: METHODS, daily: daily, backtest: backtest, forecast: forecast, scenarioBase: scenarioBase, scenario: scenario, scenarioPresets: scenarioPresets,
+    METHODS: METHODS, DATED: DATED, daily: daily, backtest: backtest, backtestDated: backtestDated, pickupCurve: pickupCurve, nightBook: nightBook, calendarFit: calendarFit, forecast: forecast, scenarioBase: scenarioBase, scenario: scenario, scenarioPresets: scenarioPresets,
     PRICING_DEFAULTS: PRICING_DEFAULTS, PRICING_VARIABLES: PRICING_VARIABLES, pricingSettings: pricingSettings, pricingContext: pricingContext, priceFor: priceFor, pricing: pricing, marketFor: marketFor,
     anomalies: anomalies, recommendations: recommendations, REPORT_TYPES: REPORT_TYPES, reportPeriod: reportPeriod, reportDue: reportDue, buildReport: buildReport, reportHtml: reportHtml,
   };

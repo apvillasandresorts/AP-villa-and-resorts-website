@@ -40,8 +40,8 @@ var FoDesk = (function () {
     caps: { demand: 0.10, calendar: 0.15, weather: 0.10, compression: 0.12, arrivals: 0.06 },
     // model refinements (Dec 2026, backtested in scripts/pricing-backtest.mjs): trim = drop scan prices that are far off that competitor's
     // own usual price after allowing for the night's market-wide move (typos, whole-stay totals, room-only listings); weekday = learn
-    // each weekday's price level (not only weekday vs Fri/Sat); bands = low–high from measured forecast error and, in fill mode, up to the market median
-    model: { trim: true, trim_lo: 0.45, trim_hi: 2.2, weekday: true, bands: 'calibrated' },
+    // each weekday's price level (not only weekday vs Fri/Sat); local = adjust for the comp set's recent level on nearby checked nights; bands = low–high from measured forecast error and, in fill mode, up to the market median
+    model: { trim: true, trim_lo: 0.45, trim_hi: 2.2, weekday: true, local: true, bands: 'calibrated' },
     weights: {},                         // per-signal weight overrides (0 switches a signal off)
     comp: { weights: { size: 30, whole: 15, distance: 20, price: 15, rating: 10, amenities: 10 }, size: 10, min_hotels: 3, swap_margin: 10, swap_weeks: 3,   /* swap_weeks = consecutive daily re-ranks a challenger must win */ max_km: 5, pinned: [], excluded: [] },
     // "fill" (default, owner rule 26 Oct 2026): the price is read straight off the market's price ladder for the night, at the point where the chance
@@ -385,11 +385,37 @@ var FoDesk = (function () {
     if (pool.length < 3) return null;
     var ci = calIndex(data, propertyId, date, now), lift = 1 + mdl.k * (ci - 1), lead = Math.max(0, Math.round((t(date) - t(today)) / DAY));
     if (cfg.model && cfg.model.weekday && scope === 'comp set') lift *= mdl.weekday[new Date(t(date)).getUTCDay()];
+    var loc = scope === 'comp set' && cfg.model && cfg.model.local !== false ? localLevel(data, propertyId, date, cfg, now, mdl, opts.exclude) : null;
+    if (loc) lift *= loc.factor;
     var med = median(pool) * lift, toStay = clamp(mdl.drift * lead, -0.25, 0.25);
     var sBase = mdl.sell[b] != null ? mdl.sell[b] : mdl.sell.all, sp = sBase == null ? null : clamp(sBase * (1 + 2 * (ci - 1)) * (lead <= 3 ? mdl.sell.near : lead <= 14 ? mdl.sell.mid : mdl.sell.far), 0, 0.95);
     return { date: date, median: Math.round(med), p25: Math.round(quant(pool, 0.25) * lift), p75: Math.round(quant(pool, 0.75) * lift), at_stay: Math.round(med * (1 + toStay)), sellout_p: sp == null ? null : Math.round(sp * 100) / 100,
-      calendar: Math.round(ci * 100) / 100, weekday: Math.round(mdl.weekday[new Date(t(date)).getUTCDay()] * 1000) / 1000, k: Math.round(mdl.k * 100) / 100, drift_per_day: mdl.drift, competitors: pool.length, nights_seen: mdl.nights, scope: scope,
+      local: loc ? Math.round(loc.factor * 1000) / 1000 : 1, local_nights: loc ? loc.nights : 0, calendar: Math.round(ci * 100) / 100, weekday: Math.round(mdl.weekday[new Date(t(date)).getUTCDay()] * 1000) / 1000, k: Math.round(mdl.k * 100) / 100, drift_per_day: mdl.drift, competitors: pool.length, nights_seen: mdl.nights, scope: scope,
       quality: scope === 'market-wide' ? 'fair' : pool.length >= 6 && mdl.nights >= 8 ? 'good' : pool.length >= 3 && mdl.nights >= 3 ? 'fair' : 'thin' };
+  }
+  /**
+   * Recent market level (Dec 2026): how far the comp set's prices on checked nights near this one (±21 days) sit above or below their usual
+   * level, after taking out the weekday and calendar effects the model already uses. Catches season swings and local busy or quiet spells
+   * that no calendar feed lists. Nearer nights count more; the effect fades with distance and is shrunk when few nights were checked.
+   */
+  function localLevel(data, propertyId, date, cfg, now, mdl, exclude) {
+    var mm = memo(data), ck = 'rel:' + propertyId + ':' + (exclude || '');
+    if (!mm[ck]) {
+      var rel = {};
+      scanned(data, propertyId, cfg, now).forEach(function (x) {
+        if (x.date === exclude) return; var b2 = isWkend(x.date) ? 'we' : 'wd';
+        var rs = x.m.rows.filter(function (r) { return !r.sold_out && r.price > 0 && mdl.norms[r.key + '|' + b2]; }).map(function (r) { return r.price / mdl.norms[r.key + '|' + b2]; });
+        if (rs.length < 3) return;
+        var expect = (1 + mdl.k * (calIndex(data, propertyId, x.date, now) - 1)) * (cfg.model.weekday ? mdl.weekday[new Date(t(x.date)).getUTCDay()] : 1);
+        rel[x.date] = median(rs) / expect;
+      });
+      mm[ck] = rel;
+    }
+    var R = mm[ck], sw = 0, sv = 0, n = 0, nearest = 99;
+    for (var i = -21; i <= 21; i++) { if (!i) continue; var d = add(date, i); if (!(d in R)) continue; var w = 1 / (1 + Math.abs(i) / 5); sw += w; sv += w * Math.log(R[d]); n++; nearest = Math.min(nearest, Math.abs(i)); }
+    if (n < 2) return null;
+    var shrink = sw / (sw + 1.5), fade = Math.exp(-Math.max(0, nearest - 1) / 21);
+    return { factor: clamp(Math.exp(sv / sw * shrink * fade), 0.75, 1.35), nights: n };
   }
   /** Each known non-hotel competitor's median price for a night type (wd / we), size-adjusted to this property: the market-wide pool. */
   function marketWide(data, propertyId, cfg, b) {
