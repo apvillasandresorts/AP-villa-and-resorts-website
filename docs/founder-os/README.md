@@ -104,6 +104,22 @@ add a language by copying the `en` block). `/staff/?demo=1` shows every screen w
   with price and on/off). Settings key `bf_menu`. Owner rule for guest wording: "breakfast orders taken 7 AM to 9 AM", not "free"/"complimentary".
 - **Install:** add script file `FoBreakfast` = `docs/founder-os/FoBreakfast.gs` (after FoStaff), then deploy a new version. It hooks into FoCore, FoData and FoStaff itself when the project loads, so no other file changes.
 
+### Guest ID check by the caretaker · `staff/ids.js` + `docs/founder-os/FoGuestIds.gs` + `founder/guest-ids.js` (25 Dec 2026)
+- E-check-in saves guests' ID photos in the private Drive folder **AP Villas E-Check-in IDs** (one sub-folder per check-in; the E-Check-in sheet's
+  "ID files (Drive)" column points to it). A booking is linked to its check-in by origin (`echeckin` + reference), a later matching check-in
+  (duplicate_attempt), or the same OTA booking ID and check-in day.
+- Staff app → a stay → **पहचान पत्र (ID)** line (caretaker logins only, his villas only, from the day before check-in to 3 days after check-out):
+  the check-in details (main guest, adults, other guests, ID type + last 4), each ID file the guest sent (opened one at a time, never stored on
+  the phone) with **साफ़ है / ठीक नहीं** (not clear needs a reason), **ID की फोटो जोड़ें** for a missing ID (camera or gallery, made smaller on the
+  phone), and the caretaker's check: **सभी ID मिल गए** or **कुछ ID अभी बाकी हैं** (with whose; the founder gets an email).
+- An added photo goes into the check-in's own sub-folder (a check-in without files gets one and its sheet cell is filled; a booking with no
+  check-in gets "<booking id> <guest> (staff)" in the same parent). Never shared by link. Tabs `GuestIds` (staff photos + clear / not clear marks)
+  and `GuestIdChecks` (each check). Each upload, mark and check is written to the booking's history; each picture opened to the audit log.
+- Founder OS: booking detail → **Guest IDs** (check status, check-ins, every file with who added / checked it, all checks); managers and the
+  founder open pictures inside Founder OS (`f.ids.img`) and get a link to the private Drive folder. The surveillance login never sees IDs.
+- **Install:** add script file `FoGuestIds` = `docs/founder-os/FoGuestIds.gs` as the LAST file, then deploy a new version. It hooks into FoCore,
+  FoData and FoStaff itself, so no other file changes. Demo: `/staff/?demo=1` uses made-up sample ID cards.
+
 ## Growth & Strategy (front end `founder/growth.js`, back end `docs/founder-os/FoGrowth.gs`)
 Tab "Growth & Strategy" (Analytics group). Real data only; nothing is sent, published or paid for without the founder's own click.
 - **Scorecard:** bookings made, direct share, net value, OTA commission (recorded / from Settings rates / "unknown", never guessed), "found us via", repeat guests, partner pipeline, engine states.

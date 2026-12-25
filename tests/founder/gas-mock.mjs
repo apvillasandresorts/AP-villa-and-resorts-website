@@ -71,9 +71,9 @@ export function makeEnv({ checkins = [], analytics = null, http = null, gmail = 
       getAs: t => { if (t !== 'application/pdf') throw new Error('bad type'); return blob('%PDF ' + data.length, t, name); } };
     return b;
   }
-  const folder = { getId: () => 'FOLDER1', createFile: b => { const id = 'F' + (files.size + 1); files.set(id, b); return { getId: () => id }; },
+  const folder = { getId: () => 'FOLDER1', getUrl: () => 'https://drive.google.com/drive/folders/FOLDER1', createFile: b => { const id = 'F' + (files.size + 1); files.set(id, b); return { getId: () => id }; },
     getFoldersByName: () => { let done = false; return { hasNext: () => !done, next: () => { done = true; return folder; } }; }, createFolder: () => folder,
-    getFiles: () => { const all = [...files.entries()]; let i = 0; return { hasNext: () => i < all.length, next: () => { const [id, b] = all[i++]; return { getDateCreated: () => new Date(b.created || now), setTrashed: () => { files.delete(id); } }; } }; } };
+    getFiles: () => { const all = [...files.entries()]; let i = 0; return { hasNext: () => i < all.length, next: () => { const [id, b] = all[i++]; return { getId: () => id, getName: () => b.name || '', getMimeType: () => b.type || '', getDateCreated: () => new Date(b.created || now), setTrashed: () => { files.delete(id); } }; } }; } };
   const checkinSheet = new Sheet('E-Check-in');
   // UrlFetchApp: a handler(request) → { code, body } set per test (Search Console, the live site); default = permission not granted yet
   const net = { handler: http, calls: [] };
@@ -112,14 +112,14 @@ export function makeEnv({ checkins = [], analytics = null, http = null, gmail = 
     ScriptApp: { getOAuthToken: () => 'test-token', getProjectTriggers: () => [], deleteTrigger() {}, newTrigger: () => { const t = { timeBased: () => t, everyHours: () => t, everyMinutes: () => t, create: () => t }; return t; } },
     sheet_: () => checkinSheet,
     ContentService: { MimeType: { TEXT: 'text/plain', ICAL: 'text/calendar', JSON: 'application/json' }, createTextOutput: t => { const o = { text: t, mime: '', setMimeType: m => { o.mime = m; return o; }, getContent: () => t }; return o; } },
-    DriveApp: { createFolder: () => folder, getFolderById: () => folder, getFileById: id => ({ getBlob: () => files.get(id) }) },
+    DriveApp: { createFolder: () => folder, getFolderById: () => folder, getRootFolder: () => folder, getFileById: id => { const b = files.get(id); if (!b) throw new Error('no file ' + id); return { getBlob: () => b, getName: () => b.name || '', getMimeType: () => b.type || '', getSize: () => String(b.data || '').length, getThumbnail: () => null }; } },
     ...(analytics ? { AnalyticsData: analytics } : {}),
     ...(gmail ? { GmailApp: gmail } : {}),
   };
   vm.createContext(ctx);
   vm.runInContext('Date.now = () => __now(); const __RealDate = Date; Date = class extends __RealDate { constructor(...a) { if (a.length) super(...a); else super(__now()); } static now() { return __now(); } };', Object.assign(ctx, { __now: () => now }));
   const root = new URL('../../', import.meta.url);
-  const src = ['founder/metrics.js', 'founder/insights.js', 'founder/desk.js', 'docs/founder-os/FoCore.gs', 'docs/founder-os/FoData.gs', 'docs/founder-os/FoInsights.gs', 'docs/founder-os/FoMarket.gs', 'docs/founder-os/FoSearch.gs', 'docs/founder-os/FoSignals.gs', 'docs/founder-os/FoBrain.gs', 'docs/founder-os/FoPeople.gs', 'docs/founder-os/FoChannels.gs', 'docs/founder-os/FoInvest.gs', 'docs/founder-os/FoGrowth.gs', 'docs/founder-os/FoStaff.gs', 'docs/founder-os/FoStaffPay.gs', 'docs/founder-os/FoStaffManager.gs', 'docs/founder-os/FoCameras.gs', 'docs/founder-os/FoCamTools.gs', 'docs/founder-os/FoAccount.gs', 'docs/founder-os/FoBreakfast.gs', 'docs/founder-os/FoCamIntel.gs'].map(f => readFileSync(new URL(f, root), 'utf8')).join('\n;\n');
+  const src = ['founder/metrics.js', 'founder/insights.js', 'founder/desk.js', 'docs/founder-os/FoCore.gs', 'docs/founder-os/FoData.gs', 'docs/founder-os/FoInsights.gs', 'docs/founder-os/FoMarket.gs', 'docs/founder-os/FoSearch.gs', 'docs/founder-os/FoSignals.gs', 'docs/founder-os/FoBrain.gs', 'docs/founder-os/FoPeople.gs', 'docs/founder-os/FoChannels.gs', 'docs/founder-os/FoInvest.gs', 'docs/founder-os/FoGrowth.gs', 'docs/founder-os/FoStaff.gs', 'docs/founder-os/FoStaffPay.gs', 'docs/founder-os/FoStaffManager.gs', 'docs/founder-os/FoCameras.gs', 'docs/founder-os/FoCamTools.gs', 'docs/founder-os/FoAccount.gs', 'docs/founder-os/FoBreakfast.gs', 'docs/founder-os/FoCamIntel.gs', 'docs/founder-os/FoGuestIds.gs'].map(f => readFileSync(new URL(f, root), 'utf8')).join('\n;\n');
   vm.runInContext(src + '\n;globalThis.__fo = { foApi_, foUpdate_, foCmManualChannels_, foCmProposeFromDesk_, foSetup, foHourly, foCmScheduleTick_, foCmTick, foCmInWindow_, foSyncCheckins_, foRows_, FO, foAuth_, foDailyIfDue_, foGa4_, foSettingSet_, foGsc_, foGscOpportunities_, foSeoCheckPage_, foSeoRanks_, foHealth_, foDeskHourly_, foCloudSyncIfDue_, foBlogPublishers_, foBlogPublisher_, foCloudCancelDates_, foCloudPayload_, foCompRerank_, foSignalsImport_, foBrainContext_, foBrainScrub_, foBrainDailyBrief_, foBrainRankModels_, foBrainUnverified_, foBlogSuggest_, foBlogCandidates_, foBlogSame_, foBrainTidy_, foBrainProposals_, foCmSyncAvailability_, foCmIcal_, foCmHourly_, foCmEvidencePurge_, foCrmRemind_, foGrowthOsmRows_, foGrowthExtract_, foGrowthContactLinks_, foGrowthPeopleExtract_, foGrowthPeopleLinks_, foStaffVision_, foStaffCollect_, foStaffReview_, foStaffHourly_, foStaffMarkAt_, apHindiName };', ctx);
 
   // the e-check-in tab, with the real column titles from docs/echeckin-apps-script.gs

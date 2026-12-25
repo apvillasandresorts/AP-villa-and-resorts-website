@@ -37,13 +37,13 @@
       { id: 'COL-D1', kind: 'stay', booking_id: 'DEMO-3', guest: 'Sample Guest Patel', method: 'UPI', amount: 3000, proof: true, source: 'camera', at: td + 'T13:04:00+05:30', by: 'रमेश (डेमो)' }] },
     places: places, checklist: CK.map(function (c) { return { id: c[0], en: c[1], hi: c[2], rule: c[3] }; }),
     bookings: [
-      bk('DEMO-1', 'rudrangan-suites|classic', 'Sample Guest Sharma', td, add(2), 6, 'Direct · WhatsApp', { state: 'due', amount: 5400 }, '9000000001', { check: check('rudrangan-suites|classic', 6, 6), bf: [], bf_sent: '', notes: [] }),
+      bk('DEMO-1', 'rudrangan-suites|classic', 'Sample Guest Sharma', td, add(2), 6, 'Direct · WhatsApp', { state: 'due', amount: 5400 }, '9000000001', { check: check('rudrangan-suites|classic', 6, 6), bf: [], bf_sent: '', notes: [], ids: { eci: 1, staff: 0, bad: 0, check: null } }),
       bk('DEMO-2', 'ap-suite', 'Sample Guest Iyer', add(-1), add(1), 3, 'Booking.com', { state: 'online', amount: 0 }, '9000000002', { arrived: add(-1) + 'T13:20:00+05:30', bills_due: 257, check: check('ap-suite', 3, 10), bf_sent: add(-1) + 'T14:00:00+05:30',
         bf: [{ order_id: 'BF-D1', booking_id: 'DEMO-2', date: td, members: 3, tea: 2, coffee: 1, items: ['poha', 'jalebi', 'toast'], extras: [{ id: 'water-1l', en: 'Water bottle (1 litre)', hi: 'पानी की बोतल (1 लीटर)', price: 30, qty: 2 }], extras_total: 60, note: 'कम चीनी', status: 'ordered', ordered_at: add(-1) + 'T21:10:00+05:30' },
           { order_id: 'BF-D2', booking_id: 'DEMO-2', date: add(1), members: 3, tea: 3, coffee: 0, items: ['poha', 'samosa'], extras: [], extras_total: 0, note: '', status: 'ordered', ordered_at: td + 'T07:40:00+05:30' }],
         notes: [{ text: 'मेहमान ने सुबह 8 बजे नाश्ता मांगा है', at: add(-1) + 'T19:30:00+05:30', by: 'रमेश (डेमो)' }] }),
       bk('DEMO-3', 'divinestay', 'Sample Guest Patel', add(-2), td, 7, 'Airbnb', { state: 'paid', amount: 0 }, '9000000003', { arrived: add(-2) + 'T12:05:00+05:30', paid_list: [{ id: 'COL-D1', method: 'UPI', amount: 3000, proof: true, at: td + 'T13:04:00+05:30', by: 'रमेश (डेमो)' }, { id: 'COL-D2', method: 'Cash', amount: 2000, proof: false, at: td + 'T13:05:00+05:30', by: 'रमेश (डेमो)', cash_status: 'with_staff' }] }),
-      bk('DEMO-4', 'villa-aranya', 'Sample Guest Khan', add(1), add(3), 5, 'Direct · Phone', { state: 'due', amount: 3000 }, '9000000004', { children: 2, check: check('villa-aranya', 7, 0) }),
+      bk('DEMO-4', 'villa-aranya', 'Sample Guest Khan', add(1), add(3), 5, 'Direct · Phone', { state: 'due', amount: 3000 }, '9000000004', { children: 2, check: check('villa-aranya', 7, 0), ids: { eci: 0, staff: 0, bad: 0, check: null } }),
       bk('DEMO-5', 'om-shanti-stay', 'Sample Guest Rao', add(6), add(8), 4, 'MakeMyTrip', { state: 'ask', amount: 0 }, '', { phone_from: add(5) }),
       bk('DEMO-7', 'om-shanti-stay', 'Sample Guest Verma', add(-3), add(-1), 4, 'Direct · WhatsApp', { state: 'paid', amount: 0 }, '9000000007', { arrived: add(-3) + 'T12:30:00+05:30', left: add(-1) + 'T10:40:00+05:30' }),
       bk('DEMO-6', 'rudrangan-suites|supreme', 'Sample Guest Gupta', add(9), add(12), 14, 'Direct · WhatsApp', { state: 'due', amount: 18000 }, '', { phone_from: add(8), tentative: true }),
@@ -103,6 +103,21 @@
       '<rect x="70" y="190" width="500" height="130" rx="14" fill="#fff" opacity=".75"/><rect x="90" y="150" width="200" height="60" rx="10" fill="#fff" opacity=".9"/><text x="320" y="370" font-family="sans-serif" font-size="26" text-anchor="middle" fill="#12301F">DEMO · ' + label + '</text></svg>';
     return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
   }
+  /** A made-up sample ID card for the demo (no real person, no real number). */
+  function demoIdPic(name, side) {
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><rect width="640" height="400" rx="24" fill="#F4F1E8"/><rect x="0" y="0" width="640" height="70" rx="24" fill="#1F4D3A"/><text x="320" y="46" font-family="sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#fff">SAMPLE ID · NOT REAL</text>' +
+      (side === 'back' ? '<text x="40" y="160" font-family="sans-serif" font-size="24" fill="#333">Address: Sample Street, Demo City</text><text x="40" y="210" font-family="sans-serif" font-size="24" fill="#333">Back side (demo)</text>'
+        : '<rect x="40" y="100" width="150" height="190" rx="12" fill="#C9D6CF"/><circle cx="115" cy="170" r="38" fill="#8FA89A"/><rect x="70" y="220" width="90" height="50" rx="25" fill="#8FA89A"/><text x="220" y="150" font-family="sans-serif" font-size="30" font-weight="700" fill="#12301F">' + name + '</text><text x="220" y="200" font-family="sans-serif" font-size="24" fill="#333">XXXX XXXX 0000</text><text x="220" y="245" font-family="sans-serif" font-size="22" fill="#555">Demo card for the staff app</text>') +
+      '<text x="320" y="370" font-family="sans-serif" font-size="22" text-anchor="middle" fill="#B88A2C">DEMO · ' + side.toUpperCase() + '</text></svg>';
+    return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+  }
+  var IDS = {
+    'DEMO-1': { checkins: [{ ref: 'ECI-DEMO1', guest: 'Sample Guest Sharma', adults: '6', children: '0', members: 'Sample Member A, 34, F, wife; Sample Member B, 60, M, father; Sample Member C, 58, F, mother', id_type: 'Aadhaar (masked)', id_last4: '0000' }],
+      files: [{ key: 'G1-d1', source: 'echeckin', who: 'Sample Guest Sharma', side: 'front', id_type: 'Aadhaar (masked)', added_at: td + 'T09:10:00+05:30', added_by: 'guest (e-check-in)', check: '', pic: 'front' },
+        { key: 'G2-d1', source: 'echeckin', who: 'other adult', side: 'front', id_type: 'Aadhaar (masked)', added_at: td + 'T09:10:00+05:30', added_by: 'guest (e-check-in)', check: '', pic: 'front' }], checks: [] },
+    'DEMO-4': { checkins: [], files: [], checks: [] },
+  };
+  function idsOf(id) { return IDS[id] || (IDS[id] = { checkins: [], files: [], checks: [] }); }
   var seq = 1, areaTurn = 0;
   var CAMLOG = [
     { log_id: 'L-1', ts: td + 'T01:42:00+05:30', cam_id: 'c1', cam_name: 'मुख्य गेट', kind: 'motion', severity: 'medium', text_en: 'Person detected at 1:42 AM (night)', text_hi: 'व्यक्ति दिखा · 1:42 AM (रात)' },
@@ -172,6 +187,11 @@
       }
       if (action === 'f.st.issue') { var is = { issue_id: 'I' + Date.now(), place: b.place, text: b.text, urgent: b.severity === 'high' || b.severity === 'critical', severity: b.severity, category: b.category, date: td, status: 'open' }; if (b.severity === 'critical') D.readiness.forEach(function (r) { if (r.key === b.place) { r.critical = 1; r.status = 'maintenance'; } }); D.issues.push(is); return delay({ ok: true, issue: is }); }
       if (action === 'f.st.check') { var kb = D.bookings.filter(function (y) { return y.id === b.booking_id; })[0], ki = kb.check.items.filter(function (i) { return i.id === b.item_id; })[0]; ki.done = b.done ? now() : ''; kb.check.done = kb.check.items.filter(function (i) { return i.done; }).length; return delay({ ok: true, check: kb.check }); }
+      if (action === 'f.st.ids.list') { var gb = D.bookings.filter(function (y) { return y.id === b.booking_id; })[0], gi = idsOf(b.booking_id); return delay({ ok: true, booking_id: b.booking_id, adults: gb ? gb.adults : 0, children: gb ? gb.children : 0, guest: gb ? gb.guest : '', checkins: gi.checkins, files: gi.files.map(function (f) { var o = Object.assign({}, f); delete o.pic; return o; }), checks: gi.checks, types: ['Aadhaar (masked)', 'Aadhaar', 'Passport', 'Driving licence', 'Voter ID', 'Other'] }); }
+      if (action === 'f.st.ids.img') { var gf = idsOf(b.booking_id).files.filter(function (f) { return f.key === b.key; })[0]; if (!gf) return delay({ ok: false, code: 'not_found' }); return delay({ ok: true, image: gf.pic === 'photo' ? gf.img : demoIdPic(gf.who === 'other adult' ? 'Sample Member A' : gf.who, gf.side) }); }
+      if (action === 'f.st.ids.upload') { var gu = idsOf(b.booking_id), nf = { key: 'G' + (gu.files.length + 1) + '-up', source: 'staff', who: b.who, side: b.side, id_type: b.id_type, added_at: now(), added_by: D.staff.name, check: 'ok', pic: 'photo', img: b.image }; gu.files.push(nf); return delay({ ok: true, file: { who: b.who, side: b.side, id_type: b.id_type, added_at: nf.added_at } }); }
+      if (action === 'f.st.ids.mark') { var gm = idsOf(b.booking_id).files.filter(function (f) { return f.key === b.key; })[0]; if (!gm) return delay({ ok: false, code: 'not_found' }); if (b.check === 'bad' && !b.note) return delay({ ok: false, code: 'note' }); gm.check = b.check; gm.note = b.note || ''; gm.check_by = D.staff.name; gm.check_at = now(); return delay({ ok: true, key: gm.key, check: gm.check }); }
+      if (action === 'f.st.ids.verify') { if (b.result === 'missing' && !b.note) return delay({ ok: false, code: 'note' }); var gc = { result: b.result, adults: '', files: idsOf(b.booking_id).files.length, note: b.note || '', at: now(), by: D.staff.name }; idsOf(b.booking_id).checks.push(gc); return delay({ ok: true, check: gc }); }
       if (action === 'f.st.lang' || action === 'f.st.logout') return delay({ ok: true });
       if (action === 'f.st.bf.link') return delay({ ok: true, url: 'https://www.apvillasandresorts.in/breakfast/?demo=1' });
       if (action === 'f.st.bf.status') { var fo = null; D.bookings.forEach(function (y) { (y.bf || []).forEach(function (o) { if (o.order_id === b.order_id) { o.status = b.status; fo = o; } }); }); return delay(fo ? { ok: true, order: fo } : { ok: false, error: 'Order not found.' }); }
