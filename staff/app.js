@@ -46,6 +46,8 @@
   function icon(n) { return '<svg class="st-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '"/></svg>'; }
   var PAY = window.StaffPay;   // staff/pay.js: money received (UPI with screenshot + cash, split)
   if (PAY) PAY.init({ t: t, nm: nm, esc: esc, api: api, sheet: sheet, close: close, toast: toast, errText: errText, inr: inr, icon: icon, hm: hm, dm: dm, lang: function () { return S.lang; }, data: function () { return S.data; } });
+  var IDS = window.StaffIds;   // staff/ids.js: guest ID check and missing ID photos (FoGuestIds.gs)
+  if (IDS) IDS.init({ t: t, nm: nm, esc: esc, api: api, sheet: sheet, close: close, toast: toast, errText: errText, icon: icon, hm: hm, dm: dm, lang: function () { return S.lang; }, data: function () { return S.data; }, render: function () { render(); } });
 
   // ------------------------------------------------------------ server ------------------------------------------------------------
   function api(action, body) {
@@ -210,7 +212,7 @@
       '<div class="st-bk__dates"><b>' + esc(dm(b.checkin, true)) + '</b> → <b>' + esc(dm(b.checkout, true)) + '</b> · ' + esc(t('nights', { n: b.nights })) + ' · ' + esc(who) + (b.channel ? ' · <span class="st-muted">' + esc(t('via', { ch: nm(b.channel) })) + '</span>' : '') + '</div>' +
       (b.tentative ? '<div class="st-warnline">' + esc(t('tentative')) + '</div>' : '') +
       (b.bills_due > 0 ? '<div class="st-warnline">' + esc(t('bills_due', { amt: inr(b.bills_due) })) + '</div>' : '') +
-      (marks ? '<div class="st-marks">' + marks + '</div>' : '') + (PAY ? PAY.lines(b) : '') + phone + ck + ph + bfBlock(b) + notesBlock(b) +
+      (marks ? '<div class="st-marks">' + marks + '</div>' : '') + (PAY ? PAY.lines(b) : '') + phone + ck + (IDS ? IDS.line(b) : '') + ph + bfBlock(b) + notesBlock(b) +
       (acts.length ? '<div class="st-actions">' + acts.join('') + '</div>' : '') + '</article>';
   }
   function section(title, list, empty, open) {
@@ -266,6 +268,7 @@
     $$('[data-note]', el).forEach(function (x) { x.onclick = function () { noteForm(byId(x.dataset.note)); }; });
     $$('[data-bfs]', el).forEach(function (x) { x.onclick = function () { breakfastStatus(x.dataset.order, x.dataset.bfs, x); }; });
     $$('[data-goto]', el).forEach(function (x) { x.onclick = function () { S.tab = x.dataset.goto; render(); window.scrollTo(0, 0); }; });
+    if (IDS) IDS.wire(el);
   }
   function mark(id, what) {
     api('f.st.mark', { booking_id: id, what: what }).then(function (j) {

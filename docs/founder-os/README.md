@@ -36,6 +36,13 @@ Rudrangan Suites is let as three separate suites (content/business-facts.json �
   is 2 or more gets units `1`…`N` (`foUnitsOf_` in FoData.gs, `unitsOf` in founder/app.js): two stays may then share a night, each can be allotted a unit.
   Units = 1 keeps the villa let whole. **Install:** paste the new FoData.gs and deploy a new version; until then a second overlapping stay in such a villa is refused and unit allotment says the server update is needed.
 
+## Fix payments on a booking · `founder/payedit.js` + `docs/founder-os/FoPayEdit.gs` (25 Dec 2026)
+Booking → **Fix payments** (or **Edit** on a payment row): change the amount, date, method or reference of any payment or refund, remove a wrong row, add a missing one, and correct the booking amount or discount, with the new Collected and Balance shown before you save. Why: the guest's "amount paid" on the e-check-in form becomes a payment row, and a typo there (₹1,23,500 for ₹12,350) could not be fixed before.
+- Every change: one row per change in the **PaymentEdits** tab (who, when, before → after as JSON, why, collected and balance before/after, email result), a `payments_fixed` line in the booking history, and the audit log. A removed row is kept whole in **DeletedRecords** (kind `payment`). Optional tick: mark the booking's open amount/payment/refund issues resolved.
+- Refused when the payments changed since the sheet opened (another device, the staff app), when refunds would be more than collected, or for a zero amount.
+- Email: after a fix, choose "send the corrected details to the guest" or "don't email for this change"; **Preview** shows the exact email with your unsaved changes, **Send a test to me** goes to your own address. **Email guest** on a booking sends the current details any time (for example after Edit booking). Sent with MailApp as "AP Villas & Resorts", reply-to the business Gmail; the email never shows the guest's phone or payment references. The e-check-in sync imports a payment only when it first creates the booking, so a fixed row is never brought back.
+- Server: one new file, self-installing (routes `f.payment.list`, `f.payment.fix`, `f.booking.mail`, role manager). Add it as the last file in the Apps Script project; no other file changes. Tests: `tests/founder/backend-payedit.test.mjs`.
+
 ## Staff portal (caretaker app, Hindi first) · `staff/` + `docs/founder-os/FoStaff.gs` + `founder/staff-admin.js` (Dec 2026)
 Footer "Admin login" → /admin/ → "Staff login" → **www.apvillasandresorts.in/staff/**. Hindi by default, English with one tap (words in `staff/i18n.js`;
 add a language by copying the `en` block). `/staff/?demo=1` shows every screen with sample data and saves nothing.
@@ -103,6 +110,22 @@ add a language by copying the `en` block). `/staff/?demo=1` shows every screen w
   Staff app → **Breakfast menu**: recent orders and the menu editor (wording guests read, order times, included items, drinks, extra items
   with price and on/off). Settings key `bf_menu`. Owner rule for guest wording: "breakfast orders taken 7 AM to 9 AM", not "free"/"complimentary".
 - **Install:** add script file `FoBreakfast` = `docs/founder-os/FoBreakfast.gs` (after FoStaff), then deploy a new version. It hooks into FoCore, FoData and FoStaff itself when the project loads, so no other file changes.
+
+### Guest ID check by the caretaker · `staff/ids.js` + `docs/founder-os/FoGuestIds.gs` + `founder/guest-ids.js` (25 Dec 2026)
+- E-check-in saves guests' ID photos in the private Drive folder **AP Villas E-Check-in IDs** (one sub-folder per check-in; the E-Check-in sheet's
+  "ID files (Drive)" column points to it). A booking is linked to its check-in by origin (`echeckin` + reference), a later matching check-in
+  (duplicate_attempt), or the same OTA booking ID and check-in day.
+- Staff app → a stay → **पहचान पत्र (ID)** line (caretaker logins only, his villas only, from the day before check-in to 3 days after check-out):
+  the check-in details (main guest, adults, other guests, ID type + last 4), each ID file the guest sent (opened one at a time, never stored on
+  the phone) with **साफ़ है / ठीक नहीं** (not clear needs a reason), **ID की फोटो जोड़ें** for a missing ID (camera or gallery, made smaller on the
+  phone), and the caretaker's check: **सभी ID मिल गए** or **कुछ ID अभी बाकी हैं** (with whose; the founder gets an email).
+- An added photo goes into the check-in's own sub-folder (a check-in without files gets one and its sheet cell is filled; a booking with no
+  check-in gets "<booking id> <guest> (staff)" in the same parent). Never shared by link. Tabs `GuestIds` (staff photos + clear / not clear marks)
+  and `GuestIdChecks` (each check). Each upload, mark and check is written to the booking's history; each picture opened to the audit log.
+- Founder OS: booking detail → **Guest IDs** (check status, check-ins, every file with who added / checked it, all checks); managers and the
+  founder open pictures inside Founder OS (`f.ids.img`) and get a link to the private Drive folder. The surveillance login never sees IDs.
+- **Install:** add script file `FoGuestIds` = `docs/founder-os/FoGuestIds.gs` as the LAST file, then deploy a new version. It hooks into FoCore,
+  FoData and FoStaff itself, so no other file changes. Demo: `/staff/?demo=1` uses made-up sample ID cards.
 
 ## Growth & Strategy (front end `founder/growth.js`, back end `docs/founder-os/FoGrowth.gs`)
 Tab "Growth & Strategy" (Analytics group). Real data only; nothing is sent, published or paid for without the founder's own click.
