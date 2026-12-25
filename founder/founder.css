@@ -646,3 +646,32 @@ table.fo-table { width: 100%; border-collapse: collapse; font-size: 13px; backgr
 .fo-login__trust .ic { width: 18px; height: 18px; flex: none; color: var(--gold); margin-top: 1px; }
 .fo-login__card h1 { animation: fx-rise .6s .12s cubic-bezier(.2,.8,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .fo-login__card h1 { animation: none !important; } }
+
+/* Booking Management → Projected calendar and AI price setter (founder/revenue.js) */
+.pj-note { margin-bottom: 14px; }
+.pj-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 0 0 14px; }
+.pj-stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.pj-stat b { font-size: 20px; line-height: 1.2; }
+.pj-stat span { font-size: 11.5px; color: var(--muted); }
+.pj-stat.is-gold { border-color: var(--gold); background: var(--gold-soft); }
+.pj-stat.is-warn { border-color: #E2C27A; background: #FBF4E2; }
+.pj-stat.is-bad { border-color: var(--bad); background: #FBEDEA; }
+.pj-mv { border-top: 1px solid var(--line); padding: 10px 0; display: grid; gap: 4px; }
+.pj-mv:first-of-type { border-top: 0; }
+.pj-mv .btn { justify-self: start; margin-top: 4px; }
+.pj-mv__path { font-size: 13.5px; }
+.pj-cal td.bk { position: relative; }
+.pj-cal td.bk.pj-move, .pj-key-move { background: #B7791F; color: #fff; }
+.pj-cal td.bk.pj-allot, .pj-key-allot { background: var(--gold); color: #fff; }
+.pj-cal td.bk.pj-split, .pj-key-split { background: #9B5E3C; color: #fff; }
+.pj-cal td.bk.pj-move, .pj-cal td.bk.pj-allot, .pj-cal td.bk.pj-split { box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); }
+.pj-gaps { display: flex; flex-wrap: wrap; gap: 6px; }
+.ps-tools { flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
+.ps-tools label { display: flex; flex-direction: column; gap: 4px; }
+.ps-floor .fo-seg__btn { min-width: 150px; }
+.ps-table tr[data-i] { cursor: pointer; }
+.ps-table tr[data-i]:hover td { background: var(--em-soft); }
+.ps-table tr.ps-booked td { opacity: .6; }
+.ps-table td.num, .ps-table th.num { text-align: right; white-space: nowrap; }
+.ps-brain p { margin: 0 0 8px; }
+@media (max-width: 640px) { .pj-stat b { font-size: 17px; } .ps-floor .fo-seg__btn { min-width: 0; } }
