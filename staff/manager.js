@@ -65,6 +65,23 @@
     e_wait: 'The AI looked at this camera a moment ago. Try again in 3 minutes.', e_no_ptz: 'This camera cannot turn or zoom.',
     e_own: 'Another person approves your own cleaning.', e_note: 'Write the reason.', e_encrypted: 'Video encryption is on for this camera. The owner can turn it off in the EZVIZ app.', e_offline: 'The camera is offline (no power or Wi-Fi).', e_setup: 'The cameras are not connected yet. Please tell the owner.',
   });
+  Object.assign(I.T.hi, {
+    inc_soon: 'घटनाएँ जल्द यहाँ दिखेंगी (सर्वर अपडेट बाकी है)।', m_tab_inc: 'घटनाएँ', inc_title: 'घटनाएँ (इंसिडेंट)', inc_open: 'खुली', inc_closed: 'बंद', inc_none: 'अभी कोई खुली घटना नहीं। सब ठीक है।', inc_none_closed: 'कोई बंद घटना नहीं।',
+    p_critical: 'बहुत ज़रूरी', p_high: 'ज़रूरी', p_medium: 'ध्यान दें', p_low: 'सामान्य', s_new: 'नई', s_acknowledged: 'देख ली', s_investigating: 'जाँच चल रही', s_resolved: 'हल हो गई', s_false_positive: 'गलत अलर्ट',
+    inc_ack: 'देख ली', inc_inv: 'जाँच शुरू', inc_res: 'हल हो गई', inc_fp: 'गलत अलर्ट', inc_photo: 'उस समय की फोटो', inc_rec: 'रिकॉर्डिंग', inc_seen: '{n} बार दिखा', inc_with: '{name} देख रहे हैं',
+    inc_note_title: 'क्या मिला? लिखें', inc_note: 'नोट, जैसे: मेहमान की गाड़ी थी', inc_need_note: 'बहुत ज़रूरी घटना बंद करने से पहले लिखें कि क्या मिला।', inc_saved: 'सेव हो गया', inc_ai_hint: 'एआई फोटो से अंदाज़ा लगाता है, गलत भी हो सकता है। कैमरा देखकर पक्का करें।',
+    srch_title: 'खोजें', srch_ph: 'जैसे: कल रात गेट पर हलचल', srch_btn: 'खोजें', srch_none: 'कुछ नहीं मिला।', srch_note: 'यह लॉग में खोजता है (हलचल, एआई जाँच, रिपोर्ट), वीडियो में नहीं।', srch_was: 'खोजा गया: {x}',
+    hl_title: 'कैमरों की सेहत', hl_up: '{n}% चालू', hl_ok: 'तस्वीर ठीक', hl_frozen: 'तस्वीर अटकी?', hl_dark: 'अंधेरा या ढका?', hl_nopic: 'तस्वीर नहीं', hl_off: 'बंद', k_zone: 'ज़ोन', k_health: 'कैमरा जाँच', e_no_recording: 'उस समय की रिकॉर्डिंग नहीं है: कैमरे में मेमोरी कार्ड (या EZVIZ क्लाउड) चाहिए।',
+  });
+  Object.assign(I.T.en, {
+    inc_soon: 'Incidents will show here soon (a server update is pending).', m_tab_inc: 'Incidents', inc_title: 'Incidents', inc_open: 'Open', inc_closed: 'Closed', inc_none: 'No open incidents. All is well.', inc_none_closed: 'No closed incidents.',
+    p_critical: 'Critical', p_high: 'High', p_medium: 'Medium', p_low: 'Low', s_new: 'New', s_acknowledged: 'Acknowledged', s_investigating: 'Investigating', s_resolved: 'Resolved', s_false_positive: 'False alarm',
+    inc_ack: 'Acknowledge', inc_inv: 'Start checking', inc_res: 'Resolved', inc_fp: 'False alarm', inc_photo: 'Photo from then', inc_rec: 'Recording', inc_seen: 'seen {n} times', inc_with: 'with {name}',
+    inc_note_title: 'What did you find?', inc_note: 'Note, for example: guest car', inc_need_note: 'Write what you found before closing a critical incident.', inc_saved: 'Saved', inc_ai_hint: 'The AI guesses from a photo and can be wrong. Check the camera to be sure.',
+    srch_title: 'Search', srch_ph: 'e.g. movement at the gate last night', srch_btn: 'Search', srch_none: 'Nothing found.', srch_note: 'This searches the log (movement, AI looks, reports), not the video.', srch_was: 'Searched: {x}',
+    hl_title: 'Camera health', hl_up: '{n}% online', hl_ok: 'Picture OK', hl_frozen: 'Frozen picture?', hl_dark: 'Dark or blocked?', hl_nopic: 'No picture', hl_off: 'Offline', k_zone: 'Zone', k_health: 'Camera check', e_no_recording: 'No recording for that time: the camera needs a memory card (or EZVIZ cloud recording).',
+  });
+
 
   var C, M = { board: null, at: 0, thumbs: {}, cams: null, camsAt: 0, log: null, sum: null, filter: 'all', days: 3, shots: {} };
   var AREAS = ['room', 'bathroom', 'kitchen'];
@@ -351,16 +368,94 @@
       ai: ok ? function () { return aiCall(c); } : null });
   }
 
+  // ---------------------------------------------------------------- incidents (FoCamIntel.gs): rules decide, the officer checks and closes
+  var IF = { open: true, list: null, at: 0 };
+  function incGet(force) {
+    if (!force && IF.list && Date.now() - IF.at < 60000) return Promise.resolve(IF.list);
+    return C.api('f.st.ci.list', { days: 14 }).then(function (j) { if (!j.ok) throw j; IF.list = j; IF.at = Date.now(); dotInc(); return j; });
+  }
+  function dotInc() {
+    var b = document.querySelector('.st-nav [data-tab="incidents"]'); if (!b) return;
+    var n = IF.list ? IF.list.counts.open : 0, i = b.querySelector('.st-dot');
+    if (!n) { if (i) i.remove(); return; }
+    if (!i) { i = document.createElement('i'); i.className = 'st-dot'; b.appendChild(i); }
+    i.textContent = n > 99 ? '99+' : n;
+  }
+  var OPENS = ['new', 'acknowledged', 'investigating'];
+  function viewIncidents(el) {
+    el.innerHTML = '<section class="st-sec"><h2>' + esc(t('inc_title')) + '</h2><div id="mg-inc"><div class="st-spin"></div></div></section>' +
+      '<section class="st-sec"><h2>' + esc(t('srch_title')) + '</h2><div class="mg-srch"><input id="mg-q" maxlength="300" placeholder="' + esc(t('srch_ph')) + '"><button type="button" class="st-btn" id="mg-qgo">' + esc(t('srch_btn')) + '</button></div><div id="mg-qres"></div></section>' +
+      '<section class="st-sec"><h2>' + esc(t('hl_title')) + '</h2><div id="mg-hl"><div class="st-spin"></div></div></section>';
+    incGet(true).then(function (d) { drawInc(el, d); }, function (j) { var b = C.$('#mg-inc', el); if (b) b.innerHTML = '<p class="st-empty">' + esc(/Unknown/.test(j.error || '') ? t('inc_soon') : C.errText(j)) + '</p>'; });
+    var go = function () {
+      var q = C.$('#mg-q', el).value.trim(), out = C.$('#mg-qres', el); if (!q) return; out.innerHTML = '<div class="st-spin"></div>';
+      C.api('f.st.ci.search', { q: q }).then(function (r) {
+        if (!r.ok) { out.innerHTML = '<p class="st-empty">' + esc(C.errText(r)) + '</p>'; return; }
+        out.innerHTML = '<p class="st-muted st-small">' + esc(t('srch_was', { x: r.explain })) + '</p>' + (r.incidents.length ? r.incidents.slice(0, 20).map(incCard).join('') : '') +
+          (r.results.length ? r.results.slice(0, 60).map(evCard).join('') : (r.incidents.length ? '' : '<p class="st-empty">' + esc(t('srch_none')) + '</p>')) + '<p class="st-muted st-small">' + esc(t('srch_note')) + '</p>';
+        wireInc(out, el);
+      }, function () { out.innerHTML = '<p class="st-empty">' + esc(t('e_generic')) + '</p>'; });
+    };
+    C.$('#mg-qgo', el).onclick = go; C.$('#mg-q', el).onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    C.api('f.st.ci.health').then(function (h) {
+      var b = C.$('#mg-hl', el); if (!b) return; if (!h.ok) { b.innerHTML = ''; return; }
+      var ST = { ok: ['hl_ok', 'ok'], offline: ['hl_off', 'bad'], frozen: ['hl_frozen', 'bad'], dark: ['hl_dark', 'warn'], no_picture: ['hl_nopic', 'warn'] };
+      b.innerHTML = h.cameras.map(function (c) { var l = c.last, st = l ? ST[l.status] || ['hl_ok', 'muted'] : [c.online ? 'cam_online' : 'cam_offline', c.online ? 'ok' : 'bad'];
+        return '<div class="st-card mg-ev"><span class="st-pill st-pill--' + st[1] + '">' + esc(t(st[0])) + '</span><div class="mg-ev__body"><b>' + esc(nmx(c.name)) + '</b>' + (c.uptime !== null ? ' <span class="st-muted st-small">' + esc(t('hl_up', { n: c.uptime })) + '</span>' : '') + (l && l.note && l.status !== 'ok' && C.S.lang === 'en' ? '<div class="st-small">' + esc(l.note) + '</div>' : '') + '</div></div>'; }).join('');
+    }, function () {});
+  }
+  function drawInc(el, d) {
+    var box = C.$('#mg-inc', el); if (!box) return;
+    var list = (d.incidents || []).filter(function (x) { return (OPENS.indexOf(x.status) >= 0) === IF.open; }), c = d.counts;
+    box.innerHTML = '<div class="mg-sum">' + [[c.open, 'inc_open', c.open ? 'warn' : 'ok'], [c.critical, 'p_critical', c.critical ? 'bad' : ''], [c.high, 'p_high', c.high ? 'warn' : '']].map(function (k) { return '<div class="mg-sumk ' + k[2] + '"><b>' + esc(k[0]) + '</b><span>' + esc(t(k[1])) + '</span></div>'; }).join('') + '</div>' +
+      '<div class="st-chips mg-filters">' + [[true, 'inc_open'], [false, 'inc_closed']].map(function (k) { return '<button type="button" class="st-chip" data-io="' + k[0] + '" aria-pressed="' + (IF.open === k[0]) + '">' + esc(t(k[1])) + '</button>'; }).join('') + '</div>' +
+      (list.length ? list.map(incCard).join('') : '<p class="st-empty">' + esc(t(IF.open ? 'inc_none' : 'inc_none_closed')) + '</p>');
+    C.$$('[data-io]', box).forEach(function (b) { b.onclick = function () { IF.open = b.dataset.io === 'true'; drawInc(el, d); }; });
+    wireInc(box, el);
+  }
+  function incCard(x) {
+    var sev = { critical: 'bad', high: 'warn', medium: 'gold', low: 'muted' }[x.priority] || 'muted', open = OPENS.indexOf(x.status) >= 0, hiTxt = C.S.lang === 'en' ? x.detail_en : (x.detail_hi || x.detail_en);
+    return '<div class="st-card mg-ev mg-inc' + (open ? ' mg-ev--open' : '') + '" data-pr="' + esc(x.priority) + '"><span class="st-pill st-pill--' + sev + '">' + esc(t('p_' + x.priority)) + '</span><div class="mg-ev__body"><b>' + esc(C.S.lang === 'en' ? x.title_en : (x.title_hi || x.title_en)) + '</b>' +
+      ' <span class="st-muted st-small">' + esc(nmx(x.cam_name)) + ' · ' + esc(C.dm(x.opened_at) + ' ' + hm(x.opened_at)) + (x.count > 1 ? ' · ' + esc(t('inc_seen', { n: x.count })) : '') + '</span><div>' + esc(hiTxt) + '</div>' +
+      '<div class="st-small st-muted">' + esc(t('s_' + x.status)) + (x.assigned_to ? ' · ' + esc(t('inc_with', { name: nmx(x.assigned_to) })) : '') + '</div>' +
+      '<div class="mg-ev__act">' + (x.status === 'new' ? '<button type="button" class="st-btn st-btn--sm" data-is="acknowledged" data-iid="' + esc(x.incident_id) + '">✓ ' + esc(t('inc_ack')) + '</button>' : '') +
+      (open && x.status !== 'investigating' ? '<button type="button" class="st-btn st-btn--sm" data-is="investigating" data-iid="' + esc(x.incident_id) + '">' + esc(t('inc_inv')) + '</button>' : '') +
+      (open ? '<button type="button" class="st-btn st-btn--sm" data-inote="resolved" data-iid="' + esc(x.incident_id) + '" data-ipr="' + esc(x.priority) + '">' + esc(t('inc_res')) + '</button><button type="button" class="st-btn st-btn--sm" data-inote="false_positive" data-iid="' + esc(x.incident_id) + '" data-ipr="' + esc(x.priority) + '">' + esc(t('inc_fp')) + '</button>' : '') +
+      (x.evidence ? '<button type="button" class="st-btn st-btn--sm" data-iph="' + esc(x.incident_id) + '">' + esc(t('inc_photo')) + '</button>' : '') +
+      '<button type="button" class="st-btn st-btn--sm" data-irec="' + esc(x.incident_id) + '" data-iname="' + esc(nmx(x.cam_name)) + '">' + esc(t('inc_rec')) + '</button>' +
+      (x.cam_id ? '<button type="button" class="st-btn st-btn--sm" data-evlive="' + esc(x.cam_id) + '">' + esc(t('c_live')) + '</button>' : '') + '</div></div></div>';
+  }
+  function incSet(id, status, note) {
+    return C.api('f.st.ci.update', { incident_id: id, status: status, note: note || '' }).then(function (j) { if (!j.ok) { C.toast(C.errText(j), true); return false; } C.toast(t('inc_saved')); IF.list = null; return true; });
+  }
+  function wireInc(box, el) {
+    var again = function () { if (C.S.tab === 'incidents') viewIncidents(el); };
+    C.$$('[data-is]', box).forEach(function (b) { b.onclick = function () { b.disabled = true; incSet(b.dataset.iid, b.dataset.is, '').then(function (ok) { b.disabled = false; if (ok) again(); }); }; });
+    C.$$('[data-inote]', box).forEach(function (b) { b.onclick = function () {
+      var crit = b.dataset.ipr === 'critical';
+      var p = C.sheet('<h2>' + esc(t('inc_note_title')) + '</h2><p class="st-muted st-small">' + esc(t('inc_ai_hint')) + '</p><label class="st-field">' + esc(t('inc_note')) + '<textarea id="mg-in" rows="3" maxlength="300"></textarea></label><div class="st-err" id="mg-ie" role="alert"></div><button class="st-btn st-btn--primary st-btn--big" id="mg-igo">' + esc(t(b.dataset.inote === 'resolved' ? 'inc_res' : 'inc_fp')) + '</button>');
+      C.$('#mg-igo', p).onclick = function () { var n = C.$('#mg-in', p).value.trim(); if (crit && !n) { C.$('#mg-ie', p).textContent = t('inc_need_note'); return; } this.disabled = true; incSet(b.dataset.iid, b.dataset.inote, n).then(function (ok) { if (ok) { C.close(p); again(); } }); };
+    }; });
+    C.$$('[data-iph]', box).forEach(function (b) { b.onclick = function () { b.disabled = true; C.api('f.st.ci.evidence', { incident_id: b.dataset.iph }).then(function (j) { b.disabled = false; if (!j.ok) return C.toast(C.errText(j), true); C.sheet('<img class="mg-zoom" alt="" src="' + j.image + '"><p class="st-muted st-small">' + esc(C.dm(j.taken_at) + ' ' + hm(j.taken_at)) + '</p>'); }); }; });
+    C.$$('[data-irec]', box).forEach(function (b) { b.onclick = function () {
+      if (!window.ApCam) return C.toast(t('e_generic'), true);
+      var L = {}; ['loading', 'full', 'close', 'mute', 'unmute', 'retry', 'failed'].forEach(function (k) { L[k] = t('c_' + k); }); L.live = 'REC';
+      window.ApCam.open({ title: b.dataset.iname, sub: t('inc_rec'), L: L, live: function () { return C.api('f.st.ci.rec', { incident_id: b.dataset.irec }).then(function (j) { if (j && j.code === 'no_recording') j.error = t('e_no_recording'); else if (j && j.ok === false) j.error = C.errText(j); return j; }); } });
+    }; });
+    C.$$('[data-ack]', box).forEach(function (b) { b.onclick = function () { ackSheet(b.dataset.ack, el); }; });
+    C.$$('[data-evlive]', box).forEach(function (b) { b.onclick = function () { camsGet(false).then(function () { var c = camById(b.dataset.evlive); if (c) watch(c); else C.toast(t('cam_none'), true); }); }; });
+  }
+
   window.StaffManager = {
     // For now (founder's choice, 24 Dec) the manager sees only surveillance: Cameras and Alerts. The cleanliness Check screens stay
     // in this file and come back by putting ['clean', 'check', 'm_tab_clean'] into tabs again.
-    tabs: [['cams', 'cam', 'm_tab_cams'], ['alerts', 'bell', 'm_tab_alerts']],
+    tabs: [['cams', 'cam', 'm_tab_cams'], ['incidents', 'shield', 'm_tab_inc'], ['alerts', 'bell', 'm_tab_alerts']],
     home: 'cams',
     init: function (ctx) { C = ctx; },
-    views: { clean: function (el) { viewClean(el); }, cams: function (el) { viewCams(el); }, alerts: function (el) { viewAlerts(el); } },
-    badge: function (tab) { if (tab === 'alerts') return M.sum ? M.sum.unchecked : 0; if (tab !== 'clean' || !M.board) return 0; return (M.board.inspections || []).filter(function (x) { return x.status === 'submitted'; }).length; },
-    reset: function () { M.board = null; M.cams = null; M.thumbs = {}; M.log = null; M.sum = null; M.shots = {}; },
+    views: { clean: function (el) { viewClean(el); }, cams: function (el) { viewCams(el); }, incidents: function (el) { viewIncidents(el); }, alerts: function (el) { viewAlerts(el); } },
+    badge: function (tab) { if (tab === 'incidents') return IF.list ? IF.list.counts.open : 0; if (tab === 'alerts') return M.sum ? M.sum.unchecked : 0; if (tab !== 'clean' || !M.board) return 0; return (M.board.inspections || []).filter(function (x) { return x.status === 'submitted'; }).length; },
+    reset: function () { IF.list = null; M.board = null; M.cams = null; M.thumbs = {}; M.log = null; M.sum = null; M.shots = {}; },
     // the Alerts tab shows how many alerts nobody has checked yet
-    prefetch: function () { logGet(false).catch(function () {}); },
+    prefetch: function () { logGet(false).catch(function () {}); incGet(false).catch(function () {}); },
   };
 })();

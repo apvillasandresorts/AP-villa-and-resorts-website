@@ -90,6 +90,20 @@ add a language by copying the `en` block). `/staff/?demo=1` shows every screen w
 - **Install:** paste the new `FoCore.gs` and a new file `FoStaff` = `docs/founder-os/FoStaff.gs` (after FoGrowth), then Deploy → Manage deployments → edit →
   New version. Then Founder OS → Staff & Housekeeping → Logins & settings → Add staff login. Until then the staff app says the server is not updated yet.
 
+### Breakfast menu for guests · `breakfast/` + `docs/founder-os/FoBreakfast.gs` (24 Dec 2026)
+- Staff app → a stay → **नाश्ते का मेन्यू भेजें** (Send breakfast menu): a WhatsApp message (Hindi or English) with the stay's own link
+  `/breakfast/?k=<booking id>.<HMAC>`. The key is signed with the server pepper, so it opens only that booking; the guest page shows the villa,
+  dates and first name, never the phone, amounts or other bookings. Sending is written to the booking's history.
+- Guest page: pick a morning (check-in day to check-out day; a morning closes at the menu's end time, default 09:00 IST), members, the
+  included items (default poha, samosa, jalebi, bread toast; made for every member), tea or coffee per member, extra items with prices (default: extra poha ₹75, samosa (2) ₹50, jalebi ₹100, bread toast ₹60, tea ₹40, extra coffee ₹40, water bottle 500 ml ₹20, 1 litre ₹30, owner's prices 24 Dec 2026), a note.
+  One order per stay and morning (tab BreakfastOrders); the guest can change it until the caretaker starts it. The founder gets an email.
+- Staff app: today's and tomorrow's orders on top of Today and on each stay; **बनाना शुरू किया** / **परोस दिया**; **नोट लिखें**
+  (caretaker notes, kept in History as `staff_note`).
+- Founder OS: booking detail → Breakfast orders + Caretaker notes (and "Copy the guest's breakfast link"); bookings list badge; People & HR →
+  Staff app → **Breakfast menu**: recent orders and the menu editor (wording guests read, order times, included items, drinks, extra items
+  with price and on/off). Settings key `bf_menu`. Owner rule for guest wording: "breakfast orders taken 7 AM to 9 AM", not "free"/"complimentary".
+- **Install:** add script file `FoBreakfast` = `docs/founder-os/FoBreakfast.gs` (after FoStaff), then deploy a new version. It hooks into FoCore, FoData and FoStaff itself when the project loads, so no other file changes.
+
 ## Growth & Strategy (front end `founder/growth.js`, back end `docs/founder-os/FoGrowth.gs`)
 Tab "Growth & Strategy" (Analytics group). Real data only; nothing is sent, published or paid for without the founder's own click.
 - **Scorecard:** bookings made, direct share, net value, OTA commission (recorded / from Settings rates / "unknown", never guessed), "found us via", repeat guests, partner pipeline, engine states.

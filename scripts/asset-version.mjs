@@ -23,7 +23,7 @@ for (const p of pages) {
 // Founder portal (/founder/): its own files, linked relatively from founder/index.html
 if (existsSync('founder/index.html')) {
   let f = readFileSync('founder/index.html', 'utf8'); const o = f;
-  for (const a of ['founder.css', 'fx.js', 'metrics.js', 'charts.js', 'insights.js', 'desk.js', 'accounts.js', 'account.js', 'app.js', 'pricing.js', 'seo.js', 'people.js', 'channels-calendar.js', 'channels-prices.js', 'channels.js', 'invest-calc.js', 'invest-academy.js', 'invest.js', 'growth.js', 'cameras.js', 'staff-admin.js', 'modules.js']) {
+  for (const a of ['founder.css', 'fx.js', 'metrics.js', 'charts.js', 'insights.js', 'desk.js', 'accounts.js', 'account.js', 'app.js', 'pricing.js', 'seo.js', 'people.js', 'channels-calendar.js', 'channels-prices.js', 'channels.js', 'invest-calc.js', 'invest-academy.js', 'invest.js', 'growth.js', 'cameras.js', 'cam-intel.js', 'staff-admin.js', 'modules.js']) {
     f = f.replace(new RegExp(`(${a.replace('.', '\\.')})(\\?v=[0-9a-f]+)?"`, 'g'), `$1?v=${hash('founder/' + a)}"`);
   }
   f = f.replace(/("\/assets\/js\/cam-player\.js)(\?v=[0-9a-f]+)?"/g, `$1?v=${hash('assets/js/cam-player.js')}"`);   // live camera player, shared with /staff/
@@ -43,5 +43,13 @@ if (existsSync('admin/index.html')) {
   let f = readFileSync('admin/index.html', 'utf8'); const o = f;
   for (const a of ['admin.css', 'admin.js']) f = f.replace(new RegExp(`"(${a.replace('.', '\\.')})(\\?v=[0-9a-f]+)?"`, 'g'), `"$1?v=${hash('admin/' + a)}"`);
   if (f !== o) { writeFileSync('admin/index.html', f); changed++; }
+}
+// Guest breakfast menu (/breakfast/): its own files, linked relatively from breakfast/index.html
+if (existsSync('breakfast/index.html')) {
+  let f = readFileSync('breakfast/index.html', 'utf8'); const o = f;
+  for (const a of ['breakfast.css', 'app.js']) {
+    f = f.replace(new RegExp(`"(${a.replace('.', '\\.')})(\\?v=[0-9a-f]+)?"`, 'g'), `"$1?v=${hash('breakfast/' + a)}"`);
+  }
+  if (f !== o) { writeFileSync('breakfast/index.html', f); changed++; }
 }
 console.log('asset versions', ver, 'pages updated', changed);
