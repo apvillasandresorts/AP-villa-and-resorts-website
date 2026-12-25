@@ -1395,7 +1395,7 @@ function foCmIcal_(e) {
 // ---------------------------------------------------------------- hourly ----------------
 /** foHourly: availability sync every hour; pricing proposals once a day (after the 07:00 desk run) for the next 30 nights. */
 function foCmHourly_() {
-  if (!foRows_('Listings').some(r => r.role === 'own')) return 'no own listings yet';
+  if (!foRows_('Listings').some(r => r.role === 'own') && !(typeof foCxActive_ === 'function' && foCxActive_())) return 'no own listings yet';   // FoChannelApi.gs: API channels need no browser listing
   const out = { availability: foCmSyncAvailability_('system') }, p = PropertiesService.getScriptProperties(), today = foToday_(), hb = foCmHeartbeatGet_(), hour = Number(Utilities.formatDate(new Date(), FO.TZ, 'H'));
   if (hb && Date.now() - Date.parse(hb.at) > FO_CM.OFFLINE_MIN * 60000) foCmAlert_('offline', { message: hb.at });
   if (p.getProperty('FO_CM_RECON_DAY') !== today && hour >= FO_CM.RECON_HOUR) { out.reconcile = foCmReconcile_('reconciler'); p.setProperty('FO_CM_RECON_DAY', today); }

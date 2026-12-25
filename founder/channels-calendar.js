@@ -12,12 +12,15 @@
   var U = window.FoUI, S = U.S, M = U.M;
   var esc = U.esc, $ = U.$, $$ = U.$$, inr = U.inr, dm = U.dm, when = U.when, toast = U.toast, sel = U.sel, num = M.num;
   var CH = ['mmt', 'booking', 'airbnb'], NAMES = { mmt: 'MakeMyTrip / Goibibo', booking: 'Booking.com', airbnb: 'Airbnb' }, SHORT = { mmt: 'MMT', booking: 'Booking', airbnb: 'Airbnb' };
+  NAMES.agoda = 'Agoda'; SHORT.agoda = 'Agoda';
+  /** Agoda shows once it is switched on through the channel manager API (FoChannelApi.gs adds it to the server's channel list). */
+  function syncCh(cm) { var s = (cm && cm.settings) || {}, i = CH.indexOf('agoda'); if (s.agoda && i < 0) CH.push('agoda'); else if (!s.agoda && i >= 0) CH.splice(i, 1); return cm; }
   var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var LABEL = { rate: 'Price', open: 'Open', close: 'Close', min_stay: 'Min stay', max_stay: 'Max stay', cta: 'Closed to arrival', ctd: 'Closed to departure', stop_sell: 'Stop-sell', inventory: 'Units' };
   var cal = { villa: null, view: 'month', month: null, gridStart: null, rows: null, key: '', from: null, to: null, loading: false };
 
   function D() { return S.data || {}; }
-  function C() { return D().channel_manager || {}; }
+  function C() { return syncCh(D().channel_manager || {}); }
   function founder() { return S.user && S.user.role === 'founder'; }
   function today() { return U.today(); }
   function addDays(d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
