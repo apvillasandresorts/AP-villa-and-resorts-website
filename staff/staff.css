@@ -453,3 +453,4 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .ac-right { color: var(--ok); font-weight: 700; }
 .st-nav:not(.st-nav--mgr) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }   /* any number of tabs (Learn added) */
 .st-nav button span { line-height: 1.2; text-align: center; }
+.ac-q > p { margin: 4px 0; }
