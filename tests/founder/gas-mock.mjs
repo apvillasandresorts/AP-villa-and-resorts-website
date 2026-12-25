@@ -15,7 +15,7 @@ function formatDate(date, tz, fmt) {
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][M - 1];
   return fmt.replace("yyyy-MM-dd'T'HH:mm:ssXXX", `${Y}-${pad(M)}-${pad(D)}T${pad(h)}:${pad(m)}:${pad(s)}+05:30`)
     .replace("yyyy-MM-dd'T'HH:mm:ss", `${Y}-${pad(M)}-${pad(D)}T${pad(h)}:${pad(m)}:${pad(s)}`)
-    .replace('yyyy-MM-dd', `${Y}-${pad(M)}-${pad(D)}`).replace('yyMMdd', `${String(Y).slice(2)}${pad(M)}${pad(D)}`)
+    .replace('yyyy-MM-dd HH:mm:ss', `${Y}-${pad(M)}-${pad(D)} ${pad(h)}:${pad(m)}:${pad(s)}`).replace('yyyy-MM-dd', `${Y}-${pad(M)}-${pad(D)}`).replace('yyMMdd', `${String(Y).slice(2)}${pad(M)}${pad(D)}`)
     .replace('d MMM yyyy, h:mm a', `${D} ${MON} ${Y}, ${h % 12 || 12}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`);
 }
 
@@ -71,9 +71,19 @@ export function makeEnv({ checkins = [], analytics = null, http = null, gmail = 
       getAs: t => { if (t !== 'application/pdf') throw new Error('bad type'); return blob('%PDF ' + data.length, t, name); } };
     return b;
   }
-  const folder = { getId: () => 'FOLDER1', createFile: b => { const id = 'F' + (files.size + 1); files.set(id, b); return { getId: () => id }; },
-    getFoldersByName: () => { let done = false; return { hasNext: () => !done, next: () => { done = true; return folder; } }; }, createFolder: () => folder,
-    getFiles: () => { const all = [...files.entries()]; let i = 0; return { hasNext: () => i < all.length, next: () => { const [id, b] = all[i++]; return { getDateCreated: () => new Date(b.created || now), setTrashed: () => { files.delete(id); } }; } }; } };
+  // Drive: one shared root folder (every module's "own" folder resolves to it, as before) plus real named sub-folders
+  const mkFolder = (id, name) => {
+    const f = { kids: [], trashed: false, getId: () => id, getName: () => name, getUrl: () => 'https://drive.google.com/drive/folders/' + id,
+      setTrashed: v => { f.trashed = !!v; },
+      createFile: b => { const fid = 'F' + (files.size + 1); b.parent = id; files.set(fid, b); return { getId: () => fid }; },
+      createFolder: n => { const k = mkFolder(id + '/' + n, n); f.kids.push(k); return k; },
+      getFoldersByName: n => { const l = f.kids.filter(k => k.getName() === n && !k.trashed); let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; },
+      getFolders: () => { const l = f.kids.filter(k => !k.trashed); let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; },
+      getFiles: () => { const all = [...files.entries()].filter(([, b]) => (b.parent || 'FOLDER1') === id); let i = 0; return { hasNext: () => i < all.length, next: () => { const [fid, b] = all[i++]; return { getId: () => fid, getName: () => b.name || '', getMimeType: () => b.type || '', getDateCreated: () => new Date(b.created || now), setTrashed: () => { files.delete(fid); } }; } }; } };
+    return f;
+  };
+  const folder = mkFolder('FOLDER1', 'root');
+  const folderById = id => { const walk = f => (f.getId() === id ? f : f.kids.map(walk).find(Boolean)); const f = walk(folder); if (f && f.trashed) throw new Error('no folder ' + id); return f || folder; };   // an unknown id: the shared root, as before
   const checkinSheet = new Sheet('E-Check-in');
   // UrlFetchApp: a handler(request) → { code, body } set per test (Search Console, the live site); default = permission not granted yet
   const net = { handler: http, calls: [] };
@@ -112,15 +122,15 @@ export function makeEnv({ checkins = [], analytics = null, http = null, gmail = 
     ScriptApp: { getOAuthToken: () => 'test-token', getProjectTriggers: () => [], deleteTrigger() {}, newTrigger: () => { const t = { timeBased: () => t, everyHours: () => t, everyMinutes: () => t, create: () => t }; return t; } },
     sheet_: () => checkinSheet,
     ContentService: { MimeType: { TEXT: 'text/plain', ICAL: 'text/calendar', JSON: 'application/json' }, createTextOutput: t => { const o = { text: t, mime: '', setMimeType: m => { o.mime = m; return o; }, getContent: () => t }; return o; } },
-    DriveApp: { createFolder: () => folder, getFolderById: () => folder, getFileById: id => ({ getBlob: () => files.get(id) }) },
+    DriveApp: { createFolder: () => folder, getFolderById: id => folderById(id), getRootFolder: () => folder, getFileById: id => { const b = files.get(id); if (!b) throw new Error('no file ' + id); return { getBlob: () => b, getName: () => b.name || '', getMimeType: () => b.type || '', getSize: () => String(b.data || '').length, getThumbnail: () => null }; } },
     ...(analytics ? { AnalyticsData: analytics } : {}),
     ...(gmail ? { GmailApp: gmail } : {}),
   };
   vm.createContext(ctx);
   vm.runInContext('Date.now = () => __now(); const __RealDate = Date; Date = class extends __RealDate { constructor(...a) { if (a.length) super(...a); else super(__now()); } static now() { return __now(); } };', Object.assign(ctx, { __now: () => now }));
   const root = new URL('../../', import.meta.url);
-  const src = ['founder/metrics.js', 'founder/insights.js', 'founder/desk.js', 'docs/founder-os/FoCore.gs', 'docs/founder-os/FoData.gs', 'docs/founder-os/FoInsights.gs', 'docs/founder-os/FoMarket.gs', 'docs/founder-os/FoSearch.gs', 'docs/founder-os/FoSignals.gs', 'docs/founder-os/FoBrain.gs', 'docs/founder-os/FoPeople.gs', 'docs/founder-os/FoChannels.gs', 'docs/founder-os/FoInvest.gs', 'docs/founder-os/FoGrowth.gs', 'docs/founder-os/FoStaff.gs', 'docs/founder-os/FoStaffPay.gs', 'docs/founder-os/FoStaffManager.gs', 'docs/founder-os/FoCameras.gs', 'docs/founder-os/FoCamTools.gs', 'docs/founder-os/FoAccount.gs', 'docs/founder-os/FoBreakfast.gs', 'docs/founder-os/FoCamIntel.gs'].map(f => readFileSync(new URL(f, root), 'utf8')).join('\n;\n');
-  vm.runInContext(src + '\n;globalThis.__fo = { foApi_, foUpdate_, foCmManualChannels_, foCmProposeFromDesk_, foSetup, foHourly, foCmScheduleTick_, foCmTick, foCmInWindow_, foSyncCheckins_, foRows_, FO, foAuth_, foDailyIfDue_, foGa4_, foSettingSet_, foGsc_, foGscOpportunities_, foSeoCheckPage_, foSeoRanks_, foHealth_, foDeskHourly_, foCloudSyncIfDue_, foBlogPublishers_, foBlogPublisher_, foCloudCancelDates_, foCloudPayload_, foCompRerank_, foSignalsImport_, foBrainContext_, foBrainScrub_, foBrainDailyBrief_, foBrainRankModels_, foBrainUnverified_, foBlogSuggest_, foBlogCandidates_, foBlogSame_, foBrainTidy_, foBrainProposals_, foCmSyncAvailability_, foCmIcal_, foCmHourly_, foCmEvidencePurge_, foCrmRemind_, foGrowthOsmRows_, foGrowthExtract_, foGrowthContactLinks_, foGrowthPeopleExtract_, foGrowthPeopleLinks_, foStaffVision_, foStaffCollect_, foStaffReview_, foStaffHourly_, foStaffMarkAt_, apHindiName };', ctx);
+  const src = ['founder/metrics.js', 'founder/insights.js', 'founder/desk.js', 'docs/founder-os/FoCore.gs', 'docs/founder-os/FoData.gs', 'docs/founder-os/FoInsights.gs', 'docs/founder-os/FoMarket.gs', 'docs/founder-os/FoSearch.gs', 'docs/founder-os/FoSignals.gs', 'docs/founder-os/FoBrain.gs', 'docs/founder-os/FoPeople.gs', 'docs/founder-os/FoChannels.gs', 'docs/founder-os/FoInvest.gs', 'docs/founder-os/FoGrowth.gs', 'docs/founder-os/FoStaff.gs', 'docs/founder-os/FoStaffPay.gs', 'docs/founder-os/FoStaffManager.gs', 'docs/founder-os/FoCameras.gs', 'docs/founder-os/FoCamTools.gs', 'docs/founder-os/FoAccount.gs', 'docs/founder-os/FoBreakfast.gs', 'docs/founder-os/FoCamIntel.gs', 'docs/founder-os/FoPayEdit.gs', 'docs/founder-os/FoGuestIds.gs', 'docs/founder-os/FoCamBackup.gs', 'docs/founder-os/FoChannelApi.gs'].map(f => readFileSync(new URL(f, root), 'utf8')).join('\n;\n');
+  vm.runInContext(src + '\n;globalThis.__fo = { foApi_, foUpdate_, foCmManualChannels_, foCmProposeFromDesk_, foSetup, foHourly, foCmScheduleTick_, foCmTick, foCmInWindow_, foSyncCheckins_, foRows_, FO, foAuth_, foDailyIfDue_, foGa4_, foSettingSet_, foGsc_, foGscOpportunities_, foSeoCheckPage_, foSeoRanks_, foHealth_, foDeskHourly_, foCloudSyncIfDue_, foBlogPublishers_, foBlogPublisher_, foCloudCancelDates_, foCloudPayload_, foCompRerank_, foSignalsImport_, foBrainContext_, foBrainScrub_, foBrainDailyBrief_, foBrainRankModels_, foBrainUnverified_, foBlogSuggest_, foBlogCandidates_, foBlogSame_, foBrainTidy_, foBrainProposals_, foCmSyncAvailability_, foCmIcal_, foCmHourly_, foCmEvidencePurge_, foCrmRemind_, foGrowthOsmRows_, foGrowthExtract_, foGrowthContactLinks_, foGrowthPeopleExtract_, foGrowthPeopleLinks_, foStaffVision_, foStaffCollect_, foStaffReview_, foStaffHourly_, foStaffMarkAt_, apHindiName, foCxTick, foCxWebhook_, foCxSend_, foCxFetchReservations_ };', ctx);
 
   // the e-check-in tab, with the real column titles from docs/echeckin-apps-script.gs
   const head = ['Submitted at', 'Reference', 'Booked through', 'Booking ID', 'Villa', 'Check-in', 'Check-out', 'Nights', 'Adults', 'Children', 'Main guest', 'Mobile', 'Email', 'City', 'State',
@@ -148,5 +158,5 @@ export function makeEnv({ checkins = [], analytics = null, http = null, gmail = 
   }
   books.forEach = books.forEach;
   const countReads = () => { books.forEach(b => b.sheets.forEach(sh => { sh.onRead = () => { stats.reads++; }; })); };
-  return { fo, api, net, clock, files, lock, stats, countReads, props, cache, mails, lastOtp, tab, dataSheet, checkinSheet, addCheckin, login, setUserRole(role) { const s = dataSheet().getSheetByName('Users'); s.set(2, 3, role); cache.clear(); } };
+  return { fo, api, net, clock, files, folder, lock, stats, countReads, props, cache, mails, lastOtp, tab, dataSheet, checkinSheet, addCheckin, login, setUserRole(role) { const s = dataSheet().getSheetByName('Users'); s.set(2, 3, role); cache.clear(); } };
 }

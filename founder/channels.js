@@ -10,12 +10,15 @@
   var U = window.FoUI, S = U.S, M = U.M;
   var esc = U.esc, $ = U.$, $$ = U.$$, inr = U.inr, dmy = U.dmy, dm = U.dm, when = U.when, toast = U.toast, sel = U.sel, num = M.num;
   var CH = ['mmt', 'booking', 'airbnb'], NAMES = { mmt: 'MakeMyTrip / Goibibo', booking: 'Booking.com', airbnb: 'Airbnb' }, SHORT = { mmt: 'MMT', booking: 'Booking', airbnb: 'Airbnb' };
+  NAMES.agoda = 'Agoda'; SHORT.agoda = 'Agoda';
+  /** Agoda shows once it is switched on through the channel manager API (FoChannelApi.gs adds it to the server's channel list). */
+  function syncCh(cm) { var s = (cm && cm.settings) || {}, i = CH.indexOf('agoda'); if (s.agoda && i < 0) CH.push('agoda'); else if (!s.agoda && i >= 0) CH.splice(i, 1); return cm; }
   var MODES = [['0', 'Observe (read only)'], ['1', 'Propose (I approve)'], ['2', 'Auto-band (small moves automatic)']];
   var TYPES = { rate: 'Price', open: 'Open', close: 'Close', min_stay: 'Min stay', max_stay: 'Max stay', cta: 'Closed to arrival', ctd: 'Closed to departure', stop_sell: 'Stop-sell', inventory: 'Units' };
   var STATE_CLS = { proposed: 'fo-badge--gold', approved: '', queued: '', running: '', verifying: '', done: 'fo-badge--ok', failed: 'fo-badge--warn', needs_human: 'fo-badge--bad', rejected: '', cancelled: '' };
   var desk = { villa: null, rows: null, parity: null, loading: false, picked: {} };
   function D() { return S.data || {}; }
-  function C() { return D().channel_manager || { settings: {}, listings: [], jobs: [], state: [], reservations: [], ical: {} }; }
+  function C() { return syncCh(D().channel_manager || { settings: {}, listings: [], jobs: [], state: [], reservations: [], ical: {} }); }
   function founder() { return S.user && S.user.role === 'founder'; }
   function card(title, sub, body, tools) { return '<div class="fo-card"><h3>' + esc(title) + (sub ? ' <small>' + esc(sub) + '</small>' : '') + (tools ? '<span class="fo-card__tools">' + tools + '</span>' : '') + '</h3>' + body + '</div>'; }
   function kpi(label, value, note, cls) { return '<div class="fo-card"><div class="fo-kpi__label">' + esc(label) + '</div><div class="fo-kpi__value' + (cls ? ' ' + cls : '') + '">' + value + '</div>' + (note ? '<div class="fo-kpi__cmp"><span class="flat">' + note + '</span></div>' : '') + '</div>'; }
@@ -63,11 +66,11 @@
   function wd(d) { return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(d + 'T00:00:00Z').getUTCDay()]; }
 
   function view(page) {
-    var T = U.tabs('channels', [['today', 'Today'], ['calendar', 'Calendar'], ['rates', 'Rate desk'], ['jobs', 'Jobs'], ['res', 'Reservations'], ['plans', 'Rate plans'], ['occ', 'MakeMyTrip rates'], ['sched', 'Schedules'], ['earn', 'Earnings & fees'], ['perf', 'Performance'], ['parity', 'Parity'], ['listings', 'Listings'], ['settings', 'Settings']]);
+    var T = U.tabs('channels', [['today', 'Today'], ['calendar', 'Calendar'], ['rates', 'Rate desk'], ['jobs', 'Jobs'], ['res', 'Reservations'], ['plans', 'Rate plans'], ['occ', 'MakeMyTrip rates'], ['sched', 'Schedules'], ['earn', 'Earnings & fees'], ['perf', 'Performance'], ['parity', 'Parity'], ['listings', 'Listings'], ['api', 'Connection'], ['settings', 'Settings']]);
     page.innerHTML = U.hello('Channel Manager', 'One place for MakeMyTrip / Goibibo, Booking.com and Airbnb: prices, open and closed nights, minimum stays and bookings. Every change is run by your channel agent, read back from the extranet and proven with a screenshot.') + T.html + '<div id="cm"></div>';
     U.wireTabs(page, 'channels');
     var CAL = window.FoChannelsCal, PR = window.FoChannelsPrices;
-    ({ occ: PR.occ, sched: PR.schedules, earn: PR.earnings, today: today, calendar: CAL.view, avail: CAL.view, rates: rates, jobs: jobs, res: reservations, plans: CAL.plans, perf: CAL.performance, parity: parity, listings: listings, settings: settings }[T.cur] || today)($('#cm'));
+    ({ occ: PR.occ, sched: PR.schedules, earn: PR.earnings, today: today, calendar: CAL.view, avail: CAL.view, rates: rates, jobs: jobs, res: reservations, plans: CAL.plans, perf: CAL.performance, parity: parity, listings: listings, api: connection, settings: settings }[T.cur] || today)($('#cm'));
   }
 
   // ------------------------------------------------------------ Today ------------------------------------------------------------
@@ -76,7 +79,7 @@
     var count = function (st) { return js.filter(function (j) { return j.state === st; }).length; };
     var agentOk = age != null && age <= 15, closures = js.filter(function (j) { return j.reason === 'booking_elsewhere' && ['queued', 'running', 'verifying'].indexOf(j.state) >= 0; });
     var setupLeft = [];
-    if (!c.listings.some(function (l) { return l.role === 'own'; })) setupLeft.push('Add your own listing links (Listings tab) so the agent knows each villa on each channel.');
+    if (!c.listings.some(function (l) { return l.role === 'own'; }) && !(c.api && c.api.active)) setupLeft.push('Add your own listing links (Listings tab) so the agent knows each villa on each channel.');
     if (!c.agent_key && hb) setupLeft.push('Create the agent key (Settings) and put it on the agent machine.');
     if (!Object.keys(c.ical || {}).length) setupLeft.push('Create the calendar feed links (Settings) and add them in Airbnb and Booking.com: booked nights then close there automatically, with or without the agent.');
     body.innerHTML = (c.global_paused ? '<div class="fo-alert fo-alert--bad"><b>Everything is paused.</b> The agent reads nothing and writes nothing until you resume. ' + (founder() ? '<button class="btn btn--sm" id="cm-resume-all">Resume all channels</button>' : '') + '</div>' : '') +
@@ -87,7 +90,7 @@
       kpi('Waiting for you', String(count('proposed')), count('proposed') ? 'price changes to approve' : 'nothing to approve') +
       kpi('Running now', String(count('queued') + count('running') + count('verifying')), closures.length ? closures.length + ' booking closures first' : 'queue') +
       kpi('Needs you', String(count('needs_human')), count('needs_human') ? 'sign-in, OTP or a failed write' : 'all clear', count('needs_human') ? 'down' : '') + '</div>' +
-      autoCard(c) +
+      autoCard(c) + apiToday(c) +
       card('Channels', 'session and switches', table(['Channel', 'Listings', 'Mode', 'Session', 'Status', ''], CH.map(function (ch) {
         var s = c.settings[ch] || {}, sess = hb && hb.sessions && hb.sessions[ch], own = c.listings.filter(function (l) { return l.role === 'own' && (l.platform === ch || (ch === 'mmt' && l.platform === 'goibibo')); }).length;
         var status = !s.enabled ? badge('off') : s.paused ? badge('paused: ' + (s.pause_reason || ''), 'fo-badge--bad') : s.dryRun ? badge('dry-run', 'fo-badge--gold') : badge('live', 'fo-badge--ok');
@@ -104,9 +107,81 @@
     var ap = $('#cm-auto-prices'); if (ap) ap.onclick = function () { var on = ap.dataset.on === '1'; if (on || confirm('Turn on automatic price changes? The agent will make small moves inside your band without asking.')) save('f.cm.settings.set', { auto: { prices: !on } }, on ? 'Automatic price changes off' : 'Automatic price changes on'); };
     var ar = $('#cm-auto-rooms'); if (ar) ar.onclick = function () { var on = ar.dataset.on === '1'; if (on || confirm('Turn on automatic room updates? A new booking will change rooms and close nights on your channels without asking.')) save('f.cm.settings.set', { auto: { rooms: !on } }, on ? 'Automatic room updates off' : 'Automatic room updates on'); };
     var ra = $('#cm-resume-all'); if (ra) ra.onclick = function () { save('f.cm.killswitch', { on: false }, 'Resumed'); };
+    var an = $('#cx-now'); if (an) an.onclick = function () { an.disabled = true; U.api('f.cm.api.run', {}).then(function (j) { an.disabled = false; if (!j.ok) return toast(j.error, true); var x = j.result.send || {}, r = j.result.res || {}; toast((x.sent || 0) + ' sent · ' + (x.dry || 0) + ' dry-run · ' + (x.failed || 0) + ' failed · ' + (r.created || 0) + ' new bookings'); return U.load(true); }); };
     var sy = $('#cm-sync'); if (sy) sy.onclick = function () { save('f.cm.sync', {}).then(function (j) { if (j.ok) toast(j.result.held ? 'Automatic room updates are off: nothing was sent' : j.result.closed + ' closures queued · ' + j.result.reopen + ' re-openings proposed'); }); };
     $$('[data-pause]', body).forEach(function (b) { b.onclick = function () { save('f.cm.killswitch', { scope: b.dataset.pause, on: true }, 'Paused'); }; });
     $$('[data-resume]', body).forEach(function (b) { b.onclick = function () { save('f.cm.killswitch', { scope: b.dataset.resume, on: false }, 'Resumed'); }; });
+  }
+
+  /** Channel manager API (FoChannelApi.gs): which channels it sends, and when it last sent and read bookings. */
+  function apiToday(c) {
+    var a = c.api; if (!a || !a.active) return '';
+    var on = CH.concat(['agoda']).filter(function (ch, i, all) { return all.indexOf(ch) === i && a.on && a.on[ch]; }), L = a.last || {};
+    var line = function (k, t) { var x = L[k]; return x ? t + ' ' + when(x.at) + (x.error ? ' · ' + esc(x.error) : '') : t + ': not yet'; };
+    return card('Channel manager connection', esc((a.providers.filter(function (p) { return p.id === a.provider; })[0] || {}).name || a.provider),
+      '<p>' + on.map(function (ch) { return badge(NAMES[ch] || ch, 'fo-badge--ok'); }).join(' ') + ' go out through the API every 5 minutes. The browser agent leaves these channels alone.</p>' +
+      '<p class="fo-hint">' + line('send', 'Last send') + ' · ' + line('res', 'Bookings read') + (L.send && !L.send.error ? ' · ' + (L.send.sent || 0) + ' sent, ' + (L.send.dry || 0) + ' dry-run, ' + (L.send.failed || 0) + ' failed' : '') + '</p>' +
+      (founder() ? '<div class="fo-toolbar"><button class="btn btn--sm btn--primary" id="cx-now">Send now and read bookings</button></div>' : ''));
+  }
+
+  // ------------------------------------------------------------ Connection (channel manager API) ------------------------------------------------------------
+  function connection(body) {
+    var c = C(), a = c.api, f = founder();
+    if (!a) { body.innerHTML = card('Channel manager connection', '', '<div class="fo-empty">This needs the Founder OS server update with FoChannelApi.gs.</div>'); return; }
+    var ALL = ['mmt', 'booking', 'airbnb', 'agoda'], vs = villas(), dis = f ? '' : ' disabled';
+    var roomRow = function (v, r, unit) {
+      r = r || {}; var occ = r.occ ? Object.keys(r.occ).map(function (k) { return k + '=' + r.occ[k]; }).join(', ') : '';
+      return '<tr data-room="' + esc(v) + '" data-unit="' + esc(unit || '') + '"><td>' + esc(vname(v)) + (unit ? '<br><small class="fo-hint">' + esc(unit) + '</small>' : '') + '</td>' +
+        '<td><input data-k="room" value="' + esc(r.room || '') + '" style="width:110px"' + dis + '></td><td><input data-k="plan" value="' + esc(r.plan || '') + '" style="width:110px"' + dis + '></td>' +
+        ALL.map(function (ch) { return '<td><input data-p="' + ch + '" value="' + esc((r.plans || {})[ch] || '') + '" placeholder="same" style="width:90px"' + dis + '></td>'; }).join('') +
+        '<td><input data-k="factor" type="number" step="0.05" min="0.2" max="5" value="' + esc(r.factor || '') + '" placeholder="1" style="width:60px"' + dis + '></td>' +
+        '<td><input data-k="occ" value="' + esc(occ) + '" placeholder="1=CODE, 2=CODE" style="width:130px"' + dis + '></td></tr>';
+    };
+    var rows = []; vs.forEach(function (v) {
+      var units = (a.units || {})[v[0]] || [], have = (a.rooms || {})[v[0]] || [];
+      if (units.length) units.forEach(function (u) { rows.push(roomRow(v[0], have.filter(function (r) { return r.unit === u; })[0], u)); });
+      else rows.push(roomRow(v[0], have[0], ''));
+    });
+    var last = a.last || {}, lastLine = function (k, t) { var x = last[k]; return x ? '<li>' + t + ' ' + when(x.at) + ': ' + esc(x.error ? x.error : JSON.stringify(x).replace(/"at":"[^"]*",?/, '').replace(/[{}"]/g, '').replace(/,/g, ', ')) + '</li>' : ''; };
+    body.innerHTML = card('Channel manager connection', a.active ? 'connected' : a.ready ? 'ready, no channel switched on' : 'not set up',
+      '<p>A certified channel manager sends your prices, closed nights, minimum stays and units to every OTA through their official connections, and sends every booking back here. Founder OS stays in charge: approvals, your floor and ceiling, dry-run and the kill switch work as before. Channels you switch on below stop using the browser agent.</p>' +
+      '<div class="fo-form">' + field('Channel manager', sel('cx-prov', [['', 'None (browser agent / phone assist)']].concat(a.providers.map(function (p) { return [p.id, p.name]; })), a.provider || '')) +
+      field('Hotel code', input('cx-hotel', a.hotel_code, 'text', dis)) + field('Partner id (from the channel manager)', input('cx-partner', a.partner, 'text', dis)) +
+      field('API address (leave empty for the standard one)', input('cx-base', a.base, 'url', ' placeholder="https://live.aiosell.com/api/v2/cm"' + dis)) +
+      field('Sign-in type', sel('cx-auth', [['none', 'None'], ['bearer', 'Bearer token'], ['basic', 'User:password (Basic)'], ['header', 'Key in a header']], a.auth || 'none')) +
+      field('Header name (for "Key in a header")', input('cx-hname', a.auth_header, 'text', ' placeholder="X-API-KEY"' + dis)) +
+      (f ? field('API credential' + (a.secret_set ? ' (saved; leave empty to keep it)' : ''), '<input id="cx-secret" type="password" autocomplete="new-password" style="width:100%">', true) : '') + '</div>') +
+      card('Channels through the API', 'tick to switch a channel over', table(['Channel', 'Send through the API', 'Name at the channel manager'], ALL.map(function (ch) {
+        var x = (a.channels || []).filter(function (y) { return y.id === ch; })[0] || {};
+        return ['<b>' + esc(NAMES[ch] || ch) + '</b>', '<input type="checkbox" data-cxon="' + ch + '"' + (a.on && a.on[ch] ? ' checked' : '') + dis + '>', '<input data-cxto="' + ch + '" value="' + esc((a.to || {})[ch] || '') + '" placeholder="' + esc(x.to || ch) + '" style="width:140px"' + dis + '>'];
+      })) + '<p class="fo-hint">Agoda appears in the other tabs once it is switched on here; enter its commission in Settings before turning it on there.</p>') +
+      card('Room mapping', 'codes from the channel manager', '<p class="fo-hint">Room code and rate plan code for each villa (each suite for Rudrangan). Channel columns are only needed when an OTA uses its own rate plan code. Factor scales the villa price for that room (e.g. 1.2 for a bigger suite). MakeMyTrip per-adult codes are optional.</p>' +
+        '<div class="fo-tablewrap"><table class="fo-table"><thead><tr><th>Villa</th><th>Room code</th><th>Rate plan</th>' + ALL.map(function (ch) { return '<th>' + esc(SHORT[ch] || ch) + ' plan</th>'; }).join('') + '<th>Factor</th><th>MMT per adult</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>') +
+      (f ? '<div class="fo-toolbar"><button class="btn btn--primary" id="cx-save">Save</button><button class="btn" id="cx-test"' + (a.ready ? '' : ' disabled') + '>Test the connection</button><button class="btn" id="cx-run"' + (a.active ? '' : ' disabled') + '>Send now</button></div><div id="cx-out"></div>' : '') +
+      ((last.send || last.res || last.test || last.hook) ? card('Last runs', '', '<ul>' + lastLine('test', 'Test') + lastLine('send', 'Send') + lastLine('res', 'Bookings read') + lastLine('hook', 'Webhook') + '</ul>') : '');
+    if (!f) return;
+    var collect = function () {
+      var on = {}, to = {}, rooms = {};
+      ALL.forEach(function (ch) { on[ch] = $('[data-cxon="' + ch + '"]', body).checked; to[ch] = $('[data-cxto="' + ch + '"]', body).value.trim(); });
+      $$('[data-room]', body).forEach(function (tr) {
+        var g = function (k) { var e = $('[data-k="' + k + '"]', tr); return e ? e.value.trim() : ''; }, v = tr.dataset.room, r = { room: g('room'), plan: g('plan'), plans: {} };
+        if (!r.room) { rooms[v] = rooms[v] || []; return; }
+        if (tr.dataset.unit) r.unit = tr.dataset.unit; if (g('factor')) r.factor = num(g('factor'));
+        ALL.forEach(function (ch) { var x = $('[data-p="' + ch + '"]', tr).value.trim(); if (x) r.plans[ch] = x; });
+        var o = {}; g('occ').split(/[,;\s]+/).forEach(function (pair) { var m = pair.match(/^(\d{1,2})=(.+)$/); if (m) o[m[1]] = m[2]; }); if (Object.keys(o).length) r.occ = o;
+        (rooms[v] = rooms[v] || []).push(r);
+      });
+      var x = { provider: val(body, 'cx-prov'), hotel_code: val(body, 'cx-hotel').trim(), partner: val(body, 'cx-partner').trim(), base: val(body, 'cx-base').trim(), auth: val(body, 'cx-auth'), auth_header: val(body, 'cx-hname').trim(), on: on, to: to, rooms: rooms };
+      var sec = val(body, 'cx-secret'); if (sec) x.secret = sec;
+      return x;
+    };
+    $('#cx-save', body).onclick = function () {
+      var x = collect(), turning = ALL.filter(function (ch) { return x.on[ch] && !(a.on && a.on[ch]); });
+      if (turning.length && !confirm('Switch ' + turning.map(function (ch) { return NAMES[ch] || ch; }).join(', ') + ' to the channel manager API? Approved changes for these channels will go out through it (dry-run still applies until you turn it off in Settings).')) return;
+      save('f.cm.api.save', { api: x }, 'Connection saved');
+    };
+    $('#cx-test', body).onclick = function () { U.api('f.cm.api.test', {}).then(function (j) { $('#cx-out', body).innerHTML = j.ok ? '<div class="fo-alert">Connected. ' + (j.result.rooms.length ? 'Room / rate plan codes it knows: ' + esc(j.result.rooms.join(', ')) : 'No rates for tomorrow yet.') + '</div>' : '<div class="fo-alert fo-alert--bad">' + esc(j.error) + '</div>'; }); };
+    $('#cx-run', body).onclick = function () { U.api('f.cm.api.run', {}).then(function (j) { if (!j.ok) return toast(j.error, true); var x = j.result.send || {}, r = j.result.res || {}; toast((x.sent || 0) + ' sent · ' + (x.dry || 0) + ' dry-run · ' + (x.failed || 0) + ' failed · ' + (r.created || 0) + ' new bookings'); return U.load(true); }); };
   }
 
   /** The owner's on/off buttons for what may change on the channels without a tap. */
