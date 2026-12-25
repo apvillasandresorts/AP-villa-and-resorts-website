@@ -1,0 +1,69 @@
+{
+ "_readme": "Copy of the villa sizes and prices from content/business-facts.json for Founder OS (content/ is not deployed). tests/founder/revenue-engine.test.mjs fails if they differ: copy again after changing business facts.",
+ "villas": [
+  {
+   "name": "Divinestay",
+   "bedrooms": 3,
+   "sleeps": 8,
+   "from_price_inr_per_night": 5500
+  },
+  {
+   "name": "AP Suite",
+   "bedrooms": 2,
+   "sleeps": 4,
+   "from_price_inr_per_night": 4200
+  },
+  {
+   "name": "Om Shanti Stay",
+   "bedrooms": 2,
+   "sleeps": 6,
+   "from_price_inr_per_night": 4500
+  },
+  {
+   "name": "Villa Aranya",
+   "bedrooms": 3,
+   "sleeps": 8,
+   "from_price_inr_per_night": 5800
+  },
+  {
+   "name": "Rudrangan Suites",
+   "bedrooms": 4,
+   "sleeps": 41,
+   "from_price_inr_per_night": 5100,
+   "max_price_inr_per_night": 36700,
+   "units": [
+    {
+     "name": "Classic Suite",
+     "area_sqft": 400,
+     "layout": "400 sq ft apartment: 2 bedrooms, kitchenette, 2 washrooms",
+     "beds": "2 king beds + 4 extra mattresses",
+     "max_guests": 8,
+     "price": "From ₹5,100 to ₹10,100 a night, depending on guests"
+    },
+    {
+     "name": "Deluxe Suite",
+     "area_sqft": 700,
+     "layout": "700 sq ft apartment: 1 bedroom, 1 big hall, separate kitchen, 2 washrooms",
+     "beds": "2 king beds and 1 single bed + up to 10 extra mattresses",
+     "max_guests": 15,
+     "price": "From ₹6,500 to ₹11,500 a night, depending on guests"
+    },
+    {
+     "name": "Supreme Suite",
+     "area_sqft": 1200,
+     "layout": "1,200 sq ft apartment: 1 bedroom, 1 double hall, kitchen, 2 washrooms, 3 big balconies and a terrace",
+     "beds": "3 king beds and 2 single beds + up to 10 extra mattresses",
+     "max_guests": 18,
+     "price": "From ₹10,100 to ₹15,100 a night, depending on guests"
+    },
+    {
+     "name": "All three suites together",
+     "layout": "Classic + Deluxe + Supreme for one group",
+     "beds": "7 king beds and 3 single beds + up to 24 extra mattresses",
+     "max_guests": 41,
+     "price": "From ₹21,700 to ₹36,700 a night, depending on guests"
+    }
+   ]
+  }
+ ]
+}

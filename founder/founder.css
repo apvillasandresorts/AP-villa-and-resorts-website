@@ -675,3 +675,6 @@ table.fo-table { width: 100%; border-collapse: collapse; font-size: 13px; backgr
 .ps-table td.num, .ps-table th.num { text-align: right; white-space: nowrap; }
 .ps-brain p { margin: 0 0 8px; }
 @media (max-width: 640px) { .pj-stat b { font-size: 17px; } .ps-floor .fo-seg__btn { min-width: 0; } }
+.ps-otas span { display: block; white-space: nowrap; line-height: 1.5; }
+.ps-otas small { color: var(--muted); font-size: 10.5px; margin-right: 2px; }
+.ps-table td small.fo-hint { font-size: 10.5px; }
