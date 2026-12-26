@@ -508,14 +508,15 @@
       var kind = S.fcKind || 'occupied', h = S.fcH || 30;
       body.innerHTML = '<div class="fo-toolbar">Forecast ' + sel('fc-k', [['occupied', 'Occupied villa-nights'], ['revenue', 'Accommodation revenue'], ['bookings', 'Bookings made'], ['cancellations', 'Cancellations'], ['cash', 'Cash collected']], kind) + ' for the next ' + sel('fc-h', [['7', '7 days'], ['14', '14 days'], ['30', '30 days'], ['90', '90 days'], ['365', '12 months']], String(h)) + '</div><div id="fc-out"></div>';
       $('#fc-k').onchange = function () { S.fcKind = this.value; U.renderPage(); }; $('#fc-h').onchange = function () { S.fcH = Number(this.value); U.renderPage(); };
-      var r = I.forecast(Dt, kind, h, f()), out = $('#fc-out'), money = kind === 'revenue' || kind === 'cash';
+      var r = I.forecast(Dt, kind, h, f(), { projection: true }), out = $('#fc-out'), money = kind === 'revenue' || kind === 'cash';
       if (!r.sufficient) { out.innerHTML = '<div class="fo-card fo-soon"><span class="fo-badge fo-badge--muted">Not enough data</span><h2>No forecast yet</h2><p>' + esc(r.reason) + '</p><p class="fo-hint">History available: ' + (r.history_days || 0) + ' days. Showing a number now would be a guess, so the portal waits. ' + (kind === 'occupied' ? 'Meanwhile, “Forward occupancy” in Revenue intelligence shows what is already booked.' : '') + '</p></div>'; return; }
       var hist = I.daily(Dt, M.addDays(today(), -Math.min(60, r.history_days)), M.addDays(today(), -1), kind, f());
+      if (r.projection) { projectionView(out, r, hist, money); return; }
       out.innerHTML = '<div class="fo-grid fo-grid--kpi">' + kpi('Expected total', money ? inr(r.total) : n1(r.total), '80% range ' + (money ? inr(r.total_lower) + ' – ' + inr(r.total_upper) : n1(r.total_lower) + ' – ' + n1(r.total_upper))) + kpi('Method chosen', esc(r.method_label), 'lowest backtest error') + kpi('History used', r.history_days + ' days', r.nonzero_days + ' active days') + '</div>' +
         '<div style="margin-top:14px">' + chart('fc-c', 'History and forecast', r.interval) + '</div>' +
         '<div class="fo-card" style="margin-top:14px"><h3>Backtest accuracy <small>rolling-origin: forecast from past cut-offs, compared with what happened</small></h3>' +
         table(['Method', 'MAE', 'RMSE', 'WAPE', 'Bias', 'Points tested'], r.accuracy.map(function (a) { return [(a.method === r.method ? '<b>★ ' : '') + esc(a.label) + (a.method === r.method ? '</b>' : ''), n1(a.mae), n1(a.rmse), a.wape == null ? '—' : pct(a.wape, 0), (Math.abs(a.bias) < 0.005 ? '0.00' : (a.bias > 0 ? '+' : '') + a.bias.toFixed(2)), a.n]; }), { num: [1, 2, 3, 4, 5] }) +
-        '<p class="fo-hint">MAE/RMSE are in the forecast\'s units per day; WAPE is total error ÷ total actual; bias above zero means the method tends to over-forecast. ' + (kind === 'occupied' || kind === 'revenue' ? 'Nights already booked are a floor: the forecast is never below what is on the books.' : '') + ' Limitations: short history, no external demand data (events are not modelled yet), and results change as the ledger grows.</p></div>';
+        '<p class="fo-hint">MAE/RMSE are in the forecast\'s units per day; WAPE is total error ÷ total actual; bias above zero means the method tends to over-forecast. ' + (kind === 'occupied' || kind === 'revenue' ? 'Nights already booked are a floor: the forecast is never below what is on the books.' : '') + ' Methods: weekday pattern, Ujjain event calendar, booking pace' + (I.marketIndex(Dt).ok ? ', and the Ujjain market season from your monthly demand signals (' + esc(I.marketIndex(Dt).label) + ')' : ' (add monthly market counts in Pricing → Demand signals to use the market season too)') + '. Results change as the ledger grows.</p></div>';
       var labels = hist.map(function (p) { return dm(p.date); }).concat(r.points.map(function (p) { return dm(p.date); })), nH = hist.length;
       C.combo($('#fc-c'), { labels: labels, kind: money ? 'inr' : 'n', series: [
         { name: 'Actual', values: hist.map(function (p) { return p.value; }).concat(r.points.map(function () { return null; })) },
@@ -525,6 +526,22 @@
       void nH;
     } else scenarioLab(body, Dt);
     wireExports(page, 'forecast');
+  }
+  /** Market-led projection (short history): clearly labelled, monthly totals with the market index used, wide range. */
+  function projectionView(out, r, hist, money) {
+    var fm = function (v) { return money ? inr(v) : n1(v); }, mk = r.market || {};
+    out.innerHTML = '<div class="fo-note" style="margin-bottom:14px"><span class="fo-badge fo-badge--warn">Projection</span> ' + esc(r.note) + '</div>' +
+      '<div class="fo-grid fo-grid--kpi">' + kpi('Projected total', fm(r.total), 'rough range ' + fm(r.total_lower) + ' – ' + fm(r.total_upper)) + kpi('Method', esc(r.method_label), mk.ok ? 'season from ' + esc(mk.label) : 'season flat until market counts are added') + kpi('History used', r.history_days + ' days', r.nonzero_days + ' active days') + '</div>' +
+      '<div style="margin-top:14px">' + chart('fc-c', 'Recent history and projection', r.interval) + '</div>' +
+      '<div class="fo-card" style="margin-top:14px"><h3>By month <small>' + (mk.ok ? 'market index: 1.00 = an average month in Ujjain' : 'no market index yet') + '</small></h3>' +
+      table(['Month', 'Market index', 'Projection', 'Rough range'], r.monthly.map(function (m) { return [esc(m.month), mk.ok ? m.index.toFixed(2) : '—', '<b>' + fm(m.forecast) + '</b>', fm(m.lower) + ' – ' + fm(m.upper)]; }), { num: [1, 2, 3] }) +
+      '<p class="fo-hint">How it is made: your level over the last ' + Math.min(90, r.history_days) + ' days with the market season and event lift taken out, then multiplied by each month\'s market index, your weekday pattern (weighted lightly while it is thin) and the event calendar. Nights already booked are a floor. Once your ledger is long enough, the tested forecast replaces this automatically.</p></div>';
+    var labels = hist.map(function (p) { return dm(p.date); }).concat(r.points.map(function (p) { return dm(p.date); }));
+    C.combo($('#fc-c'), { labels: labels, kind: money ? 'inr' : 'n', series: [
+      { name: 'Actual', values: hist.map(function (p) { return p.value; }).concat(r.points.map(function () { return null; })) },
+      { name: 'Projection', type: 'line', color: '#C9A24F', values: hist.map(function () { return null; }).concat(r.points.map(function (p) { return p.forecast; })) },
+      { name: 'High', type: 'line', color: '#9BB8A8', values: hist.map(function () { return null; }).concat(r.points.map(function (p) { return p.upper; })) },
+      { name: 'Low', type: 'line', color: '#9BB8A8', values: hist.map(function () { return null; }).concat(r.points.map(function (p) { return p.lower; })) }] });
   }
   var LEVERS = [['occupancy', 'Occupancy', 'pct'], ['adr', 'ADR (₹ per night)', 'inr'], ['ota_share', 'Share of revenue via OTAs', 'pct'], ['commission_pct', 'OTA commission', 'pct'], ['cancellation_rate', 'Cancellation rate', 'pct'], ['cancel_loss_share', 'Share of cancelled value not re-sold', 'pct'],
     ['payment_fee_pct', 'Payment fees (% of revenue)', 'pct'], ['variable_cost_per_night', 'Variable cost per occupied night (₹)', 'inr'], ['fixed_costs_per_month', 'Fixed costs per month (₹)', 'inr'], ['available_per_month', 'Available villa-nights per month', 'n']];

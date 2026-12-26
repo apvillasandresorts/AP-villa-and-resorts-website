@@ -464,10 +464,11 @@
     return rows.filter(function (r) { return r.some(function (c) { return String(c).trim(); }); });
   }
   // ---------- demand signals ----------
-  var SIG_FIELDS = [['date', 'Date', 'date'], ['source', 'Source', ['trends', 'ga4', 'news', 'official', 'manual']], ['metric', 'What was measured', 'text'], ['keyword', 'Keyword / subject', 'text'], ['value', 'Value', 'number'], ['period', 'Period', 'text'], ['growth_pct', 'Growth %', 'number'], ['source_url', 'Source link', 'url'], ['notes', 'Notes', 'area']];
+  var SIG_FIELDS = [['date', 'Date', 'date'], ['source', 'Source', ['trends', 'ga4', 'news', 'official', 'justdial', 'keyword_planner', 'manual']], ['metric', 'What was measured', 'text'], ['keyword', 'Keyword / subject', 'text'], ['value', 'Value', 'number'], ['period', 'Period', 'text'], ['growth_pct', 'Growth %', 'number'], ['source_url', 'Source link', 'url'], ['notes', 'Notes', 'area']];
   function signals(body) {
     var list = (data().demand_signals || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     body.innerHTML = '<div class="fo-toolbar"><button class="btn btn--primary" id="sg-add">+ Add a signal</button><span class="fo-hint">Search interest, website traffic, official footfall and news. Interest is not bookings: signals only nudge rates ±5%.</span></div>' +
+      marketCard() +
       '<div class="fo-card" style="margin-bottom:14px"><h3>Growth signals over time</h3><div class="fo-chartbox" id="sg-chart"></div></div>' +
       table(['Date', 'Source', 'Metric', 'Subject', 'Value', 'Growth', 'Source', 'By', ''], list.slice(0, 300).map(function (x) {
         return [dmy(x.date), esc(x.source), esc(x.metric), esc(x.keyword), x.value === '' ? '—' : esc(x.value), x.growth_pct === '' ? '—' : (num(x.growth_pct) > 0 ? '+' : '') + esc(x.growth_pct) + '%', link(x.source_url), '<small class="fo-hint">' + esc(x.collected_by === 'automation' ? 'research job' : x.collected_by) + '</small>', '<button class="btn btn--sm btn--danger" data-del="' + esc(x.signal_id) + '">✕</button>'];
@@ -475,7 +476,49 @@
     var g = list.filter(function (x) { return x.growth_pct !== ''; }).slice(0, 60).reverse();
     C.combo($('#sg-chart'), { labels: g.map(function (x) { return dm(x.date) + ' ' + x.source; }), kind: 'n', series: [{ name: 'Growth %', values: g.map(function (x) { return num(x.growth_pct); }) }], empty: 'No growth figures yet.' });
     $('#sg-add').onclick = function () { form('signal', { date: today(), source: 'manual' }, SIG_FIELDS); };
+    wireMarket();
     $$('[data-del]', body).forEach(function (b) { b.onclick = function () { if (confirm('Delete this signal?')) save('f.market.delete', { kind: 'signal', id: b.dataset.del }, 'Deleted'); }; });
+  }
+  // ---------- Ujjain market season: monthly demand counts (Justdial, Keyword Planner…) → forecasts and prices ----------
+  var MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  /** Lines like "2026-01 2829", "Jan 2026, 2829" or "jan 2829" (with the year box). Returns [{ym, value}] or throws with the bad line. */
+  function parseMonthly(text, year) {
+    var out = [];
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      var l = line.trim().toLowerCase().replace(/[₹,]/g, ' ').replace(/\s+/g, ' '); if (!l) return;
+      var m = l.match(/^(\d{4})[-/](\d{1,2})(?:[-/]\d{1,2})?\s+(\d+(?:\.\d+)?)$/), ym = null, v = null;
+      if (m) { ym = m[1] + '-' + ('0' + m[2]).slice(-2); v = Number(m[3]); }
+      else if ((m = l.match(/^([a-z]{3})[a-z]*\.?\s*(\d{4})?\s+(\d+(?:\.\d+)?)$/)) && MON.indexOf(m[1]) >= 0) { var y = m[2] || year; if (!/^\d{4}$/.test(String(y || ''))) throw new Error('Add the year for: ' + line.trim()); ym = y + '-' + ('0' + (MON.indexOf(m[1]) + 1)).slice(-2); v = Number(m[3]); }
+      if (!ym || !(v > 0) || Number(ym.slice(5)) < 1 || Number(ym.slice(5)) > 12) throw new Error('Could not read: ' + line.trim());
+      out.push({ ym: ym, value: v });
+    });
+    return out;
+  }
+  function marketCard() {
+    var mi = I.marketIndex(data()), founder = S.user && (S.user.role === 'founder' || S.user.role === 'manager');
+    return '<div class="fo-card" style="margin-bottom:14px"><h3>Ujjain market season <small>' + (mi.ok ? esc(mi.label) + ' · ' + mi.months + ' months' : 'no monthly counts yet') + '</small></h3>' +
+      '<p class="fo-hint">Monthly demand counts for the whole market (for example Justdial\'s category counts for Ujjain, or Keyword Planner volumes) give the season shape before your own ledger has a year of it. They are used, clearly labelled, in Forecasting (market season and the projection for short history), in the price engine\'s Season factor and in the competitor price forecast for unchecked months. They measure interest across the market, not your bookings. To replace a month (for example once a running month is complete), delete its row in the table below first.</p>' +
+      (mi.ok ? '<div class="fo-chartbox" id="mi-chart"></div>' : '') +
+      (founder ? '<details style="margin-top:10px"' + (mi.ok ? '' : ' open') + '><summary><b>Add monthly counts</b></summary><div class="fo-form" style="margin-top:8px">' +
+        '<label class="fo-field">Source<input id="mi-src" value="justdial" maxlength="40"></label><label class="fo-field">Category / keyword<input id="mi-kw" value="hotel, villas, party halls, banquet halls" maxlength="120"></label>' +
+        '<label class="fo-field">Year (for lines without one)<input id="mi-yr" type="number" value="' + today().slice(0, 4) + '"></label><label class="fo-field">What the count is<input id="mi-what" value="monthly count (as labelled by the source)" maxlength="200"></label>' +
+        '<label class="fo-field full">One month per line: <code>2026-01 2829</code> or <code>Jan 2026 2829</code><textarea id="mi-lines" rows="6" placeholder="2025-12 2782&#10;2026-01 2829&#10;2026-02 1904"></textarea></label>' +
+        '<label class="fo-field full"><span><input type="checkbox" id="mi-partial" checked> The last month is still running (keep it, but leave it out of the season)</span></label></div>' +
+        '<button class="btn btn--primary" id="mi-go">Add counts</button> <span class="fo-msg" id="mi-msg"></span></details>' : '') + '</div>';
+  }
+  function wireMarket() {
+    var mi = I.marketIndex(data()), box = $('#mi-chart');
+    if (box) C.combo(box, { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], kind: 'n', series: [{ name: 'Market index (1.00 = average month)', values: Object.keys(mi.index).sort().map(function (k) { return Math.round(mi.index[k] * 100) / 100; }) }] });
+    var go = $('#mi-go'); if (!go) return;
+    go.onclick = function () {
+      var msg = $('#mi-msg'), rows;
+      try { rows = parseMonthly($('#mi-lines').value, $('#mi-yr').value); } catch (e) { msg.textContent = e.message; return; }
+      if (!rows.length) { msg.textContent = 'Paste at least one month.'; return; }
+      var last = rows.map(function (r) { return r.ym; }).sort().pop(), partial = $('#mi-partial').checked;
+      var sigs = rows.map(function (r) { return { date: r.ym + '-01', source: $('#mi-src').value.trim() || 'market', metric: 'monthly_count', keyword: $('#mi-kw').value.trim(), value: r.value, period: 'month', notes: ($('#mi-what').value.trim() + (partial && r.ym === last ? ' · partial month' : '')).slice(0, 480) }; });
+      go.disabled = true;
+      U.api('f.market.import', { signals: sigs }).then(function (j) { go.disabled = false; if (!j.ok) { msg.textContent = j.error; return; } toast(j.result.signals + ' months added, ' + j.result.skipped + ' already there', false, 8000); U.load(true); });
+    };
   }
   // ---------- engine settings ----------
   function engine(body) {

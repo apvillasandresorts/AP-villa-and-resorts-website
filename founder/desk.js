@@ -387,10 +387,12 @@ var FoDesk = (function () {
     if (cfg.model && cfg.model.weekday && scope === 'comp set') lift *= mdl.weekday[new Date(t(date)).getUTCDay()];
     var loc = scope === 'comp set' && cfg.model && cfg.model.local !== false ? localLevel(data, propertyId, date, cfg, now, mdl, opts.exclude) : null;
     if (loc) lift *= loc.factor;
+    var ms = loc ? null : marketSeason(data, propertyId, date, cfg, now, opts.exclude);   // far from any checked night: lean on the market's season shape instead
+    if (ms) lift *= ms.factor;
     var med = median(pool) * lift, toStay = clamp(mdl.drift * lead, -0.25, 0.25);
     var sBase = mdl.sell[b] != null ? mdl.sell[b] : mdl.sell.all, sp = sBase == null ? null : clamp(sBase * (1 + 2 * (ci - 1)) * (lead <= 3 ? mdl.sell.near : lead <= 14 ? mdl.sell.mid : mdl.sell.far), 0, 0.95);
     return { date: date, median: Math.round(med), p25: Math.round(quant(pool, 0.25) * lift), p75: Math.round(quant(pool, 0.75) * lift), at_stay: Math.round(med * (1 + toStay)), sellout_p: sp == null ? null : Math.round(sp * 100) / 100,
-      local: loc ? Math.round(loc.factor * 1000) / 1000 : 1, local_nights: loc ? loc.nights : 0, calendar: Math.round(ci * 100) / 100, weekday: Math.round(mdl.weekday[new Date(t(date)).getUTCDay()] * 1000) / 1000, k: Math.round(mdl.k * 100) / 100, drift_per_day: mdl.drift, competitors: pool.length, nights_seen: mdl.nights, scope: scope,
+      local: loc ? Math.round(loc.factor * 1000) / 1000 : 1, local_nights: loc ? loc.nights : 0, market_season: ms ? Math.round(ms.factor * 1000) / 1000 : 1, calendar: Math.round(ci * 100) / 100, weekday: Math.round(mdl.weekday[new Date(t(date)).getUTCDay()] * 1000) / 1000, k: Math.round(mdl.k * 100) / 100, drift_per_day: mdl.drift, competitors: pool.length, nights_seen: mdl.nights, scope: scope,
       quality: scope === 'market-wide' ? 'fair' : pool.length >= 6 && mdl.nights >= 8 ? 'good' : pool.length >= 3 && mdl.nights >= 3 ? 'fair' : 'thin' };
   }
   /**
@@ -416,6 +418,17 @@ var FoDesk = (function () {
     if (n < 2) return null;
     var shrink = sw / (sw + 1.5), fade = Math.exp(-Math.max(0, nearest - 1) / 21);
     return { factor: clamp(Math.exp(sv / sw * shrink * fade), 0.75, 1.35), nights: n };
+  }
+  /**
+   * Market season (Dec 2026): for nights with no checked prices nearby, competitor prices are moved by the Ujjain market demand index
+   * (monthly counts such as Justdial, via FoInsights.marketIndex) of the night's month vs the months the comp set was checked in.
+   * Half elasticity (prices move less than demand), kept within -10% / +12%. Off when no market index has been imported.
+   */
+  function marketSeason(data, propertyId, date, cfg, now, exclude) {
+    var Ix = I(), mi = Ix && Ix.marketIndex ? Ix.marketIndex(data) : null; if (!mi || !mi.ok) return null;
+    var nights = scanned(data, propertyId, cfg, now).filter(function (x) { return x.date !== exclude; }); if (!nights.length) return null;
+    var ref = nights.reduce(function (s2, x) { return s2 + (mi.index[x.date.slice(5, 7)] || 1); }, 0) / nights.length, tgt = mi.index[String(date).slice(5, 7)] || 1;
+    var f = clamp(Math.pow(tgt / (ref || 1), 0.5), 0.9, 1.12); return Math.abs(f - 1) < 0.005 ? null : { factor: f, index: tgt, ref: ref };
   }
   /** Each known non-hotel competitor's median price for a night type (wd / we), size-adjusted to this property: the market-wide pool. */
   function marketWide(data, propertyId, cfg, b) {
@@ -568,6 +581,7 @@ var FoDesk = (function () {
     var hardEvent = false, eventPresent = false;
     v1.factors.forEach(function (fct) {
       if ((cfg.use_own_history ? ['season', 'weekend', 'pace'] : ['weekend']).indexOf(fct.key) >= 0) apply(fct.key, fct.label, fct.mult, fct.basis, { source: 'own_ledger' });
+      if (fct.key === 'market_season') apply(fct.key, fct.label, fct.mult, fct.basis, { source: 'market demand index' });
       if (fct.key === 'event') { eventPresent = true; if (/mega|peak/i.test(fct.basis + fct.label) || fct.mult >= 1.35) hardEvent = true; apply('event', fct.label, fct.mult, fct.basis, { source: 'events calendar' }); }
     });
     var ownC = ownCompression(data, date);

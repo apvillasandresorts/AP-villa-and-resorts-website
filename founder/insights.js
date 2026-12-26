@@ -291,23 +291,63 @@ var FoInsights = (function () {
   }
   /** Rolling-origin backtest for the methods that need dates or bookings (same folds and error measures as backtest()). */
   function backtestDated(data, kind, f, y, dates, h, method, folds) {
-    var nb = kind === 'occupied' || kind === 'revenue' ? nightBook(data, kind, f) : null, ev = eventDays(data);
+    var nb = kind === 'occupied' || kind === 'revenue' ? nightBook(data, kind, f) : null, ev = eventDays(data), mi = marketIndex(data);
     if ((method === 'pickup' || method === 'ensemble') && !nb) return null;
+    if (method === 'market' && !mi.ok) return null;
     var errs = [], abs = 0, sq = 0, act = 0, bias = 0, n = 0;
     for (var k = folds; k >= 1; k--) {
       var cut = y.length - k * h; if (cut < 28) continue;
-      var c = dates[cut], fc = datedFit(method, nb, ev, y.slice(0, cut), dates.slice(0, cut), c, h);
+      var c = dates[cut], fc = datedFit(method, nb, ev, y.slice(0, cut), dates.slice(0, cut), c, h, mi);
       y.slice(cut, cut + h).forEach(function (r, i) { var e = fc[i] - r; abs += Math.abs(e); sq += e * e; act += Math.abs(r); bias += e; n++; errs.push(e); });
     }
     if (!n) return null;
     return { mae: abs / n, rmse: Math.sqrt(sq / n), wape: act ? abs / act : null, bias: bias / n, n: n, errors: errs };
   }
-  function datedFit(method, nb, ev, y, dates, cut, h) {
+  function datedFit(method, nb, ev, y, dates, cut, h, mi) {
     if (method === 'calendar') return calendarFit(y, dates, ev).fc(h, cut);
+    if (method === 'market') return marketFit(y, dates, ev, mi).fc(h, cut);
     var pu = pickupForecast(nb, cut, h); if (method === 'pickup') return pu;
     var cal = calendarFit(y, dates, ev).fc(h, cut); return pu.map(function (v, i) { return (v + cal[i]) / 2; });   // ensemble: pace and calendar together
   }
-  var DATED = { calendar: 'Weekday pattern + Ujjain event calendar', pickup: 'Booking pace (on the books + usual pickup)', ensemble: 'Blend of booking pace and event calendar' };
+  // ---- market demand index (Dec 2026): monthly demand counts for the whole Ujjain market (Justdial category counts, Keyword Planner
+  // volumes, any monthly count added as a demand signal with period "month"). Gives the season shape before your own ledger has a year of it.
+  /** Index per calendar month ('01'..'12'), 1 = average month, from DemandSignals rows with period 'month' and a value. Rows whose notes say
+   *  "partial" are left out (a month still running). Each series (source + keyword) uses its latest 12 full months; series are averaged. */
+  function marketIndex(data) {
+    var memo = data.__mi; if (memo) return memo;
+    var series = {};
+    (data.demand_signals || []).forEach(function (r) {
+      if (String(r.period || '').toLowerCase() !== 'month' || !has(r.value) || !(num(r.value) > 0) || /partial/i.test(r.notes || '')) return;
+      var ym = String(r.date || '').slice(0, 7); if (!/^\d{4}-\d{2}$/.test(ym)) return;
+      var k = String(r.source || 'market') + '|' + String(r.keyword || '');
+      var s0 = series[k] || (series[k] = { source: r.source || 'market', keyword: r.keyword || '', by: {} });
+      s0.by[ym] = num(r.value);   // latest row for a month wins (rows come oldest first)
+    });
+    var acc = {}, out = [], used = [];
+    Object.keys(series).forEach(function (k) {
+      var s0 = series[k], yms = Object.keys(s0.by).sort().slice(-12);
+      var months = {}; yms.forEach(function (ym) { months[ym.slice(5, 7)] = s0.by[ym]; });   // one value per calendar month (the latest)
+      var keys = Object.keys(months); if (keys.length < 6) return;
+      var mean = sum(keys.map(function (m) { return months[m]; })) / keys.length;
+      keys.forEach(function (m) { (acc[m] = acc[m] || []).push(months[m] / mean); });
+      used.push({ source: s0.source, keyword: s0.keyword, months: keys.length, from: yms[0], to: yms[yms.length - 1] });
+    });
+    var index = {};
+    for (var i = 1; i <= 12; i++) { var m = (i < 10 ? '0' : '') + i; index[m] = acc[m] ? Math.max(0.6, Math.min(1.6, sum(acc[m]) / acc[m].length)) : 1; }
+    var res = { ok: used.length > 0, index: index, series: used, months: used.length ? Math.max.apply(null, used.map(function (u) { return u.months; })) : 0,
+      label: used.map(function (u) { return u.source + (u.keyword ? ' (' + u.keyword + ')' : ''); }).join(', ') };
+    try { Object.defineProperty(data, '__mi', { value: res, enumerable: false, writable: true }); } catch (e) { data.__mi = res; }
+    return res;
+  }
+  function miOf(mi, d) { return mi && mi.ok ? mi.index[String(d).slice(5, 7)] || 1 : 1; }
+  /** Weekday pattern + events, scaled by the market month index of each forecast day relative to the months the history came from. */
+  function marketFit(y, dates, ev, mi) {
+    var cal = calendarFit(y, dates, ev), w = Math.min(y.length, 56), ref = 0;
+    for (var i = y.length - w; i < y.length; i++) ref += miOf(mi, dates[i]);
+    ref = ref / w || 1;
+    return { fc: function (h, startDate) { return cal.fc(h, startDate).map(function (v, k) { return v * miOf(mi, add(startDate, k)) / ref; }); } };
+  }
+  var DATED = { calendar: 'Weekday pattern + Ujjain event calendar', pickup: 'Booking pace (on the books + usual pickup)', ensemble: 'Blend of booking pace and event calendar', market: 'Weekday pattern + events + Ujjain market season (monthly demand index)' };
 
   /**
    * Forecast a daily series h days ahead. History = [historyFrom, today-1]. Picks the method with the lowest backtest error (WAPE, else MAE).
@@ -321,15 +361,15 @@ var FoInsights = (function () {
     var hist = daily(data, firstDate, add(today, -1), kind, f), y = hist.map(function (p) { return p.value; });
     var need = Math.max(56, 3 * h), nonzero = y.filter(function (v) { return v; }).length;
     var info = { history_days: y.length, needed_days: need, nonzero_days: nonzero, horizon: h };
-    if (h > 90 && y.length < 730) return Object.assign(info, { sufficient: false, reason: '12-month forecasts need at least two years of history (have ' + y.length + ' days).' });
-    if (y.length < need || nonzero < 10) return Object.assign(info, { sufficient: false, reason: 'Needs at least ' + need + ' days of history with 10+ active days (have ' + y.length + ' days, ' + nonzero + ' active).' });
+    var short = h > 90 && y.length < 730 ? '12-month forecasts need at least two years of history (have ' + y.length + ' days).' : y.length < need || nonzero < 10 ? 'Needs at least ' + need + ' days of history with 10+ active days (have ' + y.length + ' days, ' + nonzero + ' active).' : null;
+    if (short) return opts.projection ? projection(data, kind, h, f, hist, info, short) : Object.assign(info, { sufficient: false, reason: short });
     var folds = Math.min(6, Math.floor((y.length - 28) / h)) || 1, results = [];
     Object.keys(METHODS).forEach(function (k) { var b = backtest(y, h, k, folds); if (b) results.push({ method: k, label: METHODS[k].label, mae: b.mae, rmse: b.rmse, wape: b.wape, bias: b.bias, n: b.n, errors: b.errors }); });
     var dates = hist.map(function (p) { return p.date; });
     if (opts.dated !== false && y.length >= 56) Object.keys(DATED).forEach(function (k) { var b = backtestDated(data, kind, f, y, dates, h, k, folds); if (b) results.push({ method: k, label: DATED[k], mae: b.mae, rmse: b.rmse, wape: b.wape, bias: b.bias, n: b.n, errors: b.errors, dated: true }); });
     if (!results.length) return Object.assign(info, { sufficient: false, reason: 'Not enough history to backtest.' });
     results.sort(function (a, b) { return (a.wape != null && b.wape != null ? a.wape - b.wape : a.mae - b.mae); });
-    var best = results[0], fc = best.dated ? datedFit(best.method, kind === 'occupied' || kind === 'revenue' ? nightBook(data, kind, f) : null, eventDays(data), y, dates, today, h) : METHODS[best.method].fit(y)(h), lo = quantile(best.errors, 0.1), hi = quantile(best.errors, 0.9);
+    var best = results[0], fc = best.dated ? datedFit(best.method, kind === 'occupied' || kind === 'revenue' ? nightBook(data, kind, f) : null, eventDays(data), y, dates, today, h, marketIndex(data)) : METHODS[best.method].fit(y)(h), lo = quantile(best.errors, 0.1), hi = quantile(best.errors, 0.9);
     var cap = kind === 'occupied' ? Mx.available : null;
     var points = fc.map(function (v, i) {
       var d = add(today, i), mean = Math.max(0, v), upper = Math.max(0, v - lo), lower = Math.max(0, v - hi);
@@ -343,6 +383,35 @@ var FoInsights = (function () {
     return Object.assign(info, { sufficient: true, method: best.method, method_label: best.label, accuracy: results.map(function (r) { return { method: r.method, label: r.label, mae: r.mae, rmse: r.rmse, wape: r.wape, bias: r.bias, n: r.n }; }),
       points: points, total: sum(points, function (p) { return p.forecast; }), total_lower: sum(points, function (p) { return p.lower; }), total_upper: sum(points, function (p) { return p.upper; }),
       interval: '80% range from backtest errors (10th–90th percentile), not a guarantee.' });
+  }
+
+  /**
+   * Market-led projection (Dec 2026) for when the ledger is too short to backtest: your recent level with the market season taken out,
+   * times the market month index, your weekday pattern (shrunk while thin) and the event calendar lift; nights already booked are a floor.
+   * Not tested against your history, so it is labelled as a projection with a wide range. Without a market index the season is flat.
+   */
+  function projection(data, kind, h, f, hist, info, reason) {
+    if (['occupied', 'revenue', 'bookings'].indexOf(kind) < 0 || hist.length < 28 || info.nonzero_days < 5) return Object.assign(info, { sufficient: false, reason: reason });
+    var Mx = M(), today = data.today || iso(Date.now()), mi = marketIndex(data), w = Math.min(hist.length, 90), win = hist.slice(-w), ev = eventDays(data);
+    var y = win.map(function (p) { return p.value; }), dates = win.map(function (p) { return p.date; }), lift = calendarFit(y, dates, ev).lift;
+    var base = 0, wsum = 0; win.forEach(function (p) { var e = ev[p.date] ? lift : 1; base += p.value / e; wsum += miOf(mi, p.date); });
+    var level = wsum ? base / wsum : 0, wk = [0, 0, 0, 0, 0, 0, 0], wc = [0, 0, 0, 0, 0, 0, 0], mean = sum(y) / y.length || 0;
+    win.forEach(function (p) { var d = new Date(t(p.date)).getUTCDay(); wk[d] += p.value; wc[d]++; });
+    var wkf = wk.map(function (v, d) { var r = wc[d] && mean ? v / wc[d] / mean : 1; return 1 + (r - 1) * wc[d] / (wc[d] + 8); });   // 8 weeks = half weight
+    var cap = kind === 'occupied' ? Mx.available : null, otb = kind === 'occupied' || kind === 'revenue' ? daily(data, today, add(today, h - 1), kind, f) : null;
+    var points = [];
+    for (var i = 0; i < h; i++) {
+      var d = add(today, i), v = level * miOf(mi, d) * wkf[new Date(t(d)).getUTCDay()] * (ev[d] ? lift : 1), lo = v * 0.5, hi = v * 1.7;
+      if (cap) { var a = cap(data, d, d, f); v = Math.min(v, a); lo = Math.min(lo, a); hi = Math.min(hi, a); }
+      var pt = { date: d, forecast: Math.max(0, v), lower: Math.max(0, lo), upper: Math.max(0, hi) };
+      if (otb) { pt.on_books = otb[i].value; if (pt.forecast < pt.on_books) pt.forecast = pt.on_books; if (pt.lower < pt.on_books) pt.lower = pt.on_books; if (pt.upper < pt.forecast) pt.upper = pt.forecast; }
+      points.push(pt);
+    }
+    var monthly = {}; points.forEach(function (p) { var m = p.date.slice(0, 7), o = monthly[m] || (monthly[m] = { month: m, forecast: 0, lower: 0, upper: 0, index: miOf(mi, p.date) }); o.forecast += p.forecast; o.lower += p.lower; o.upper += p.upper; });
+    return Object.assign(info, { sufficient: true, projection: true, method: 'market_projection', method_label: mi.ok ? 'Market-led projection (your recent level × Ujjain market season)' : 'Run-rate projection (no market index yet)',
+      accuracy: [], points: points, monthly: Object.keys(monthly).sort().map(function (k) { return monthly[k]; }), market: { ok: mi.ok, label: mi.label, index: mi.index, months: mi.months },
+      total: sum(points, function (p) { return p.forecast; }), total_lower: sum(points, function (p) { return p.lower; }), total_upper: sum(points, function (p) { return p.upper; }),
+      note: reason + ' Until then this is a projection, not a tested forecast.', interval: 'Rough range (50%–170% of the projection), not tested against your history.' });
   }
 
   // ------------------------------------------------------------ scenario lab ------------------------------------------------------------
@@ -535,7 +604,7 @@ var FoInsights = (function () {
   var PRICING_VARIABLES = [
     ['base', 'Base rate', 'Your base rate for the villa (Settings), else the published "from" price in business-facts.'],
     ['realised', 'Realised ADR', 'The villa\'s own average nightly rate over the last 180 days (15+ nights needed); pulls the base halfway towards what guests actually paid.'],
-    ['season', 'Season', 'Your occupancy in that calendar month vs your average month (6+ months of history needed); ±15% at most.'],
+    ['season', 'Season', 'Your occupancy in that calendar month vs your average month (6+ months of history needed), blended with the Ujjain market demand index (monthly demand counts such as Justdial) until you have 2 years of your own; ±15% at most.'],
     ['weekend', 'Weekend', 'Friday and Saturday nights. Uplift from your settings, raised when your own weekends fill clearly better than weekdays.'],
     ['event', 'Event', 'Verified Ujjain events calendar. Measured lift from the same past event where you have 5+ nights of data, otherwise the default for the event type.'],
     ['pace', 'Pace (on the books)', 'How full all villas already are for that night and how close it is: +10% at 60% full, +20% at 80%; -10% for empty nights within 7 days.'],
@@ -591,7 +660,8 @@ var FoInsights = (function () {
     var g = sig.length ? sig.reduce(function (s2, x) { return s2 + num(x.growth_pct); }, 0) / sig.length : null;
     var events = allEvents(data.events);
     var measured = {}; events.filter(function (e) { return e.end < today; }).forEach(function (e) { var imp = eventImpact(data, e); if (imp.nights >= 5 && imp.adr_lift != null) measured[e.kind + ':' + e.name.split(' ')[0].toLowerCase()] = imp; });
-    return { cfg: cfg, villa: villa, base: base, baseSrc: baseSrc, anchor: anchor, realised: realised, realisedNights: hist.occupied_nights, season: season, weekend: weekend, weekendBasis: weekendBasis, trend: g, trendN: sig.length, events: events, measured: measured, today: today };
+    var ownMonths = months.length, mi = marketIndex(data);
+    return { cfg: cfg, villa: villa, base: base, baseSrc: baseSrc, anchor: anchor, realised: realised, realisedNights: hist.occupied_nights, season: season, ownMonths: ownMonths, market: mi, weekend: weekend, weekendBasis: weekendBasis, trend: g, trendN: sig.length, events: events, measured: measured, today: today };
   }
   function I_seasonality(data) { return seasonality(data); }
   /** Reference rate for one villa and one night, with every factor explained. */
@@ -599,8 +669,12 @@ var FoInsights = (function () {
     var Mx = M(), cfg = ctx.cfg, factors = [], v = ctx.anchor, measuredCount = 0;
     factors.push({ key: 'base', label: 'Base', mult: 1, value: ctx.base, basis: ctx.baseSrc });
     if (ctx.realised) { factors.push({ key: 'realised', label: 'Realised ADR', mult: ctx.anchor / ctx.base, value: ctx.realised, basis: ctx.realisedNights + ' nights in the last 180 days' }); measuredCount++; }
-    var mm = date.slice(5, 7), si = ctx.season[mm];
-    if (si != null) { var sf = clampN(1 + 0.3 * (si - 1), 0.85, 1.15); v *= sf; factors.push({ key: 'season', label: 'Season', mult: sf, basis: 'month index ' + si.toFixed(2) + ' from your history' }); measuredCount++; }
+    var mm = date.slice(5, 7), si = ctx.season[mm], mi = ctx.market && ctx.market.ok ? ctx.market.index[mm] : null;
+    if (si != null && mi != null) {   // own season blended with the market's until 24 months of your own history
+      var wOwn = Math.min(1, (ctx.ownMonths || 0) / 24), sb = wOwn * si + (1 - wOwn) * mi, sf2 = clampN(1 + 0.3 * (sb - 1), 0.85, 1.15);
+      v *= sf2; factors.push({ key: 'season', label: 'Season', mult: sf2, basis: 'month index ' + sb.toFixed(2) + ': your history ' + si.toFixed(2) + ' (' + Math.round(wOwn * 100) + '% weight) + Ujjain market ' + mi.toFixed(2) + ' (' + ctx.market.label + ')' }); measuredCount++;
+    } else if (si != null) { var sf = clampN(1 + 0.3 * (si - 1), 0.85, 1.15); v *= sf; factors.push({ key: 'season', label: 'Season', mult: sf, basis: 'month index ' + si.toFixed(2) + ' from your history' }); measuredCount++; }
+    else if (mi != null) { var sf3 = clampN(1 + 0.3 * (mi - 1), 0.85, 1.15); v *= sf3; factors.push({ key: 'market_season', label: 'Season (Ujjain market)', mult: sf3, basis: 'market demand index ' + mi.toFixed(2) + ' for this month (' + ctx.market.label + '); your own history is under 6 months' }); measuredCount++; }
     var wd = new Date(t(date)).getUTCDay();
     if ((wd === 5 || wd === 6) && ctx.weekend) { v *= 1 + ctx.weekend; factors.push({ key: 'weekend', label: 'Weekend', mult: 1 + ctx.weekend, basis: ctx.weekendBasis }); }
     var evs = ctx.events.filter(function (e) { return e.start <= date && e.end >= date; }), mega = false;
@@ -642,7 +716,7 @@ var FoInsights = (function () {
     EVENTS: EVENTS, allEvents: allEvents, longWeekends: longWeekends, eventImpact: eventImpact,
     decompose: decompose, channelProfit: channelProfit, seasonality: seasonality, weekendByVilla: weekendByVilla, discountEffect: discountEffect, cancellationLeakage: cancellationLeakage, forwardOccupancy: forwardOccupancy,
     EXPENSE_CATEGORIES: EXPENSE_CATEGORIES, finance: finance, receivablesAging: receivablesAging, cashflow: cashflow, budgetVsActual: budgetVsActual, expensesIn: expensesIn,
-    METHODS: METHODS, DATED: DATED, daily: daily, backtest: backtest, backtestDated: backtestDated, pickupCurve: pickupCurve, nightBook: nightBook, calendarFit: calendarFit, forecast: forecast, scenarioBase: scenarioBase, scenario: scenario, scenarioPresets: scenarioPresets,
+    METHODS: METHODS, DATED: DATED, daily: daily, backtest: backtest, backtestDated: backtestDated, pickupCurve: pickupCurve, nightBook: nightBook, calendarFit: calendarFit, marketIndex: marketIndex, marketFit: marketFit, projection: projection, forecast: forecast, scenarioBase: scenarioBase, scenario: scenario, scenarioPresets: scenarioPresets,
     PRICING_DEFAULTS: PRICING_DEFAULTS, PRICING_VARIABLES: PRICING_VARIABLES, pricingSettings: pricingSettings, pricingContext: pricingContext, priceFor: priceFor, pricing: pricing, marketFor: marketFor,
     anomalies: anomalies, recommendations: recommendations, REPORT_TYPES: REPORT_TYPES, reportPeriod: reportPeriod, reportDue: reportDue, buildReport: buildReport, reportHtml: reportHtml,
   };

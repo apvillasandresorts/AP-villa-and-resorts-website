@@ -56,10 +56,10 @@
 
   // ------------------------------------------------------------ view ------------------------------------------------------------
   function viewGrowth(page) {
-    var T = U.tabs('growth', [['overview', 'Scorecard'], ['partners', 'B2B partners'], ['queue', 'Outreach queue'], ['book', 'Record book'], ['ads', 'Ad campaigns'], ['starter', 'Campaign starter'], ['keywords', 'Search keywords'], ['plan', 'Plan & research']]);
+    var T = U.tabs('growth', [['overview', 'Scorecard'], ['partners', 'B2B partners'], ['queue', 'Outreach queue'], ['book', 'Record book'], ['ads', 'Ad campaigns'], ['lab', 'Marketing lab'], ['starter', 'Campaign starter'], ['keywords', 'Search keywords'], ['plan', 'Plan & research']]);
     page.innerHTML = U.hello('Growth & strategy', 'Where bookings come from, who to partner with, what ads and searches bring, and what to do next. Real data only; nothing is sent, published or paid for unless you click it yourself.') + T.html + '<div id="gr"></div>';
     U.wireTabs(page, 'growth');
-    ({ overview: overview, partners: partners, queue: queue, book: book, ads: ads, starter: starter, keywords: keywords, plan: plan }[T.cur] || overview)($('#gr'));
+    ({ overview: overview, partners: partners, queue: queue, book: book, ads: ads, lab: lab, starter: starter, keywords: keywords, plan: plan }[T.cur] || overview)($('#gr'));
   }
 
   // ------------------------------------------------------------ scorecard ------------------------------------------------------------
@@ -319,6 +319,46 @@
         }; rd.readAsText(fl);
       };
     }).catch(function (e) { var b = $('#ad-body'); if (b) b.innerHTML = setupCard(e.message); });
+  }
+  // ------------------------------------------------------------ marketing lab (Dec 2026) ------------------------------------------------------------
+  // Monte Carlo of the monthly marketing mix from the Dec 2026 plan PDF, re-run on your own figures as they come in.
+  function lab(body) {
+    var L = window.FoMarketingLab; if (!L) { body.innerHTML = setupCard('Marketing lab file missing: reload the page.'); return; }
+    var st = S.labMix || { google: 4200, meta: 1800, justdial: false, fee: 3000, horizon: 3 };
+    body.innerHTML = loading('Running 4,000 simulations per plan…');
+    getGrowth().catch(function () { return { ad_stats: [] }; }).then(function (g) {
+      var D0 = S.data, t0 = today(), cal = L.calibrate(D0, g.ad_stats || [], t0), P = cal.params, mi = I ? I.marketIndex(D0) : { ok: false, index: {} };
+      var months = L.nextMonths(t0, st.horizon), idx = mi.ok ? mi.index : {};
+      var mine = { key: 'mine', label: 'Your mix', google: Number(st.google) || 0, meta: Number(st.meta) || 0, justdial: !!st.justdial, justdial_fee: Number(st.fee) || 3000 };
+      var plans = L.PRESETS.concat([mine]).map(function (pl) { return { pl: pl, r: L.simulate({ params: P, mix: Object.assign({ justdial_fee: Number(st.fee) || 3000 }, pl), months: months, index: idx, n: 4000 }) }; });
+      var midV = Math.sqrt(P.value_p10 * P.value_p90), be = (Number(st.fee) || 3000) * 1.18 / (midV * P.margin[1]);
+      var jdStart = (function () { try { return localStorage.getItem('fo_jd_start') || ''; } catch (e) { return ''; } })();
+      var jt = jdStart ? L.justdialTrack(D0, D0.crm_leads || [], jdStart, t0, Number(st.fee) || 3000, midV, P.margin[1]) : null;
+      body.innerHTML = '<div class="fo-note" style="margin-bottom:14px"><b>What this is:</b> the model from your Dec 2026 performance marketing plan, simulated 4,000 times per plan over ' + months.join(', ') + (mi.ok ? ', shaped by the Ujjain market season (' + esc(mi.label) + ')' : '') + '. Results are incremental bookings and profit after ad spend and GST, a range, not a promise. Ranges are assumptions until your own figures replace them.</div>' +
+        '<div class="fo-grid fo-grid--2">' + card('Your mix', 'per month, ₹ incl. GST', '<div class="fo-form">' +
+          '<label class="fo-field">Google Search (₹)<input id="lb-g" type="number" min="0" step="100" value="' + esc(st.google) + '"></label><label class="fo-field">Meta click-to-WhatsApp / retargeting (₹)<input id="lb-m" type="number" min="0" step="100" value="' + esc(st.meta) + '"></label>' +
+          '<label class="fo-field">Justdial plan (₹ before GST)<input id="lb-f" type="number" min="0" step="100" value="' + esc(st.fee) + '"></label><label class="fo-field">Include Justdial' + '<select id="lb-j"><option value="0"' + (st.justdial ? '' : ' selected') + '>No</option><option value="1"' + (st.justdial ? ' selected' : '') + '>Yes</option></select></label>' +
+          '<label class="fo-field">Months ahead<select id="lb-h">' + [1, 3, 6, 12].map(function (k) { return '<option' + (k === st.horizon ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></label></div><button class="btn btn--primary" id="lb-run">Run</button>') +
+          card('Inputs', cal.measured.length ? cal.measured.length + ' measured from your data' : 'all from the plan', '<ul style="line-height:1.6;padding-left:18px;margin:0">' + cal.measured.map(function (x) { return '<li>' + badge('measured') + ' ' + esc(x) + '</li>'; }).join('') + cal.notes.map(function (x) { return '<li>' + badge('assumption', 'muted') + ' ' + esc(x) + '</li>'; }).join('') +
+            '<li>' + badge('assumption', 'muted') + ' Enquiry → booking ' + Math.round(P.google.close[0] * 100) + '–' + Math.round(P.google.close[2] * 100) + '% and how many ad bookings are truly extra (' + Math.round(P.google.incr[0] * 100) + '–' + Math.round(P.google.incr[2] * 100) + '%) until leads are tracked to bookings.</li></ul>' +
+            '<p class="fo-hint">To make this sharper: import Google Ads reports in Ad campaigns, log every enquiry as a lead with where it came from (Google ad, Meta ad, Justdial), and fill “Found us via” on each booking.</p>') + '</div>' +
+        '<div class="fo-card" style="margin-top:14px"><h3>Plans compared <small>average month over the next ' + months.length + ' month' + (months.length > 1 ? 's' : '') + '</small></h3>' +
+        table(['Plan', 'Spend', 'Extra bookings', 'Extra revenue', 'Profit after spend (P10 – P90)', 'Chance of profit', 'Cost per booking'], plans.map(function (x) {
+          var r = x.r; return ['<b>' + esc(x.pl.label) + '</b>', inr(r.spend), (Math.round(r.bookings * 10) / 10).toFixed(1), inr(r.revenue), inr(r.net_mean) + ' <small class="fo-hint">(' + inr(r.net_p10) + ' – ' + inr(r.net_p90) + ')</small>', pc(r.p_profit, 0), r.cost_per_booking ? inr(r.cost_per_booking) : '—'];
+        }), '', [1, 2, 3, 4, 5, 6]) + '<p class="fo-hint">Profit = extra revenue × margin after stay costs − ad spend (with 18% GST). Bookings arrive one at a time, so a single month can easily show zero even when the plan pays over a season.</p></div>' +
+        '<div class="fo-grid fo-grid--2" style="margin-top:14px">' + card('Justdial test', 'go / stop by the numbers',
+          '<p>Break-even: <b>' + (Math.round(be * 100) / 100) + ' bookings a month</b> (one every ' + Math.max(1, Math.round(1 / be * 10) / 10) + ' months) at ₹' + Math.round((Number(st.fee) || 3000) * 1.18).toLocaleString('en-IN') + ' a month incl. GST.</p>' +
+          (jt ? table(['Since', 'Justdial leads logged', 'Bookings “found us via Justdial”', 'Paid so far', 'Verdict'], [[esc(jdStart), jt.leads, jt.bookings, inr(jt.cost), esc(jt.verdict)]], '') : '<p class="fo-hint">Not started. If you start a Justdial plan, set its start date so this card tracks it.</p>') +
+          '<div class="fo-toolbar"><input type="date" id="lb-jd" value="' + esc(jdStart) + '"><button class="btn btn--sm" id="lb-jd-go">Save start date</button></div>' +
+          '<p class="fo-hint">Rule from the plan: after 90 days keep it only with 2+ bookings at ₹4,500 or less each; otherwise stop. Log each Justdial call as a lead with source “Justdial”.</p>') +
+        card('Scale or stop rules', 'check on the 1st of each month', '<ul style="line-height:1.7;padding-left:18px;margin:0">' +
+          '<li><b>Google Search:</b> after 30 days and 150+ clicks, keep a keyword group only if its cost per enquiry is under ₹500; raise the budget by ₹1,000 when cost per booking stays under ₹2,500 for a month.</li>' +
+          '<li><b>Meta:</b> keep retargeting if it brings 1+ booking a month; pause cold audiences whose chats cost over ₹90.</li>' +
+          '<li><b>Prices:</b> ads never discount the room; offer the direct-booking benefit instead and keep OTA prices in line.</li>' +
+          '<li><b>Seasons:</b> raise spend 3 weeks before months the market index marks above 1.05.</li></ul>') + '</div>';
+      $('#lb-run').onclick = function () { S.labMix = { google: Number($('#lb-g').value) || 0, meta: Number($('#lb-m').value) || 0, fee: Number($('#lb-f').value) || 0, justdial: $('#lb-j').value === '1', horizon: Number($('#lb-h').value) || 3 }; lab(body); };
+      $('#lb-jd-go').onclick = function () { try { var v = $('#lb-jd').value; if (v) localStorage.setItem('fo_jd_start', v); else localStorage.removeItem('fo_jd_start'); } catch (e) {} lab(body); };
+    });
   }
   // ---------- CSV helpers ----------
   function csvRows(text) {
