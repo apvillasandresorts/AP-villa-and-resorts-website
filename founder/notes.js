@@ -58,6 +58,7 @@
       return j;
     });
   }
+  function todayIst() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return U.today(); } }
   function dateText(d) { return d ? U.dmy(d) : ''; }
   function tagsOf(n) { return String(n.tags || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean); }
   function hay(n) { return [n.title, n.body, n.tags, n.source, CATS[n.category] || ''].join(' \n ').toLowerCase(); }
@@ -137,7 +138,7 @@
   }
 
   function editor(n, page) {
-    var isNew = !n; n = n || { title: '', body: '', category: X.cat !== 'all' ? X.cat : 'strategy', tags: X.tag || '', source: '', note_date: U.today(), pinned: false };
+    var isNew = !n; n = n || { title: '', body: '', category: X.cat !== 'all' ? X.cat : 'strategy', tags: X.tag || '', source: '', note_date: todayIst(), pinned: false };
     var p = U.drawer('<div class="fo-drawer__head"><div><h2 class="serif" style="font-size:24px">' + (isNew ? 'New note' : 'Edit note') + '</h2>' +
       (isNew ? '<div class="fo-hint">Only you can see your notes.</div>' : '<div class="fo-hint">Added ' + esc(U.when(n.created_at)) + (n.updated_at !== n.created_at ? ' · last edited ' + esc(U.when(n.updated_at)) : '') + '</div>') +
       '</div><button class="fo-iconbtn" data-close aria-label="Close">' + U.icon('x') + '</button></div>' +
@@ -220,7 +221,7 @@
   }
   function exportCsv() {
     var list = sortList(X.notes || []);
-    U.csvDownload('founder-notes-' + U.today(), ['Title', 'Category', 'Date', 'Source', 'Tags', 'Pinned', 'Note', 'Added', 'Last edited'],
+    U.csvDownload('founder-notes-' + todayIst(), ['Title', 'Category', 'Date', 'Source', 'Tags', 'Pinned', 'Note', 'Added', 'Last edited'],
       list.map(function (n) { return [n.title, CATS[n.category] || n.category, n.note_date, n.source, n.tags, n.pinned ? 'yes' : '', n.body, n.created_at, n.updated_at]; }));
   }
 

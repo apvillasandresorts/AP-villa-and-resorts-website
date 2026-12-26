@@ -22,7 +22,7 @@ const FO_NOTES = {
   // the first note, saved once when the notebook is first opened (deleting it later does not bring it back)
   SEED: {
     title: 'Airbnb: how to get more views and bookings', category: 'platform', tags: 'airbnb, listing, photos, reviews', pinned: 'yes', note_date: '2026-12-26',
-    source: 'Airbnb representative (support chat), 26 Dec 2026',
+    source: 'Airbnb representative (support chat)',
     body: 'My note: I asked the Airbnb representative how to improve our listing and get more bookings on Airbnb. This is what they told me.\n\n' +
       'Everything is fine. I’d suggest updating some photos and rearranging the interior to make your listing more appealing and help increase views and reservations.\n\n' +
       'To boost reservations on Airbnb, here are a few strategies:\n\n' +
