@@ -127,6 +127,15 @@ add a language by copying the `en` block). `/staff/?demo=1` shows every screen w
 - **Install:** add script file `FoGuestIds` = `docs/founder-os/FoGuestIds.gs` as the LAST file, then deploy a new version. It hooks into FoCore,
   FoData and FoStaff itself, so no other file changes. Demo: `/staff/?demo=1` uses made-up sample ID cards.
 
+## Founder Notes · `founder/notes.js` + `docs/founder-os/FoNotes.gs` (26 Dec 2026)
+Tab **Founder Notes** (Decisions & reports, after Recommendations), **founder only**: a private notebook for advice worth keeping, business decisions and why they were taken, and strategies.
+- Each note: title, text (up to 19,600 characters, stored across `body` … `body_4` because a cell holds 5,000 here), category (Strategy, Decision, Platform advice, Operations, Marketing, Finance, Idea, Other), tags, where it came from, its date, pinned. Created / last edited times and who.
+- Search (all words, across title, text, tags, source), category chips with counts, tap a tag to filter, sort by last edited / note date / newest added, pinned notes on top, Copy text, Export CSV.
+- Edit made on another device in between is refused (version check), never overwritten. **Remove** keeps the note whole in DeletedRecords (kind `note`); Undo right after, or "Recently removed → Bring back".
+- First open saves one note: the Airbnb representative's tips on photos, interior and the six booking strategies (26 Dec 2026), pinned. Setting `notes_seeded` stops it coming back once removed.
+- Tab `FounderNotes`. Routes `f.notes.list` / `.save` / `.pin` / `.delete` / `.restore`, role **founder** (managers, viewers, the staff app and the surveillance login get "Your role cannot do this"). Notes are not in `f.data` or AP Brain's context.
+- **Install:** add script file `FoNotes` = `docs/founder-os/FoNotes.gs` as the LAST file, then deploy a new version. It installs itself (tab + routes), so no other file changes. Until then the tab says the server update is needed. Tests: `tests/founder/backend-notes.test.mjs`.
+
 ## Growth & Strategy (front end `founder/growth.js`, back end `docs/founder-os/FoGrowth.gs`)
 Tab "Growth & Strategy" (Analytics group). Real data only; nothing is sent, published or paid for without the founder's own click.
 - **Scorecard:** bookings made, direct share, net value, OTA commission (recorded / from Settings rates / "unknown", never guessed), "found us via", repeat guests, partner pipeline, engine states.

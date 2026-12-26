@@ -27,6 +27,7 @@ if (existsSync('founder/index.html')) {
     f = f.replace(new RegExp(`(${a.replace('.', '\\.')})(\\?v=[0-9a-f]+)?"`, 'g'), `$1?v=${hash('founder/' + a)}"`);
   }
   f = f.replace(/("\/assets\/js\/cam-player\.js)(\?v=[0-9a-f]+)?"/g, `$1?v=${hash('assets/js/cam-player.js')}"`);   // live camera player, shared with /staff/
+  for (const a of ['notes.js']) f = f.replace(new RegExp(`(${a.replace('.', '\\.')})(\\?v=[0-9a-f]+)?"`, 'g'), `$1?v=${hash('founder/' + a)}"`);   // Founder Notes (own line, so branches adding files do not collide)
   if (f !== o) { writeFileSync('founder/index.html', f); changed++; }
 }
 // Staff portal (/staff/): its own files, linked relatively from staff/index.html
