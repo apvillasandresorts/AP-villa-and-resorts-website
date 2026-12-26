@@ -393,6 +393,8 @@ var FoInsights = (function () {
   function projection(data, kind, h, f, hist, info, reason) {
     if (['occupied', 'revenue', 'bookings'].indexOf(kind) < 0 || hist.length < 28 || info.nonzero_days < 5) return Object.assign(info, { sufficient: false, reason: reason });
     var Mx = M(), today = data.today || iso(Date.now()), mi = marketIndex(data), w = Math.min(hist.length, 90), win = hist.slice(-w), ev = eventDays(data);
+    var nz = win.map(function (p) { return p.value; }).filter(function (v) { return v > 0; }), capDay = nz.length ? median(nz) * 4 : Infinity, capped = 0;
+    win = win.map(function (p) { if (p.value > capDay) { capped++; return { date: p.date, value: capDay }; } return p; });   // one huge day (a group deal) must not set the level
     var y = win.map(function (p) { return p.value; }), dates = win.map(function (p) { return p.date; }), lift = calendarFit(y, dates, ev).lift;
     var base = 0, wsum = 0; win.forEach(function (p) { var e = ev[p.date] ? lift : 1; base += p.value / e; wsum += miOf(mi, p.date); });
     var level = wsum ? base / wsum : 0, wk = [0, 0, 0, 0, 0, 0, 0], wc = [0, 0, 0, 0, 0, 0, 0], mean = sum(y) / y.length || 0;
@@ -411,7 +413,7 @@ var FoInsights = (function () {
     return Object.assign(info, { sufficient: true, projection: true, method: 'market_projection', method_label: mi.ok ? 'Market-led projection (your recent level × Ujjain market season)' : 'Run-rate projection (no market index yet)',
       accuracy: [], points: points, monthly: Object.keys(monthly).sort().map(function (k) { return monthly[k]; }), market: { ok: mi.ok, label: mi.label, index: mi.index, months: mi.months },
       total: sum(points, function (p) { return p.forecast; }), total_lower: sum(points, function (p) { return p.lower; }), total_upper: sum(points, function (p) { return p.upper; }),
-      note: reason + ' Until then this is a projection, not a tested forecast.', interval: 'Rough range (50%–170% of the projection), not tested against your history.' });
+      capped_days: capped, note: reason + ' Until then this is a projection, not a tested forecast.' + (capped ? ' ' + capped + ' unusually large day' + (capped > 1 ? 's were' : ' was') + ' capped at 4× a typical day.' : ''), interval: 'Rough range (50%–170% of the projection), not tested against your history.' });
   }
 
   // ------------------------------------------------------------ scenario lab ------------------------------------------------------------
@@ -603,7 +605,7 @@ var FoInsights = (function () {
   };
   var PRICING_VARIABLES = [
     ['base', 'Base rate', 'Your base rate for the villa (Settings), else the published "from" price in business-facts.'],
-    ['realised', 'Realised ADR', 'The villa\'s own average nightly rate over the last 180 days (15+ nights needed); pulls the base halfway towards what guests actually paid.'],
+    ['realised', 'Realised ADR', 'The villa\'s own average nightly rate over the last 180 days (15+ nights needed); pulls the base halfway towards what guests actually paid. Nights above 3× the villa\'s median night (a whole-property group deal or a data slip) are left out.'],
     ['season', 'Season', 'Your occupancy in that calendar month vs your average month (6+ months of history needed), blended with the Ujjain market demand index (monthly demand counts such as Justdial) until you have 2 years of your own; ±15% at most.'],
     ['weekend', 'Weekend', 'Friday and Saturday nights. Uplift from your settings, raised when your own weekends fill clearly better than weekdays.'],
     ['event', 'Event', 'Verified Ujjain events calendar. Measured lift from the same past event where you have 5+ nights of data, otherwise the default for the event type.'],
@@ -643,7 +645,13 @@ var FoInsights = (function () {
     if (!villa) return null;
     var vs = cfg.villas[villaId] || {}, base = has(vs.base) ? num(vs.base) : num(villa.from_rate), baseSrc = has(vs.base) ? 'your setting' : 'published "from" price';
     var f = { property: villaId }, hist = Mx.compute(data, add(today, -180), add(today, -1), f), anchor = base, realised = null;
-    if (hist.occupied_nights >= 15 && hist.adr) { realised = hist.adr; anchor = (base + hist.adr) / 2; }
+    var outliers = 0;
+    if (hist.occupied_nights >= 15 && hist.adr) {   // robust (Dec 2026): nights above 3× the villa's median night are left out (a whole-property group deal or a data slip)
+      var nts = Mx.nights(data, add(today, -180), add(today, -1), f).map(function (n) { return n.revenue; }).filter(function (v) { return v > 0; }), medN = median(nts);
+      var kept = medN ? nts.filter(function (v) { return v <= medN * 3; }) : nts; outliers = nts.length - kept.length;
+      realised = kept.length >= 15 ? sum(kept) / kept.length : hist.adr; if (kept.length < 15) outliers = 0;
+      anchor = (base + realised) / 2;
+    }
     // season index from own history (all villas, by calendar month)
     var season = {}, months = I_seasonality(data);
     if (months.length >= 6) {
@@ -661,14 +669,14 @@ var FoInsights = (function () {
     var events = allEvents(data.events);
     var measured = {}; events.filter(function (e) { return e.end < today; }).forEach(function (e) { var imp = eventImpact(data, e); if (imp.nights >= 5 && imp.adr_lift != null) measured[e.kind + ':' + e.name.split(' ')[0].toLowerCase()] = imp; });
     var ownMonths = months.length, mi = marketIndex(data);
-    return { cfg: cfg, villa: villa, base: base, baseSrc: baseSrc, anchor: anchor, realised: realised, realisedNights: hist.occupied_nights, season: season, ownMonths: ownMonths, market: mi, weekend: weekend, weekendBasis: weekendBasis, trend: g, trendN: sig.length, events: events, measured: measured, today: today };
+    return { cfg: cfg, villa: villa, base: base, baseSrc: baseSrc, anchor: anchor, realised: realised, realisedNights: hist.occupied_nights, realisedOutliers: outliers, season: season, ownMonths: ownMonths, market: mi, weekend: weekend, weekendBasis: weekendBasis, trend: g, trendN: sig.length, events: events, measured: measured, today: today };
   }
   function I_seasonality(data) { return seasonality(data); }
   /** Reference rate for one villa and one night, with every factor explained. */
   function priceFor(data, ctx, date) {
     var Mx = M(), cfg = ctx.cfg, factors = [], v = ctx.anchor, measuredCount = 0;
     factors.push({ key: 'base', label: 'Base', mult: 1, value: ctx.base, basis: ctx.baseSrc });
-    if (ctx.realised) { factors.push({ key: 'realised', label: 'Realised ADR', mult: ctx.anchor / ctx.base, value: ctx.realised, basis: ctx.realisedNights + ' nights in the last 180 days' }); measuredCount++; }
+    if (ctx.realised) { factors.push({ key: 'realised', label: 'Realised ADR', mult: ctx.anchor / ctx.base, value: ctx.realised, basis: ctx.realisedNights + ' nights in the last 180 days' + (ctx.realisedOutliers ? ' (' + ctx.realisedOutliers + ' unusually high night' + (ctx.realisedOutliers > 1 ? 's' : '') + ' left out)' : '') }); measuredCount++; }
     var mm = date.slice(5, 7), si = ctx.season[mm], mi = ctx.market && ctx.market.ok ? ctx.market.index[mm] : null;
     if (si != null && mi != null) {   // own season blended with the market's until 24 months of your own history
       var wOwn = Math.min(1, (ctx.ownMonths || 0) / 24), sb = wOwn * si + (1 - wOwn) * mi, sf2 = clampN(1 + 0.3 * (sb - 1), 0.85, 1.15);

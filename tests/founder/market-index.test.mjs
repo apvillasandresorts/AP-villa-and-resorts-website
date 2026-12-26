@@ -83,3 +83,15 @@ test('desk: the market season export exists and the pricing desk keeps a market 
   const P = pricingData({ demand_signals: signals() }), r = I.pricing(P, 'v1', '2027-06-08', 1).rows[0];
   assert.ok(r.factors.some(f => f.key === 'market_season'));
 });
+
+test('pricing: realised rate leaves out a huge group night, and the projection caps one huge day', () => {
+  const bookings = [];
+  for (let i = 0; i < 20; i++) bookings.push({ booking_id: 'n' + i, property_id: 'v1', channel: 'Direct · WhatsApp', checkin: addD('2026-09-01', i * 2), checkout: addD('2026-09-01', i * 2 + 1), nights: 1, gross_amount: 6000, status: 'confirmed', created_at: '2026-08-20T10:00:00+05:30' });
+  bookings.push({ booking_id: 'grp', property_id: 'v1', channel: 'Direct · WhatsApp', checkin: '2026-10-05', checkout: '2026-10-09', nights: 4, gross_amount: 400000, status: 'confirmed', created_at: '2026-09-20T10:00:00+05:30' });
+  const r = I.pricing(pricingData({ bookings }), 'v1', '2026-12-01', 1).rows[0], f = r.factors.find(x => x.key === 'realised');
+  assert.equal(f.value, 6000, 'typical nights only'); assert.match(f.basis, /4 unusually high nights left out/);
+  const W = shortLedger(false); W.bookings.push({ booking_id: 'big', property_id: 'v1', channel: 'Direct · WhatsApp', checkin: '2026-11-20', checkout: '2026-11-21', nights: 1, gross_amount: 500000, status: 'confirmed', created_at: '2026-11-10T10:00:00+05:30' });
+  const p = I.forecast(W, 'revenue', 90, null, { projection: true });
+  assert.ok(p.capped_days >= 1); assert.match(p.note, /capped/);
+  assert.ok(p.total < 2000000, 'one ₹5 lakh day does not set the level');
+});
