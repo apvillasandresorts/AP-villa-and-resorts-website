@@ -17,7 +17,7 @@
     '6. Continuous improvement\n- Refresh photos and update your listing when you make changes.\n- Use guest feedback to improve over time.';
   function note(o) { return Object.assign({ note_id: id('NOTE'), tags: '', source: '', note_date: '', pinned: false, created_at: '2026-12-26T08:20:00+05:30', created_by: 'demo@example.com', updated_at: '2026-12-26T08:20:00+05:30', updated_by: 'demo@example.com', version: 1 }, o); }
   var N = [
-    note({ title: 'Airbnb: how to get more views and bookings', category: 'platform', tags: 'airbnb, listing, photos, reviews', source: 'Airbnb representative (support chat), 26 Dec 2026', note_date: '2026-12-26', pinned: true, body: AIRBNB }),
+    note({ title: 'Airbnb: how to get more views and bookings', category: 'platform', tags: 'airbnb, listing, photos, reviews', source: 'Airbnb representative (support chat)', note_date: '2026-12-26', pinned: true, body: AIRBNB }),
     note({ title: 'Sample note: keep weekend rates firm in January', category: 'decision', tags: 'pricing, sample', source: 'Sample only', note_date: '2026-12-24', created_at: '2026-12-24T19:00:00+05:30', updated_at: '2026-12-24T19:00:00+05:30', body: 'A made-up example of a decision note.\n\nWhat I decided: no weekend discounts in January.\nWhy: weekends fill on their own.\nCheck again: 31 Jan.' }),
     note({ title: 'Sample note: idea for a welcome kit', category: 'idea', tags: 'guest experience, sample', source: 'Sample only', created_at: '2026-12-22T11:00:00+05:30', updated_at: '2026-12-23T09:30:00+05:30', body: 'A made-up example of an idea note: a small welcome kit with local snacks and a hand-written note.' }),
   ];
