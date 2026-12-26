@@ -1312,6 +1312,166 @@
       "keyword": "jodhpur to ujjain",
       "cluster": "how-to-reach",
       "status": "published"
+    },
+    {
+      "slug": "republic-day-long-weekend-trip-ujjain-2027",
+      "title": "Republic Day Long Weekend Trip 2027: Ujjain and Omkareshwar Plan",
+      "keyword": "republic day long weekend trip 2027",
+      "intent": "commercial",
+      "cluster": "itineraries",
+      "status": "published"
+    },
+    {
+      "slug": "uttarayan-2027-gujarat-to-ujjain-trip",
+      "title": "Uttarayan Holiday Trip from Gujarat to Ujjain: January 2027",
+      "keyword": "uttarayan holiday trip from gujarat",
+      "intent": "informational",
+      "cluster": "seasonal-planning",
+      "status": "published"
+    },
+    {
+      "slug": "bhasma-aarti-in-winter",
+      "title": "Bhasma Aarti in Winter: Cold, Clothing and Timing Tips",
+      "keyword": "bhasma aarti in winter",
+      "intent": "informational",
+      "cluster": "aarti-darshan",
+      "status": "published"
+    },
+    {
+      "slug": "last-minute-stay-in-ujjain",
+      "title": "Last Minute Hotel Booking in Ujjain: January 2027 Guide",
+      "keyword": "last minute hotel booking in ujjain",
+      "intent": "commercial",
+      "cluster": "where-to-stay",
+      "status": "published"
+    },
+    {
+      "slug": "wedding-guest-stay-ujjain",
+      "title": "Wedding Guest Accommodation in Ujjain: January 2027 Guide",
+      "keyword": "wedding guest accommodation in ujjain",
+      "intent": "commercial",
+      "cluster": "where-to-stay",
+      "status": "published"
+    },
+    {
+      "slug": "kharmas-2027-end-date-ujjain",
+      "title": "Kharmas 2027 End Date: When It Ends and an Ujjain Puja Plan",
+      "keyword": "kharmas 2027 end date",
+      "intent": "informational",
+      "cluster": "puja",
+      "status": "published"
+    },
+    {
+      "slug": "sakat-chauth-2027-ujjain",
+      "title": "Sakat Chauth 2027: Date, Moonrise and a Day in Ujjain",
+      "keyword": "sakat chauth 2027",
+      "intent": "informational",
+      "cluster": "festivals",
+      "status": "published"
+    },
+    {
+      "slug": "magh-snan-2027-ujjain-shipra",
+      "title": "Magh Snan 2027: Dates and a Winter Shipra Snan in Ujjain",
+      "keyword": "magh snan 2027",
+      "intent": "informational",
+      "cluster": "festivals",
+      "status": "published"
+    },
+    {
+      "slug": "how-many-days-for-ujjain",
+      "title": "How Many Days Are Enough for Ujjain? 1, 2 or 3 Nights",
+      "keyword": "how many days are enough for ujjain",
+      "intent": "commercial",
+      "cluster": "planning",
+      "status": "published"
+    },
+    {
+      "slug": "ujjain-overnight-stay-from-indore",
+      "title": "Ujjain Night Stay from Indore: Day Trip or Overnight?",
+      "keyword": "ujjain night stay from indore",
+      "intent": "commercial",
+      "cluster": "where-to-stay",
+      "status": "published"
+    },
+    {
+      "slug": "winter-fog-train-delays-ujjain",
+      "title": "Train Late Due to Fog? Planning a Winter Trip to Ujjain",
+      "keyword": "train late due to fog",
+      "intent": "informational",
+      "cluster": "getting-there",
+      "status": "published"
+    },
+    {
+      "slug": "mp-winter-festivals-near-ujjain-2027",
+      "title": "Madhya Pradesh Winter Festivals 2027 to Pair With Ujjain",
+      "keyword": "madhya pradesh winter festivals 2027",
+      "intent": "informational",
+      "cluster": "seasonal-planning",
+      "status": "published"
+    },
+    {
+      "slug": "educational-trip-to-ujjain-for-students",
+      "title": "Educational Tour to Ujjain: School and College Trip Guide",
+      "keyword": "educational tour to ujjain",
+      "intent": "informational",
+      "cluster": "family-travel",
+      "status": "published"
+    },
+    {
+      "slug": "ujjain-trip-for-nri-families",
+      "title": "Ujjain Trip for NRI Families: Winter Visit Guide 2027",
+      "keyword": "ujjain trip for nri",
+      "intent": "informational",
+      "cluster": "family-travel",
+      "status": "published"
+    },
+    {
+      "slug": "garadu-ujjain-winter-food",
+      "title": "Garadu in Ujjain: Malwa's Winter Yam Snack and Other Treats",
+      "keyword": "garadu in ujjain",
+      "intent": "informational",
+      "cluster": "food",
+      "status": "published"
+    },
+    {
+      "slug": "kanpur-to-ujjain",
+      "title": "Kanpur to Ujjain: Mahakal Express, Daily Trains and Fog Tips",
+      "keyword": "kanpur to ujjain",
+      "intent": "commercial",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "ajmer-to-ujjain",
+      "title": "Ajmer to Ujjain: Daily Trains, Road, Bus and Pushkar",
+      "keyword": "ajmer to ujjain",
+      "intent": "commercial",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "bhavnagar-to-ujjain",
+      "title": "Bhavnagar to Ujjain: Trains via Vadodara, Road and Bus",
+      "keyword": "bhavnagar to ujjain",
+      "intent": "commercial",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "chhatrapati-sambhajinagar-to-ujjain",
+      "title": "Aurangabad (Chhatrapati Sambhajinagar) to Ujjain: Train, Road",
+      "keyword": "aurangabad to ujjain",
+      "intent": "commercial",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "ranchi-to-ujjain",
+      "title": "Ranchi to Ujjain: Direct Train, Flights via Indore and Road",
+      "keyword": "ranchi to ujjain",
+      "intent": "commercial",
+      "cluster": "how-to-reach",
+      "status": "published"
     }
   ]
 }
