@@ -711,7 +711,8 @@ div.aa-row { cursor: default; grid-template-columns: 1fr auto; }
 .aa-row.is-off { opacity: .6; }
 .aa-row__date { display: grid; justify-items: center; min-width: 52px; padding: 6px 4px; border-radius: 10px; background: var(--gold-soft); line-height: 1.15; }
 .aa-row__date b { font-size: 14px; } .aa-row__date span { font-size: 11px; color: var(--muted); }
-.aa-row__main { min-width: 0; display: grid; gap: 3px; font-size: 13.5px; }
+.aa-row__main { min-width: 0; display: block; font-size: 13.5px; line-height: 1.45; }
+.aa-row__main > div { margin-top: 3px; }
 .aa-row__money { display: grid; justify-items: end; gap: 3px; text-align: right; font-size: 13.5px; white-space: nowrap; }
 .aa-row__money b { font-size: 15px; }
 .aa-net { font-size: 12px; font-weight: 600; color: var(--good); }
