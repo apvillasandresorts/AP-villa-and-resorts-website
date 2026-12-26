@@ -700,3 +700,33 @@ table.fo-table { width: 100%; border-collapse: collapse; font-size: 13px; backgr
 .pe-save { position: sticky; bottom: -22px; background: var(--card); padding: 10px 0; margin-bottom: 0; }
 .pe-frame { width: 100%; height: 70vh; border: 1px solid var(--line); border-radius: 12px; background: #F6F1E7; }
 @media (max-width: 560px) { .pe-sum__c b { font-size: 15px; } .pe-row__form { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Aarti bookings (founder/aarti.js) ---------- */
+.aa-list { display: grid; gap: 8px; }
+.aa-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; cursor: pointer; transition: border-color .15s, transform .15s; }
+.aa-row:hover:not(:disabled) { border-color: var(--gold-2); }
+.aa-row:disabled { cursor: default; }
+div.aa-row { cursor: default; grid-template-columns: 1fr auto; }
+.aa-row:not(:has(.aa-row__date)) { grid-template-columns: 1fr auto; }
+.aa-row.is-off { opacity: .6; }
+.aa-row__date { display: grid; justify-items: center; min-width: 52px; padding: 6px 4px; border-radius: 10px; background: var(--gold-soft); line-height: 1.15; }
+.aa-row__date b { font-size: 14px; } .aa-row__date span { font-size: 11px; color: var(--muted); }
+.aa-row__main { min-width: 0; display: grid; gap: 3px; font-size: 13.5px; }
+.aa-row__money { display: grid; justify-items: end; gap: 3px; text-align: right; font-size: 13.5px; white-space: nowrap; }
+.aa-row__money b { font-size: 15px; }
+.aa-net { font-size: 12px; font-weight: 600; color: var(--good); }
+.aa-due { font-size: 12px; font-weight: 600; color: var(--warn); }
+.aa-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.aa-check { display: flex !important; gap: 8px; align-items: center; font-weight: 500; }
+.aa-check input { width: auto !important; }
+.aa-custom { border-left: 3px solid var(--gold-2); padding-left: 10px; margin-bottom: 10px; }
+.aa-netline { font-size: 13.5px; margin: -4px 0 12px; }
+.aa-pkgcom { display: grid; gap: 6px; margin-bottom: 12px; }
+.aa-pkgcom label { display: grid; grid-template-columns: 1fr 110px; gap: 8px; align-items: center; font-size: 13px; }
+.aa-filters select { max-width: 100%; }
+@media (max-width: 640px) {
+  .aa-row { grid-template-columns: auto 1fr; padding: 10px 12px; }
+  .aa-row__money { grid-column: 1 / -1; grid-auto-flow: column; justify-content: space-between; justify-items: start; text-align: left; border-top: 1px dashed var(--line); padding-top: 6px; }
+  .aa-row:not(:has(.aa-row__date)) .aa-row__money, div.aa-row .aa-row__money { grid-column: auto; grid-auto-flow: row; justify-items: end; border-top: 0; padding-top: 0; }
+  .aa-filters .fo-input { flex-basis: 100%; }
+}

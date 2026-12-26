@@ -43,6 +43,14 @@ Booking → **Fix payments** (or **Edit** on a payment row): change the amount, 
 - Email: after a fix, choose "send the corrected details to the guest" or "don't email for this change"; **Preview** shows the exact email with your unsaved changes, **Send a test to me** goes to your own address. **Email guest** on a booking sends the current details any time (for example after Edit booking). Sent with MailApp as "AP Villas & Resorts", reply-to the business Gmail; the email never shows the guest's phone or payment references. The e-check-in sync imports a payment only when it first creates the booking, so a fixed row is never brought back.
 - Server: one new file, self-installing (routes `f.payment.list`, `f.payment.fix`, `f.booking.mail`, role manager). Add it as the last file in the Apps Script project; no other file changes. Tests: `tests/founder/backend-payedit.test.mjs`.
 
+## Aarti bookings · `founder/aarti.js` + `docs/founder-os/FoAarti.gs` (26 Dec 2026)
+Menu: Bookings → Aarti Bookings. Three tabs:
+- **Bookings**: guest, aarti date, package (or a one-off custom package, optionally kept as a package), amount, the agent or pandit it went through and their commission (₹). Amount fills from the package rate, commission from the person's amount for that package or their usual amount; both editable per booking. Optional phone, people, stay booking, guest paid, commission settled, status (booked / done / cancelled), note. Totals for the chosen period: bookings, value, commission, net, commission to settle; "Mark settled" per person; CSV.
+- **Packages & rates**: add / edit / switch off; one button adds the 13 package names from `aarti-packages.html` (names only, no rates).
+- **Agents & pandits**: usual commission and a different amount per package.
+Commission = what the agent or pandit earns; net = amount − commission. Tabs AartiPackages, AartiPartners, AartiBookings in the private data sheet. Nothing pays or messages anyone.
+Install: new Apps Script file `FoAarti` LAST (after FoSupplies), new version of the same deployment. Tests: `tests/founder/backend-aarti.test.mjs`.
+
 ## Staff portal (caretaker app, Hindi first) · `staff/` + `docs/founder-os/FoStaff.gs` + `founder/staff-admin.js` (Dec 2026)
 Footer "Admin login" → /admin/ → "Staff login" → **www.apvillasandresorts.in/staff/**. Hindi by default, English with one tap (words in `staff/i18n.js`;
 add a language by copying the `en` block). `/staff/?demo=1` shows every screen with sample data and saves nothing.
