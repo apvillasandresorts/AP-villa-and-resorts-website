@@ -47,12 +47,23 @@
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(31,77,58,0.05) 0%, rgba(31,77,58,0.6) 65%, rgba(31,77,58,0.92) 100%);
 }
-.cat-card.has-photo .cat-card__art { background: var(--cover) center / cover no-repeat, var(--art-bg); }
+.cat-card.has-photo .cat-card__art { background: var(--cover, none) center / cover no-repeat, var(--art-bg); }
+@supports (background-image: image-set(url("a.webp") 1x)) {
+  .cat-card.has-photo .cat-card__art { background: var(--cover-hd, none) center / cover no-repeat, var(--art-bg); }
+}
 .cat-card.has-photo .cat-card__art::after { background: linear-gradient(180deg, rgba(18,48,31,0) 30%, rgba(18,48,31,0.55) 62%, rgba(18,48,31,0.94) 100%); }
 .temple-photo { margin: 0; grid-column: 1 / -1; }
 .temple-photo img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 14px; background: #f3efe6; }
 .temple-photo figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
 .temple-photo figcaption a { color: var(--saffron); }
+.temple-modal__photos.is-gallery { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.temple-modal__photos.is-gallery .temple-photo { grid-column: auto; }
+.temple-modal__photos.is-gallery .temple-photo--lead { grid-column: 1 / -1; }
+.temple-photo a { display: block; border-radius: 14px; overflow: hidden; }
+.temple-modal__photos .temple-photo img { height: auto; aspect-ratio: auto; }
+.temple-modal__photos.is-gallery .temple-photo:not(.temple-photo--lead) img { aspect-ratio: 4 / 3; object-fit: cover; max-height: none; }
+.temple-modal__hero.has-photo::after { background: linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.15) 45%, rgba(18,48,31,0.9) 100%); }
+@media (max-width: 600px) { .temple-modal__photos.is-gallery { grid-template-columns: 1fr; } }
 .cat-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-xl); }
 .cat-card:hover .cat-card__art { transform: scale(1.07); }
 .cat-card__icon {
@@ -491,57 +502,293 @@ const ICONS = {
 
 // Premium gradient backgrounds for each card
 // Real, freely licensed cover photos (Wikimedia Commons, credited); places without a free photo keep their illustration
-const COVERS = {
- "mahakaleshwar": {
-  "img": "images/blog/explore-ujjain/mahakal-temple-ujjain-960.webp",
-  "big": "images/blog/explore-ujjain/mahakal-temple-ujjain-1600.webp",
-  "alt": "Shikhara of Mahakaleshwar Temple, Ujjain",
-  "credit": "LRBurdak / Wikimedia Commons, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Mahakal_Temple_Ujjain.JPG"
- },
- "mahakal-lok": {
-  "img": "images/blog/explore-ujjain/mahakal-lok-ujjain-960.webp",
-  "big": "images/blog/explore-ujjain/mahakal-lok-ujjain-1600.webp",
-  "alt": "Statues and pillars along the Mahakal Lok corridor, Ujjain",
-  "credit": "Krishnakant / Wikimedia Commons, CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Mahakal_Lok_ujjain.jpg"
- },
- "omkareshwar": {
-  "img": "images/blog/explore-ujjain/omkareshwar-960.webp",
-  "big": "images/blog/explore-ujjain/omkareshwar-1600.webp",
-  "alt": "Omkareshwar temple and island on the Narmada river",
-  "credit": "Ssriram mt at English Wikipedia / Wikimedia Commons, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Omkareshwar.JPG"
- },
- "kaal-bhairav": {
-  "img": "images/blog/explore-ujjain/kal-bhairav-temple-ujjain-960.webp",
-  "big": "images/blog/explore-ujjain/kal-bhairav-temple-ujjain-1600.webp",
-  "alt": "Kal Bhairav Temple, Ujjain",
-  "credit": "Utcursch / Wikimedia Commons, CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Kal_Bhairav_temple_Ujjain.jpg"
- },
- "ram-ghat": {
-  "img": "images/blog/explore-ujjain/shri-ram-ghat-01-960.webp",
-  "big": "images/blog/explore-ujjain/shri-ram-ghat-01-1600.webp",
-  "alt": "Shri Ram Ghat on the Shipra River, Ujjain",
-  "credit": "Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Shri_Ram_Ghat_01.jpg"
- },
- "sandipani": {
-  "img": "images/blog/explore-ujjain/sandipani-ashram-of-ujjain-960.webp",
-  "big": "images/blog/explore-ujjain/sandipani-ashram-of-ujjain-1600.webp",
-  "alt": "Painted ceiling at Maharshi Sandipani Ashram, Ujjain",
-  "credit": "Snay015 / Wikimedia Commons, CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Sandipani_ashram_of_ujjain.jpg"
- },
- "harsiddhi": {
-  "img": "images/blog/navratri-in-ujjain/ujjain-shree-harsiddhi-mata-shaktipeeth-at-night-sep-2025-960.webp",
-  "big": "images/blog/navratri-in-ujjain/ujjain-shree-harsiddhi-mata-shaktipeeth-at-night-sep-2025-1600.webp",
-  "alt": "Deep stambh lamp tower lit with oil lamps beside Shree Harsiddhi Mata Shaktipeeth, Ujjain, at night",
-  "credit": "Rajveer Bairagi / Wikimedia Commons, CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Ujjain_Shree_Harsiddhi_Mata_Shaktipeeth_at_Night_%E2%80%93_Sep_2025.jpg"
- }
+// Real photos you may reuse (Wikimedia Commons, credited under each photo). The first photo of
+// each place is its card cover and pop-up header; all of them show in the pop-up.
+const PHOTOS = {
+ "mahakaleshwar": [
+  {
+   "sm": "images/blog/explore-ujjain/mahakal-temple-ujjain-480.webp",
+   "img": "images/blog/explore-ujjain/mahakal-temple-ujjain-960.webp",
+   "hd": "images/blog/explore-ujjain/mahakal-temple-ujjain-1200.webp",
+   "big": "images/blog/explore-ujjain/mahakal-temple-ujjain-1600.webp",
+   "w": 960,
+   "h": 1396,
+   "alt": "Shikhara of Mahakaleshwar Temple, Ujjain",
+   "credit": "LRBurdak / Wikimedia Commons, CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mahakal_Temple_Ujjain.JPG"
+  },
+  {
+   "sm": "images/blog/mahakal-crowd-today-new-year-2027/mahakaleshwar-temple-ujjain-night-devotees-480.webp",
+   "img": "images/blog/mahakal-crowd-today-new-year-2027/mahakaleshwar-temple-ujjain-night-devotees-960.webp",
+   "hd": "images/blog/mahakal-crowd-today-new-year-2027/mahakaleshwar-temple-ujjain-night-devotees-1200.webp",
+   "big": "images/blog/mahakal-crowd-today-new-year-2027/mahakaleshwar-temple-ujjain-night-devotees-1600.webp",
+   "w": 960,
+   "h": 540,
+   "alt": "Devotees gathered below the lit shikhar of Shri Mahakaleshwar Jyotirlinga temple in Ujjain at night, 2025",
+   "credit": "Ashverse / Wikimedia Commons, CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mahakaleshwar_Temple,_Ujjain.jpg"
+  },
+  {
+   "sm": "images/blog/diwali-in-ujjain-2026/shri-mahakaleshwer-temple-at-night-ujjain-panoramio-480.webp",
+   "img": "images/blog/diwali-in-ujjain-2026/shri-mahakaleshwer-temple-at-night-ujjain-panoramio-960.webp",
+   "hd": "images/blog/diwali-in-ujjain-2026/shri-mahakaleshwer-temple-at-night-ujjain-panoramio-1200.webp",
+   "big": "images/blog/diwali-in-ujjain-2026/shri-mahakaleshwer-temple-at-night-ujjain-panoramio-1600.webp",
+   "w": 960,
+   "h": 623,
+   "alt": "Shri Mahakaleshwar Temple complex lit at night, Ujjain, photographed in 2010",
+   "credit": "Gyanendra Singh Chau… (Panoramio user) / Wikimedia Commons, CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Shri_Mahakaleshwer_Temple_at_Night_ujjain_-_panoramio.jpg"
+  }
+ ],
+ "mahakal-lok": [
+  {
+   "sm": "images/blog/explore-ujjain/mahakal-lok-ujjain-480.webp",
+   "img": "images/blog/explore-ujjain/mahakal-lok-ujjain-960.webp",
+   "hd": "images/blog/explore-ujjain/mahakal-lok-ujjain-1200.webp",
+   "big": "images/blog/explore-ujjain/mahakal-lok-ujjain-1600.webp",
+   "w": 960,
+   "h": 1280,
+   "alt": "Statues and pillars along the Mahakal Lok corridor, Ujjain",
+   "credit": "Krishnakant / Wikimedia Commons, CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mahakal_Lok_ujjain.jpg"
+  },
+  {
+   "sm": "images/blog/what-to-carry-mahakal-darshan/mahakal-lok-ujjain-1-480.webp",
+   "img": "images/blog/what-to-carry-mahakal-darshan/mahakal-lok-ujjain-1-960.webp",
+   "hd": "images/blog/what-to-carry-mahakal-darshan/mahakal-lok-ujjain-1-1200.webp",
+   "big": "images/blog/what-to-carry-mahakal-darshan/mahakal-lok-ujjain-1-1600.webp",
+   "w": 960,
+   "h": 1280,
+   "alt": "Gold and white chariot sculpture of Shiva with a bow, lit against the night sky at Mahakal Lok, Ujjain",
+   "credit": "Krishnakant / Wikimedia Commons, CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mahakal_Lok_ujjain_1.jpg"
+  },
+  {
+   "sm": "images/blog/mahakal-darshan-with-baby-infant/mahakal-lok-480.webp",
+   "img": "images/blog/mahakal-darshan-with-baby-infant/mahakal-lok-960.webp",
+   "hd": "images/blog/mahakal-darshan-with-baby-infant/mahakal-lok-1200.webp",
+   "big": "images/blog/mahakal-darshan-with-baby-infant/mahakal-lok-1600.webp",
+   "w": 960,
+   "h": 1280,
+   "alt": "Seated Shiva statue beneath a seven-hooded serpent in a garden at Mahakal Lok, Ujjain",
+   "credit": "Nilimajhapate / Wikimedia Commons, CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mahakal_Lok.jpg"
+  }
+ ],
+ "omkareshwar": [
+  {
+   "sm": "images/blog/explore-ujjain/omkareshwar-480.webp",
+   "img": "images/blog/explore-ujjain/omkareshwar-960.webp",
+   "hd": "images/blog/explore-ujjain/omkareshwar-1200.webp",
+   "big": "images/blog/explore-ujjain/omkareshwar-1600.webp",
+   "w": 960,
+   "h": 720,
+   "alt": "Omkareshwar temple and island on the Narmada river",
+   "credit": "Ssriram mt at English Wikipedia / Wikimedia Commons, Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Omkareshwar.JPG"
+  },
+  {
+   "sm": "images/blog/omkareshwar-darshan-booking-crowd/omkareshwar-temple-narmada-hanging-bridge-boats-480.webp",
+   "img": "images/blog/omkareshwar-darshan-booking-crowd/omkareshwar-temple-narmada-hanging-bridge-boats-960.webp",
+   "hd": "images/blog/omkareshwar-darshan-booking-crowd/omkareshwar-temple-narmada-hanging-bridge-boats-1200.webp",
+   "big": "images/blog/omkareshwar-darshan-booking-crowd/omkareshwar-temple-narmada-hanging-bridge-boats-1600.webp",
+   "w": 960,
+   "h": 636,
+   "alt": "Omkareshwar temple on Mandhata island with boats on the Narmada and the hanging bridge behind, 2015",
+   "credit": "Jean-Pierre Dalbéra / Wikimedia Commons, CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Le_fleuve_Narmada_%C3%A0_Omkareshwar_temple_Madhya_Pradesh_India.jpg"
+  },
+  {
+   "sm": "images/blog/omkareshwar-darshan-booking-crowd/omkareshwar-jyotirlinga-night-devotees-ghat-480.webp",
+   "img": "images/blog/omkareshwar-darshan-booking-crowd/omkareshwar-jyotirlinga-night-devotees-ghat-960.webp",
+   "hd": "images/blog/omkareshwar-darshan-booking-crowd/omkareshwar-jyotirlinga-night-devotees-ghat-1200.webp",
+   "big": "images/blog/omkareshwar-darshan-booking-crowd/omkareshwar-jyotirlinga-night-devotees-ghat-1600.webp",
+   "w": 960,
+   "h": 719,
+   "alt": "Omkareshwar Jyotirlinga temple lit up at night with devotees on the ghat by the Narmada, 2025",
+   "credit": "SHUBHAM KR SONI / Wikimedia Commons, CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Omkareshwar_Jyotirlinga_Temple_in_Madhya_Pradesh.jpg"
+  }
+ ],
+ "kaal-bhairav": [
+  {
+   "sm": "images/blog/explore-ujjain/kal-bhairav-temple-ujjain-480.webp",
+   "img": "images/blog/explore-ujjain/kal-bhairav-temple-ujjain-960.webp",
+   "hd": "images/blog/explore-ujjain/kal-bhairav-temple-ujjain-1200.webp",
+   "big": "images/blog/explore-ujjain/kal-bhairav-temple-ujjain-1600.webp",
+   "w": 960,
+   "h": 592,
+   "alt": "Kal Bhairav Temple, Ujjain",
+   "credit": "Utcursch / Wikimedia Commons, CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kal_Bhairav_temple_Ujjain.jpg"
+  },
+  {
+   "sm": "images/blog/ujjain-2-day-itinerary/kal-bhairav-ujjain-entrance-480.webp",
+   "img": "images/blog/ujjain-2-day-itinerary/kal-bhairav-ujjain-entrance-960.webp",
+   "hd": "images/blog/ujjain-2-day-itinerary/kal-bhairav-ujjain-entrance-1200.webp",
+   "big": "images/blog/ujjain-2-day-itinerary/kal-bhairav-ujjain-entrance-1600.webp",
+   "w": 960,
+   "h": 640,
+   "alt": "Entrance gate of Kal Bhairav Temple, Ujjain, in September 2015",
+   "credit": "Utcursch / Wikimedia Commons, CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kal_Bhairav_Ujjain_-_entrance.jpg"
+  },
+  {
+   "sm": "images/blog/kal-bhairav-temple-guide/kal-bhairav-ujjain-deepmalika-480.webp",
+   "img": "images/blog/kal-bhairav-temple-guide/kal-bhairav-ujjain-deepmalika-960.webp",
+   "hd": "images/blog/kal-bhairav-temple-guide/kal-bhairav-ujjain-deepmalika-1200.webp",
+   "big": "images/blog/kal-bhairav-temple-guide/kal-bhairav-ujjain-deepmalika-1600.webp",
+   "w": 960,
+   "h": 1443,
+   "alt": "Deepmalika, the tower of lamps, at the Kal Bhairav temple in Ujjain",
+   "credit": "Utcursch / Wikimedia Commons, CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kal_Bhairav_Ujjain_-_Deepmalika.jpg"
+  }
+ ],
+ "bade-ganesh": [
+  {
+   "sm": "images/blog/what-to-carry-mahakal-darshan/shri-ganesh-sculpture-480.webp",
+   "img": "images/blog/what-to-carry-mahakal-darshan/shri-ganesh-sculpture-960.webp",
+   "hd": "images/blog/what-to-carry-mahakal-darshan/shri-ganesh-sculpture-1200.webp",
+   "big": "images/blog/what-to-carry-mahakal-darshan/shri-ganesh-sculpture-1600.webp",
+   "w": 960,
+   "h": 1280,
+   "alt": "Large Shri Ganesh sculpture at Mahakal Lok, Ujjain, a short walk from Bade Ganesh Ji Temple",
+   "credit": "Theshiningsoul / Wikimedia Commons, CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Shri_ganesh_sculpture.jpg"
+  }
+ ],
+ "ram-ghat": [
+  {
+   "sm": "images/blog/explore-ujjain/shri-ram-ghat-01-480.webp",
+   "img": "images/blog/explore-ujjain/shri-ram-ghat-01-960.webp",
+   "hd": "images/blog/explore-ujjain/shri-ram-ghat-01-1200.webp",
+   "big": "images/blog/explore-ujjain/shri-ram-ghat-01-1600.webp",
+   "w": 960,
+   "h": 669,
+   "alt": "Shri Ram Ghat on the Shipra River, Ujjain",
+   "credit": "Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Shri_Ram_Ghat_01.jpg"
+  },
+  {
+   "sm": "images/blog/ram-ghat-ujjain-aarti-time/pandit-doing-shipra-aarti-480.webp",
+   "img": "images/blog/ram-ghat-ujjain-aarti-time/pandit-doing-shipra-aarti-960.webp",
+   "hd": "images/blog/ram-ghat-ujjain-aarti-time/pandit-doing-shipra-aarti-1200.webp",
+   "big": "images/blog/ram-ghat-ujjain-aarti-time/pandit-doing-shipra-aarti-1600.webp",
+   "w": 960,
+   "h": 1497,
+   "alt": "A priest performing the Shipra river aarti with lamps at Ujjain",
+   "credit": "Snay015 / Wikimedia Commons, CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pandit_doing_shipra_aarti.jpg"
+  },
+  {
+   "sm": "images/blog/ujjain-2-day-itinerary/ram-ghat-ujjain-480.webp",
+   "img": "images/blog/ujjain-2-day-itinerary/ram-ghat-ujjain-960.webp",
+   "hd": "images/blog/ujjain-2-day-itinerary/ram-ghat-ujjain-1200.webp",
+   "big": "images/blog/ujjain-2-day-itinerary/ram-ghat-ujjain-1600.webp",
+   "w": 960,
+   "h": 720,
+   "alt": "Temples along Ram Ghat on the Shipra River, Ujjain, in May 2017",
+   "credit": "Shruti Lata / Wikimedia Commons, CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ram_ghat,_Ujjain.jpg"
+  }
+ ],
+ "mangalnath": [
+  {
+   "sm": "images/blog/ujjain-temples-list/shri-mangal-nath-mahadev-temple-ujjain-panoramio-480.webp",
+   "img": "images/blog/ujjain-temples-list/shri-mangal-nath-mahadev-temple-ujjain-panoramio-960.webp",
+   "hd": "images/blog/ujjain-temples-list/shri-mangal-nath-mahadev-temple-ujjain-panoramio-1200.webp",
+   "big": "images/blog/ujjain-temples-list/shri-mangal-nath-mahadev-temple-ujjain-panoramio-1600.webp",
+   "w": 960,
+   "h": 720,
+   "alt": "Shri Mangalnath Mahadev Temple, Ujjain",
+   "credit": "Gyanendrasinghchauha… / Wikimedia Commons, CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Shri_Mangal_Nath_Mahadev_Temple_Ujjain_-_panoramio.jpg"
+  },
+  {
+   "sm": "images/blog/mangalnath-temple-bhat-pooja/mangalnath-temple-ujjain-480.webp",
+   "img": "images/blog/mangalnath-temple-bhat-pooja/mangalnath-temple-ujjain-960.webp",
+   "hd": "images/blog/mangalnath-temple-bhat-pooja/mangalnath-temple-ujjain-1200.webp",
+   "big": "images/blog/mangalnath-temple-bhat-pooja/mangalnath-temple-ujjain-1600.webp",
+   "w": 960,
+   "h": 528,
+   "alt": "Inside the premises of Mangalnath temple, Ujjain",
+   "credit": "Hpsatapathy / Wikimedia Commons, CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mangalnath_Temple,_Ujjain.jpg"
+  }
+ ],
+ "sandipani": [
+  {
+   "sm": "images/blog/explore-ujjain/sandipani-ashram-of-ujjain-480.webp",
+   "img": "images/blog/explore-ujjain/sandipani-ashram-of-ujjain-960.webp",
+   "hd": "images/blog/explore-ujjain/sandipani-ashram-of-ujjain-1200.webp",
+   "big": "images/blog/explore-ujjain/sandipani-ashram-of-ujjain-1600.webp",
+   "w": 960,
+   "h": 1280,
+   "alt": "Painted ceiling at Maharshi Sandipani Ashram, Ujjain",
+   "credit": "Snay015 / Wikimedia Commons, CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sandipani_ashram_of_ujjain.jpg"
+  },
+  {
+   "sm": "images/blog/sandipani-ashram-ujjain/sandipani-asram-480.webp",
+   "img": "images/blog/sandipani-ashram-ujjain/sandipani-asram-960.webp",
+   "hd": "images/blog/sandipani-ashram-ujjain/sandipani-asram-1200.webp",
+   "big": "images/blog/sandipani-ashram-ujjain/sandipani-asram-1600.webp",
+   "w": 960,
+   "h": 1280,
+   "alt": "Sandipani Ashram, Ujjain, photographed in 2015",
+   "credit": "Laxmilalkumawat / Wikimedia Commons, CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sandipani_Asram.jpg"
+  },
+  {
+   "sm": "images/blog/ujjain-in-december/maharshi-sandipani-ashram-ujjain-panoramio-480.webp",
+   "img": "images/blog/ujjain-in-december/maharshi-sandipani-ashram-ujjain-panoramio-960.webp",
+   "hd": "images/blog/ujjain-in-december/maharshi-sandipani-ashram-ujjain-panoramio-1200.webp",
+   "big": "images/blog/ujjain-in-december/maharshi-sandipani-ashram-ujjain-panoramio-1600.webp",
+   "w": 960,
+   "h": 890,
+   "alt": "White entrance arch of Maharshi Sandipani Ashram on Mangalnath Road, Ujjain, framed by green trees",
+   "credit": "Gyanendrasinghchauha… / Wikimedia Commons, CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Maharshi_Sandipani_Ashram_Ujjain_-_panoramio.jpg"
+  }
+ ],
+ "harsiddhi": [
+  {
+   "sm": "images/blog/navratri-in-ujjain/ujjain-shree-harsiddhi-mata-shaktipeeth-at-night-sep-2025-480.webp",
+   "img": "images/blog/navratri-in-ujjain/ujjain-shree-harsiddhi-mata-shaktipeeth-at-night-sep-2025-960.webp",
+   "hd": "images/blog/navratri-in-ujjain/ujjain-shree-harsiddhi-mata-shaktipeeth-at-night-sep-2025-1200.webp",
+   "big": "images/blog/navratri-in-ujjain/ujjain-shree-harsiddhi-mata-shaktipeeth-at-night-sep-2025-1600.webp",
+   "w": 960,
+   "h": 960,
+   "alt": "Deep stambh lamp tower lit with oil lamps beside Shree Harsiddhi Mata Shaktipeeth, Ujjain, at night",
+   "credit": "Rajveer Bairagi / Wikimedia Commons, CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ujjain_Shree_Harsiddhi_Mata_Shaktipeeth_at_Night_%E2%80%93_Sep_2025.jpg"
+  },
+  {
+   "sm": "images/blog/ujjain-couple-first-darshan-2-days/harsiddhi-temple-ujjain-02-480.webp",
+   "img": "images/blog/ujjain-couple-first-darshan-2-days/harsiddhi-temple-ujjain-02-960.webp",
+   "hd": "images/blog/ujjain-couple-first-darshan-2-days/harsiddhi-temple-ujjain-02-1200.webp",
+   "big": "images/blog/ujjain-couple-first-darshan-2-days/harsiddhi-temple-ujjain-02-1600.webp",
+   "w": 960,
+   "h": 656,
+   "alt": "Harsiddhi Mata Temple, Ujjain, with its red-orange spire and devotees on the steps in daylight",
+   "credit": "Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Harsiddhi_Temple,_Ujjain_02.jpg"
+  },
+  {
+   "sm": "images/blog/harsiddhi-mata-temple-guide/deep-jyoti-stambh-ujjain-480.webp",
+   "img": "images/blog/harsiddhi-mata-temple-guide/deep-jyoti-stambh-ujjain-960.webp",
+   "hd": "images/blog/harsiddhi-mata-temple-guide/deep-jyoti-stambh-ujjain-1200.webp",
+   "big": "images/blog/harsiddhi-mata-temple-guide/deep-jyoti-stambh-ujjain-1600.webp",
+   "w": 960,
+   "h": 1476,
+   "alt": "Deep Jyoti Stambh lamp tower at Harsiddhi Temple, Ujjain",
+   "credit": "Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Deep_Jyoti_Stambh,_Ujjain.jpg"
+  }
+ ]
 };
+const COVERS = Object.fromEntries(Object.entries(PHOTOS).map(([k, v]) => [k, v[0]]));
 const TEMPLES = [
   {
     slug: "mahakaleshwar",
@@ -678,6 +925,12 @@ const grid = document.getElementById('gallery-cats');
 const validImages = {};
 const WA = "https://wa.me/918999061598?text=";
 
+// Card photos load as each card nears the screen; phones with sharp screens get the 1200 px copy.
+const coverQueue = [];
+function paintCover(card, c) {
+  card.style.setProperty('--cover', `url('${c.img}')`);
+  card.style.setProperty('--cover-hd', `image-set(url('${c.img}') 1x, url('${c.hd}') 2x)`);
+}
 TEMPLES.forEach(temple => {
   const card = document.createElement('a');
   card.className = 'cat-card reveal-scale';
@@ -685,7 +938,7 @@ TEMPLES.forEach(temple => {
   card.style.setProperty('--art-bg', temple.artBg);
   card.dataset.slug = temple.slug;
   const cover = COVERS[temple.slug];
-  if (cover) { card.classList.add('has-photo'); card.style.setProperty('--cover', `url('${cover.img}')`); }
+  if (cover) { card.classList.add('has-photo'); coverQueue.push([card, cover]); }
   card.innerHTML = `
     <div class="cat-card__art"></div>
     <div class="cat-card__distance">${temple.distance}</div>
@@ -702,6 +955,20 @@ TEMPLES.forEach(temple => {
   });
   grid.appendChild(card);
 });
+
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const item = coverQueue.find(q => q[0] === en.target);
+      if (item) paintCover(item[0], item[1]);
+      io.unobserve(en.target);
+    });
+  }, { rootMargin: '400px 0px' });
+  coverQueue.forEach(([card]) => io.observe(card));
+} else {
+  coverQueue.forEach(([card, c]) => paintCover(card, c));
+}
 
 // Trigger reveals
 setTimeout(() => {
@@ -721,8 +988,11 @@ function openTempleModal(temple) {
   document.getElementById('temple-history').innerHTML = temple.history;
   document.getElementById('temple-experience').innerHTML = temple.experience;
   document.getElementById('temple-howwehelp').innerHTML = temple.howwehelp;
-  document.getElementById('temple-hero').style.background = temple.artBg;
-  document.getElementById('temple-hero-icon').innerHTML = ICONS[temple.icon] || '';
+  const heroPhoto = COVERS[temple.slug];
+  const heroEl = document.getElementById('temple-hero');
+  heroEl.style.background = heroPhoto ? `url('${heroPhoto.big}') center / cover no-repeat, ${temple.artBg}` : temple.artBg;
+  heroEl.classList.toggle('has-photo', !!heroPhoto);
+  document.getElementById('temple-hero-icon').innerHTML = heroPhoto ? '' : (ICONS[temple.icon] || '');
   document.getElementById('temple-whatsapp').href = WA + encodeURIComponent(`Hi Apoorv, I'd like to visit ${temple.name} during my Ujjain stay. Could you help plan the trip?`);
 
   // Load and display photos (Wikipedia Commons via Special:FilePath)
@@ -739,9 +1009,10 @@ function openTempleModal(temple) {
       </div>`;
       headingEl.textContent = 'Photographs from the temple';
     } else {
-      headingEl.textContent = 'Photograph';
-      photosEl.innerHTML = loaded.map(c =>
-        `<figure class="temple-photo"><img src="${c.big}" alt="${c.alt}" loading="lazy"><figcaption>${c.alt}. Photo: ${c.credit.replace('Wikimedia Commons', `<a href="${c.page}" target="_blank" rel="noopener">Wikimedia Commons</a>`)}</figcaption></figure>`
+      headingEl.textContent = loaded.length > 1 ? 'Photographs' : 'Photograph';
+      photosEl.classList.toggle('is-gallery', loaded.length > 1);
+      photosEl.innerHTML = loaded.map((c, i) =>
+        `<figure class="temple-photo${i === 0 ? ' temple-photo--lead' : ''}"><a href="${c.big}" target="_blank" rel="noopener" aria-label="Open the full photo: ${c.alt}"><img src="${c.img}" srcset="${c.sm} 480w, ${c.img} 960w, ${c.hd} 1200w, ${c.big} 1600w" sizes="${i === 0 ? '(max-width: 800px) 92vw, 1000px' : '(max-width: 600px) 92vw, 500px'}" width="${c.w}" height="${c.h}" alt="${c.alt}" loading="lazy" decoding="async"></a><figcaption>${c.alt}. Photo: ${c.credit.replace('Wikimedia Commons', `<a href="${c.page}" target="_blank" rel="noopener">Wikimedia Commons</a>`)}</figcaption></figure>`
       ).join('');
     }
   });
@@ -751,9 +1022,8 @@ function openTempleModal(temple) {
 }
 
 function loadTemplePhotos(temple) {
-  // Our own downloaded, credited photo (no hotlinking of uncredited images)
-  const c = COVERS[temple.slug];
-  return Promise.resolve(c ? [c] : []);
+  // Our own downloaded, credited photos (no hotlinking)
+  return Promise.resolve(PHOTOS[temple.slug] || []);
 }
 
 document.getElementById('temple-modal-close').addEventListener('click', () => {

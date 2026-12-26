@@ -2043,24 +2043,6 @@
       "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
     },
     {
-      "path": "images/blog/mangalnath-temple-bhat-pooja/shri-ram-ghat-01.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "ujjain",
-        "shipra",
-        "ghat"
-      ],
-      "alt": "Shri Ram Ghat on the Shipra river, Ujjain, with steps and temples along the bank",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Shri_Ram_Ghat_01.jpg",
-      "author": "Bernard Gagnon",
-      "license": "CC BY-SA 3.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
-    },
-    {
       "path": "images/blog/mangalnath-temple-bhat-pooja/shri-ram-ghat-02.jpg",
       "villa": "none",
       "villa_name": "Not an AP Villas property",
@@ -2803,23 +2785,6 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
-    },
-    {
-      "path": "images/blog/mahakal-darshan-with-baby-infant/mahakaleshwar-ujjain.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "temple",
-        "mahakaleshwar"
-      ],
-      "alt": "Mahakaleshwar Temple in Ujjain, dedicated to Lord Shiva",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Mahakaleshwar_ujjain.jpg",
-      "author": "Snay015",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit": "Photo: Snay015 / Wikimedia Commons, CC BY-SA 4.0"
     },
     {
       "path": "images/blog/mahakal-darshan-with-baby-infant/harsiddhi-temple-ujjain-03.jpg",
@@ -4729,53 +4694,6 @@
       "credit": "Photo: Anchal lilhare / Wikimedia Commons, CC BY-SA 4.0"
     },
     {
-      "path": "images/blog/ujjain-in-february/ujjain-mahakal-temple.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "ujjain",
-        "mahakaleshwar",
-        "temple",
-        "spire"
-      ],
-      "alt": "The Mahakaleshwar Temple complex in Ujjain, one of the twelve Jyotirlingas",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_Mahakal_Temple.jpg",
-      "author": "Nilimajhapate",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit": "Photo: Nilimajhapate / Wikimedia Commons, CC BY-SA 4.0"
-    },
-    {
-      "path": "images/blog/ujjain-in-february/mahakal-temple-ujjain.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [],
-      "alt": "Mahakaleshwar Temple spire and complex in Ujjain",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Mahakal_Temple_Ujjain.JPG",
-      "author": "LRBurdak",
-      "license": "CC BY-SA 3.0",
-      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
-      "credit": "Photo: LRBurdak / Wikimedia Commons, CC BY-SA 3.0"
-    },
-    {
-      "path": "images/blog/ujjain-in-february/ujjain-temple.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [],
-      "alt": "Temple in Ujjain",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_temple.jpg",
-      "author": "shubham",
-      "license": "CC BY-SA 3.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-      "credit": "Photo: shubham / Wikimedia Commons, CC BY-SA 3.0"
-    },
-    {
       "path": "images/blog/ujjain-in-february/mahabelshwar-ujjain.jpg",
       "villa": "none",
       "villa_name": "Not an AP Villas property",
@@ -4897,86 +4815,6 @@
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0",
       "credit": "Photo: Gyanendrasinghchauha… / Wikimedia Commons, CC BY 3.0"
-    },
-    {
-      "path": "images/blog/ujjain-temples-list/deep-jyoti-stambh-ujjain.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "harsiddhi"
-      ],
-      "alt": "Tall Deep Jyoti Stambh lamp pillar in the courtyard of Harsiddhi Mata Temple, Ujjain",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Deep_Jyoti_Stambh,_Ujjain.jpg",
-      "author": "Bernard Gagnon",
-      "license": "CC BY-SA 3.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
-    },
-    {
-      "path": "images/blog/ujjain-temples-list/shri-ram-ghat-01.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "ramghat"
-      ],
-      "alt": "Shri Ram Ghat on the Shipra River, Ujjain, with steps leading down to the water",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Shri_Ram_Ghat_01.jpg",
-      "author": "Bernard Gagnon",
-      "license": "CC BY-SA 3.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
-    },
-    {
-      "path": "images/blog/ujjain-temples-list/ujjain-temple.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "test"
-      ],
-      "alt": "Temple in Ujjain",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_temple.jpg",
-      "author": "shubham",
-      "license": "CC BY-SA 3.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-      "credit": "Photo: shubham / Wikimedia Commons, CC BY-SA 3.0"
-    },
-    {
-      "path": "images/blog/ujjain-temples-list/mahakal-ujjain.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "test"
-      ],
-      "alt": "Mahakal temple Ujjain",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Mahakal_ujjain.jpg",
-      "author": "Tusharjnv",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit": "Photo: Tusharjnv / Wikimedia Commons, CC BY-SA 4.0"
-    },
-    {
-      "path": "images/blog/ujjain-temples-list/kaal-bhairav-s-upasak-at-ujjain-s-mahakal-temple.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "test"
-      ],
-      "alt": "Upasak at Mahakal temple Ujjain",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Kaal_Bhairav%E2%80%99s_Upasak_at_Ujjain%E2%80%99s_Mahakal_Temple.jpg",
-      "author": "Sajjan Sagar",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit": "Photo: Sajjan Sagar / Wikimedia Commons, CC BY-SA 4.0"
     },
     {
       "path": "images/blog/ujjain-temples-list/samay-diya-shipra-s-aarti.jpg",
@@ -5406,20 +5244,6 @@
       "credit": "Photo: Superfast1111 / Wikimedia Commons, CC BY-SA 3.0"
     },
     {
-      "path": "images/blog/ujjain-to-dewas-distance/maa-chamunda-mata-temple-tekri-dewas.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [],
-      "alt": "Maa Chamunda Mata temple on Tekri hill, Dewas",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Maa_Chamunda_Mata_Temple,_Tekri_Dewas.jpg",
-      "author": "Akashwk07",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit": "Photo: Akashwk07 / Wikimedia Commons, CC BY-SA 4.0"
-    },
-    {
       "path": "images/blog/ujjain-to-dewas-distance/dewas-city-infront-of-mataji-temple-dewas-madhya-pradesh.jpg",
       "villa": "none",
       "villa_name": "Not an AP Villas property",
@@ -5759,25 +5583,6 @@
       "credit": "Photo: Diego Delso / Wikimedia Commons, CC BY-SA 3.0"
     },
     {
-      "path": "images/blog/simhastha-2028-shahi-snan-dates/sadhu-s-preparations-at-ram-ghat.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "simhastha",
-        "ram ghat",
-        "sadhu",
-        "ujjain"
-      ],
-      "alt": "A sadhu preparing at Ram Ghat on the Shipra river in Ujjain, photographed in January 2024",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Sadhu%27s_Preparations_at_Ram_Ghat.jpg",
-      "author": "The open draft",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit": "Photo: The open draft / Wikimedia Commons, CC BY-SA 4.0"
-    },
-    {
       "path": "images/blog/simhastha-2028-shahi-snan-dates/imag2720.jpg",
       "villa": "none",
       "villa_name": "Not an AP Villas property",
@@ -5831,20 +5636,6 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: Guptaumesh100 / Wikimedia Commons, CC BY-SA 4.0"
-    },
-    {
-      "path": "images/blog/simhastha-2028-shahi-snan-dates/simhasth2016-ujjain-piligrims.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [],
-      "alt": "Crowds of pilgrims gathered at the Shipra river ghats during the Ujjain Simhastha, 21 May 2016",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Simhasth2016_Ujjain_Piligrims.jpg",
-      "author": "Suyash Dwivedi",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit": "Photo: Suyash Dwivedi / Wikimedia Commons, CC BY-SA 4.0"
     },
     {
       "path": "images/blog/simhastha-2028-shahi-snan-dates/simhasth2016-panchayati-akhada-nirmal-shahi-snan.jpg",
@@ -6526,60 +6317,6 @@
       "credit": "Photo: Ujjain Chronicles / Wikimedia Commons, CC BY-SA 4.0"
     },
     {
-      "path": "images/blog/kal-bhairav-mangalnath-sandipani-gadkalika-circuit/bank-of-shipra-with-devotees-ram-ghat-ujjain-on-a-bright-sun.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "shipra",
-        "ram ghat",
-        "devotees"
-      ],
-      "alt": "Women devotees standing on the bank of the Shipra river at Ram Ghat in Ujjain on a sunny day, with a temple on the opposite bank",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Bank_of_Shipra_with_Devotees,_Ram_Ghat_,_Ujjain_on_a_Bright_Sunny_day.jpg",
-      "author": "Suryansharma",
-      "license": "CC0",
-      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "credit": "Photo: Suryansharma / Wikimedia Commons, CC0"
-    },
-    {
-      "path": "images/blog/kal-bhairav-mangalnath-sandipani-gadkalika-circuit/harsiddhi-temple-ujjain-02.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "harsiddhi",
-        "shakti",
-        "temple"
-      ],
-      "alt": "Harsiddhi Mata Temple in Ujjain, a Shakti shrine, seen from its courtyard",
-      "shows_temple": true,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Harsiddhi_Temple,_Ujjain_02.jpg",
-      "author": "Bernard Gagnon",
-      "license": "CC BY-SA 3.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
-    },
-    {
-      "path": "images/blog/kal-bhairav-mangalnath-sandipani-gadkalika-circuit/vedh-shala-ujjain-01.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "vedh shala",
-        "observatory",
-        "ujjain"
-      ],
-      "alt": "The Samrat Yantra sundial at the Vedh Shala observatory in Ujjain",
-      "shows_temple": false,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Vedh_Shala,_Ujjain_01.jpg",
-      "author": "Bernard Gagnon",
-      "license": "CC BY-SA 3.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-      "credit": "Photo: Bernard Gagnon / Wikimedia Commons, CC BY-SA 3.0"
-    },
-    {
       "path": "images/blog/kal-bhairav-mangalnath-sandipani-gadkalika-circuit/kal-bhairav-ujjain-puja-basket.jpg",
       "villa": "none",
       "villa_name": "Not an AP Villas property",
@@ -6778,54 +6515,6 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "credit": "Photo: आर्या जोशी / Wikimedia Commons, CC BY-SA 4.0"
-    },
-    {
-      "path": "images/blog/ujjain-at-night-mahakal-shayan-aarti-guide/ujjain-in-night-02.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "night"
-      ],
-      "alt": "Ujjain city street at night",
-      "shows_temple": false,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_in_Night_02.jpg",
-      "author": "The open draft",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit": "Photo: The open draft / Wikimedia Commons, CC BY-SA 4.0"
-    },
-    {
-      "path": "images/blog/ujjain-at-night-mahakal-shayan-aarti-guide/night-view-of-ujjain-madhya-pradesh.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "night"
-      ],
-      "alt": "Night view of Ujjain",
-      "shows_temple": false,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Night_view_of_ujjain_Madhya_Pradesh.jpg",
-      "author": "Anushka10patel",
-      "license": "CC BY 4.0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0",
-      "credit": "Photo: Anushka10patel / Wikimedia Commons, CC BY 4.0"
-    },
-    {
-      "path": "images/blog/ujjain-at-night-mahakal-shayan-aarti-guide/ujjain-in-night-01.jpg",
-      "villa": "none",
-      "villa_name": "Not an AP Villas property",
-      "tags": [
-        "night"
-      ],
-      "alt": "Ujjain at night",
-      "shows_temple": false,
-      "source": "wikimedia-commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Ujjain_in_Night_01.jpg",
-      "author": "The open draft",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit": "Photo: The open draft / Wikimedia Commons, CC BY-SA 4.0"
     },
     {
       "path": "images/blog/mahakal-light-and-sound-show-ujjain/mahakal-corridor-ujjain-mp.jpg",
