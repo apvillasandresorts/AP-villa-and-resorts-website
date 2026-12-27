@@ -89,3 +89,54 @@ test('founder only: a manager or viewer cannot list or change notes, and notes a
   env.setUserRole('founder');
   assert.ok(env.api({ action: 'f.notes.list', token: ft }).notes.some(x => x.note_id === id));
 });
+
+test('reports: PDFs and indexed pages in the Drive folder become report notes once; PDFs open; uploads attach; links are checked', async () => {
+  const { env, ft } = await ready();
+  let l = env.api({ action: 'f.notes.list', token: ft });
+  assert.equal(l.ok, true, l.error);
+  const folderId = env.tab('Settings').find(r => r.key === 'notes_folder').value;
+  assert.ok(folderId && /Founder Notes Reports/.test(folderId), 'folder made: ' + folderId);
+  // drop a PDF and an index (as another session would, through Drive)
+  env.files.set('PDF1ABCDEFGHIJ', { data: '%PDF-1.4 sample', type: 'application/pdf', name: 'AP-Villas-Sample-Plan-2027.pdf', parent: folderId, getBytes() { return [...Buffer.from(this.data)]; }, getDataAsString() { return this.data; } });
+  env.files.set('PDF2ABCDEFGHIJ', { data: '%PDF-1.4 other', type: 'application/pdf', name: 'Second_report.pdf', parent: folderId, getBytes() { return [...Buffer.from(this.data)]; }, getDataAsString() { return this.data; } });
+  const index = JSON.stringify({ reports: [
+    { file: 'AP-Villas-Sample-Plan-2027.pdf', title: 'Sample plan 2027', date: '2026-12-26', category: 'marketing', summary: 'Budget split and what to expect.', tags: 'ads, plan' },
+    { key: 'seo-page', url: 'https://claude.ai/artifact/SAMPLE', title: 'Sample SEO page', date: '2026-12-23', summary: 'A page, not a PDF.' },
+    { key: 'bad', url: 'javascript:alert(1)', title: 'Bad link' },
+  ] });
+  env.files.set('IDX1ABCDEFGHIJ', { data: index, type: 'application/json', name: 'founder-notes-index.json', parent: folderId, getBytes() { return [...Buffer.from(this.data)]; }, getDataAsString() { return this.data; } });
+  l = env.api({ action: 'f.notes.list', token: ft });
+  assert.equal(l.reports_added, 0, 'checked at most every 5 minutes');
+  l = env.api({ action: 'f.notes.list', token: ft, sync: true });
+  assert.equal(l.reports_added, 3, JSON.stringify(l.reports_error));
+  const plan = l.notes.find(n => n.title === 'Sample plan 2027');
+  assert.equal(plan.category, 'marketing'); assert.equal(plan.note_date, '2026-12-26'); assert.equal(plan.tags, 'ads, plan');
+  assert.deepEqual(plan.links, [{ kind: 'pdf', label: 'Open PDF', file_id: 'PDF1ABCDEFGHIJ' }]);
+  assert.match(plan.body, /^Budget split/);
+  const second = l.notes.find(n => n.title === 'Second report');
+  assert.equal(second.category, 'report');
+  const page = l.notes.find(n => n.title === 'Sample SEO page');
+  assert.equal(page.links[0].kind, 'page'); assert.equal(page.links[0].url, 'https://claude.ai/artifact/SAMPLE');
+  assert.ok(!l.notes.some(n => n.title === 'Bad link'));
+  // once only: removing or editing a report note never brings it back or overwrites it
+  env.api({ action: 'f.notes.delete', token: ft, note_id: second.note_id });
+  env.api({ action: 'f.notes.save', token: ft, note: Object.assign({}, plan, { title: 'My plan' }) });
+  l = env.api({ action: 'f.notes.list', token: ft, sync: true });
+  assert.equal(l.reports_added, 0);
+  assert.ok(!l.notes.some(n => n.title === 'Second report')); assert.ok(l.notes.some(n => n.title === 'My plan' && n.links.length === 1));
+  // opening a linked PDF
+  const o = env.api({ action: 'f.notes.file', token: ft, file_id: 'PDF1ABCDEFGHIJ' });
+  assert.equal(o.ok, true, o.error); assert.equal(Buffer.from(o.data, 'base64').toString(), '%PDF-1.4 sample'); assert.match(o.drive_url, /drive\.google\.com\/file\/d\/PDF1ABCDEFGHIJ/);
+  assert.equal(env.api({ action: 'f.notes.file', token: ft, file_id: 'IDX1ABCDEFGHIJ' }).ok, false, 'only files a note links to');
+  // upload a PDF and attach it to a new note
+  assert.match(env.api({ action: 'f.notes.upload', token: ft, name: 'x.pdf', data: Buffer.from('hello').toString('base64') }).error, /Only PDF/);
+  const up = env.api({ action: 'f.notes.upload', token: ft, name: 'Owner deck.pdf', data: Buffer.from('%PDF-1.7 deck').toString('base64') });
+  assert.equal(up.ok, true, up.error); assert.equal(up.link.kind, 'pdf'); assert.equal(up.link.label, 'Owner deck');
+  const s = env.api({ action: 'f.notes.save', token: ft, note: { title: 'Deck', links: [up.link, { kind: 'page', label: 'Site', url: 'https://www.apvillasandresorts.in/' }, { kind: 'page', url: 'http://insecure.example' }, { kind: 'pdf', file_id: '../etc' }] } });
+  assert.equal(s.note.links.length, 2);
+  assert.equal(env.api({ action: 'f.notes.file', token: ft, file_id: up.link.file_id }).ok, true);
+  l = env.api({ action: 'f.notes.list', token: ft, sync: true });
+  assert.equal(l.reports_added, 0, 'an uploaded PDF is not also turned into its own report note');
+  env.setUserRole('manager');
+  assert.equal(env.api({ action: 'f.notes.file', token: ft, file_id: 'PDF1ABCDEFGHIJ' }).ok, false);
+});
