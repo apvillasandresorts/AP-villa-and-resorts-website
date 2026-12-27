@@ -1,0 +1,432 @@
+{
+ "made_at": "2026-12-27T17:23:01Z",
+ "missing": [
+  "YouTube trend search: no YT_API_KEY secret yet",
+  "Instagram trending songs and hashtags: Instagram not connected yet",
+  "search_keywords: no data file this run",
+  "search_demand: no data file this run",
+  "news: no data file this run"
+ ],
+ "blog_posts": [
+  {
+   "title": "Ranchi to Ujjain: Direct Train, Flights via Indore and Road",
+   "cluster": "how-to-reach",
+   "keyword": "ranchi to ujjain",
+   "url": "blog/ranchi-to-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Aurangabad (Chhatrapati Sambhajinagar) to Ujjain: Train, Road",
+   "cluster": "how-to-reach",
+   "keyword": "aurangabad to ujjain",
+   "url": "blog/chhatrapati-sambhajinagar-to-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Bhavnagar to Ujjain: Trains via Vadodara, Road and Bus",
+   "cluster": "how-to-reach",
+   "keyword": "bhavnagar to ujjain",
+   "url": "blog/bhavnagar-to-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Ajmer to Ujjain: Daily Trains, Road, Bus and Pushkar",
+   "cluster": "how-to-reach",
+   "keyword": "ajmer to ujjain",
+   "url": "blog/ajmer-to-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Kanpur to Ujjain: Mahakal Express, Daily Trains and Fog Tips",
+   "cluster": "how-to-reach",
+   "keyword": "kanpur to ujjain",
+   "url": "blog/kanpur-to-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Garadu in Ujjain: Malwa's Winter Yam Snack and Other Treats",
+   "cluster": "food",
+   "keyword": "garadu in ujjain",
+   "url": "blog/garadu-ujjain-winter-food.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Ujjain Trip for NRI Families: Winter Visit Guide 2027",
+   "cluster": "family-travel",
+   "keyword": "ujjain trip for nri",
+   "url": "blog/ujjain-trip-for-nri-families.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Educational Tour to Ujjain: School and College Trip Guide",
+   "cluster": "family-travel",
+   "keyword": "educational tour to ujjain",
+   "url": "blog/educational-trip-to-ujjain-for-students.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Madhya Pradesh Winter Festivals 2027 to Pair With Ujjain",
+   "cluster": "seasonal-planning",
+   "keyword": "madhya pradesh winter festivals 2027",
+   "url": "blog/mp-winter-festivals-near-ujjain-2027.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Train Late Due to Fog? Planning a Winter Trip to Ujjain",
+   "cluster": "getting-there",
+   "keyword": "train late due to fog",
+   "url": "blog/winter-fog-train-delays-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Ujjain Night Stay from Indore: Day Trip or Overnight?",
+   "cluster": "where-to-stay",
+   "keyword": "ujjain night stay from indore",
+   "url": "blog/ujjain-overnight-stay-from-indore.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "How Many Days Are Enough for Ujjain? 1, 2 or 3 Nights",
+   "cluster": "planning",
+   "keyword": "how many days are enough for ujjain",
+   "url": "blog/how-many-days-for-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Magh Snan 2027: Dates and a Winter Shipra Snan in Ujjain",
+   "cluster": "festivals",
+   "keyword": "magh snan 2027",
+   "url": "blog/magh-snan-2027-ujjain-shipra.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Sakat Chauth 2027: Date, Moonrise and a Day in Ujjain",
+   "cluster": "festivals",
+   "keyword": "sakat chauth 2027",
+   "url": "blog/sakat-chauth-2027-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Kharmas 2027 End Date: When It Ends and an Ujjain Puja Plan",
+   "cluster": "puja",
+   "keyword": "kharmas 2027 end date",
+   "url": "blog/kharmas-2027-end-date-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Wedding Guest Accommodation in Ujjain: January 2027 Guide",
+   "cluster": "where-to-stay",
+   "keyword": "wedding guest accommodation in ujjain",
+   "url": "blog/wedding-guest-stay-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Last Minute Hotel Booking in Ujjain: January 2027 Guide",
+   "cluster": "where-to-stay",
+   "keyword": "last minute hotel booking in ujjain",
+   "url": "blog/last-minute-stay-in-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Bhasma Aarti in Winter: Cold, Clothing and Timing Tips",
+   "cluster": "aarti-darshan",
+   "keyword": "bhasma aarti in winter",
+   "url": "blog/bhasma-aarti-in-winter.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Uttarayan Holiday Trip from Gujarat to Ujjain: January 2027",
+   "cluster": "seasonal-planning",
+   "keyword": "uttarayan holiday trip from gujarat",
+   "url": "blog/uttarayan-2027-gujarat-to-ujjain-trip.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Republic Day Long Weekend Trip 2027: Ujjain and Omkareshwar Plan",
+   "cluster": "itineraries",
+   "keyword": "republic day long weekend trip 2027",
+   "url": "blog/republic-day-long-weekend-trip-ujjain-2027.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Jodhpur to Ujjain: Daily Trains, Bus, Road and Flight",
+   "cluster": "how-to-reach",
+   "keyword": "jodhpur to ujjain",
+   "url": "blog/jodhpur-to-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Jabalpur to Ujjain: Narmada Express, Somnath Express, Bus",
+   "cluster": "how-to-reach",
+   "keyword": "jabalpur to ujjain",
+   "url": "blog/jabalpur-to-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Chandigarh to Ujjain: Train, Flight via Indore and Road",
+   "cluster": "how-to-reach",
+   "keyword": "chandigarh to ujjain",
+   "url": "blog/chandigarh-to-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Patna to Ujjain: Direct Trains, Flights via Indore and Road",
+   "cluster": "how-to-reach",
+   "keyword": "patna to ujjain",
+   "url": "blog/patna-to-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain to Mandsaur Pashupatinath: Distance, Trains, Day Trip",
+   "cluster": "day-trips",
+   "keyword": "ujjain to mandsaur pashupatinath",
+   "url": "blog/ujjain-to-mandsaur-pashupatinath.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain in Monsoon: Rain, Shravan, Sawari and Shipra Safety",
+   "cluster": "seasonal",
+   "keyword": "ujjain in monsoon",
+   "url": "blog/ujjain-in-monsoon.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Museums in Ujjain: Triveni, Vikram Kirti Mandir and More",
+   "cluster": "local-discovery",
+   "keyword": "museums in ujjain",
+   "url": "blog/museums-in-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain Solo Trip: Safety, Bhasma Aarti Alone and a 2-Day Plan",
+   "cluster": "itineraries",
+   "keyword": "ujjain solo trip",
+   "url": "blog/ujjain-solo-trip.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Vikramaditya Vedic Clock Ujjain: Where It Is, How It Works",
+   "cluster": "local-discovery",
+   "keyword": "vikramaditya vedic clock ujjain",
+   "url": "blog/vikramaditya-vedic-clock-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain Bus Stand to Mahakal Temple: Distance, Auto and E-Bus",
+   "cluster": "getting-there",
+   "keyword": "ujjain bus stand to mahakal temple",
+   "url": "blog/ujjain-bus-stand-to-mahakal.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Shipra River Ujjain: Ghats, Holy Dip, Water Quality and Simhastha",
+   "cluster": "city-guide",
+   "keyword": "shipra river ujjain",
+   "url": "blog/shipra-river-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain for Foreign Tourists: Visa, Temple Rules, Money, SIM",
+   "cluster": "planning",
+   "keyword": "ujjain for foreign tourists",
+   "url": "blog/ujjain-for-foreign-tourists.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Bade Ganesh Temple Ujjain: The Giant Idol Beside Mahakal",
+   "cluster": "temples",
+   "keyword": "bade ganesh temple ujjain",
+   "url": "blog/bade-ganesh-temple-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Hotels on Indore Road, Ujjain: Is It a Good Area to Stay?",
+   "cluster": "where-to-stay",
+   "keyword": "hotels on indore road ujjain",
+   "url": "blog/hotels-on-indore-road-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain in March 2027: Weather, Mahashivratri, Holi and Crowds",
+   "cluster": "seasonal",
+   "keyword": "ujjain in march",
+   "url": "blog/ujjain-in-march.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Mahakal Annakshetra: Free Bhojan Prasad, Timings and Donation",
+   "cluster": "mahakal-darshan",
+   "keyword": "mahakal annakshetra",
+   "url": "blog/mahakal-annakshetra.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain Ropeway: Station to Mahakal Route, Cost and Status",
+   "cluster": "getting-there",
+   "keyword": "ujjain ropeway",
+   "url": "blog/ujjain-ropeway.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Family Suite in Ujjain: What to Check for Three Generations",
+   "cluster": "where-to-stay",
+   "keyword": "family suite in ujjain",
+   "url": "blog/family-suite-in-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Mahakal Garbhagriha Darshan: Can Devotees Enter the Sanctum?",
+   "cluster": "mahakal-darshan",
+   "keyword": "mahakal garbhagriha darshan",
+   "url": "blog/mahakal-garbhagriha-darshan.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Simhastha 2028 Accommodation: Where to Stay and When to Book",
+   "cluster": "simhastha-2028",
+   "keyword": "simhastha 2028 accommodation",
+   "url": "blog/simhastha-2028-accommodation.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain to Jaipur: Distance, Train, Road and Flight Options",
+   "cluster": "how-to-reach",
+   "keyword": "ujjain to jaipur",
+   "url": "blog/ujjain-to-jaipur.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Resorts in Ujjain: Where They Are and How to Choose",
+   "cluster": "where-to-stay",
+   "keyword": "resorts in ujjain",
+   "url": "blog/resorts-in-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Dharamshala in Ujjain Near Mahakal: Booking, Rules, Tips",
+   "cluster": "where-to-stay",
+   "keyword": "dharamshala in ujjain near mahakal",
+   "url": "blog/dharamshala-in-ujjain-near-mahakal.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Hotels in Ujjain With Parking: A Self-Drive Family Guide",
+   "cluster": "where-to-stay",
+   "keyword": "hotels in ujjain with parking",
+   "url": "blog/ujjain-hotels-with-parking.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Best Time to Visit Ujjain: Month-by-Month 2027",
+   "cluster": "city-guide",
+   "keyword": "best time to visit ujjain",
+   "url": "blog/best-time-to-visit-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Mahakal Temple Entry Gate Guide: Darshan, Aarti, Exit",
+   "cluster": "mahakal-darshan",
+   "keyword": "mahakal temple entry gate",
+   "url": "blog/mahakal-temple-entry-gates.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Mahakal Darshan in a Wheelchair: Divyang Access Guide",
+   "cluster": "mahakal-darshan",
+   "keyword": "mahakal darshan wheelchair",
+   "url": "blog/mahakal-darshan-wheelchair.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Mahakaleshwar Jyotirlinga Story and Why Mahakal Faces South",
+   "cluster": "mahakal-darshan",
+   "keyword": "mahakaleshwar jyotirlinga story",
+   "url": "blog/mahakaleshwar-jyotirlinga-story.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Jyotirlinga in Madhya Pradesh: Mahakaleshwar and Omkareshwar",
+   "cluster": "omkareshwar-nearby",
+   "keyword": "jyotirlinga in madhya pradesh",
+   "url": "blog/jyotirlinga-in-madhya-pradesh.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Simhastha 2028 with Elderly Parents: Family Plan",
+   "cluster": "simhastha-2028",
+   "keyword": "simhastha 2028 with elderly parents",
+   "url": "blog/simhastha-2028-with-elderly-parents.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Vikramotsav Ujjain 2027: Dates, Events, Tips",
+   "cluster": "festivals",
+   "keyword": "vikramotsav ujjain",
+   "url": "blog/vikramotsav-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Panchkroshi Yatra Ujjain: Route, Dates, Tips",
+   "cluster": "festivals",
+   "keyword": "panchkroshi yatra ujjain",
+   "url": "blog/panchkroshi-yatra-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Mahakal Sawari Ujjain: Route, 2027 Dates and How to Watch",
+   "cluster": "festivals",
+   "keyword": "mahakal sawari",
+   "url": "blog/mahakal-sawari-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Nagchandreshwar Temple Ujjain: Nag Panchami 2027 Guide",
+   "cluster": "festivals",
+   "keyword": "nagchandreshwar temple ujjain",
+   "url": "blog/nagchandreshwar-temple-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "ISKCON Temple Ujjain: Timings, Aarti and Visit Guide",
+   "cluster": "city-guide",
+   "keyword": "iskcon temple ujjain",
+   "url": "blog/iskcon-temple-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Gopal Mandir Ujjain: Timings, Silver Doors and History",
+   "cluster": "city-guide",
+   "keyword": "gopal mandir ujjain",
+   "url": "blog/gopal-mandir-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Kaliadeh Palace Ujjain: History, Access and How to Visit",
+   "cluster": "city-guide",
+   "keyword": "kaliadeh palace ujjain",
+   "url": "blog/kaliadeh-palace-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Rajkot to Ujjain: Trains, Bus, Distance and a Mahakal Plan",
+   "cluster": "how-to-reach",
+   "keyword": "rajkot to ujjain",
+   "url": "blog/rajkot-to-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Agra to Ujjain: Malwa Express, Other Trains and Road Route",
+   "cluster": "how-to-reach",
+   "keyword": "agra to ujjain",
+   "url": "blog/agra-to-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Prayagraj to Ujjain: Trains, Distance and a Mahakal Plan",
+   "cluster": "how-to-reach",
+   "keyword": "prayagraj to ujjain",
+   "url": "blog/prayagraj-to-ujjain.html",
+   "date": "2026-12-23"
+  }
+ ]
+}

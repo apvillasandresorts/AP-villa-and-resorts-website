@@ -1,0 +1,103 @@
+{
+ "hook": {
+  "photo": "images/blog/navratri-in-ujjain/ujjain-shree-harsiddhi-mata-shaktipeeth-at-night-sep-2025.jpg",
+  "lines": [
+   "It's 7 PM in Ujjain",
+   "and you're at Harsiddhi Mata Mandir"
+  ],
+  "credit": "Photo: Rajveer Bairagi / Wikimedia Commons, CC BY 4.0"
+ },
+ "shots": [
+  {
+   "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+   "move": "rise",
+   "transition": "leak",
+   "credit": "Photo: Wikimedia Commons, CC0"
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4011.jpg",
+   "move": "push",
+   "transition": "whip",
+   "credit": null
+  },
+  {
+   "photo": "villas/rudrangan/IMG_3997.jpg",
+   "move": "drift_left",
+   "transition": "cut",
+   "credit": null
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4013.jpg",
+   "move": "pull",
+   "transition": "fade",
+   "credit": null
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4015.jpg",
+   "move": "drift_right",
+   "transition": "zoom",
+   "credit": null
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4021.jpg",
+   "move": "push",
+   "transition": "fade",
+   "credit": null
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4016.jpg",
+   "move": "push",
+   "transition": "leak",
+   "credit": null
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4022.jpg",
+   "move": "pull",
+   "transition": "fade",
+   "credit": null
+  }
+ ],
+ "captions": [
+  {
+   "text": "Mahakal is a short walk away",
+   "sub": "Ujjain, after the evening aarti",
+   "shots": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "Then a calm room, close to it all",
+   "sub": "Rudrangan Suites",
+   "shots": [
+    1,
+    2
+   ]
+  },
+  {
+   "text": "Within 2 km of Mahakaleshwar",
+   "shots": [
+    3,
+    5
+   ]
+  },
+  {
+   "text": "Ujjain evenings, the way they should feel",
+   "shots": [
+    6,
+    7
+   ]
+  }
+ ],
+ "beats_per_shot": [
+  2
+ ],
+ "endcard": {
+  "tag": "Where devotion feels at home",
+  "cta": "Book direct on WhatsApp",
+  "seconds": 3.2
+ },
+ "music_style": "cinematic",
+ "music": "(own music)",
+ "drop_at": 2.31
+}

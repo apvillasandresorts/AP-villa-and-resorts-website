@@ -1,0 +1,26 @@
+{
+ "format": "stay_tour",
+ "format_idea": "POV room tour of one villa: why it works for a darshan trip",
+ "format_reason": {
+  "draw": 0.831,
+  "wins": 0,
+  "losses": 0,
+  "exploring": true
+ },
+ "post_hour_ist": "07",
+ "length": "medium",
+ "length_seconds": [
+  24,
+  35
+ ],
+ "measured_reels": 0,
+ "leaderboard": {
+  "format": [],
+  "topic": [],
+  "song_source": [],
+  "length": [],
+  "hour": []
+ },
+ "best_reels": [],
+ "worst_reels": []
+}

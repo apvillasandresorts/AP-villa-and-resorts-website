@@ -1,0 +1,36 @@
+{
+ "reels": [
+  {
+   "date": "2026-12-28",
+   "made_at": "2026-12-27T17:29:00Z",
+   "format": "pov_time",
+   "topic": "harsiddhi-evening-aarti",
+   "hook": "It's 7 PM in Ujjain / and you're at Harsiddhi Mata Mandir",
+   "song": "own:cinematic:28",
+   "music": "own:cinematic:28",
+   "song_source": "own",
+   "length": "medium",
+   "hour": "19",
+   "idea": "Owner's reference reel 'It's 7 pm in Ujjain and you are at Harsiddhi Mata Mandir' got 5.2K likes in a day; our Harsiddhi guide says the Deep Stambh lamp towers are lit around the 7 PM evening aarti, about 600 m to 1 km from Mahakal.",
+   "photos": [
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+    "images/blog/navratri-in-ujjain/ujjain-shree-harsiddhi-mata-shaktipeeth-at-night-sep-2025.jpg",
+    "villas/rudrangan/IMG_3997.jpg",
+    "villas/rudrangan/IMG_4011.jpg",
+    "villas/rudrangan/IMG_4013.jpg",
+    "villas/rudrangan/IMG_4015.jpg",
+    "villas/rudrangan/IMG_4016.jpg",
+    "villas/rudrangan/IMG_4021.jpg",
+    "villas/rudrangan/IMG_4022.jpg"
+   ],
+   "sources": [
+    "https://www.apvillasandresorts.in/blog/harsiddhi-mata-temple-guide.html"
+   ],
+   "youtube_title": "It's 7 PM in Ujjain and you're at Harsiddhi Mata Mandir #Shorts",
+   "exploring": true,
+   "status": "sample",
+   "mode": "preview"
+  }
+ ],
+ "updated_at": "2026-12-27T17:30:00Z"
+}
