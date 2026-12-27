@@ -16,7 +16,8 @@
  *
  * Reports: every PDF put in the private Drive folder "AP Villas Founder Notes Reports" (owned by the business Google account) becomes
  * a "Report" note by itself, with a button that opens the PDF. A file founder-notes-index.json in that folder can give a report its
- * title, date, category and a short summary, and can list reports that are pages (a link) rather than PDFs. Each file or index entry is
+ * title, date, category and a short summary, and can list reports that are pages (a link) rather than PDFs; more index files
+ * named founder-notes-index-<anything>.json are read too. Each file or index entry is
  * brought in once: an edited or removed report note is never overwritten or brought back. Checked at most every 5 minutes.
  *
  * Long notes: a sheet cell holds 5,000 characters here (foCell_), so the text is stored across body … body_4 (19,600 characters);
@@ -99,13 +100,15 @@ function foNotesSync_(user, force) {
   foRows_('FounderNotes').forEach(r => { if (r.origin) known[r.origin] = 1; foNoteLinksOf_(r).forEach(l => { if (l.file_id) known['file:' + l.file_id] = 1; }); });
   const files = [], it = folder.getFiles();
   while (it.hasNext()) files.push(it.next());
+  // index files: founder-notes-index.json and any founder-notes-index-<anything>.json (so a later report can bring its own small file)
   let index = [];
-  const ix = files.find(f => f.getName() === FO_NOTES.INDEX);
-  if (ix) { try { const j = JSON.parse(DriveApp.getFileById(ix.getId()).getBlob().getDataAsString()); index = Array.isArray(j) ? j : (j.reports || []); } catch (e) {} }
+  files.filter(f => /^founder-notes-index[^/]*\.json$/i.test(f.getName())).forEach(ix => {
+    try { const j = JSON.parse(DriveApp.getFileById(ix.getId()).getBlob().getDataAsString()); index = index.concat(Array.isArray(j) ? j : (j.reports || [])); } catch (e) {}
+  });
   const byFile = {}; index.forEach(e => { if (e && e.file) byFile[String(e.file)] = e; });
   const add = [], now = foNow_();
   const make = (key, e, links, fallbackTitle, fallbackDate) => {
-    const body = foNoteClean_(e.summary, 4000) + (e.summary ? '\n\n' : '') + (links[0].kind === 'pdf' ? 'Tap “Open PDF” to read the report.' : 'Tap the button below to open the report.');
+    const body = foNoteClean_(e.summary, 4000) + (e.summary ? '\n\n' : '') + (links[0].kind === 'pdf' ? 'Tap “Open PDF” to read the report.' : 'Tap the button below to open it.');
     add.push(Object.assign({ note_id: foId_('NOTE'), title: foNoteClean_(e.title, 160) || fallbackTitle, category: FO_NOTES.CATS[e.category] ? e.category : 'report',
       tags: foNoteTags_(e.tags || 'report'), source: foNoteClean_(e.source, 200) || 'Report', note_date: foDate_(e.date) || fallbackDate || '', pinned: e.pinned ? 'yes' : '',
       links: foNoteLinksClean_(links), origin: key, created_at: now, created_by: 'reports folder', updated_at: now, updated_by: 'reports folder', version: 1 }, foNoteSplit_(body)));
