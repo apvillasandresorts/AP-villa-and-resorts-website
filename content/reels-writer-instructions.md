@@ -58,6 +58,12 @@ You write the plan only. The engine picks the photos, cuts to the beat, grades, 
   Shuttle: "for in-house guests". Never give exact guest counts. No smoking/alcohol claims beyond the house rules.
 - Distances: "within 2 km of Mahakaleshwar", "about 6 minutes by car" (facts file). Nothing else about the property.
 
+## Several reels a day
+Up to 5 reels go out each day (07:00, 11:00, 14:00, 18:00, 21:00 IST). Your prompt says which one this is.
+- Read today's entries in `reels-data/reels/log.json` first. Use a different topic, place, hook style and hero photo from every reel already made today, and do not reuse a hook from the last 14 days.
+- Match the hour when it helps: morning reels suit darshan, Bhasma Aarti and travel planning; afternoon suits guides, mistakes and itineraries; evening and night suit aarti, lamps, Ram Ghat and the stay.
+- Viewers who see two reels from us in one day should feel they learned something new from each.
+
 ## Song
 - Instagram: pick ONE song from `brief.instagram.trending_songs` or `matched_songs` whose mood fits the reel (devotional,
   cinematic, emotional instrumental for stories and POV; upbeat for tours). Prefer `ads_ok: true` (we will boost the best

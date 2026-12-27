@@ -7,7 +7,7 @@ have passed, its results (metrics.py). A reel "wins" when its reach beats the me
 Thompson sampling then picks today's format and leanings: labels that win more get picked more, but every label keeps
 a chance, so new ideas still get tested (no getting stuck on one format). Pure Python, no network: tested in tests/.
 """
-import json, random, statistics, sys
+import datetime as dt, json, random, statistics, sys
 
 FORMATS = {
     "pov_time": "It's <time> in Ujjain and you're at <place>: one evocative moment, then the stay",
@@ -74,8 +74,9 @@ def main(log_path, out, seed=None):
     done = score_log(reels)
     stats = posterior(done)
     rng = random.Random(seed)
-    recent = [r.get("format") for r in reels[-2:]]
-    fmts = [f for f in FORMATS if f not in recent] or list(FORMATS)   # never the same format three days running
+    today = (dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=30)).date().isoformat()
+    recent = [r.get("format") for r in reels[-2:]] + [r.get("format") for r in reels if r.get("date") == today]
+    fmts = [f for f in FORMATS if f not in recent] or [f for f in FORMATS if f not in recent[:2]] or list(FORMATS)   # varied within the day, never three in a row
     fmt, why = choose(stats["format"], fmts, rng)
     hour, why_h = choose(stats["hour"], ["07", "12", "18", "20"], rng)
     length, why_l = choose(stats["length"], ["short", "medium"], rng)

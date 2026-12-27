@@ -1,4 +1,4 @@
-# AP Villas reels engine: one cinematic reel a day for YouTube Shorts and Instagram Reels (owner request 27 Dec 2026).
+# AP Villas reels engine: several cinematic reels a day (default 5) for YouTube Shorts and Instagram Reels (owner request 27 Dec 2026).
 # Free: GitHub Actions on this public repo, the owner's Claude subscription token (same as the blog), official YouTube and
 # Instagram APIs. No paid services.
 #
@@ -7,7 +7,8 @@
 # checks -> photos, music, cinematic edit on the beat -> files kept on the reels-data branch -> upload.
 #
 # Owner controls (repo variables, or Founder OS -> Reels engine shows them):
-#   REELS_ON      true = run every morning; otherwise only when started by hand (Actions -> Reels engine -> Run workflow)
+#   REELS_ON      true = run on the schedule (5 runs a day); otherwise only when started by hand (Actions -> Reels engine -> Run workflow)
+#   REELS_PER_DAY how many scheduled reels a day (1-5, default 5). Posting slots (IST): 07:00, 11:00, 14:00, 18:00, 21:00
 #   REELS_MODE    private (default: YouTube upload stays private, nothing on Instagram) | scheduled (YouTube goes public at the
 #                 learned hour) | public (YouTube public, Instagram posted). Only the owner sets scheduled/public.
 # Secrets: CLAUDE_CODE_OAUTH_TOKEN (exists), YT_API_KEY, YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN, IG_TOKEN, IG_USER_ID,
@@ -25,8 +26,12 @@ on:
         description: "Force a format: pov_time, stay_tour, mahakal_story, ujjain_update, guide_tip, festival_countdown (empty = learning step decides)"
         required: false
         default: ""
-  schedule:
-    - cron: "40 23 * * *"   # 05:10 IST: made early, YouTube publishes it at the learned hour when mode is scheduled
+  schedule:   # about 80 minutes before each posting slot (GitHub can start a scheduled run late)
+    - cron: "40 0 * * *"    # 06:10 IST -> reel 1, posts 07:00
+    - cron: "40 4 * * *"    # 10:10 IST -> reel 2, posts 11:00
+    - cron: "40 7 * * *"    # 13:10 IST -> reel 3, posts 14:00
+    - cron: "40 11 * * *"   # 17:10 IST -> reel 4, posts 18:00
+    - cron: "40 14 * * *"   # 20:10 IST -> reel 5, posts 21:00
 
 concurrency:
   group: reels-engine
@@ -39,10 +44,48 @@ env:
   MODE: ${{ github.event.inputs.mode || vars.REELS_MODE || 'private' }}
 
 jobs:
-  reel:
+  gate:
+    # Which reel of the day this is (counted from the log), and whether today's quota is already made
     if: github.event_name == 'workflow_dispatch' || vars.REELS_ON == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+      slot: ${{ steps.g.outputs.slot }}
+      id: ${{ steps.g.outputs.id }}
+      hour: ${{ steps.g.outputs.hour }}
+      date: ${{ steps.g.outputs.date }}
+    steps:
+      - id: g
+        env:
+          PER_DAY: ${{ vars.REELS_PER_DAY || '5' }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, datetime as dt
+          now = dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=30); day = now.date().isoformat()
+          try: log = json.loads(urllib.request.urlopen("https://raw.githubusercontent.com/${{ github.repository }}/reels-data/reels/log.json", timeout=30).read())
+          except Exception: log = {"reels": []}
+          made = [r for r in log.get("reels", []) if r.get("date") == day and r.get("slot")]
+          slot = max([r["slot"] for r in made] or [0]) + 1
+          per_day = max(1, min(5, int(os.environ["PER_DAY"] or 5)))
+          go = os.environ["EVENT"] == "workflow_dispatch" or slot <= per_day
+          hours = [7, 11, 14, 18, 21]
+          hour = next((h for h in hours if h > now.hour), 21) if os.environ["EVENT"] == "workflow_dispatch" else hours[min(slot, 5) - 1]
+          out = dict(go=str(go).lower(), slot=slot, id=f"{day}-{slot}", hour=f"{hour:02d}", date=day)
+          print(out)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              for k, v in out.items(): f.write(f"{k}={v}\n")
+          PY
+
+  reel:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
+    runs-on: ubuntu-latest
     timeout-minutes: 75
+    env:
+      REEL_SLOT: ${{ needs.gate.outputs.slot }}
+      REEL_ID: ${{ needs.gate.outputs.id }}
+      REEL_HOUR: ${{ needs.gate.outputs.hour }}
     steps:
       - uses: actions/checkout@v4
 
@@ -109,7 +152,9 @@ jobs:
           github_token: ${{ github.token }}
           prompt: |
             Follow content/reels-writer-instructions.md exactly and write today's reel script to reels/work/script.json.
-            Today's date (IST): ${{ steps.today.outputs.date }}
+            Today's date (IST): ${{ steps.today.outputs.date }}. This is reel ${{ needs.gate.outputs.slot }} of today; it posts at ${{ needs.gate.outputs.hour }}:00 IST.
+            Several reels go out each day: read the entries dated today in reels-data/reels/log.json and make this one clearly different
+            (another topic, place, hook style and photos). Fit the posting time where it helps (morning darshan, evening aarti, night).
             Format override from the owner (empty means use reels/work/learn.json): "${{ github.event.inputs.format }}"
             Hard rules: property claims only from content/business-facts.json; never call breakfast or the shuttle free or complimentary;
             stories and news need source URLs you opened; no git commands; write only reels/work/script.json.
@@ -156,7 +201,7 @@ jobs:
       - name: Make the reel (photos, music, cinematic edit on the beat)
         id: make
         run: |
-          day=$(python -c "import json;print(json.load(open('reels/work/script.json'))['date'])")
+          day="$REEL_ID"
           echo "day=$day" >> "$GITHUB_OUTPUT"
           python scripts/reels/make.py reels/work "reels-data/reels/$day" --data reels-data/reels
           cp reels/work/script.json reels/work/learn.json "reels-data/reels/$day/"
@@ -167,12 +212,14 @@ jobs:
         run: |
           day=${{ steps.make.outputs.day }}
           python - "$day" <<'PY'
-          import json, sys, datetime as dt
+          import json, os, sys, datetime as dt
           day = sys.argv[1]; d = f"reels-data/reels/{day}"
           meta = json.load(open(f"{d}/meta.json")); learn = json.load(open(f"{d}/learn.json"))
+          meta["post_hour_ist"] = os.environ["REEL_HOUR"]   # each reel of the day has its own posting slot
+          json.dump(meta, open(f"{d}/meta.json", "w"), indent=1, ensure_ascii=False)
           log = json.load(open("reels-data/reels/log.json"))
-          log["reels"] = [r for r in log["reels"] if r.get("date") != day]
-          log["reels"].append({"date": day, "made_at": dt.datetime.utcnow().isoformat(timespec="seconds") + "Z", "format": meta["format"], "topic": meta["topic"],
+          log["reels"] = [r for r in log["reels"] if r.get("id", r.get("date")) != day]
+          log["reels"].append({"id": day, "date": meta["date"], "slot": int(os.environ["REEL_SLOT"]), "made_at": dt.datetime.utcnow().isoformat(timespec="seconds") + "Z", "format": meta["format"], "topic": meta["topic"],
                                "hook": " / ".join(meta["hook"]) if isinstance(meta["hook"], list) else meta["hook"], "song": meta.get("song"), "music": meta.get("music"),
                                "song_source": meta.get("song_source"), "length": meta.get("length"), "hour": meta.get("post_hour_ist"), "idea": meta.get("idea"),
                                "photos": meta.get("photos"), "sources": meta.get("sources"), "youtube_title": meta["youtube"]["title"],
@@ -218,7 +265,7 @@ jobs:
           import json, os, sys
           day, tmp, mode, sha = sys.argv[1:5]
           log = json.load(open("reels-data/reels/log.json"))
-          r = next(x for x in log["reels"] if x["date"] == day)
+          r = next(x for x in log["reels"] if x.get("id", x.get("date")) == day)
           for f in ("yt.json", "ig.json"):
               p = os.path.join(tmp, f)
               if os.path.exists(p) and os.path.getsize(p): r.update(json.loads(open(p).read().strip().splitlines()[-1]))
@@ -228,9 +275,9 @@ jobs:
           cd reels-data && git add -A && (git commit -qm "Reel ${{ steps.make.outputs.day }}: links" && git push -q origin reels-data || true)
 
   playbook:
-    # Sundays: Claude compares the best and worst reels and rewrites the playbook the writer follows (self-improving)
-    if: github.event_name == 'schedule' && vars.REELS_ON == 'true'
-    needs: reel
+    # Sundays, after the first reel: Claude compares the best and worst reels and rewrites the playbook the writer follows (self-improving)
+    if: github.event_name == 'schedule' && vars.REELS_ON == 'true' && needs.gate.outputs.slot == '1'
+    needs: [gate, reel]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

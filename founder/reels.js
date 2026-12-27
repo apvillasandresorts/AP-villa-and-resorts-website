@@ -28,7 +28,7 @@
       rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td' + (num.indexOf(i) >= 0 ? ' class="num"' : '') + '>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
   }
   function getJSON(url) { return fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
-  function fileUrl(r, name) { return r.files_sha ? CDN + r.files_sha + '/reels/' + r.date + '/' + name : RAW + r.date + '/' + name; }
+  function fileUrl(r, name) { var d = r.id || r.date; return r.files_sha ? CDN + r.files_sha + '/reels/' + d + '/' + name : RAW + d + '/' + name; }
   function reachOf(r) { var m = r.metrics || {}, y = m.youtube || {}, i = m.instagram || {}; return (y.views || 0) + (i.reach || i.views || 0); }
   function status(r) {
     if (r.instagram_url && r.youtube_status === 'public') return badge('live on both', 'fo-badge--ok');
@@ -53,7 +53,7 @@
 
   function view(page) {
     var T = U.tabs('reels', [['latest', 'Latest reel'], ['all', 'All reels & results'], ['learning', 'What it is learning'], ['trends', 'Trend data used'], ['setup', 'Setup & controls']]);
-    page.innerHTML = U.hello('Reels engine', 'One cinematic reel a day for YouTube Shorts and Instagram Reels · learns from views and reach') + T.html + '<div id="rl"><div class="fo-loading"><div class="fo-spin"></div><div>Reading the engine’s log…</div></div></div>';
+    page.innerHTML = U.hello('Reels engine', 'Up to 5 cinematic reels a day for YouTube Shorts and Instagram Reels · learns from views and reach') + T.html + '<div id="rl"><div class="fo-loading"><div class="fo-spin"></div><div>Reading the engine’s log…</div></div></div>';
     U.wireTabs(page, 'reels');
     load().then(function () { paint($('#rl'), T.cur); });
   }
@@ -68,7 +68,7 @@
       if (!last) { body.innerHTML = '<div class="fo-empty">No reels yet.</div>'; return; }
       var meta = X.day.meta || {}, yt = meta.youtube || {}, ig = meta.instagram || {};
       body.innerHTML = '<div class="fo-grid fo-grid--2">' +
-        card('Latest reel', dm(last.date) + ' · ' + (FMT[last.format] || last.format),
+        card('Latest reel', dm(last.date) + (last.slot ? ' · reel ' + last.slot : '') + ' · ' + (FMT[last.format] || last.format),
           '<video controls playsinline preload="metadata" poster="' + esc(fileUrl(last, 'thumb.jpg')) + '" style="width:100%;max-width:360px;aspect-ratio:9/16;border-radius:14px;background:#111;display:block;margin:0 auto" src="' + esc(fileUrl(last, 'reel.mp4')) + '"></video>' +
           '<p class="fo-hint" style="text-align:center;margin-top:8px">' + ext(fileUrl(last, 'reel.mp4'), 'Open the video') + ' · ' + ext(fileUrl(last, 'reel-ig.mp4'), 'Instagram cut') + '</p>') +
         card('About this reel', '', U.kv('Status', status(last)) + U.kv('Hook', esc(last.hook || '')) + U.kv('Format', esc(FMT[last.format] || last.format) + (last.exploring ? ' ' + badge('testing a new idea', '') : '')) +
@@ -113,7 +113,7 @@
       ];
       body.innerHTML = card('What is connected', '', table(['Piece', 'State', 'What it needs'], steps.map(function (s) { return ['<b>' + esc(s[0]) + '</b>', s[1] ? badge('connected', 'fo-badge--ok') : badge('not yet', 'fo-badge--warn'), '<small>' + esc(s[2]) + '</small>']; }), '')) +
         '<div style="margin-top:14px"></div>' + card('Controls', '', U.kv('Run now', ext(RUN, 'GitHub → Actions → Reels engine → Run workflow')) +
-          U.kv('Daily schedule', 'Repo variable <code>REELS_ON</code> = true makes a reel every morning at 05:10 IST') +
+          U.kv('Daily schedule', 'Repo variable <code>REELS_ON</code> = true turns on 5 reels a day, posting at 07:00, 11:00, 14:00, 18:00 and 21:00 IST. <code>REELS_PER_DAY</code> (1–5) lowers it') +
           U.kv('Publishing mode', 'Repo variable <code>REELS_MODE</code>: <b>private</b> (default: YouTube private, nothing on Instagram) · <b>scheduled</b> · <b>public</b>. Public posting starts only on your word.') +
           '<p class="fo-hint">Nothing on this page uploads, posts or spends. Paid ads stay with you.</p>');
     }

@@ -32,7 +32,7 @@ def main(work, out, data=None):
     if licensed:
         shutil.copy(licensed, music); meta["music"] = os.path.basename(licensed)
     else:
-        seed = int(meta["date"].replace("-", "")) % 100000
+        seed = (int(meta["date"].replace("-", "")) * 10 + int(os.environ.get("REEL_SLOT") or 0)) % 100000   # each reel of the day gets its own music
         run(os.path.join(HERE, "make_music.py"), music, str(seconds), spec.get("music_style", "cinematic"), str(seed))
         meta["music"] = f"own:{spec.get('music_style', 'cinematic')}:{seed}"
         spec["drop_at"] = json.load(open(music + ".json"))["drop"]; os.remove(music + ".json")
