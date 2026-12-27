@@ -1,0 +1,84 @@
+/* AP Villas staff app · easy home screen, big picture buttons and the voice reader (staff/home.js, staff/voice.js).
+   Loaded before staff.css, so every rule here is more specific than the one it changes. */
+:root { --t-green: #1E7A4B; --t-orange: #D9631E; --t-blue: #2463B5; --t-teal: #0F8A86; --t-purple: #7A3FB0; --t-gold: #B88A2C; --t-indigo: #3B4AA8;
+  --t-slate: #44546A; --t-pink: #C2417A; --t-brown: #8A5A2B; --t-red: #C2372A; --t-gray: #5B6660; }
+
+/* header "Listen" button and the Home bar */
+.st-head .st-headsay { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border-radius: 22px; border: 0; background: #F3C340; color: #1C2421; font-weight: 800; font-size: 16px; cursor: pointer; }
+.st-head .st-headsay .st-ic { width: 24px; height: 24px; }
+.st-headsay.is-speaking, .st-say.is-speaking, .st-bigplay.is-speaking, .st-hero.is-speaking { animation: stpulse 1s ease-in-out infinite; }
+@keyframes stpulse { 50% { box-shadow: 0 0 0 8px rgba(243, 195, 64, .45); } }
+button.st-homebar { position: sticky; top: 64px; z-index: 15; display: flex; align-items: center; justify-content: center; gap: 10px; width: calc(100% - 24px); margin: 10px 12px 0; min-height: 56px; border: 0; border-radius: 16px;
+  background: var(--g); color: #fff; font-size: 19px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 16px rgba(18, 48, 31, .25); }
+button.st-homebar .st-ic { width: 28px; height: 28px; }
+
+/* small round speaker on cards, tiles and sheets */
+button.st-say { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #E9C766; background: #FFF6D6; color: #6B4B00; cursor: pointer; padding: 0; }
+button.st-say .st-ic { width: 24px; height: 24px; }
+.st-bk__top button.st-say { margin-left: 6px; }
+.st-sheet button.st-sheet__say { position: absolute; top: 8px; right: 60px; }
+.st-sheet > button.st-sheet__say ~ h2 { padding-right: 112px; }
+
+/* home: the big "today's work" button */
+button.st-hero { display: flex; align-items: center; gap: 14px; width: 100%; margin: 4px 0 14px; padding: 16px; min-height: 104px; border: 0; border-radius: 22px; text-align: left; cursor: pointer;
+  background: linear-gradient(135deg, #F7CE4B, #E9A21E); color: #2A1E00; box-shadow: 0 10px 24px rgba(201, 138, 20, .35); }
+.st-hero__ic { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: #fff; color: #B26B00; flex: none; animation: stpulse 2.2s ease-in-out infinite; }
+.st-hero__ic .st-ic { width: 38px; height: 38px; stroke-width: 2.2; }
+.st-hero__txt { flex: 1; display: grid; gap: 2px; }
+.st-hero__txt b { font-size: 23px; line-height: 1.25; }
+.st-hero__txt small { font-size: 15px; font-weight: 600; opacity: .85; }
+.st-hero__n { display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 8px; border-radius: 23px; background: #2A1E00; color: #FFD45C; font-size: 22px; font-weight: 800; }
+
+/* home: picture tiles */
+.st-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.st-tile { position: relative; border-radius: 20px; background: var(--tc, var(--g)); color: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, .12); }
+.st-tile button.st-tile__go { display: grid; justify-items: start; align-content: space-between; gap: 10px; width: 100%; min-height: 136px; padding: 14px; border: 0; border-radius: 20px; background: none; color: inherit; text-align: left; cursor: pointer; }
+.st-tile button.st-tile__go:active { transform: scale(.97); }
+.st-tile__ic { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 16px; background: rgba(255, 255, 255, .22); }
+.st-tile__ic .st-ic { width: 34px; height: 34px; stroke-width: 2.2; }
+.st-tile__lbl { font-size: 19px; font-weight: 800; line-height: 1.25; padding-right: 4px; }
+.st-tile__n { position: absolute; top: 12px; right: 12px; min-width: 38px; height: 38px; padding: 0 8px; display: grid; place-items: center; border-radius: 19px; background: #fff; color: var(--tc, var(--g)); font-size: 20px; font-weight: 800; }
+.st-tile button.st-say { position: absolute; right: 10px; bottom: 10px; width: 42px; height: 42px; background: rgba(255, 255, 255, .92); border-color: rgba(255, 255, 255, .6); color: var(--tc, var(--g)); }
+.st-tile--green, .st-step--green { --tc: var(--t-green); } .st-tile--orange, .st-step--orange { --tc: var(--t-orange); } .st-tile--blue, .st-step--blue { --tc: var(--t-blue); }
+.st-tile--teal, .st-step--teal { --tc: var(--t-teal); } .st-tile--purple, .st-step--purple { --tc: var(--t-purple); } .st-tile--gold, .st-step--gold { --tc: var(--t-gold); }
+.st-tile--indigo, .st-step--indigo { --tc: var(--t-indigo); } .st-tile--slate, .st-step--slate { --tc: var(--t-slate); } .st-tile--pink, .st-step--pink { --tc: var(--t-pink); }
+.st-tile--brown, .st-step--brown { --tc: var(--t-brown); } .st-tile--red, .st-step--red { --tc: var(--t-red); } .st-tile--gray, .st-step--gray { --tc: var(--t-gray); }
+
+/* today's work: numbered job cards, the one being read lights up */
+.st-work__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.st-work__head h2 { display: flex; align-items: center; gap: 8px; }
+button.st-bigplay { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 72px; margin: 0 0 10px; border: 0; border-radius: 20px; background: linear-gradient(135deg, #F7CE4B, #E9A21E); color: #2A1E00; font-size: 22px; font-weight: 800; cursor: pointer; }
+button.st-bigplay .st-ic { width: 34px; height: 34px; fill: currentColor; }
+.st-steps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
+.st-step { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 6px; border-radius: 18px; background: #fff; border: 2px solid var(--line); border-left: 8px solid var(--tc, var(--g)); transition: transform .2s, box-shadow .2s; }
+.st-step.is-now { transform: scale(1.02); border-color: var(--tc, var(--g)); box-shadow: 0 0 0 4px rgba(243, 195, 64, .55); background: #FFFBEA; }
+.st-step button.st-step__main { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 6px; border: 0; background: none; text-align: left; cursor: pointer; color: inherit; }
+.st-step__n { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--tc, var(--g)); color: #fff; font-weight: 800; font-size: 18px; flex: none; }
+.st-step__ic { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: color-mix(in srgb, var(--tc, #1F4D3A) 14%, #fff); color: var(--tc, var(--g)); flex: none; }
+.st-step__ic .st-ic { width: 28px; height: 28px; }
+.st-step__txt { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.st-step__txt b { font-size: 18px; line-height: 1.3; }
+.st-step__txt small { color: var(--mut); font-size: 14px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.st-one .st-card { border-width: 2px; }
+
+/* easy screen: bigger text and buttons inside cards, bigger bottom bar */
+.st-main--easy .st-card h3 { font-size: 20px; }
+.st-main--easy .st-actions .st-btn { min-height: 56px; font-size: 16px; }
+.st-nav.st-nav--easy button { min-height: 72px; font-size: 14px; }
+.st-nav.st-nav--easy .st-ic { width: 28px; height: 28px; }
+.st-nav.st-nav--easy button[aria-current="page"] { background: #EEF5F0; }
+
+/* the voice bar: words being read + Stop */
+.st-voicebar { position: fixed; left: 8px; right: 8px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 120; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 18px;
+  background: #12301F; color: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+.st-voicebar__txt { flex: 1; min-width: 0; display: grid; gap: 4px; font-size: 17px; line-height: 1.4; }
+.st-voicebar__txt small { color: #FFD45C; font-size: 13px; }
+.st-voicebar__wave { display: inline-flex; gap: 3px; align-items: flex-end; height: 16px; margin-right: 6px; vertical-align: middle; }
+.st-voicebar__wave i { width: 4px; background: #F3C340; border-radius: 2px; animation: stwave .9s ease-in-out infinite; }
+.st-voicebar__wave i:nth-child(2) { animation-delay: .15s; } .st-voicebar__wave i:nth-child(3) { animation-delay: .3s; } .st-voicebar__wave i:nth-child(4) { animation-delay: .45s; }
+@keyframes stwave { 0%, 100% { height: 4px; } 50% { height: 16px; } }
+button.st-voicebar__stop { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 16px; border: 0; border-radius: 14px; background: #fff; color: #B23B23; font-size: 17px; font-weight: 800; cursor: pointer; }
+button.st-voicebar__stop .st-ic { fill: currentColor; }
+.st-voicefb__txt { font-size: 22px; line-height: 1.6; margin: 10px 0 16px; }
+@media (prefers-reduced-motion: reduce) { .st-hero__ic, .st-headsay.is-speaking, .st-say.is-speaking, .st-bigplay.is-speaking, .st-voicebar__wave i { animation: none; } }
+@media (max-width: 360px) { .st-tile__lbl { font-size: 17px; } .st-hero__txt b { font-size: 20px; } .st-head .st-headsay span { display: none; } }

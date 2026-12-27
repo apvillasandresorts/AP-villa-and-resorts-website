@@ -11,7 +11,7 @@
   if (location.hostname === 'localhost' && location.port === '3100') API = '/api';   // tests/founder/dev-server.mjs
   var I = window.StaffI18n, MENU = window.StaffMenu || [], DEMO = /[?&]demo=1\b/.test(location.search);
   var root = document.getElementById('st-root');
-  var S = { token: get('st_t'), staff: JSON.parse(get('st_s') || 'null'), lang: get('st_lang') || 'hi', data: null, tab: (location.hash.replace('#', '') || 'today'), loadedAt: 0, thumbs: {}, busy: 0 };
+  var S = { token: get('st_t'), staff: JSON.parse(get('st_s') || 'null'), lang: get('st_lang') || 'hi', data: null, tab: location.hash.replace('#', ''), loadedAt: 0, thumbs: {}, busy: 0 };
   var AS_MGR = /[?&]as=manager\b/.test(location.search);   // opened from Admin login → Staff manager
   if (DEMO) { S.token = 'demo'; S.staff = null; }
 
@@ -41,10 +41,19 @@
     today: 'M4 5h16v15H4zM4 9h16M8 3v4M16 3v4', cal: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2',
     bill: 'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4', menu: 'M12 5h.01M12 12h.01M12 19h.01', check: 'M5 12l5 5L20 7', rupee: 'M6 4h12M6 9h12M6 4c6 0 8 2 8 5s-2 5-8 5l8 6',
     door: 'M14 4H5v16h9M10 12h11M18 9l3 3-3 3', share: 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', x: 'M18 6 6 18M6 6l12 12', refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
-    learn: 'M2 9l10-5 10 5-10 5zM6 11v5c2 2 10 2 12 0v-5M22 9v6',
+    learn: 'M2 9l10-5 10 5-10 5zM6 11v5c2 2 10 2 12 0v-5M22 9v6', home: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',
     cup: 'M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 9h1.5a2.5 2.5 0 0 1 0 5H17M8 2v3M12 2v3', note: 'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6',
   };
   function icon(n) { return '<svg class="st-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '"/></svg>'; }
+  // easy home screen + Hindi voice (staff/home.js, staff/voice.js). What this caretaker may see: data.access, set in Founder OS and enforced by the server (FoStaffAccess.gs)
+  var HOME = window.StaffHome, VOICE = window.StaffVoice;
+  function can(k) { var a = S.data && S.data.access; return !a || a[k] !== false; }
+  function simple() { return !!HOME && can('simple'); }
+  function sayBtn(attr, label) { return HOME && VOICE ? '<button type="button" class="st-say" ' + attr + ' aria-label="' + esc(label || HOME.w('listen')) + '">' + HOME.icon('speaker') + '</button>' : ''; }
+  function go(tab, auto) { if (VOICE) VOICE.stop(); S.tab = tab; S.auto = !!auto; history.replaceState(null, '', (DEMO ? location.search : location.pathname) + '#' + tab); render(); window.scrollTo(0, 0); }
+  if (HOME) HOME.init({ t: t, nm: nm, esc: esc, icon: icon, dm: dm, hm: hm, inr: inr, today: today, addDays: addDays, lang: function () { return S.lang; }, data: function () { return S.data; }, staff: function () { return S.staff; },
+    go: go, autoplay: function () { var a = S.auto; S.auto = false; return a; }, bookingCard: function (b) { return bookingCard(b); }, wireCards: function (el) { wireCards(el); }, placesStatus: function () { return placesStatus(); },
+    placeName: function (b) { return placeName(b); }, issueForm: function () { issueForm(); }, guestReview: function (b, co) { guestReview(b, co); }, bfDescribe: function (o) { return bfDescribe(o); } });
   var PAY = window.StaffPay;   // staff/pay.js: money received (UPI with screenshot + cash, split)
   if (PAY) PAY.init({ t: t, nm: nm, esc: esc, api: api, sheet: sheet, close: close, toast: toast, errText: errText, inr: inr, icon: icon, hm: hm, dm: dm, lang: function () { return S.lang; }, data: function () { return S.data; } });
   var IDS = window.StaffIds;   // staff/ids.js: guest ID check and missing ID photos (FoGuestIds.gs)
@@ -128,24 +137,36 @@
   var TABS = [['today', 'today', 'tab_today'], ['cal', 'cal', 'tab_cal'], ['photos', 'cam', 'tab_photos'], ['bills', 'bill', 'tab_bills']].concat(window.StaffAcademy ? [['learn', 'learn', 'tab_learn']] : []);
   // a staff manager (role set in Founder OS) gets only the manager tabs (for now: Cameras and Alerts): staff/manager.js
   function isMgr() { return !!(S.staff && S.staff.role === 'manager' && window.StaffManager); }
-  function tabsNow() { return isMgr() ? window.StaffManager.tabs : TABS; }
+  /** Bottom bar: Home first on the easy screen; Calendar and Bills only when Founder OS allows them (Bills is a Home button on the easy screen). */
+  function navTabs() {
+    if (isMgr()) return window.StaffManager.tabs;
+    var list = TABS.filter(function (x) { return (x[0] !== 'cal' || can('calendar')) && (x[0] !== 'bills' || (can('bills') && !simple())); });
+    return simple() ? [['home', 'home', 'tab_home']].concat(list) : list;
+  }
+  function tabsNow() { var n = navTabs(); return isMgr() || !simple() ? n : n.concat([['work'], ['guests'], ['guest'], ['sup']], can('bills') ? [['bills']] : []); }
+  function tabLabel(k) { return k === 'tab_home' && HOME ? HOME.w('home') : t(k); }
   function render() {
     document.documentElement.lang = S.lang;
     if (!S.token) return renderLogin();
     if (!S.data) return load();
     if (AS_MGR && S.staff && !isMgr()) return renderNotMgr();   // Staff manager door, but this login is a caretaker
     if (!AS_MGR && S.staff && isMgr()) return renderNotStaff();   // Staff door, but this login is the Chief Surveillance Officer (cameras only)
-    if (!tabsNow().some(function (x) { return x[0] === S.tab; })) S.tab = isMgr() ? window.StaffManager.home : 'today';
+    if (!S.tab) S.tab = simple() ? 'home' : 'today';
+    if (!tabsNow().some(function (x) { return x[0] === S.tab; })) S.tab = isMgr() ? window.StaffManager.home : simple() ? 'home' : 'today';
     var d = S.data, mins = Math.round((Date.now() - S.loadedAt) / 6e4);
     root.innerHTML = (DEMO ? '<div class="st-demo">' + esc(t('demo_banner')) + '</div>' : '') +
       '<header class="st-head"><img src="/assets/brand/logo-emblem-96.webp" alt="" width="40" height="40"><div class="st-head__txt"><b>' + esc(t('hello', { name: nm((S.staff && S.staff.name) || '') })) + '</b><span>' + esc(dm(d.today, true)) + ' · ' + esc(t('updated', { when: mins < 1 ? t('just_now') : t('min_ago', { n: mins }) })) + '</span></div>' +
+      (HOME && VOICE && !isMgr() ? '<button class="st-headsay" id="st-say">' + HOME.icon('speaker') + '<span>' + esc(HOME.w('listen')) + '</span></button>' : '') +
       '<button class="st-iconbtn" id="st-reload" aria-label="' + esc(t('refresh')) + '">' + icon('refresh') + '</button><button class="st-iconbtn" id="st-more" aria-label="' + esc(t('language')) + '">' + icon('menu') + '</button></header>' +
-      '<main class="st-main" id="st-view"></main>' +
-      '<nav class="st-nav' + (isMgr() ? ' st-nav--mgr' : '') + '">' + tabsNow().map(function (x) { return '<button data-tab="' + x[0] + '" aria-current="' + (S.tab === x[0] ? 'page' : 'false') + '">' + icon(x[1]) + '<span>' + esc(t(x[2])) + '</span>' + badgeFor(x[0]) + '</button>'; }).join('') + '</nav>';
-    $$('[data-tab]').forEach(function (b) { b.onclick = function () { S.tab = b.dataset.tab; history.replaceState(null, '', (DEMO ? location.search : location.pathname) + '#' + S.tab); render(); window.scrollTo(0, 0); }; });
+      (simple() && !isMgr() && S.tab !== 'home' ? '<button class="st-homebar" id="st-home">' + icon('home') + '<span>' + esc(HOME.w('go_home')) + '</span></button>' : '') +
+      '<main class="st-main' + (simple() && !isMgr() ? ' st-main--easy' : '') + '" id="st-view"></main>' +
+      '<nav class="st-nav' + (isMgr() ? ' st-nav--mgr' : '') + (simple() && !isMgr() ? ' st-nav--easy' : '') + '">' + navTabs().map(function (x) { return '<button data-tab="' + x[0] + '" aria-current="' + (S.tab === x[0] ? 'page' : 'false') + '">' + icon(x[1]) + '<span>' + esc(tabLabel(x[2])) + '</span>' + badgeFor(x[0]) + '</button>'; }).join('') + '</nav>';
+    $$('[data-tab]').forEach(function (b) { b.onclick = function () { go(b.dataset.tab); }; });
+    var hb = $('#st-home'); if (hb) hb.onclick = function () { go('home'); };
+    var sb = $('#st-say'); if (sb) sb.onclick = function () { VOICE.say(HOME.screenSay(S.tab, $('#st-view')), { lang: S.lang, btn: sb }); };
     $('#st-reload').onclick = function () { load(true).then(function () { toast(t('updated', { when: t('just_now') })); }); };
     $('#st-more').onclick = moreSheet;
-    (Object.assign({ today: viewToday, cal: viewCal, photos: viewPhotos, bills: viewBills, learn: function (el) { ACAD.view(el); } }, isMgr() ? window.StaffManager.views : {}))[S.tab]($('#st-view'));
+    (Object.assign({ today: viewToday, cal: viewCal, photos: viewPhotos, bills: viewBills, learn: function (el) { ACAD.view(el); } }, HOME && !isMgr() ? HOME.views : {}, isMgr() ? window.StaffManager.views : {}))[S.tab]($('#st-view'));
   }
   /** Opened from Admin login → Staff manager with a login whose role is not Staff manager: show nothing of the caretaker app. */
   function renderNotStaff() {
@@ -175,17 +196,19 @@
   }
   function sheet(html, cls) {
     var w = document.createElement('div'); w.className = 'st-sheet-wrap';
-    w.innerHTML = '<div class="st-sheet ' + (cls || '') + '" role="dialog" aria-modal="true"><button class="st-sheet__x st-iconbtn" data-x aria-label="' + esc(t('cancel')) + '">' + icon('x') + '</button>' + html + '</div>';
+    w.innerHTML = '<div class="st-sheet ' + (cls || '') + '" role="dialog" aria-modal="true"><button class="st-sheet__x st-iconbtn" data-x aria-label="' + esc(t('cancel')) + '">' + icon('x') + '</button>' + sayBtn('data-saysheet') + html + '</div>';
+    var ss = $('[data-saysheet]', w); if (ss) { ss.classList.add('st-sheet__say'); ss.onclick = function () { VOICE.read($('.st-sheet', w), { lang: S.lang, btn: ss }); }; }
     document.body.appendChild(w); document.body.classList.add('st-noscroll');
     w.addEventListener('click', function (e) { if (e.target === w || e.target.closest('[data-x]')) close(w); });
     var f = $('input, button.st-btn', w); if (f && f.tagName === 'INPUT') setTimeout(function () { f.focus(); }, 60);
     return w;
   }
-  function close(w) { if (w && w.parentNode) w.remove(); if (!$('.st-sheet-wrap')) document.body.classList.remove('st-noscroll'); }
+  function close(w) { if (VOICE && w && w.parentNode) VOICE.stop(); if (w && w.parentNode) w.remove(); if (!$('.st-sheet-wrap')) document.body.classList.remove('st-noscroll'); }
 
   // ------------------------------------------------------------ today ------------------------------------------------------------
   function collectPill(b) {
     var c = b.collect || {}, cls = { due: 'due', paid: 'ok', online: 'ok', ask: 'warn' }[c.state] || 'warn';
+    if (c.state === 'off') return '';   // money turned off for this caretaker in Founder OS
     var txt = c.state === 'due' ? t('c_due', { amt: inr(c.amount) }) : c.state === 'paid' ? t('c_paid') : c.state === 'online' ? t('c_online') : t('c_ask');
     return '<span class="st-pill st-pill--' + cls + '">' + esc(txt) + '</span>';
   }
@@ -193,19 +216,19 @@
   function placeName(b) { return nm(placeRaw(b)); }
   function bookingCard(b) {
     var td = today(), st = placesStatus().filter(function (p) { return p.key === b.place; })[0];
-    var who = [t('adults', { n: b.adults || 0 })].concat(b.children ? [t('children', { n: b.children })] : []).join(', ');
-    var phone = b.phone ? '<div class="st-row">' + '<a class="st-btn st-btn--soft" href="tel:' + esc(String(b.phone).replace(/[^\d+]/g, '')) + '">' + icon('phone') + esc(t('call')) + '</a>' +
-      (waNum(b.phone) ? '<a class="st-btn st-btn--wa" href="https://wa.me/' + waNum(b.phone) + '" target="_blank" rel="noopener">' + icon('wa') + esc(t('whatsapp')) + '</a>' : '') + '<span class="st-phone">' + esc(b.phone) + '</span></div>'
+    var who = b.guests_hidden ? '' : [t('adults', { n: b.adults || 0 })].concat(b.children ? [t('children', { n: b.children })] : []).join(', ');
+    var phone = b.phone_hidden ? '' : b.phone ? '<div class="st-row">' + (can('call') ? '<a class="st-btn st-btn--soft" href="tel:' + esc(String(b.phone).replace(/[^\d+]/g, '')) + '">' + icon('phone') + esc(t('call')) + '</a>' : '') +
+      (waNum(b.phone) && can('whatsapp') ? '<a class="st-btn st-btn--wa" href="https://wa.me/' + waNum(b.phone) + '" target="_blank" rel="noopener">' + icon('wa') + esc(t('whatsapp')) + '</a>' : '') + '<span class="st-phone">' + esc(b.phone) + '</span></div>'
       : '<div class="st-hint">' + esc(td >= b.phone_from ? t('no_phone') : t('phone_later', { date: dm(b.phone_from) })) + '</div>';
     var acts = [];
     if (!b.arrived && td >= addDays(b.checkin, -1)) acts.push('<button class="st-btn st-btn--primary" data-mark="arrived" data-id="' + esc(b.id) + '">' + icon('check') + esc(t('arrived_btn')) + '</button>');
     if (b.arrived && !b.left) acts.push('<button class="st-btn" data-mark="left" data-id="' + esc(b.id) + '">' + icon('door') + esc(t('left_btn')) + '</button>');
-    if ((b.collect && (b.collect.state === 'due' || (PAY && b.collect.state === 'ask' && (b.arrived || td >= b.checkin)))) || b.bills_due > 0) acts.push('<button class="st-btn st-btn--gold" data-pay="' + esc(b.id) + '">' + icon('rupee') + esc(t('pay_btn')) + '</button>');
-    if (b.phone) acts.push('<button class="st-btn" data-intro="' + esc(b.id) + '">' + icon('wa') + esc(t('intro_btn')) + '</button>');
-    if (b.phone && !b.arrived) acts.push('<button class="st-btn" data-eci="' + esc(b.id) + '">' + icon('wa') + esc(t('echeckin_btn')) + '</button>');
+    if (can('money') && (b.collect && (b.collect.state === 'due' || (PAY && b.collect.state === 'ask' && (b.arrived || td >= b.checkin)))) || b.bills_due > 0) acts.push('<button class="st-btn st-btn--gold" data-pay="' + esc(b.id) + '">' + icon('rupee') + esc(t('pay_btn')) + '</button>');
+    if (b.phone && can('whatsapp')) acts.push('<button class="st-btn" data-intro="' + esc(b.id) + '">' + icon('wa') + esc(t('intro_btn')) + '</button>');
+    if (b.phone && can('whatsapp') && !b.arrived) acts.push('<button class="st-btn" data-eci="' + esc(b.id) + '">' + icon('wa') + esc(t('echeckin_btn')) + '</button>');
     if ((b.left || b.checkout < td) && !b.reviewed) acts.unshift('<button class="st-btn st-btn--primary" data-review="' + esc(b.id) + '">' + icon('check') + esc(t('rv_btn')) + '</button>');
     if (b.reviewed) acts.push('<span class="st-mark">' + icon('check') + esc(t('rv_done')) + '</span>');
-    if ((td >= b.checkin || b.arrived) && b.checkout >= td) acts.push('<button class="st-btn" data-bill="' + esc(b.id) + '">' + icon('bill') + esc(t('bill_btn')) + '</button>');
+    if (can('bills') && (td >= b.checkin || b.arrived) && b.checkout >= td) acts.push('<button class="st-btn" data-bill="' + esc(b.id) + '">' + icon('bill') + esc(t('bill_btn')) + '</button>');
     if (td >= addDays(b.checkin, -1) && b.checkout >= td) acts.push('<button class="st-btn" data-bf="' + esc(b.id) + '">' + icon('cup') + esc(t('bf_btn')) + '</button>');
     if (td >= addDays(b.checkin, -1)) acts.push('<button class="st-btn" data-note="' + esc(b.id) + '">' + icon('note') + esc(t('note_btn')) + '</button>');
     var marks = (b.arrived ? '<span class="st-mark">' + icon('check') + esc(t('arrived_at', { time: hm(b.arrived) })) + (!b.left && String(b.arrived).slice(0, 10) === td ? ' <button class="st-link" data-mark="arrived_undo" data-id="' + esc(b.id) + '">' + esc(t('undo')) + '</button>' : '') + '</span>' : '') +
@@ -213,11 +236,11 @@
     var ck = b.check ? '<button class="st-photo-line ' + (b.check.done >= b.check.total ? 'ok' : '') + '" data-check="' + esc(b.id) + '">' + icon('check') + esc(b.check.done >= b.check.total ? t('chk_done') : t('chk_status', { done: b.check.done, total: b.check.total })) + '</button>' : '';
     var ph = st && !b.arrived && b.checkin <= addDays(td, 1) ? '<button class="st-photo-line ' + (st.done ? 'ok' : '') + '" data-goto="photos">' + icon('cam') + esc(st.done ? t('photo_status_ok') : t('photo_status', { done: st.got, total: st.total }) + ' · ' + t('photo_before')) + '</button>' : '';
     return '<article class="st-card st-bk">' +
-      '<div class="st-bk__top"><div><h3>' + esc(nm(b.guest) || '—') + '</h3><div class="st-muted">' + esc(placeName(b)) + '</div></div>' + collectPill(b) + '</div>' +
-      '<div class="st-bk__dates"><b>' + esc(dm(b.checkin, true)) + '</b> → <b>' + esc(dm(b.checkout, true)) + '</b> · ' + esc(t('nights', { n: b.nights })) + ' · ' + esc(who) + (b.channel ? ' · <span class="st-muted">' + esc(t('via', { ch: nm(b.channel) })) + '</span>' : '') + '</div>' +
+      '<div class="st-bk__top"><div><h3>' + esc(nm(b.guest) || '—') + '</h3><div class="st-muted">' + esc(placeName(b)) + '</div></div>' + collectPill(b) + sayBtn('data-saybk="' + esc(b.id) + '"') + '</div>' +
+      '<div class="st-bk__dates"><b>' + esc(dm(b.checkin, true)) + '</b> → <b>' + esc(dm(b.checkout, true)) + '</b> · ' + esc(t('nights', { n: b.nights })) + (who ? ' · ' + esc(who) : '') + (b.channel ? ' · <span class="st-muted">' + esc(t('via', { ch: nm(b.channel) })) + '</span>' : '') + '</div>' +
       (b.tentative ? '<div class="st-warnline">' + esc(t('tentative')) + '</div>' : '') +
       (b.bills_due > 0 ? '<div class="st-warnline">' + esc(t('bills_due', { amt: inr(b.bills_due) })) + '</div>' : '') +
-      (marks ? '<div class="st-marks">' + marks + '</div>' : '') + (PAY ? PAY.lines(b) : '') + phone + ck + (IDS ? IDS.line(b) : '') + ph + bfBlock(b) + notesBlock(b) +
+      (marks ? '<div class="st-marks">' + marks + '</div>' : '') + (PAY && can('money') ? PAY.lines(b) : '') + phone + ck + (IDS ? IDS.line(b) : '') + ph + bfBlock(b) + notesBlock(b) +
       (acts.length ? '<div class="st-actions">' + acts.join('') + '</div>' : '') + '</article>';
   }
   function section(title, list, empty, open) {
@@ -264,6 +287,7 @@
       mark(x.dataset.id, x.dataset.mark);
     }; });
     $$('[data-check]', el).forEach(function (x) { x.onclick = function () { checklist(byId(x.dataset.check)); }; });
+    $$('[data-saybk]', el).forEach(function (x) { x.onclick = function () { var b = byId(x.dataset.saybk); if (b) HOME.say(HOME.bookingSay(b), x); }; });
     $$('[data-review]', el).forEach(function (x) { x.onclick = function () { guestReview(byId(x.dataset.review)); }; });
     $$('[data-pay]', el).forEach(function (x) { x.onclick = function () { var b = byId(x.dataset.pay); if (b.collect.state === 'due' || b.collect.state === 'ask') payStay(b); else billsFor(b); }; });
     $$('[data-intro]', el).forEach(function (x) { x.onclick = function () { guestMsg(byId(x.dataset.intro), 'intro'); }; });
@@ -442,7 +466,7 @@
       '<div class="st-field">' + esc(t('msg_lang')) + '<div class="st-seg" role="group"><button type="button" data-gl="hi" aria-pressed="' + (gl === 'hi') + '">हिन्दी</button><button type="button" data-gl="en" aria-pressed="' + (gl === 'en') + '">English</button></div></div>' +
       '<textarea id="bm-t" rows="8" class="st-textarea" disabled>…</textarea>' + (b.phone ? '' : '<p class="st-hint">' + esc(t('bf_no_phone')) + '</p>') +
       '<div class="st-row"><button class="st-btn" id="bm-c" disabled>' + esc(t('copy')) + '</button>' + (navigator.share ? '<button class="st-btn" id="bm-sh" disabled>' + icon('share') + esc(t('bf_share')) + '</button>' : '') +
-      (b.phone && waNum(b.phone) ? '<a class="st-btn st-btn--wa st-btn--grow" id="bm-go" target="_blank" rel="noopener" aria-disabled="true">' + icon('wa') + esc(t('open_wa')) + '</a>' : '') + '</div><div class="st-err" id="bm-e"></div>');
+      (b.phone && waNum(b.phone) && can('whatsapp') ? '<a class="st-btn st-btn--wa st-btn--grow" id="bm-go" target="_blank" rel="noopener" aria-disabled="true">' + icon('wa') + esc(t('open_wa')) + '</a>' : '') + '</div><div class="st-err" id="bm-e"></div>');
     var ta = $('#bm-t', p), go = $('#bm-go', p);
     function text() {
       var m = S.data.bf_menu || {};
@@ -660,7 +684,7 @@
       '<h2>' + esc(t('b_recent')) + '</h2>' + (bills.length ? bills.map(function (x) {
         return '<article class="st-card st-billrow"><div class="st-bk__top"><div><h3>' + esc(x.bill_no) + ' · ' + esc(nm(x.guest_name)) + '</h3><div class="st-muted">' + esc(nm(x.place_name)) + ' · ' + esc(dm(x.date)) + '</div></div>' +
           '<div class="st-right"><b class="st-amt">₹' + inr(x.total) + '</b><br><span class="st-pill st-pill--' + (x.status === 'paid' ? 'ok' : 'due') + '">' + esc(x.status === 'paid' ? t('b_status_paid') : t('b_status_due')) + '</span></div></div>' +
-          '<div class="st-actions"><button class="st-btn" data-share="' + esc(x.bill_id) + '">' + icon('share') + esc(t('b_reshare')) + '</button>' + (x.status === 'due' ? '<button class="st-btn st-btn--gold" data-bpay="' + esc(x.bill_id) + '">' + icon('rupee') + esc(t('pay_btn')) + '</button>' : '') + '</div></article>';
+          '<div class="st-actions"><button class="st-btn" data-share="' + esc(x.bill_id) + '">' + icon('share') + esc(t('b_reshare')) + '</button>' + (x.status === 'due' && can('money') ? '<button class="st-btn st-btn--gold" data-bpay="' + esc(x.bill_id) + '">' + icon('rupee') + esc(t('pay_btn')) + '</button>' : '') + '</div></article>';
       }).join('') : '<p class="st-empty">' + esc(t('b_none')) + '</p>') + '</section>';
     $('#b-new', el).onclick = function () { billForm(null); };
     $$('[data-share]', el).forEach(function (b) { b.onclick = function () { billResult(findBill(b.dataset.share)); }; });

@@ -459,7 +459,7 @@
         founder() ? '<button class="btn btn--sm" data-edit="' + esc(l.login_id) + '">Edit / new PIN</button> <button class="btn btn--sm" data-out="' + esc(l.login_id) + '">Sign out phone</button>' : ''];
     }), 'No staff logins yet.');
     var areaRows = d.places.map(function (p) { return [esc(p.name)].concat(['room', 'bathroom', 'kitchen'].map(function (a) { return founder() ? '<input type="number" min="0" max="12" style="width:70px" data-area="' + esc(p.key) + '|' + a + '" value="' + p.need[a] + '">' : String(p.need[a]); })); });
-    body.innerHTML = card('Staff logins', 'staff sign in at /staff/ with their mobile number and a PIN you set', (founder() ? '<div class="fo-toolbar"><button class="btn btn--primary" id="sl-add">+ Add staff login</button></div>' : '') + logins +
+    body.innerHTML = (window.FoStaffAccess && founder() ? '<div id="sl-access"></div>' : '') + card('Staff logins', 'staff sign in at /staff/ with their mobile number and a PIN you set', (founder() ? '<div class="fo-toolbar"><button class="btn btn--primary" id="sl-add">+ Add staff login</button></div>' : '') + logins +
       '<p class="fo-hint">A PIN is 6 to 12 digits, typed by you here and kept only as a scrambled digest. A new PIN, or turning a login off, signs that phone out. 5 wrong PINs pause a login for 15 minutes and email you.</p>') +
       card('Settings', '', '<div class="fo-form">' +
         '<label class="fo-field">Check photos with AI' + U.sel('ss-ai', [['on', 'On: works out room / bathroom / kitchen and clean or not'], ['off', 'Off: I check every photo myself']], st.ai) + '</label>' +
@@ -470,6 +470,7 @@
         '<h4 style="margin:14px 0 6px">Photos needed each day</h4>' + table(['Villa / suite', 'Rooms', 'Bathrooms', 'Kitchens'], areaRows, '') +
         (founder() ? '<div class="fo-toolbar"><button class="btn btn--primary" id="ss-save">Save settings</button></div>' : ''));
     var add = $('#sl-add', body); if (add) add.onclick = function () { loginForm({}); };
+    if (window.FoStaffAccess && founder()) window.FoStaffAccess.view($('#sl-access', body), d);   // switches per caretaker (founder/staff-access.js, FoStaffAccess.gs)
     $$('[data-edit]', body).forEach(function (b) { b.onclick = function () { loginForm(d.logins.filter(function (l) { return l.login_id === b.dataset.edit; })[0]); }; });
     $$('[data-out]', body).forEach(function (b) { b.onclick = function () { U.api('f.staffadmin.login.signout', { login_id: b.dataset.out }).then(function (j) { toast(j.ok ? 'Signed out ' + j.ended + ' phone(s)' : j.error, !j.ok); }); }; });
     var sv = $('#ss-save', body); if (sv) sv.onclick = function () {

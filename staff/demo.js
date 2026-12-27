@@ -149,6 +149,20 @@
       supRow({ kind: 'claim', status: 'reimbursed', item: 'बिजली मिस्त्री / Electrician', amount: 950, approved_amount: 950, paid_on: add(-12), has_bill: true }),
     ] };
   function supBack() { var s = D.supplies; s.owed = 0; s.pending = 0; s.paid = 0; s.claims.forEach(function (c) { if (c.status === 'approved') s.owed += c.approved_amount; if (c.status === 'submitted') s.pending += c.amount; if (c.status === 'reimbursed') s.paid += c.approved_amount; }); return delay({ ok: true, supplies: s }); }
+  /** Switches from Founder OS (FoStaffAccess.gs), copied here so the demo shows the same screen: ?demo=1&off=money,calendar turns those off. */
+  function demoAccess(h) {
+    var m = location.search.match(/[?&]off=([a-z,]+)/), off = m ? m[1].split(',') : [], a = {}, tm = add(1);
+    ['simple', 'guests', 'call', 'whatsapp', 'calendar', 'money', 'bills', 'supplies'].forEach(function (k) { a[k] = off.indexOf(k) < 0; });
+    h.access = a;
+    if (!a.calendar) { h.bookings = h.bookings.filter(function (b) { return b.checkin <= tm; }); h.blocks = h.blocks.filter(function (x) { return x.start <= tm; }); }
+    h.bookings.forEach(function (b) {
+      if (!a.guests) { b.adults = null; b.children = null; b.guests_hidden = true; }
+      if (!a.call && !a.whatsapp) { b.phone = ''; b.phone_hidden = true; }
+      if (!a.money) { b.collect = { state: 'off', amount: 0 }; b.bills_due = 0; b.paid_list = []; }
+    });
+    if (!a.money) h.money = null; if (!a.bills) h.bills = []; if (!a.supplies) delete h.supplies;
+    return h;
+  }
   function supBill(amount) {
     var c = document.createElement('canvas'); c.width = 360; c.height = 480; var g = c.getContext('2d');
     g.fillStyle = '#fffdf6'; g.fillRect(0, 0, 360, 480); g.fillStyle = '#333'; g.font = 'bold 22px sans-serif'; g.fillText('SAMPLE BILL', 100, 50); g.font = '16px sans-serif';
@@ -158,7 +172,7 @@
   function delay(v) { return new Promise(function (res) { setTimeout(function () { res(clone(v)); }, 350); }); }
   window.StaffDemo = {
     api: function (action, b) {
-      if (action === 'f.st.home') return delay(D);
+      if (action === 'f.st.home') return delay(demoAccess(clone(D)));
       if (action === 'f.st.mgr.board') return delay(mgrBoard());
       if (action === 'f.st.mgr.img') { var px = D.photos.filter(function (x) { return x.photo_id === b.photo_id; })[0] || {}; return delay({ ok: true, image: demoPic((px.area || 'room').toUpperCase(), { room: 40, bathroom: 190, kitchen: 100 }[px.area] || 40) }); }
       if (action === 'f.st.mgr.photo') { var pr2 = D.photos.filter(function (x) { return x.photo_id === b.photo_id; })[0]; if (b.review === 'redo' && !b.note) return delay({ ok: false, code: 'note' }); pr2.review = b.review; pr2.review_note = b.note || ''; return delay({ ok: true, photo: pr2 }); }
