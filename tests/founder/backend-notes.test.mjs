@@ -105,10 +105,14 @@ test('reports: PDFs and indexed pages in the Drive folder become report notes on
     { key: 'bad', url: 'javascript:alert(1)', title: 'Bad link' },
   ] });
   env.files.set('IDX1ABCDEFGHIJ', { data: index, type: 'application/json', name: 'founder-notes-index.json', parent: folderId, getBytes() { return [...Buffer.from(this.data)]; }, getDataAsString() { return this.data; } });
+  const extra = JSON.stringify({ reports: [{ key: 'outside-1', url: 'https://share.example/abc', title: 'Outside article', category: 'other', source: 'Outside article' }] });
+  env.files.set('IDX2ABCDEFGHIJ', { data: extra, type: 'application/json', name: 'founder-notes-index-2026-12-27.json', parent: folderId, getBytes() { return [...Buffer.from(this.data)]; }, getDataAsString() { return this.data; } });
   l = env.api({ action: 'f.notes.list', token: ft });
   assert.equal(l.reports_added, 0, 'checked at most every 5 minutes');
   l = env.api({ action: 'f.notes.list', token: ft, sync: true });
-  assert.equal(l.reports_added, 3, JSON.stringify(l.reports_error));
+  assert.equal(l.reports_added, 4, JSON.stringify(l.reports_error));
+  const outside = l.notes.find(n => n.title === 'Outside article');
+  assert.equal(outside.category, 'other'); assert.equal(outside.links[0].url, 'https://share.example/abc');
   const plan = l.notes.find(n => n.title === 'Sample plan 2027');
   assert.equal(plan.category, 'marketing'); assert.equal(plan.note_date, '2026-12-26'); assert.equal(plan.tags, 'ads, plan');
   assert.deepEqual(plan.links, [{ kind: 'pdf', label: 'Open PDF', file_id: 'PDF1ABCDEFGHIJ' }]);
