@@ -11,7 +11,7 @@
 #   REELS_MODE    private (default: YouTube upload stays private, nothing on Instagram) | scheduled (YouTube goes public at the
 #                 learned hour) | public (YouTube public, Instagram posted). Only the owner sets scheduled/public.
 # Secrets: CLAUDE_CODE_OAUTH_TOKEN (exists), YT_API_KEY, YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN, IG_TOKEN, IG_USER_ID,
-#          REELS_MUSIC_KEY (decrypts licensed tracks in reels-data/music/*.enc), FOUNDER_OS_KEY (not needed here).
+#          PEXELS_API_KEY (free stock video), REELS_MUSIC_KEY (decrypts licensed tracks in reels-data/music/*.enc), FOUNDER_OS_KEY (not needed here).
 name: Reels engine
 
 on:
@@ -132,6 +132,12 @@ jobs:
           s = json.load(open("reels/work/script.json")); s["date"] = (dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=30)).date().isoformat()
           json.dump(s, open("reels/work/script.json", "w"), indent=1, ensure_ascii=False)
           PY
+
+      - name: Real video footage (own clips, then Pexels for mood shots)
+        continue-on-error: true
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: python scripts/reels/footage.py reels/work/script.json reels/work/footage.json reels/work/footage
 
       - name: Licensed music (decrypted only on the runner)
         env:

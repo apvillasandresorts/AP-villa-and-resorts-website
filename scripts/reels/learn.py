@@ -16,6 +16,8 @@ FORMATS = {
     "ujjain_update": "Dated Ujjain update (crowd, timings, event) from today's news, sourced",
     "guide_tip": "One practical tip from a blog post (booking, timings, what to carry)",
     "festival_countdown": "Countdown to the next big date (New Year, Mahashivratri, Simhastha 2028)",
+    "mistakes_list": "'N mistakes first-timers make at Mahakal / in Ujjain': numbered, practical, made to be forwarded",
+    "itinerary_fast": "'2 days in Ujjain, every stop': fast numbered itinerary people save",
 }
 DIMENSIONS = ("format", "topic", "song_source", "length", "hour")
 MIN_AGE_H = 48

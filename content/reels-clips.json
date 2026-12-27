@@ -1,0 +1,4 @@
+{
+ "_readme": "Real video clips the reels engine may use. Own footage only (shot by the owner or the caretaker), or footage licensed to AP Villas. Put the file under assets/reels-clips/ (MP4, vertical, 5-20 s, steady), then add {path, tags, villa (or null), place (e.g. harsiddhi, ram-ghat, mahakal-corridor) or null}. Never clips taken from other people's reels or YouTube videos.",
+ "clips": []
+}

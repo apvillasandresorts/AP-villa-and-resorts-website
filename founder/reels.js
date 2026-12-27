@@ -15,7 +15,7 @@
   var CDN = 'https://cdn.jsdelivr.net/gh/' + REPO + '@';
   var RUN = 'https://github.com/' + REPO + '/actions/workflows/reels.yml';
   var X = { log: null, day: {}, at: 0, err: null };
-  var FMT = { pov_time: 'POV moment', stay_tour: 'Stay tour', mahakal_story: 'Mahakal story', ujjain_update: 'Ujjain update', guide_tip: 'Guide tip', festival_countdown: 'Festival countdown' };
+  var FMT = { pov_time: 'POV moment', stay_tour: 'Stay tour', mahakal_story: 'Mahakal story', ujjain_update: 'Ujjain update', guide_tip: 'Guide tip', festival_countdown: 'Festival countdown', mistakes_list: 'Mistakes to avoid', itinerary_fast: 'Fast itinerary' };
 
   function n0(v) { return v == null ? '—' : Math.round(Number(v) || 0).toLocaleString('en-IN'); }
   function badge(t, cls) { return '<span class="fo-badge' + (cls ? ' ' + cls : '') + '">' + esc(t) + '</span>'; }
@@ -107,6 +107,7 @@
         ['YouTube uploads', yt2, 'You approve upload access once in Google for the AP Villas and Resorts channel. Until then reels are made and kept here, not uploaded.'],
         ['YouTube trend search', !/YT_API_KEY/.test(miss), 'A free YouTube Data API key (Google Cloud), saved as the repo secret YT_API_KEY.'],
         ['Instagram posting and trending songs', ig3 && B2.instagram, 'Instagram must be a Business or Creator account linked to a Facebook Page; you approve access once in Meta.'],
+        ['Stock video for mood shots', false, 'A free Pexels API key, saved as the repo secret PEXELS_API_KEY (lamps, bells, aarti flames; licence allows ads, no credit needed).'],
         ['Licensed music library', false, 'Optional: 20–30 tracks from the YouTube Audio Library (free, no copyright claims). Until then the engine composes its own music.'],
         ['Your own clips', false, 'Short steady phone videos (rooftop at dusk, rooms, Harsiddhi lamps, Ram Ghat) make reels look real. Send them in the chat.'],
       ];

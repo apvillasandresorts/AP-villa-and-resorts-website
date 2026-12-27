@@ -17,8 +17,8 @@ LIB = json.load(open(os.path.join(ROOT, "content", "photo-library.json")))["phot
 BANNED = ["nestled", "hidden gem", "look no further", "in today's world", "unforgettable experience", "a must-visit", "must visit",
           "embark on a journey", "boasts", "plethora", "delve", "rest assured", "world-class", "luxury", "5-star", "five star", "best hotel"]
 FREE_WORDS = re.compile(r"\b(free|complimentary|no charge|at no cost)\b", re.I)
-FORMATS = {"pov_time", "stay_tour", "mahakal_story", "ujjain_update", "guide_tip", "festival_countdown"}
-NEEDS_SOURCE = {"mahakal_story", "ujjain_update", "guide_tip", "festival_countdown"}
+FORMATS = {"pov_time", "stay_tour", "mahakal_story", "ujjain_update", "guide_tip", "festival_countdown", "mistakes_list", "itinerary_fast"}
+NEEDS_SOURCE = {"mahakal_story", "ujjain_update", "guide_tip", "festival_countdown", "mistakes_list", "itinerary_fast"}
 MOVES = ["push", "drift_left", "rise", "pull", "drift_right"]
 TRANSITIONS = ["leak", "whip", "fade", "cut", "cut", "zoom", "fade", "whip", "cut", "leak", "fade", "cut"]
 
@@ -49,10 +49,13 @@ def check(s):
     if s.get("format") not in FORMATS: errs.append(f"format must be one of {sorted(FORMATS)}")
     if s.get("format") in NEEDS_SOURCE and not s.get("sources"): errs.append(f"{s.get('format')} needs at least one source URL")
     hook = s.get("hook") or []
+    hook = [h.replace("*", "") for h in hook]
     if hook and len(hook[0].split()) > 11: errs.append("hook line 1 is over 11 words: the first second must read at a glance")
-    texts = list(hook) + [c.get("text", "") for c in s.get("captions", [])] + [c.get("sub", "") for c in s.get("captions", [])]
+    texts = list(hook) + [c.get("text", "").replace("*", "") for c in s.get("captions", [])] + [c.get("sub", "") for c in s.get("captions", [])]
+    if len(s.get("captions", [])) > 4: errs.append("at most 4 captions: each stays on screen 3+ seconds")
     for c in s.get("captions", []):
-        if len(c.get("text", "").split()) > 11: errs.append(f"caption over 11 words: {c['text']!r}")
+        if c.get("text", "").count("*") not in (0, 2): errs.append(f"mark exactly one gold word with *asterisks*: {c.get('text')!r}")
+        if len(c.get("text", "").replace("*", "").split()) > 11: errs.append(f"caption over 11 words: {c['text']!r}")
         a, b = (c.get("shots") or [0, 0])[:2]
         if not (0 <= a <= b < len(s.get("shots", []))): errs.append(f"caption shots out of range: {c.get('text')!r}")
     if not 6 <= len(s.get("shots", [])) <= 14: errs.append("use 6-14 shots")
@@ -88,7 +91,19 @@ def pick_photos(tags, villa, n, used, place=False):
     return [p for p in scored if size_ok(p)][:n]
 
 
-def build(s, data_dir=None):
+def pick_clip(tags, clips, used, mood_ok):
+    tagset = set(t.lower() for t in tags)
+    best = None
+    for c in clips:
+        if c["path"] in used: continue
+        if c.get("mood") and not mood_ok: continue
+        ov = len(tagset & set(t.lower() for t in c.get("tags", [])))
+        if ov and (best is None or ov > best[0]): best = (ov, c)
+    return best[1] if best else None
+
+
+def build(s, data_dir=None, footage=None):
+    clips = json.load(open(footage)).get("clips", []) if footage and os.path.exists(footage) else []
     used = set()
     if data_dir and os.path.exists(os.path.join(data_dir, "log.json")):
         for r in json.load(open(os.path.join(data_dir, "log.json"))).get("reels", [])[-7:]:
@@ -98,20 +113,39 @@ def build(s, data_dir=None):
     if not hook_p: hook_p = pick_photos(["exterior", "night"], villa, 1, used)
     taken = {hook_p[0]["path"]}
     shots = []
+    LAYOUTS = ["full", "frame", "full", "stack", "full", "frame", "full", "split", "full", "frame"]
+    PLACE = {"temple", "ghat", "ram ghat", "mahakaleshwar", "harsiddhi", "kal-bhairav", "shipra", "kshipra", "ujjain", "deity", "shiva", "painting", "night", "aarti"}
+    vi = 0
     for i, sh in enumerate(s["shots"]):
         tags = sh.get("tags") or []
-        place = bool(set(t.lower() for t in tags) & {"temple", "ghat", "ram ghat", "mahakaleshwar", "harsiddhi", "kal-bhairav", "shipra", "kshipra", "ujjain", "deity", "shiva", "painting"})
-        cands = [p for p in pick_photos(tags, villa, 12, used | taken, place=place) if p["path"] not in taken]
+        # real video first: own clips for any tag, stock clips only for mood shots
+        clip = pick_clip(tags, clips, taken, mood_ok="mood" in tags or bool(set(tags) & {"diya", "aarti", "bells", "river", "flowers", "incense", "lamp"}))
+        if clip:
+            taken.add(clip["path"])
+            shots.append({"video": clip["path"], "photo": None, "layout": "video", "transition": sh.get("transition") or TRANSITIONS[i % len(TRANSITIONS)],
+                          "credit": clip.get("credit") if clip.get("source") != "own" else None, "particles": True})
+            continue
+        place = bool(set(t.lower() for t in tags) & PLACE - {"night"}) or ("night" in tags and len(tags) == 1)
+        cands = [p for p in pick_photos(tags, villa, 14, used | taken, place=place) if p["path"] not in taken]
         if not cands: cands = [p for p in pick_photos([], villa, 30, used | taken) if p["path"] not in taken]
         if not cands: break
         p = cands[0]; taken.add(p["path"])
-        shots.append({"photo": p["path"], "move": sh.get("move") or MOVES[i % len(MOVES)],
-                      "transition": sh.get("transition") or TRANSITIONS[i % len(TRANSITIONS)], "credit": credit(p)})
+        layout = sh.get("layout") or ("full" if place else LAYOUTS[vi % len(LAYOUTS)])
+        if not place: vi += 1
+        item = {"photo": p["path"], "layout": layout, "move": sh.get("move") or MOVES[i % len(MOVES)],
+                "transition": sh.get("transition") or TRANSITIONS[i % len(TRANSITIONS)], "credit": credit(p), "particles": place}
+        if layout in ("stack", "split"):
+            extra = [q for q in cands[1:] if q["path"] not in taken][: 2 if layout == "stack" else 1]
+            if len(extra) < (2 if layout == "stack" else 1): item["layout"] = "frame"
+            else:
+                item["photos"] = [q["path"] for q in extra]; taken.update(item["photos"])
+        shots.append(item)
     hook = s["hook"] if isinstance(s["hook"], list) else [s["hook"]]
     style = (s.get("music") or {}).get("style", "cinematic")
-    spec = {"hook": {"photo": hook_p[0]["path"], "lines": hook[:2], "credit": credit(hook_p[0])},
-            "shots": shots, "captions": s["captions"], "beats_per_shot": [2],
-            "endcard": {"tag": s.get("endcard_tag") or "Where devotion feels at home", "cta": "Book direct on WhatsApp", "seconds": 3.2},
+    spec = {"hook": {"photo": hook_p[0]["path"], "lines": hook[:2], "label": s.get("hook_label"), "credit": credit(hook_p[0]),
+                     "particles": s.get("format") != "stay_tour"},
+            "shots": shots, "captions": s["captions"][:4], "beats_per_shot": [4, 2, 2, 4, 2, 4],
+            "endcard": {"tag": s.get("endcard_tag") or "Where devotion feels at home", "cta": "Book direct on WhatsApp", "seconds": 3.6},
             "music_style": style}
     return spec, sorted(taken)
 
@@ -124,7 +158,7 @@ def main():
     data = a[a.index("--data") + 1] if "--data" in a else None
     s = json.load(open(a[0])); errs = check(s)
     if errs: sys.exit("script fails checks:\n" + "\n".join(errs))
-    spec, photos = build(s, data)
+    spec, photos = build(s, data, os.path.join(os.path.dirname(os.path.abspath(a[0])), "footage.json"))
     json.dump(spec, open(a[1], "w"), indent=1, ensure_ascii=False)
     meta = {k: s.get(k) for k in ("date", "format", "topic", "idea", "hook", "youtube", "instagram", "sources")}
     meta["photos"] = photos; meta["song_source"] = "instagram_trending" if (s.get("instagram") or {}).get("audio_id") else "own"
