@@ -4,8 +4,8 @@
  "topic": "harsiddhi-evening-aarti",
  "idea": "Owner's reference reel 'It's 7 pm in Ujjain and you are at Harsiddhi Mata Mandir' got 5.2K likes in a day; our Harsiddhi guide says the Deep Stambh lamp towers are lit around the 7 PM evening aarti, about 600 m to 1 km from Mahakal.",
  "hook": [
-  "It's 7 PM in Ujjain",
-  "and you're at Harsiddhi Mata Mandir"
+  "It's *7 PM* in Ujjain",
+  "and you're at Harsiddhi"
  ],
  "hook_tags": [
   "harsiddhi",
@@ -26,15 +26,21 @@
   {
    "tags": [
     "bedroom",
-    "light"
+    "wall-art"
    ],
    "move": "push",
    "transition": "whip"
   },
   {
    "tags": [
-    "wall-art",
-    "decor"
+    "bedroom",
+    "light"
+   ],
+   "transition": "fade"
+  },
+  {
+   "tags": [
+    "bedroom"
    ],
    "move": "drift_left",
    "transition": "cut"
@@ -43,24 +49,22 @@
    "tags": [
     "bedroom"
    ],
-   "move": "pull",
-   "transition": "fade"
+   "transition": "zoom"
   },
   {
    "tags": [
     "lounge",
     "sitting-area"
    ],
-   "move": "drift_right",
-   "transition": "zoom"
+   "move": "pull",
+   "transition": "fade"
   },
   {
    "tags": [
-    "amenities",
-    "kitchenette"
+    "decor",
+    "light"
    ],
-   "move": "push",
-   "transition": "fade"
+   "transition": "whip"
   },
   {
    "tags": [
@@ -69,41 +73,34 @@
    ],
    "move": "push",
    "transition": "leak"
-  },
-  {
-   "tags": [
-    "bedroom"
-   ],
-   "move": "pull",
-   "transition": "fade"
   }
  ],
  "captions": [
   {
-   "text": "Mahakal is a short walk away",
-   "sub": "Ujjain, after the evening aarti",
+   "text": "Mahakal, a short *walk* away",
+   "sub": "After the evening aarti",
    "shots": [
     0,
     0
    ]
   },
   {
-   "text": "Then a calm room, close to it all",
+   "text": "Then a *calm* room, close to it all",
    "sub": "Rudrangan Suites",
    "shots": [
     1,
-    2
+    3
    ]
   },
   {
-   "text": "Within 2 km of Mahakaleshwar",
+   "text": "Within *2 km* of Mahakaleshwar",
    "shots": [
-    3,
+    4,
     5
    ]
   },
   {
-   "text": "Ujjain evenings, the way they should feel",
+   "text": "Ujjain *evenings*, the way they should feel",
    "shots": [
     6,
     7
@@ -131,5 +128,6 @@
  },
  "sources": [
   "https://www.apvillasandresorts.in/blog/harsiddhi-mata-temple-guide.html"
- ]
+ ],
+ "hook_label": "Ujjain \u00b7 evening aarti"
 }

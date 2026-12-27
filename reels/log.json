@@ -5,7 +5,7 @@
    "made_at": "2026-12-27T17:29:00Z",
    "format": "pov_time",
    "topic": "harsiddhi-evening-aarti",
-   "hook": "It's 7 PM in Ujjain / and you're at Harsiddhi Mata Mandir",
+   "hook": "It's 7 PM in Ujjain / and you're at Harsiddhi",
    "song": "own:cinematic:28",
    "music": "own:cinematic:28",
    "song_source": "own",
@@ -21,7 +21,9 @@
     "villas/rudrangan/IMG_4015.jpg",
     "villas/rudrangan/IMG_4016.jpg",
     "villas/rudrangan/IMG_4021.jpg",
-    "villas/rudrangan/IMG_4022.jpg"
+    "villas/rudrangan/IMG_4022.jpg",
+    "villas/rudrangan/IMG_4024.jpg",
+    "villas/rudrangan/IMG_4027.jpg"
    ],
    "sources": [
     "https://www.apvillasandresorts.in/blog/harsiddhi-mata-temple-guide.html"
@@ -29,8 +31,7 @@
    "youtube_title": "It's 7 PM in Ujjain and you're at Harsiddhi Mata Mandir #Shorts",
    "exploring": true,
    "status": "sample",
-   "mode": "preview",
-   "files_sha": "9be34b131fcc778442462cafbacc0dc0dad9f020"
+   "mode": "preview"
   }
  ],
  "updated_at": "2026-12-27T17:30:00Z"
