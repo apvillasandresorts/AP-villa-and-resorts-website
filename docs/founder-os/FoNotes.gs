@@ -11,13 +11,21 @@
  * - f.notes.pin      pin / unpin
  * - f.notes.delete   remove a note; it is kept whole in DeletedRecords (kind "note") so it can be brought back
  * - f.notes.restore  bring back a removed note (the "Undo" after a delete)
+ * - f.notes.file     a PDF linked to a note, sent to Founder OS to open (only a file that a note links to)
+ * - f.notes.upload   attach a PDF from the phone or computer: saved in the private Drive folder below, linked to the note
+ *
+ * Reports: every PDF put in the private Drive folder "AP Villas Founder Notes Reports" (owned by the business Google account) becomes
+ * a "Report" note by itself, with a button that opens the PDF. A file founder-notes-index.json in that folder can give a report its
+ * title, date, category and a short summary, and can list reports that are pages (a link) rather than PDFs. Each file or index entry is
+ * brought in once: an edited or removed report note is never overwritten or brought back. Checked at most every 5 minutes.
  *
  * Long notes: a sheet cell holds 5,000 characters here (foCell_), so the text is stored across body … body_4 (19,600 characters);
  * a removed note keeps the same four parts in DeletedRecords.
  * Self-installing: the live project needs only this one new file, placed after the others. No other file changes.
  */
 const FO_NOTES = {
-  CATS: { strategy: 'Strategy', decision: 'Decision', platform: 'Platform advice', operations: 'Operations', marketing: 'Marketing', finance: 'Finance', idea: 'Idea', other: 'Other' },
+  CATS: { report: 'Report', strategy: 'Strategy', decision: 'Decision', platform: 'Platform advice', operations: 'Operations', marketing: 'Marketing', finance: 'Finance', idea: 'Idea', other: 'Other' },
+  FOLDER: 'AP Villas Founder Notes Reports', INDEX: 'founder-notes-index.json', MAX_LINKS: 10, MAX_PDF: 15 * 1024 * 1024, SYNC_S: 300,
   CHUNK: 4900, PARTS: ['body', 'body_2', 'body_3', 'body_4'], MAX_BODY: 19600, MAX_NOTES: 2000,
   // the first note, saved once when the notebook is first opened (deleting it later does not bring it back)
   SEED: {
@@ -56,7 +64,72 @@ function foNoteSplit_(body) { const p = foNotePieces_(body, FO_NOTES.PARTS.lengt
 function foNoteJoin_(r) { return FO_NOTES.PARTS.map(k => r[k] || '').join(''); }
 function foNoteOut_(r) {
   return { note_id: r.note_id, title: r.title, body: foNoteJoin_(r), category: FO_NOTES.CATS[r.category] ? r.category : 'other', tags: r.tags || '', source: r.source || '', note_date: r.note_date || '',
-    pinned: r.pinned === 'yes', created_at: r.created_at, created_by: r.created_by, updated_at: r.updated_at, updated_by: r.updated_by, version: Number(r.version || 1) };
+    pinned: r.pinned === 'yes', links: foNoteLinksOf_(r), origin: r.origin || '', created_at: r.created_at, created_by: r.created_by, updated_at: r.updated_at, updated_by: r.updated_by, version: Number(r.version || 1) };
+}
+/** A note's links: [{ kind: 'pdf', label, file_id } | { kind: 'page', label, url }]. Only https pages; a PDF is a Drive file id. */
+function foNoteLinksOf_(r) { let l = []; try { l = JSON.parse(r.links || '[]'); } catch (e) {} return Array.isArray(l) ? l : []; }
+function foNoteLinksClean_(list) {
+  const out = [];
+  (Array.isArray(list) ? list : []).slice(0, FO_NOTES.MAX_LINKS).forEach(x => {
+    if (!x) return;
+    const label = foNoteClean_(x.label, 120);
+    if (x.kind === 'pdf' && /^[A-Za-z0-9_-]{2,100}$/.test(String(x.file_id || ''))) out.push({ kind: 'pdf', label: label || 'PDF', file_id: String(x.file_id) });
+    else if (x.kind !== 'pdf' && /^https:\/\/[^\s<>"']{4,600}$/.test(String(x.url || '').trim())) out.push({ kind: 'page', label: label || 'Open', url: String(x.url).trim() });
+  });
+  return JSON.stringify(out);
+}
+function foNoteDriveUrl_(id) { return 'https://drive.google.com/file/d/' + id + '/view'; }
+function foNoteFolder_() {
+  const id = foSettings_().notes_folder;
+  if (id) { try { const f = DriveApp.getFolderById(id); if (f && f.getName() === FO_NOTES.FOLDER) return f; } catch (e) {} }
+  const root = DriveApp.getRootFolder(), it = root.getFoldersByName(FO_NOTES.FOLDER);
+  const f = it.hasNext() ? it.next() : root.createFolder(FO_NOTES.FOLDER);
+  foSettingSet_('notes_folder', f.getId());
+  return f;
+}
+function foNoteTitleOf_(name) { return String(name || 'Report').replace(/\.pdf$/i, '').replace(/[_]+/g, ' ').replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) || 'Report'; }
+/** Brings new reports in from the Drive folder (PDFs, and page links listed in the index file). Each key once. */
+function foNotesSync_(user, force) {
+  const cache = CacheService.getScriptCache();
+  if (!force && cache.get('FO_NOTES_SYNC')) return { skipped: true };
+  cache.put('FO_NOTES_SYNC', '1', FO_NOTES.SYNC_S);
+  let folder; try { folder = foNoteFolder_(); } catch (e) { return { error: 'The reports folder in Drive could not be opened.' }; }
+  let seen = []; try { seen = JSON.parse(foSettings_().notes_imported || '[]'); } catch (e) {}
+  const known = {}; seen.forEach(k => { known[k] = 1; });
+  foRows_('FounderNotes').forEach(r => { if (r.origin) known[r.origin] = 1; foNoteLinksOf_(r).forEach(l => { if (l.file_id) known['file:' + l.file_id] = 1; }); });
+  const files = [], it = folder.getFiles();
+  while (it.hasNext()) files.push(it.next());
+  let index = [];
+  const ix = files.find(f => f.getName() === FO_NOTES.INDEX);
+  if (ix) { try { const j = JSON.parse(DriveApp.getFileById(ix.getId()).getBlob().getDataAsString()); index = Array.isArray(j) ? j : (j.reports || []); } catch (e) {} }
+  const byFile = {}; index.forEach(e => { if (e && e.file) byFile[String(e.file)] = e; });
+  const add = [], now = foNow_();
+  const make = (key, e, links, fallbackTitle, fallbackDate) => {
+    const body = foNoteClean_(e.summary, 4000) + (e.summary ? '\n\n' : '') + (links[0].kind === 'pdf' ? 'Tap “Open PDF” to read the report.' : 'Tap the button below to open the report.');
+    add.push(Object.assign({ note_id: foId_('NOTE'), title: foNoteClean_(e.title, 160) || fallbackTitle, category: FO_NOTES.CATS[e.category] ? e.category : 'report',
+      tags: foNoteTags_(e.tags || 'report'), source: foNoteClean_(e.source, 200) || 'Report', note_date: foDate_(e.date) || fallbackDate || '', pinned: e.pinned ? 'yes' : '',
+      links: foNoteLinksClean_(links), origin: key, created_at: now, created_by: 'reports folder', updated_at: now, updated_by: 'reports folder', version: 1 }, foNoteSplit_(body)));
+    known[key] = 1; seen.push(key);
+  };
+  files.filter(f => f.getMimeType() === 'application/pdf').forEach(f => {
+    const key = 'file:' + f.getId(); if (known[key]) return;
+    const e = byFile[f.getName()] || {}, d = f.getDateCreated ? Utilities.formatDate(f.getDateCreated(), FO.TZ, 'yyyy-MM-dd') : '';
+    make(key, e, [{ kind: 'pdf', label: 'Open PDF', file_id: f.getId() }], foNoteTitleOf_(f.getName()), d);
+  });
+  index.filter(e => e && e.url && !e.file).forEach(e => {
+    const key = 'page:' + String(e.key || e.url).slice(0, 200); if (known[key]) return;
+    if (!/^https:\/\//.test(String(e.url))) return;
+    make(key, e, [{ kind: 'page', label: foNoteClean_(e.label, 60) || 'Open the report', url: String(e.url) }], 'Report', '');
+  });
+  if (add.length) {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      add.forEach(r => foAppend_('FounderNotes', r));
+      foSettingSet_('notes_imported', JSON.stringify(seen.slice(-3000)));
+      foAudit_(user.email, 'notes_reports_in', add.length + ' report' + (add.length > 1 ? 's' : '') + ' from the Drive folder', 'ok');
+    } finally { lock.releaseLock(); }
+  }
+  return { added: add.length };
 }
 function foNoteRow_(id) { return foRows_('FounderNotes').find(r => r.note_id === id); }
 function foNoteSeed_(user) {
@@ -72,9 +145,11 @@ function foNoteSeed_(user) {
 function foNotesList_(b, user) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try { foNoteSeed_(user); } finally { lock.releaseLock(); }
+  let sync = {}; try { sync = foNotesSync_(user, !!b.sync); } catch (e) { sync = { error: 'Reports from Drive could not be checked just now.' }; }
   const notes = foRows_('FounderNotes').map(foNoteOut_).sort((x, y) => (x.updated_at < y.updated_at ? 1 : -1));
   const deleted = foRows_('DeletedRecords').filter(d => d.kind === 'note').slice(-20).reverse().map(d => ({ deleted_id: d.deleted_id, deleted_at: d.deleted_at, summary: d.summary }));
-  return { notes, categories: FO_NOTES.CATS, deleted, max_body: FO_NOTES.MAX_BODY };
+  let folder_url = ''; try { const id = foSettings_().notes_folder; if (id) folder_url = 'https://drive.google.com/drive/folders/' + id; } catch (e) {}
+  return { notes, categories: FO_NOTES.CATS, deleted, max_body: FO_NOTES.MAX_BODY, reports_added: sync.added || 0, reports_error: sync.error || '', folder_url };
 }
 
 function foNotesSave_(b, user) {
@@ -85,6 +160,7 @@ function foNotesSave_(b, user) {
   const category = FO_NOTES.CATS[n.category] ? n.category : 'other', date = n.note_date ? foDate_(n.note_date) : '';
   if (n.note_date && !date) return { ok: false, error: 'The date is not valid.' };
   const rec = Object.assign({ title, category, tags: foNoteTags_(n.tags), source: foNoteClean_(n.source, 200), note_date: date, pinned: n.pinned ? 'yes' : '' }, foNoteSplit_(body));
+  if (n.links !== undefined) rec.links = foNoteLinksClean_(n.links);
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const now = foNow_();
@@ -146,14 +222,39 @@ function foNotesRestore_(b, user) {
   } finally { lock.releaseLock(); }
 }
 
+function foNotesFile_(b, user) {
+  const id = String(b.file_id || '');
+  if (!foRows_('FounderNotes').some(r => foNoteLinksOf_(r).some(l => l.kind === 'pdf' && l.file_id === id))) return { ok: false, error: 'This PDF is not linked to any note.' };
+  let f; try { f = DriveApp.getFileById(id); } catch (e) { return { ok: false, code: 'gone', error: 'The PDF is no longer in Drive (maybe it was moved or deleted).' }; }
+  if (f.getMimeType() !== 'application/pdf') return { ok: false, error: 'That file is not a PDF.' };
+  if (Number(f.getSize()) > FO_NOTES.MAX_PDF * 1.4) return { ok: false, code: 'big', error: 'This PDF is too big to open here. Use “Open in Drive”.', drive_url: foNoteDriveUrl_(id) };
+  foAudit_(user.email, 'note_pdf_open', id, 'ok');
+  return { name: f.getName(), mime: 'application/pdf', data: Utilities.base64Encode(f.getBlob().getBytes()), drive_url: foNoteDriveUrl_(id) };
+}
+
+function foNotesUpload_(b, user) {
+  const name = foNoteClean_(b.name, 150).replace(/[\\/:*?"<>|]+/g, ' ') || 'Report.pdf', data = String(b.data || '');
+  if (!data) return { ok: false, error: 'No file was sent.' };
+  if (data.length > FO_NOTES.MAX_PDF * 1.37) return { ok: false, error: 'The PDF is too big (up to 15 MB).' };
+  let bytes; try { bytes = Utilities.base64Decode(data); } catch (e) { return { ok: false, error: 'The file could not be read.' }; }
+  if (String.fromCharCode.apply(null, bytes.slice(0, 4).map(x => (x + 256) % 256)) !== '%PDF') return { ok: false, error: 'Only PDF files can be attached.' };
+  const folder = foNoteFolder_(), file = folder.createFile(Utilities.newBlob(bytes, 'application/pdf', /\.pdf$/i.test(name) ? name : name + '.pdf'));
+  const id = file.getId();
+  // remember it so the folder check does not also turn it into a separate report note
+  let seen = []; try { seen = JSON.parse(foSettings_().notes_imported || '[]'); } catch (e) {}
+  seen.push('file:' + id); foSettingSet_('notes_imported', JSON.stringify(seen.slice(-3000)));
+  foAudit_(user.email, 'note_pdf_upload', id + ' ' + name.slice(0, 80), 'ok');
+  return { link: { kind: 'pdf', label: name.replace(/\.pdf$/i, '').slice(0, 120), file_id: id } };
+}
+
 // ---------------------------------------------------------------- install ----------------
-// Joins the other files when the project loads (this file comes after them): the FounderNotes tab and five founder-only routes.
+// Joins the other files when the project loads (this file comes after them): the FounderNotes tab and seven founder-only routes.
 (function foNotesInstall_() {
   if (FO_TABS.FounderNotes) return;
-  FO_TABS.FounderNotes = ['note_id', 'title', 'category', 'tags', 'source', 'note_date', 'pinned', 'body', 'body_2', 'body_3', 'body_4', 'created_at', 'created_by', 'updated_at', 'updated_by', 'version'];
+  FO_TABS.FounderNotes = ['note_id', 'title', 'category', 'tags', 'source', 'note_date', 'pinned', 'links', 'origin', 'body', 'body_2', 'body_3', 'body_4', 'created_at', 'created_by', 'updated_at', 'updated_by', 'version'];
   const routes0 = foRoutes_;
   foRoutes_ = function () {
     return Object.assign(routes0(), { 'f.notes.list': [foNotesList_, 'founder'], 'f.notes.save': [foNotesSave_, 'founder'], 'f.notes.pin': [foNotesPin_, 'founder'],
-      'f.notes.delete': [foNotesDelete_, 'founder'], 'f.notes.restore': [foNotesRestore_, 'founder'] });
+      'f.notes.delete': [foNotesDelete_, 'founder'], 'f.notes.restore': [foNotesRestore_, 'founder'], 'f.notes.file': [foNotesFile_, 'founder'], 'f.notes.upload': [foNotesUpload_, 'founder'] });
   };
 })();
