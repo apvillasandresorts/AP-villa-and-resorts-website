@@ -2190,3 +2190,12 @@ html.sd-locked { overflow: hidden; }
 }
 @media (max-width: 600px) { .values-grid { grid-template-columns: 1fr; } .value-card { padding: 26px; } .about-facts li { font-size: 13px; padding: 8px 14px; } }
 @media (prefers-reduced-motion: reduce) { .mv-card::before, .mv-card--vision::after, .journey__step--now .journey__dot, .about-cta::before { animation: none !important; } }
+
+/* ---- Hosting milestone band (home, reviews section) ---- */
+.hosted-band { display: flex; align-items: center; justify-content: center; gap: 40px; max-width: 760px; margin: -12px auto 48px; padding: 26px 36px; border-radius: 26px; background: linear-gradient(150deg, #FFF8EA, #F6E7C6); border: 1px solid rgba(184,138,44,.35); box-shadow: var(--shadow-sm); text-align: center; }
+.hosted-band__item { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+.hosted-band__item b { font-family: var(--font-display); font-size: clamp(40px, 5vw, 56px); font-weight: 600; line-height: 1; color: var(--navy); }
+.hosted-band__item b em { font-style: normal; color: var(--gold); margin-left: 2px; }
+.hosted-band__item > span { font-size: 14px; color: var(--muted); font-weight: 500; }
+.hosted-band__rule { width: 1px; align-self: stretch; background: rgba(184,138,44,.45); }
+@media (max-width: 600px) { .hosted-band { flex-direction: column; gap: 18px; padding: 24px 20px; margin: -8px auto 36px; } .hosted-band__rule { width: 60%; height: 1px; align-self: center; } }
