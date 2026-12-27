@@ -69,7 +69,7 @@
     var P = {
       overview: 'M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z', bookings: 'M7 3v2M17 3v2M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',
       chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2', revenue: 'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6', studio: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 17h7M17.5 14v7',
-      trend: 'M3 17l6-6 4 4 8-8M15 7h6v6', web: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20', home: 'M3 11l9-8 9 8v10H3zM9 21v-6h6v6',
+      trend: 'M3 17l6-6 4 4 8-8M15 7h6v6', reels: 'M4 4h16v16H4zM4 8h16M8 4l2 4M14 4l2 4M10 12v5l4-2.5z', web: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20', home: 'M3 11l9-8 9 8v10H3zM9 21v-6h6v6',
       money: 'M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', guest: 'M16 21v-2a4 4 0 0 0-8 0v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', forecast: 'M3 12h4l3 8 4-16 3 8h4',
       ops: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21h-4v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1-2.8-2.8.1-.1A1.7 1.7 0 0 0 3.2 14H3v-4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1 2.8-2.8.1.1A1.7 1.7 0 0 0 10 3.2V3h4v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1 2.8 2.8-.1.1A1.7 1.7 0 0 0 20.8 10H21v4h-.2a1.7 1.7 0 0 0-1.4 1z',
       idea: 'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z', tag: 'M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01', report: 'M6 2h9l5 5v15H6zM14 2v6h6M9 13h6M9 17h6', plug: 'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4',
@@ -245,6 +245,7 @@
     { id: 'website', label: 'Website Analytics', ic: 'web' },
     { id: 'seo', label: 'SEO & Marketing', ic: 'search' },
     { id: 'growth', label: 'Growth & Strategy', ic: 'invest' },
+    { id: 'reels', label: 'Reels engine', ic: 'reels' },
     { id: 'trends', label: 'Trends & Events', ic: 'trend' },
     { id: 'forecast', label: 'Forecasting & Scenarios', ic: 'forecast' },
     { g: 'Decisions & reports' },

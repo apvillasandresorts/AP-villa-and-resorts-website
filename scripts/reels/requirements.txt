@@ -1,0 +1,6 @@
+numpy>=1.26
+librosa>=0.10.2
+soundfile>=0.12
+pillow>=10.3
+fonttools>=4.50
+brotli>=1.1

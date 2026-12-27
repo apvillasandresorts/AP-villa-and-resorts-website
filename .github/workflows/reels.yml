@@ -1,0 +1,260 @@
+# AP Villas reels engine: one cinematic reel a day for YouTube Shorts and Instagram Reels (owner request 27 Dec 2026).
+# Free: GitHub Actions on this public repo, the owner's Claude subscription token (same as the blog), official YouTube and
+# Instagram APIs. No paid services.
+#
+# Each run: read results of earlier reels -> learning step picks today's format -> real trend data (top Ujjain Shorts,
+# Instagram trending songs and hashtags, Google search demand, Ujjain news, blog posts) -> Claude writes the script ->
+# checks -> photos, music, cinematic edit on the beat -> files kept on the reels-data branch -> upload.
+#
+# Owner controls (repo variables, or Founder OS -> Reels engine shows them):
+#   REELS_ON      true = run every morning; otherwise only when started by hand (Actions -> Reels engine -> Run workflow)
+#   REELS_MODE    private (default: YouTube upload stays private, nothing on Instagram) | scheduled (YouTube goes public at the
+#                 learned hour) | public (YouTube public, Instagram posted). Only the owner sets scheduled/public.
+# Secrets: CLAUDE_CODE_OAUTH_TOKEN (exists), YT_API_KEY, YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN, IG_TOKEN, IG_USER_ID,
+#          REELS_MUSIC_KEY (decrypts licensed tracks in reels-data/music/*.enc), FOUNDER_OS_KEY (not needed here).
+name: Reels engine
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "private / scheduled / public (empty = repo variable REELS_MODE, default private)"
+        required: false
+        default: ""
+      format:
+        description: "Force a format: pov_time, stay_tour, mahakal_story, ujjain_update, guide_tip, festival_countdown (empty = learning step decides)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "40 23 * * *"   # 05:10 IST: made early, YouTube publishes it at the learned hour when mode is scheduled
+
+concurrency:
+  group: reels-engine
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  MODE: ${{ github.event.inputs.mode || vars.REELS_MODE || 'private' }}
+
+jobs:
+  reel:
+    if: github.event_name == 'workflow_dispatch' || vars.REELS_ON == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Reels data branch (log, files, playbook)
+        run: |
+          git fetch origin reels-data:reels-data 2>/dev/null || true
+          if git show-ref --quiet refs/heads/reels-data; then
+            git worktree add reels-data reels-data
+          else
+            git worktree add --detach reels-data && cd reels-data && git checkout --orphan reels-data && git rm -rfq . && cd ..
+            mkdir -p reels-data/reels
+            echo '{"git":{"deploymentEnabled":false}}' > reels-data/vercel.json
+            echo '{"reels":[]}' > reels-data/reels/log.json
+            cp content/reels-playbook.md reels-data/reels/playbook.md
+          fi
+          mkdir -p reels/work
+          cp reels-data/reels/playbook.md content/reels-playbook.md 2>/dev/null || true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Tools
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          pip install -q -r scripts/reels/requirements.txt
+
+      - name: Results of earlier reels (views, reach, watch-through)
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python scripts/reels/publish.py metrics reels-data/reels/log.json
+
+      - name: Learning step (today's format, length and hour)
+        run: python scripts/reels/learn.py reels-data/reels/log.json reels/work/learn.json
+
+      - name: Real trend data
+        continue-on-error: true
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          REELS_DATA_DIR: reels-data/reels
+        run: |
+          node scripts/news/run.mjs --dry || true
+          node scripts/search-demand/run.mjs --dry || true
+          python scripts/reels/trends.py reels/work/brief.json
+
+      - name: Today (IST)
+        id: today
+        run: echo "date=$(TZ=Asia/Kolkata date +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Write the script with Claude
+        id: writer
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            Follow content/reels-writer-instructions.md exactly and write today's reel script to reels/work/script.json.
+            Today's date (IST): ${{ steps.today.outputs.date }}
+            Format override from the owner (empty means use reels/work/learn.json): "${{ github.event.inputs.format }}"
+            Hard rules: property claims only from content/business-facts.json; never call breakfast or the shuttle free or complimentary;
+            stories and news need source URLs you opened; no git commands; write only reels/work/script.json.
+            Finish only when `python scripts/reels/plan.py --check reels/work/script.json` prints OK.
+          claude_args: >-
+            --model sonnet
+            --max-turns 40
+            --allowedTools "Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash(python scripts/reels/plan.py:*),Bash(python3 scripts/reels/plan.py:*)"
+            --permission-mode acceptEdits
+
+      - name: Script check (fallback template if the writer did not finish)
+        run: |
+          today=$(TZ=Asia/Kolkata date +%F)
+          if [ ! -f reels/work/script.json ] || ! python scripts/reels/plan.py --check reels/work/script.json; then
+            echo "::warning::Writer script missing or failing its checks; using a safe template."
+            python scripts/reels/fallback.py reels/work "$today"
+          fi
+          python - <<'PY'
+          import json, os, datetime as dt
+          s = json.load(open("reels/work/script.json")); s["date"] = (dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=30)).date().isoformat()
+          json.dump(s, open("reels/work/script.json", "w"), indent=1, ensure_ascii=False)
+          PY
+
+      - name: Licensed music (decrypted only on the runner)
+        env:
+          REELS_MUSIC_KEY: ${{ secrets.REELS_MUSIC_KEY }}
+        run: |
+          if [ -n "$REELS_MUSIC_KEY" ] && ls reels-data/music/*/*.enc >/dev/null 2>&1; then
+            for f in reels-data/music/*/*.enc; do
+              d="$RUNNER_TEMP/music/$(basename $(dirname $f))"; mkdir -p "$d"
+              openssl enc -d -aes-256-cbc -pbkdf2 -pass env:REELS_MUSIC_KEY -in "$f" -out "$d/$(basename ${f%.enc})"
+            done
+            echo "REELS_MUSIC_DIR=$RUNNER_TEMP/music" >> "$GITHUB_ENV"
+          else
+            echo "No licensed tracks yet: the engine composes its own music."
+          fi
+
+      - name: Make the reel (photos, music, cinematic edit on the beat)
+        id: make
+        run: |
+          day=$(python -c "import json;print(json.load(open('reels/work/script.json'))['date'])")
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+          python scripts/reels/make.py reels/work "reels-data/reels/$day" --data reels-data/reels
+          cp reels/work/script.json reels/work/learn.json "reels-data/reels/$day/"
+          cp reels/work/brief.json "reels-data/reels/$day/brief.json" 2>/dev/null || true
+
+      - name: Keep the files (reels-data branch)
+        id: keep
+        run: |
+          day=${{ steps.make.outputs.day }}
+          python - "$day" <<'PY'
+          import json, sys, datetime as dt
+          day = sys.argv[1]; d = f"reels-data/reels/{day}"
+          meta = json.load(open(f"{d}/meta.json")); learn = json.load(open(f"{d}/learn.json"))
+          log = json.load(open("reels-data/reels/log.json"))
+          log["reels"] = [r for r in log["reels"] if r.get("date") != day]
+          log["reels"].append({"date": day, "made_at": dt.datetime.utcnow().isoformat(timespec="seconds") + "Z", "format": meta["format"], "topic": meta["topic"],
+                               "hook": " / ".join(meta["hook"]) if isinstance(meta["hook"], list) else meta["hook"], "song": meta.get("song"), "music": meta.get("music"),
+                               "song_source": meta.get("song_source"), "length": meta.get("length"), "hour": meta.get("post_hour_ist"), "idea": meta.get("idea"),
+                               "photos": meta.get("photos"), "sources": meta.get("sources"), "youtube_title": meta["youtube"]["title"],
+                               "exploring": learn.get("format_reason", {}).get("exploring"), "status": "made"})
+          log["updated_at"] = dt.datetime.utcnow().isoformat(timespec="seconds") + "Z"
+          json.dump(log, open("reels-data/reels/log.json", "w"), indent=1, ensure_ascii=False)
+          PY
+          cd reels-data
+          git config user.name "AP Villas reels engine"; git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "Reel $day" && git push -q origin reels-data
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload to YouTube
+        id: yt
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          [ -z "$YT_REFRESH_TOKEN" ] && { echo "YouTube not connected yet."; exit 0; }
+          d=reels-data/reels/${{ steps.make.outputs.day }}
+          python scripts/reels/publish.py youtube "$d/reel.mp4" "$d/meta.json" "$MODE" > "$RUNNER_TEMP/yt.json"
+          cat "$RUNNER_TEMP/yt.json"
+
+      - name: Post to Instagram (only in public mode)
+        id: ig
+        continue-on-error: true
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: |
+          [ -z "$IG_TOKEN" ] && { echo "Instagram not connected yet."; exit 0; }
+          d=reels-data/reels/${{ steps.make.outputs.day }}
+          url="https://cdn.jsdelivr.net/gh/${{ github.repository }}@${{ steps.keep.outputs.sha }}/reels/${{ steps.make.outputs.day }}/reel-ig.mp4"
+          python scripts/reels/publish.py instagram "$url" "$d/meta.json" "$MODE" > "$RUNNER_TEMP/ig.json"
+          cat "$RUNNER_TEMP/ig.json"
+
+      - name: Record links
+        if: always() && steps.keep.outcome == 'success'
+        run: |
+          python - "${{ steps.make.outputs.day }}" "$RUNNER_TEMP" "$MODE" "${{ steps.keep.outputs.sha }}" <<'PY'
+          import json, os, sys
+          day, tmp, mode, sha = sys.argv[1:5]
+          log = json.load(open("reels-data/reels/log.json"))
+          r = next(x for x in log["reels"] if x["date"] == day)
+          for f in ("yt.json", "ig.json"):
+              p = os.path.join(tmp, f)
+              if os.path.exists(p) and os.path.getsize(p): r.update(json.loads(open(p).read().strip().splitlines()[-1]))
+          r["mode"] = mode; r["files_sha"] = sha; r["status"] = "uploaded" if r.get("youtube_id") or r.get("instagram_id") else "made"
+          json.dump(log, open("reels-data/reels/log.json", "w"), indent=1, ensure_ascii=False)
+          PY
+          cd reels-data && git add -A && (git commit -qm "Reel ${{ steps.make.outputs.day }}: links" && git push -q origin reels-data || true)
+
+  playbook:
+    # Sundays: Claude compares the best and worst reels and rewrites the playbook the writer follows (self-improving)
+    if: github.event_name == 'schedule' && vars.REELS_ON == 'true'
+    needs: reel
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Only on Sundays
+        id: day
+        run: echo "sunday=$([ $(TZ=Asia/Kolkata date +%u) = 7 ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+      - name: Reels data
+        if: steps.day.outputs.sunday == 'yes'
+        run: git fetch origin reels-data:reels-data && git worktree add reels-data reels-data && mkdir -p reels/work && python scripts/reels/learn.py reels-data/reels/log.json reels/work/learn.json
+      - name: Rewrite the playbook with Claude
+        if: steps.day.outputs.sunday == 'yes'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            You improve the AP Villas reels playbook. Read reels-data/reels/log.json (every reel with its labels and results),
+            reels/work/learn.json (leaderboard, best and worst reels) and reels-data/reels/playbook.md.
+            Compare the best and worst reels of the last 4 weeks: hooks, formats, topics, songs, length, posting hour, watch-through.
+            Rewrite reels-data/reels/playbook.md (under 60 lines): keep rules that still hold, add what the data now shows with the
+            numbers behind it, drop what the data contradicts, and add a dated "What changed this week" section at the top.
+            Never add rules about property facts (those come only from content/business-facts.json). Edit only that file. No git.
+          claude_args: >-
+            --model sonnet
+            --max-turns 20
+            --allowedTools "Read,Write,Edit,Glob,Grep"
+            --permission-mode acceptEdits
+      - name: Save the playbook
+        if: steps.day.outputs.sunday == 'yes'
+        run: |
+          cd reels-data && git config user.name "AP Villas reels engine" && git config user.email "actions@users.noreply.github.com"
+          git add reels/playbook.md && (git commit -qm "Playbook update $(date +%F)" && git push -q origin reels-data || true)

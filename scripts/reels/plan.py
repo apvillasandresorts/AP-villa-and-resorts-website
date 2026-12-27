@@ -1,0 +1,136 @@
+"""AP Villas reels engine: turn the writer's script into a render spec, and check it.
+
+usage:
+  python scripts/reels/plan.py --check reels/work/script.json            (the writer runs this until it passes)
+  python scripts/reels/plan.py reels/work/script.json reels/work/spec.json reels/work/meta.json [--data DATA_DIR]
+
+Checks: banned words and claims (free/complimentary breakfast or shuttle, hype words), caption and hook length,
+sources for stories and news, nothing marked TODO. Photo picks: villa photos from content/photo-library.json by tag,
+fresh ones first (not used in the last 7 reels); place photos only with licences that allow reuse in ads
+(CC0, public domain, CC BY with an on-screen credit; never CC BY-SA, which would put the reel itself under that licence).
+"""
+import json, os, re, subprocess, sys, datetime as dt
+from PIL import Image
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+LIB = json.load(open(os.path.join(ROOT, "content", "photo-library.json")))["photos"]
+BANNED = ["nestled", "hidden gem", "look no further", "in today's world", "unforgettable experience", "a must-visit", "must visit",
+          "embark on a journey", "boasts", "plethora", "delve", "rest assured", "world-class", "luxury", "5-star", "five star", "best hotel"]
+FREE_WORDS = re.compile(r"\b(free|complimentary|no charge|at no cost)\b", re.I)
+FORMATS = {"pov_time", "stay_tour", "mahakal_story", "ujjain_update", "guide_tip", "festival_countdown"}
+NEEDS_SOURCE = {"mahakal_story", "ujjain_update", "guide_tip", "festival_countdown"}
+MOVES = ["push", "drift_left", "rise", "pull", "drift_right"]
+TRANSITIONS = ["leak", "whip", "fade", "cut", "cut", "zoom", "fade", "whip", "cut", "leak", "fade", "cut"]
+
+
+def reusable(p):
+    lic = (p.get("license") or "").upper()
+    if p["path"].startswith("villas/"): return True
+    if "SA" in lic.replace("CC0", ""): return False
+    if lic in ("CC0", "PUBLIC DOMAIN"): return True
+    # CC BY needs a correct credit on screen: skip photos whose stored author name was cut short
+    return lic.startswith("CC BY ") and "…" not in (p.get("credit") or "…")
+
+
+def credit(p):
+    if p["path"].startswith("villas/") or not p.get("credit"): return None
+    who = (p.get("author") or "").strip()
+    if who.lower() == "unknown" or (p.get("license") or "").upper() in ("PUBLIC DOMAIN", "CC0"):
+        return "Photo: Wikimedia Commons, " + ("public domain" if "PUBLIC" in (p.get("license") or "").upper() else "CC0")
+    if who and "…" not in who and len(who) < 40:
+        return f"Photo: {who} / Wikimedia Commons, {p.get('license')}"
+    return p["credit"]
+
+
+def check(s):
+    errs = []
+    for k in ("date", "format", "topic", "hook", "shots", "captions", "youtube", "instagram"):
+        if not s.get(k): errs.append(f"missing {k}")
+    if s.get("format") not in FORMATS: errs.append(f"format must be one of {sorted(FORMATS)}")
+    if s.get("format") in NEEDS_SOURCE and not s.get("sources"): errs.append(f"{s.get('format')} needs at least one source URL")
+    hook = s.get("hook") or []
+    if hook and len(hook[0].split()) > 11: errs.append("hook line 1 is over 11 words: the first second must read at a glance")
+    texts = list(hook) + [c.get("text", "") for c in s.get("captions", [])] + [c.get("sub", "") for c in s.get("captions", [])]
+    for c in s.get("captions", []):
+        if len(c.get("text", "").split()) > 11: errs.append(f"caption over 11 words: {c['text']!r}")
+        a, b = (c.get("shots") or [0, 0])[:2]
+        if not (0 <= a <= b < len(s.get("shots", []))): errs.append(f"caption shots out of range: {c.get('text')!r}")
+    if not 6 <= len(s.get("shots", [])) <= 14: errs.append("use 6-14 shots")
+    yt, ig = s.get("youtube") or {}, s.get("instagram") or {}
+    if len(yt.get("title", "")) > 100: errs.append("YouTube title over 100 characters")
+    allt = " ".join(texts + [yt.get("title", ""), yt.get("description", ""), ig.get("caption", "")])
+    low = allt.lower()
+    for w in BANNED:
+        if w in low: errs.append(f"banned phrase: {w!r}")
+    for m in FREE_WORDS.finditer(allt):
+        ctx = low[max(0, m.start() - 60): m.end() + 60]
+        if any(x in ctx for x in ("breakfast", "shuttle", "stay", "room", "pickup", "pick-up", "wifi", "parking")):
+            errs.append(f"do not call our services free/complimentary: ...{ctx}...")
+    if "todo" in low: errs.append("text contains TODO")
+    if re.search(r"\b\d{1,2}\s*(guests|people|persons)\b", low): errs.append("no exact guest counts")
+    return errs
+
+
+def pick_photos(tags, villa, n, used, place=False):
+    pool = [p for p in LIB if reusable(p) and os.path.exists(os.path.join(ROOT, p["path"]))]
+    if place: pool = [p for p in pool if not p["path"].startswith("villas/")]
+    else: pool = [p for p in pool if p["path"].startswith(f"villas/{villa}/")] or [p for p in pool if p["path"].startswith("villas/")]
+    def size_ok(p):
+        try:
+            w, h = Image.open(os.path.join(ROOT, p["path"])).size
+            return min(w, h) >= 700
+        except Exception: return False
+    tagset = set(t.lower() for t in tags)
+    if not tagset & {"devotees", "people", "crowd"}:   # strangers posing in a photo make a reel look like someone's album
+        pool = [p for p in pool if not re.search(r"\b(men|man|women|woman|devotees|people|crowd|visitors|boy|girl|family|pilgrims)\b", (p.get("alt") or "").lower())]
+    plain = {"bathroom", "wardrobe", "hallway", "entrance"} - tagset   # unglamorous unless asked for
+    scored = sorted(pool, key=lambda p: (-len(tagset & set(t.lower() for t in p["tags"])), bool(plain & set(p["tags"])), p["path"] in used, p["path"]))
+    return [p for p in scored if size_ok(p)][:n]
+
+
+def build(s, data_dir=None):
+    used = set()
+    if data_dir and os.path.exists(os.path.join(data_dir, "log.json")):
+        for r in json.load(open(os.path.join(data_dir, "log.json"))).get("reels", [])[-7:]:
+            used.update(r.get("photos", []))
+    villa = s.get("villa") or "rudrangan"
+    hook_p = pick_photos(s.get("hook_tags") or ["mahakaleshwar", "night"], villa, 1, used, place=s.get("format") != "stay_tour")
+    if not hook_p: hook_p = pick_photos(["exterior", "night"], villa, 1, used)
+    taken = {hook_p[0]["path"]}
+    shots = []
+    for i, sh in enumerate(s["shots"]):
+        tags = sh.get("tags") or []
+        place = bool(set(t.lower() for t in tags) & {"temple", "ghat", "ram ghat", "mahakaleshwar", "harsiddhi", "kal-bhairav", "shipra", "kshipra", "ujjain", "deity", "shiva", "painting"})
+        cands = [p for p in pick_photos(tags, villa, 12, used | taken, place=place) if p["path"] not in taken]
+        if not cands: cands = [p for p in pick_photos([], villa, 30, used | taken) if p["path"] not in taken]
+        if not cands: break
+        p = cands[0]; taken.add(p["path"])
+        shots.append({"photo": p["path"], "move": sh.get("move") or MOVES[i % len(MOVES)],
+                      "transition": sh.get("transition") or TRANSITIONS[i % len(TRANSITIONS)], "credit": credit(p)})
+    hook = s["hook"] if isinstance(s["hook"], list) else [s["hook"]]
+    style = (s.get("music") or {}).get("style", "cinematic")
+    spec = {"hook": {"photo": hook_p[0]["path"], "lines": hook[:2], "credit": credit(hook_p[0])},
+            "shots": shots, "captions": s["captions"], "beats_per_shot": [2],
+            "endcard": {"tag": s.get("endcard_tag") or "Where devotion feels at home", "cta": "Book direct on WhatsApp", "seconds": 3.2},
+            "music_style": style}
+    return spec, sorted(taken)
+
+
+def main():
+    a = sys.argv[1:]
+    if a[0] == "--check":
+        s = json.load(open(a[1])); errs = check(s)
+        print("\n".join(errs) if errs else "OK: script passes"); sys.exit(1 if errs else 0)
+    data = a[a.index("--data") + 1] if "--data" in a else None
+    s = json.load(open(a[0])); errs = check(s)
+    if errs: sys.exit("script fails checks:\n" + "\n".join(errs))
+    spec, photos = build(s, data)
+    json.dump(spec, open(a[1], "w"), indent=1, ensure_ascii=False)
+    meta = {k: s.get(k) for k in ("date", "format", "topic", "idea", "hook", "youtube", "instagram", "sources")}
+    meta["photos"] = photos; meta["song_source"] = "instagram_trending" if (s.get("instagram") or {}).get("audio_id") else "own"
+    json.dump(meta, open(a[2], "w"), indent=1, ensure_ascii=False)
+    print(f"spec: {len(spec['shots'])} shots, hook photo {spec['hook']['photo']}")
+
+
+if __name__ == "__main__":
+    main()
