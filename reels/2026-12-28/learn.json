@@ -1,13 +1,13 @@
 {
- "format": "stay_tour",
- "format_idea": "POV room tour of one villa: why it works for a darshan trip",
+ "format": "pov_time",
+ "format_idea": "It's <time> in Ujjain and you're at <place>: one evocative moment, then the stay",
  "format_reason": {
   "draw": 0.831,
   "wins": 0,
   "losses": 0,
   "exploring": true
  },
- "post_hour_ist": "07",
+ "post_hour_ist": "19",
  "length": "medium",
  "length_seconds": [
   24,
