@@ -2232,6 +2232,7 @@ html.sd-locked { overflow: hidden; }
 .hosted-band.reveal.in .hosted-band__item:nth-child(3) .hosted-band__icon { animation-delay: .75s; }
 /* hero: gentle gold glow under the families number */
 .hero__stat--milestone strong { position: relative; }
+.hero__stat--milestone strong span { font-size: inherit; opacity: 1; font-variant-numeric: tabular-nums; }
 .hero__stat--milestone strong::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 2px;
   background: linear-gradient(90deg, transparent, var(--gold-soft), transparent); background-size: 200% 100%; animation: hbUnderline 3.5s linear infinite; }
 @keyframes hbRise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
