@@ -32,8 +32,52 @@
    "exploring": true,
    "status": "sample",
    "mode": "preview",
-   "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0"
+   "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0",
+   "metrics": {
+    "age_hours": 58.8,
+    "read_at": "2026-12-30T04:14Z"
+   },
+   "score": {
+    "reach": 0,
+    "baseline": null,
+    "win": null,
+    "engagement": 0
+   }
+  },
+  {
+   "id": "2026-12-30-1",
+   "date": "2026-12-30",
+   "slot": 1,
+   "made_at": "2026-12-30T04:20:49Z",
+   "format": "mistakes_list",
+   "topic": "winter-bhasma-aarti-mistakes",
+   "hook": "First Bhasma Aarti in *winter*? / 4 mistakes to skip",
+   "song": "own:cinematic:12301",
+   "music": "own:cinematic:12301",
+   "song_source": "own",
+   "length": "short",
+   "hour": "11",
+   "idea": "Learning step chose mistakes_list (exploring). Brief shows ujjain searches up 18% vs 30-day average and Dainik Bhaskar (29 Dec) reporting heavy New Year crowds at Mahakal, so a forwardable first-timer list for a winter Bhasma Aarti fits. All points come from our blog post bhasma-aarti-in-winter. Reel 1 of today and the only one so far; the earlier Harsiddhi evening POV is a different format, place and hook.",
+   "photos": [
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-temple-courtyard-ujjain.jpg",
+    "images/blog/navratri-in-ujjain/ujjain-shree-harsiddhi-mata-shaktipeeth-at-night-sep-2025.jpg",
+    "villas/rudrangan/rudrangan-2026-01.jpg",
+    "villas/rudrangan/rudrangan-2026-02.jpg",
+    "villas/rudrangan/rudrangan-2026-03.jpg",
+    "villas/rudrangan/rudrangan-2026-04.jpg",
+    "villas/rudrangan/rudrangan-2026-05.jpg",
+    "villas/rudrangan/rudrangan-2026-06.jpg",
+    "villas/rudrangan/rudrangan-2026-07.jpg",
+    "villas/rudrangan/rudrangan-2026-09.jpg"
+   ],
+   "sources": [
+    "https://www.apvillasandresorts.in/blog/bhasma-aarti-in-winter.html"
+   ],
+   "youtube_title": "First Bhasma Aarti in winter? 4 mistakes to skip, Ujjain #Shorts",
+   "exploring": true,
+   "status": "made"
   }
  ],
- "updated_at": "2026-12-27T17:30:00Z"
+ "updated_at": "2026-12-30T04:20:49Z"
 }

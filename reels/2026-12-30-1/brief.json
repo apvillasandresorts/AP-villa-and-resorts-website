@@ -1,0 +1,2089 @@
+{
+ "made_at": "2026-12-30T04:17:46Z",
+ "missing": [
+  "YouTube trend search: no YT_API_KEY secret yet",
+  "Instagram trending songs and hashtags: Instagram not connected yet"
+ ],
+ "search_keywords": {
+  "anchor": "ujjain hotel",
+  "keywords": [
+   {
+    "keyword": "indore",
+    "latest_date": "2026-12-29",
+    "latest": 3068.2,
+    "avg7": 3194.8,
+    "avg30": 2843.2,
+    "change": 12,
+    "est_daily": null,
+    "series": [
+     2522.7,
+     2284.1,
+     2454.5,
+     2556.8,
+     2659.1,
+     2693.2,
+     2693.2,
+     2761.4,
+     2727.3,
+     2795.5,
+     2761.4,
+     2761.4,
+     2761.4,
+     2761.4,
+     2761.4,
+     2795.5,
+     2761.4,
+     2965.9,
+     2965.9,
+     2727.3,
+     2897.7,
+     3034.1,
+     2829.5,
+     3238.6,
+     3102.3,
+     3409.1,
+     3238.6,
+     3204.5,
+     3102.3,
+     3068.2
+    ],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 49,
+    "top_7d": 46
+   },
+   {
+    "keyword": "ujjain",
+    "latest_date": "2026-12-29",
+    "latest": 1435.6,
+    "avg7": 1606.5,
+    "avg30": 1365,
+    "change": 18,
+    "est_daily": null,
+    "series": [
+     1196.3,
+     1214.7,
+     1104.3,
+     1104.3,
+     1159.5,
+     1325.2,
+     1269.9,
+     1288.3,
+     1196.3,
+     1177.9,
+     1214.7,
+     1269.9,
+     1398.8,
+     1325.2,
+     1325.2,
+     1288.3,
+     1214.7,
+     1325.2,
+     1362,
+     1380.4,
+     1527.6,
+     1601.2,
+     1435.6,
+     1546,
+     1601.2,
+     1840.5,
+     1748.5,
+     1601.2,
+     1472.4,
+     1435.6
+    ],
+    "kinds": "top 24h, top 7d",
+    "seeds": "mahakal",
+    "top_24h": 100,
+    "top_7d": 100
+   },
+   {
+    "keyword": "mahakal",
+    "latest_date": "2026-12-29",
+    "latest": 388.7,
+    "avg7": 442.1,
+    "avg30": 393.5,
+    "change": 12,
+    "est_daily": null,
+    "series": [
+     418.6,
+     413.6,
+     328.9,
+     314,
+     338.9,
+     383.7,
+     393.7,
+     418.6,
+     358.8,
+     323.9,
+     333.9,
+     358.8,
+     383.7,
+     418.6,
+     388.7,
+     348.8,
+     343.9,
+     358.8,
+     388.7,
+     408.6,
+     443.5,
+     463.5,
+     378.7,
+     398.7,
+     408.6,
+     498.3,
+     468.4,
+     473.4,
+     458.5,
+     388.7
+    ],
+    "kinds": "top 24h",
+    "seeds": "ujjain",
+    "top_24h": 76
+   },
+   {
+    "keyword": "omkareshwar",
+    "latest_date": "2026-12-29",
+    "latest": 220.6,
+    "avg7": 308.6,
+    "avg30": 232.5,
+    "change": 33,
+    "est_daily": null,
+    "series": [
+     193.5,
+     193.5,
+     193.5,
+     170.3,
+     181.9,
+     193.5,
+     232.3,
+     220.6,
+     193.5,
+     166.5,
+     189.7,
+     197.4,
+     247.7,
+     251.6,
+     220.6,
+     178.1,
+     174.2,
+     201.3,
+     212.9,
+     247.7,
+     263.2,
+     247.7,
+     243.9,
+     247.7,
+     305.8,
+     387.1,
+     387.1,
+     332.9,
+     278.7,
+     220.6
+    ],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 32,
+    "top_7d": 33
+   },
+   {
+    "keyword": "ujjain distance",
+    "latest_date": "2026-12-29",
+    "latest": 165.6,
+    "avg7": 184,
+    "avg30": 163.2,
+    "change": 13,
+    "est_daily": null,
+    "series": [
+     147.2,
+     147.2,
+     147.2,
+     147.2,
+     147.2,
+     165.6,
+     165.6,
+     147.2,
+     165.6,
+     147.2,
+     147.2,
+     147.2,
+     165.6,
+     165.6,
+     165.6,
+     128.8,
+     147.2,
+     147.2,
+     165.6,
+     165.6,
+     184,
+     184,
+     165.6,
+     184,
+     184,
+     202.5,
+     184,
+     184,
+     184,
+     165.6
+    ],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 100,
+    "top_7d": 100
+   },
+   {
+    "keyword": "mahakaleshwar",
+    "latest_date": "2026-12-29",
+    "latest": 136.4,
+    "avg7": 160.8,
+    "avg30": 138.7,
+    "change": 16,
+    "est_daily": null,
+    "series": [
+     136.4,
+     204.5,
+     102.3,
+     102.3,
+     136.4,
+     136.4,
+     136.4,
+     136.4,
+     102.3,
+     102.3,
+     102.3,
+     102.3,
+     170.5,
+     136.4,
+     136.4,
+     102.3,
+     102.3,
+     136.4,
+     136.4,
+     136.4,
+     170.5,
+     170.5,
+     136.4,
+     136.4,
+     170.5,
+     170.5,
+     170.5,
+     170.5,
+     170.5,
+     136.4
+    ],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 39,
+    "top_7d": 42
+   },
+   {
+    "keyword": "mahakal ujjain",
+    "latest_date": "2026-12-29",
+    "latest": 129.6,
+    "avg7": 158.8,
+    "avg30": 130.6,
+    "change": 22,
+    "est_daily": null,
+    "series": [
+     119.6,
+     154.5,
+     104.7,
+     99.7,
+     114.6,
+     124.6,
+     124.6,
+     129.6,
+     104.7,
+     94.7,
+     94.7,
+     129.6,
+     134.6,
+     129.6,
+     134.6,
+     104.7,
+     119.6,
+     109.6,
+     114.6,
+     119.6,
+     154.5,
+     154.5,
+     134.6,
+     154.5,
+     159.5,
+     184.4,
+     169.4,
+     159.5,
+     154.5,
+     129.6
+    ],
+    "kinds": "top 24h",
+    "seeds": "ujjain",
+    "top_24h": 77
+   },
+   {
+    "keyword": "ujjain mahakal",
+    "latest_date": "2026-12-29",
+    "latest": 128.8,
+    "avg7": 157.7,
+    "avg30": 131.3,
+    "change": 20,
+    "est_daily": null,
+    "series": [
+     128.8,
+     147.2,
+     110.4,
+     110.4,
+     110.4,
+     128.8,
+     128.8,
+     128.8,
+     110.4,
+     92,
+     92,
+     128.8,
+     128.8,
+     128.8,
+     128.8,
+     110.4,
+     128.8,
+     110.4,
+     110.4,
+     128.8,
+     147.2,
+     165.6,
+     128.8,
+     147.2,
+     165.6,
+     184,
+     165.6,
+     165.6,
+     147.2,
+     128.8
+    ],
+    "kinds": "top 7d, top 24h",
+    "seeds": "ujjain, mahakal",
+    "top_7d": 98,
+    "top_24h": 100
+   },
+   {
+    "keyword": "ujjain train",
+    "latest_date": "2026-12-29",
+    "latest": 134.6,
+    "avg7": 153.1,
+    "avg30": 134.7,
+    "change": 14,
+    "est_daily": null,
+    "series": [
+     124.6,
+     124.6,
+     109.6,
+     104.7,
+     119.6,
+     129.6,
+     144.5,
+     139.5,
+     114.6,
+     119.6,
+     124.6,
+     109.6,
+     139.5,
+     139.5,
+     129.6,
+     134.6,
+     119.6,
+     134.6,
+     134.6,
+     134.6,
+     144.5,
+     154.5,
+     139.5,
+     149.5,
+     159.5,
+     154.5,
+     174.4,
+     154.5,
+     144.5,
+     134.6
+    ],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 81,
+    "top_7d": 86
+   },
+   {
+    "keyword": "ujjain hotel",
+    "latest_date": "2026-12-29",
+    "latest": 73.6,
+    "avg7": 113,
+    "avg30": 100,
+    "change": 13,
+    "est_daily": null,
+    "series": [
+     92,
+     73.6,
+     92,
+     92,
+     73.6,
+     92,
+     110.4,
+     92,
+     110.4,
+     92,
+     92,
+     92,
+     110.4,
+     110.4,
+     92,
+     92,
+     92,
+     92,
+     110.4,
+     92,
+     110.4,
+     110.4,
+     92,
+     110.4,
+     128.8,
+     165.6,
+     128.8,
+     92,
+     92,
+     73.6
+    ],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 51,
+    "top_7d": 64
+   },
+   {
+    "keyword": "ujjain mandir",
+    "latest_date": "2026-12-29",
+    "latest": 89.7,
+    "avg7": 109.7,
+    "avg30": 85.7,
+    "change": 28,
+    "est_daily": null,
+    "series": [
+     79.7,
+     74.8,
+     54.8,
+     54.8,
+     59.8,
+     74.8,
+     84.7,
+     69.8,
+     64.8,
+     64.8,
+     84.7,
+     79.7,
+     94.7,
+     99.7,
+     84.7,
+     74.8,
+     74.8,
+     74.8,
+     79.7,
+     89.7,
+     104.7,
+     94.7,
+     84.7,
+     94.7,
+     99.7,
+     134.6,
+     134.6,
+     119.6,
+     94.7,
+     89.7
+    ],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 60,
+    "top_7d": 59
+   },
+   {
+    "keyword": "ujjain temple",
+    "latest_date": "2026-12-29",
+    "latest": 68.2,
+    "avg7": 82.8,
+    "avg30": 72.7,
+    "change": 14,
+    "est_daily": null,
+    "series": [
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     34.1,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     102.3,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     102.3,
+     68.2,
+     68.2,
+     68.2,
+     102.3,
+     102.3,
+     102.3,
+     68.2,
+     68.2,
+     68.2
+    ],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 47,
+    "top_7d": 50
+   },
+   {
+    "keyword": "ujjain mahakaleshwar",
+    "latest_date": "2026-12-29",
+    "latest": 68.2,
+    "avg7": 68.2,
+    "avg30": 65.9,
+    "change": 3,
+    "est_daily": null,
+    "series": [
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     34.1,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     34.1,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2,
+     68.2
+    ],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 39,
+    "top_7d": 44
+   },
+   {
+    "keyword": "mahakal mandir",
+    "latest_date": "2026-12-29",
+    "latest": 42.6,
+    "avg7": 54.8,
+    "avg30": 43.5,
+    "change": 26,
+    "est_daily": null,
+    "series": [
+     46.5,
+     38.7,
+     34.8,
+     23.2,
+     34.8,
+     46.5,
+     46.5,
+     34.8,
+     38.7,
+     31,
+     38.7,
+     31,
+     38.7,
+     54.2,
+     46.5,
+     38.7,
+     34.8,
+     38.7,
+     38.7,
+     42.6,
+     50.3,
+     50.3,
+     42.6,
+     46.5,
+     54.2,
+     65.8,
+     61.9,
+     58.1,
+     54.2,
+     42.6
+    ],
+    "kinds": "top 24h, top 7d",
+    "seeds": "mahakal",
+    "top_24h": 35,
+    "top_7d": 35
+   },
+   {
+    "keyword": "delhi to ujjain",
+    "latest_date": "2026-12-29",
+    "latest": 33,
+    "avg7": 44.1,
+    "avg30": 39.7,
+    "change": 11,
+    "est_daily": null,
+    "series": [
+     37.9,
+     26.4,
+     36.3,
+     36.3,
+     41.2,
+     42.9,
+     49.5,
+     39.6,
+     39.6,
+     29.7,
+     39.6,
+     33,
+     33,
+     34.6,
+     34.6,
+     42.9,
+     36.3,
+     37.9,
+     37.9,
+     37.9,
+     41.2,
+     49.5,
+     46.2,
+     46.2,
+     49.5,
+     47.8,
+     44.5,
+     44.5,
+     42.9,
+     33
+    ],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 21,
+    "top_7d": 25
+   },
+   {
+    "keyword": "mahakal darshan",
+    "latest_date": "2026-12-29",
+    "latest": 29.7,
+    "avg7": 41,
+    "avg30": 33.4,
+    "change": 23,
+    "est_daily": null,
+    "series": [
+     31.3,
+     33,
+     18.1,
+     23.1,
+     28,
+     29.7,
+     18.1,
+     37.9,
+     39.6,
+     28,
+     16.5,
+     31.3,
+     33,
+     46.2,
+     31.3,
+     28,
+     29.7,
+     29.7,
+     33,
+     36.3,
+     39.6,
+     39.6,
+     34.6,
+     39.6,
+     41.2,
+     51.1,
+     46.2,
+     41.2,
+     37.9,
+     29.7
+    ],
+    "kinds": "top 24h, top 7d",
+    "seeds": "mahakal",
+    "top_24h": 24,
+    "top_7d": 25
+   },
+   {
+    "keyword": "omkareshwar to ujjain",
+    "latest_date": "2026-12-29",
+    "latest": 33,
+    "avg7": 40.3,
+    "avg30": 35.7,
+    "change": 13,
+    "est_daily": null,
+    "series": [
+     41.2,
+     29.7,
+     41.2,
+     24.7,
+     21.4,
+     29.7,
+     36.3,
+     28,
+     39.6,
+     24.7,
+     33,
+     26.4,
+     42.9,
+     36.3,
+     42.9,
+     33,
+     29.7,
+     33,
+     34.6,
+     36.3,
+     41.2,
+     44.5,
+     39.6,
+     39.6,
+     39.6,
+     47.8,
+     44.5,
+     39.6,
+     37.9,
+     33
+    ],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 21,
+    "top_7d": 23
+   },
+   {
+    "keyword": "hotel near ujjain",
+    "latest_date": "2026-12-29",
+    "latest": 11.6,
+    "avg7": 22.1,
+    "avg30": 17.3,
+    "change": 28,
+    "est_daily": null,
+    "series": [
+     23.2,
+     15.5,
+     11.6,
+     0,
+     15.5,
+     15.5,
+     19.4,
+     15.5,
+     15.5,
+     19.4,
+     15.5,
+     19.4,
+     19.4,
+     23.2,
+     19.4,
+     0,
+     15.5,
+     15.5,
+     15.5,
+     15.5,
+     19.4,
+     19.4,
+     15.5,
+     23.2,
+     23.2,
+     34.8,
+     27.1,
+     19.4,
+     15.5,
+     11.6
+    ],
+    "kinds": "top 7d",
+    "seeds": "ujjain hotel",
+    "top_7d": 94
+   },
+   {
+    "keyword": "hotel in ujjain",
+    "latest_date": "2026-12-29",
+    "latest": 18.4,
+    "avg7": 21,
+    "avg30": 19,
+    "change": 11,
+    "est_daily": null,
+    "series": [
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     18.4,
+     36.8,
+     18.4,
+     18.4,
+     18.4,
+     18.4
+    ],
+    "kinds": "top 7d, top 24h",
+    "seeds": "ujjain, ujjain hotel",
+    "top_7d": 100,
+    "top_24h": 100
+   },
+   {
+    "keyword": "ujjain mahakal hotel",
+    "latest_date": "2026-12-29",
+    "latest": 11.5,
+    "avg7": 15,
+    "avg30": 12.3,
+    "change": 22,
+    "est_daily": null,
+    "series": [
+     18.1,
+     11.5,
+     13.2,
+     0,
+     0,
+     14.8,
+     16.5,
+     18.1,
+     11.5,
+     11.5,
+     0,
+     13.2,
+     13.2,
+     23.1,
+     0,
+     11.5,
+     11.5,
+     11.5,
+     11.5,
+     11.5,
+     14.8,
+     14.8,
+     11.5,
+     14.8,
+     18.1,
+     21.4,
+     16.5,
+     11.5,
+     11.5,
+     11.5
+    ],
+    "kinds": "top 7d",
+    "seeds": "ujjain hotel",
+    "top_7d": 68
+   },
+   {
+    "keyword": "ujjain hotel booking",
+    "latest_date": "2026-12-29",
+    "latest": 3.9,
+    "avg7": 6.1,
+    "avg30": 2.6,
+    "change": 135,
+    "est_daily": null,
+    "series": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3.9,
+     3.9,
+     3.9,
+     3.9,
+     7.7,
+     7.7,
+     3.9,
+     7.7,
+     7.7,
+     7.7,
+     7.7,
+     3.9,
+     3.9,
+     3.9
+    ],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain hotel",
+    "top_24h": 31,
+    "top_7d": 28
+   },
+   {
+    "keyword": "ujjain to indore",
+    "series": [],
+    "kinds": "top 24h",
+    "seeds": "ujjain",
+    "top_24h": 29
+   },
+   {
+    "keyword": "ujjain temperature",
+    "series": [],
+    "kinds": "top 24h, rising 24h",
+    "seeds": "ujjain",
+    "top_24h": 23,
+    "rising": "+70%"
+   },
+   {
+    "keyword": "mahakal mandir ujjain",
+    "series": [],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 18,
+    "top_7d": 19
+   },
+   {
+    "keyword": "weather ujjain",
+    "series": [],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 18,
+    "top_7d": 13
+   },
+   {
+    "keyword": "indore to ujjain distance",
+    "series": [],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 14,
+    "top_7d": 13
+   },
+   {
+    "keyword": "ujjain mahakaleshwar temple",
+    "series": [],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 14,
+    "top_7d": 15
+   },
+   {
+    "keyword": "mahakaleshwar temple ujjain",
+    "series": [],
+    "kinds": "top 24h",
+    "seeds": "ujjain",
+    "top_24h": 14
+   },
+   {
+    "keyword": "ujjain mahakal temple",
+    "series": [],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain, mahakal",
+    "top_24h": 16,
+    "top_7d": 13
+   },
+   {
+    "keyword": "ujjain railway station",
+    "series": [],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 11,
+    "top_7d": 11
+   },
+   {
+    "keyword": "ujjain to pune",
+    "series": [],
+    "kinds": "top 24h",
+    "seeds": "ujjain",
+    "top_24h": 11
+   },
+   {
+    "keyword": "mumbai to ujjain",
+    "series": [],
+    "kinds": "top 24h",
+    "seeds": "ujjain",
+    "top_24h": 11
+   },
+   {
+    "keyword": "bhopal to ujjain",
+    "series": [],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain",
+    "top_24h": 11,
+    "top_7d": 11
+   },
+   {
+    "keyword": "kanpur to ujjain distance",
+    "series": [],
+    "kinds": "rising 24h",
+    "seeds": "ujjain",
+    "rising": "+100%"
+   },
+   {
+    "keyword": "ujjain ka temperature",
+    "series": [],
+    "kinds": "rising 24h",
+    "seeds": "ujjain",
+    "rising": "+90%"
+   },
+   {
+    "keyword": "meldi mata mandir ujjain",
+    "series": [],
+    "kinds": "rising 24h",
+    "seeds": "ujjain",
+    "rising": "+90%"
+   },
+   {
+    "keyword": "hyderabad to ujjain distance",
+    "series": [],
+    "kinds": "rising 24h",
+    "seeds": "ujjain",
+    "rising": "+60%"
+   },
+   {
+    "keyword": "where is ujjain",
+    "series": [],
+    "kinds": "rising 24h",
+    "seeds": "ujjain",
+    "rising": "+60%"
+   },
+   {
+    "keyword": "ujjain temperature today",
+    "series": [],
+    "kinds": "rising 24h",
+    "seeds": "ujjain",
+    "rising": "+40%"
+   },
+   {
+    "keyword": "ujjain temp",
+    "series": [],
+    "kinds": "rising 24h",
+    "seeds": "ujjain",
+    "rising": "+40%"
+   },
+   {
+    "keyword": "indore to ujjain",
+    "series": [],
+    "kinds": "top 7d",
+    "seeds": "ujjain",
+    "top_7d": 29
+   },
+   {
+    "keyword": "ujjain darshan",
+    "series": [],
+    "kinds": "top 7d",
+    "seeds": "ujjain",
+    "top_7d": 25
+   },
+   {
+    "keyword": "temperature ujjain",
+    "series": [],
+    "kinds": "top 7d",
+    "seeds": "ujjain",
+    "top_7d": 14
+   },
+   {
+    "keyword": "ujjain hotels",
+    "series": [],
+    "kinds": "top 7d",
+    "seeds": "ujjain",
+    "top_7d": 12
+   },
+   {
+    "keyword": "omkareshwar to ujjain distance",
+    "series": [],
+    "kinds": "top 7d",
+    "seeds": "ujjain",
+    "top_7d": 11
+   },
+   {
+    "keyword": "hotel near mahakal temple ujjain",
+    "series": [],
+    "kinds": "top 24h",
+    "seeds": "ujjain hotel",
+    "top_24h": 22
+   },
+   {
+    "keyword": "ujjain hotel near mahakal mandir",
+    "series": [],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain hotel",
+    "top_24h": 16,
+    "top_7d": 12
+   },
+   {
+    "keyword": "hotel in ujjain near temple",
+    "series": [],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain hotel",
+    "top_24h": 15,
+    "top_7d": 18
+   },
+   {
+    "keyword": "ujjain hotel room",
+    "series": [],
+    "kinds": "top 24h, top 7d, rising 7d",
+    "seeds": "ujjain hotel",
+    "top_24h": 15,
+    "top_7d": 16,
+    "rising": "+50%"
+   },
+   {
+    "keyword": "best hotel in ujjain",
+    "series": [],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain hotel",
+    "top_24h": 9,
+    "top_7d": 11
+   },
+   {
+    "keyword": "ujjain mahakal hotel booking",
+    "series": [],
+    "kinds": "top 24h, top 7d",
+    "seeds": "ujjain hotel",
+    "top_24h": 6,
+    "top_7d": 6
+   },
+   {
+    "keyword": "atharva hotel ujjain",
+    "series": [],
+    "kinds": "top 24h, rising 24h, top 7d",
+    "seeds": "ujjain hotel",
+    "top_24h": 6,
+    "rising": "+40%",
+    "top_7d": 7
+   },
+   {
+    "keyword": "rudraksh hotel ujjain",
+    "series": [],
+    "kinds": "top 24h, rising 24h",
+    "seeds": "ujjain hotel",
+    "top_24h": 5,
+    "rising": "+50%"
+   },
+   {
+    "keyword": "meghdoot hotel ujjain",
+    "series": [],
+    "kinds": "top 24h",
+    "seeds": "ujjain hotel",
+    "top_24h": 4
+   },
+   {
+    "keyword": "hotel tandav ujjain",
+    "series": [],
+    "kinds": "top 24h, rising 24h",
+    "seeds": "ujjain hotel",
+    "top_24h": 4,
+    "rising": "+150%"
+   },
+   {
+    "keyword": "rajmahal hotel and resort ujjain",
+    "series": [],
+    "kinds": "top 24h",
+    "seeds": "ujjain hotel",
+    "top_24h": 4
+   },
+   {
+    "keyword": "hotel kalpana palace ujjain",
+    "series": [],
+    "kinds": "top 24h",
+    "seeds": "ujjain hotel",
+    "top_24h": 3
+   },
+   {
+    "keyword": "hotel royal palace ujjain",
+    "series": [],
+    "kinds": "top 24h, rising 24h",
+    "seeds": "ujjain hotel",
+    "top_24h": 2,
+    "rising": "+150%"
+   },
+   {
+    "keyword": "hotel milan heritage ujjain",
+    "series": [],
+    "kinds": "top 24h, rising 24h",
+    "seeds": "ujjain hotel",
+    "top_24h": 2,
+    "rising": "Breakout"
+   },
+   {
+    "keyword": "hotel orient ujjain",
+    "series": [],
+    "kinds": "top 24h",
+    "seeds": "ujjain hotel",
+    "top_24h": 2
+   }
+  ],
+  "suggestions": [
+   {
+    "seed": "ujjain hotel",
+    "phrase": "ujjain hotel"
+   },
+   {
+    "seed": "ujjain hotel",
+    "phrase": "ujjain hotel booking"
+   },
+   {
+    "seed": "ujjain hotel",
+    "phrase": "ujjain hotel near mahakal mandir"
+   },
+   {
+    "seed": "ujjain hotel",
+    "phrase": "ujjain hotels near mahakaleshwar"
+   },
+   {
+    "seed": "ujjain hotel",
+    "phrase": "ujjain hotel near mahakal temple for family"
+   },
+   {
+    "seed": "ujjain hotel",
+    "phrase": "ujjain hotel near mahakal mandir under 1000"
+   },
+   {
+    "seed": "ujjain hotel",
+    "phrase": "ujjain hotel room near mahakal mandir"
+   },
+   {
+    "seed": "ujjain hotel",
+    "phrase": "ujjain hotel near mahakal temple"
+   },
+   {
+    "seed": "ujjain hotel",
+    "phrase": "ujjain hotel check in check out time"
+   },
+   {
+    "seed": "ujjain hotel",
+    "phrase": "ujjain hotel near temple"
+   },
+   {
+    "seed": "hotel near mahakal",
+    "phrase": "hotel near mahakal temple ujjain under 1000"
+   },
+   {
+    "seed": "hotel near mahakal",
+    "phrase": "hotel near mahakaleshwar temple ujjain"
+   },
+   {
+    "seed": "hotel near mahakal",
+    "phrase": "hotel near mahakal temple ujjain"
+   },
+   {
+    "seed": "hotel near mahakal",
+    "phrase": "hotel near mahakal temple"
+   },
+   {
+    "seed": "hotel near mahakal",
+    "phrase": "hotel near mahakaleshwar temple"
+   },
+   {
+    "seed": "hotel near mahakal",
+    "phrase": "hotel near mahakal"
+   },
+   {
+    "seed": "hotel near mahakal",
+    "phrase": "hotel near mahakal temple ujjain under 500 meter"
+   },
+   {
+    "seed": "hotel near mahakal",
+    "phrase": "hotel near mahakal ujjain"
+   },
+   {
+    "seed": "hotel near mahakal",
+    "phrase": "hotel near mahakaleshwar"
+   },
+   {
+    "seed": "hotel near mahakal",
+    "phrase": "hotel near mahakaleshwar ujjain"
+   },
+   {
+    "seed": "ujjain stay",
+    "phrase": "ujjain stay"
+   },
+   {
+    "seed": "ujjain stay",
+    "phrase": "ujjain stay near mahakal temple"
+   },
+   {
+    "seed": "ujjain stay",
+    "phrase": "ujjain stay near temple"
+   },
+   {
+    "seed": "ujjain stay",
+    "phrase": "ujjain stay options"
+   },
+   {
+    "seed": "ujjain stay",
+    "phrase": "ujjain stay ashram"
+   },
+   {
+    "seed": "ujjain stay",
+    "phrase": "ujjain stay booking"
+   },
+   {
+    "seed": "ujjain stay",
+    "phrase": "ujjain stay inn"
+   },
+   {
+    "seed": "ujjain stay",
+    "phrase": "ujjain stay hotel"
+   },
+   {
+    "seed": "ujjain stay",
+    "phrase": "ujjain stay room"
+   },
+   {
+    "seed": "ujjain stay",
+    "phrase": "ujjain stay inn reviews"
+   },
+   {
+    "seed": "ujjain dharamshala",
+    "phrase": "ujjain dharamshala"
+   },
+   {
+    "seed": "ujjain dharamshala",
+    "phrase": "ujjain dharamshala booking"
+   },
+   {
+    "seed": "ujjain dharamshala",
+    "phrase": "ujjain dharamshala near mahakal temple low price"
+   },
+   {
+    "seed": "ujjain dharamshala",
+    "phrase": "ujjain dharamshala booking online"
+   },
+   {
+    "seed": "ujjain dharamshala",
+    "phrase": "ujjain dharamshala near mahakal temple with price list"
+   },
+   {
+    "seed": "ujjain dharamshala",
+    "phrase": "ujjain dharamshala near mahakal temple"
+   },
+   {
+    "seed": "ujjain dharamshala",
+    "phrase": "ujjain dharamshala near mahakal temple with price"
+   },
+   {
+    "seed": "ujjain dharamshala",
+    "phrase": "ujjain dharamshala list with price"
+   },
+   {
+    "seed": "ujjain dharamshala",
+    "phrase": "ujjain dharamshala contact number"
+   },
+   {
+    "seed": "ujjain dharamshala",
+    "phrase": "ujjain dharamshala list"
+   },
+   {
+    "seed": "mahakal darshan",
+    "phrase": "mahakal darshan booking"
+   },
+   {
+    "seed": "mahakal darshan",
+    "phrase": "mahakal darshan"
+   },
+   {
+    "seed": "mahakal darshan",
+    "phrase": "mahakal darshan today"
+   },
+   {
+    "seed": "mahakal darshan",
+    "phrase": "mahakal darshan timing"
+   },
+   {
+    "seed": "mahakal darshan",
+    "phrase": "mahakal darshan online booking"
+   },
+   {
+    "seed": "mahakal darshan",
+    "phrase": "mahakal darshan ticket"
+   },
+   {
+    "seed": "mahakal darshan",
+    "phrase": "mahakal darshan pass"
+   },
+   {
+    "seed": "mahakal darshan",
+    "phrase": "mahakal darshan se kya hota hai"
+   },
+   {
+    "seed": "mahakal darshan",
+    "phrase": "mahakal darshan live"
+   },
+   {
+    "seed": "mahakal darshan",
+    "phrase": "mahakal darshan ujjain"
+   },
+   {
+    "seed": "bhasma aarti",
+    "phrase": "bhasma aarti booking"
+   },
+   {
+    "seed": "bhasma aarti",
+    "phrase": "bhasma aarti ujjain booking"
+   },
+   {
+    "seed": "bhasma aarti",
+    "phrase": "bhasma aarti"
+   },
+   {
+    "seed": "bhasma aarti",
+    "phrase": "bhasma aarti ujjain"
+   },
+   {
+    "seed": "bhasma aarti",
+    "phrase": "bhasma aarti booking online"
+   },
+   {
+    "seed": "bhasma aarti",
+    "phrase": "bhasma aarti time"
+   },
+   {
+    "seed": "bhasma aarti",
+    "phrase": "bhasma aarti ujjain booking online"
+   },
+   {
+    "seed": "bhasma aarti",
+    "phrase": "bhasma aarti booking price"
+   },
+   {
+    "seed": "bhasma aarti",
+    "phrase": "bhasma aarti ujjain timing"
+   },
+   {
+    "seed": "bhasma aarti",
+    "phrase": "bhasma aarti mahakal"
+   },
+   {
+    "seed": "ujjain homestay",
+    "phrase": "ujjain homestay"
+   },
+   {
+    "seed": "ujjain homestay",
+    "phrase": "ujjain homestay near mahakal mandir"
+   },
+   {
+    "seed": "ujjain homestay",
+    "phrase": "ujjain homestay contact number"
+   },
+   {
+    "seed": "ujjain homestay",
+    "phrase": "ujjain homestay near temple"
+   },
+   {
+    "seed": "ujjain homestay",
+    "phrase": "ujjain homestay for family"
+   },
+   {
+    "seed": "ujjain homestay",
+    "phrase": "ujjain homestay junction"
+   },
+   {
+    "seed": "ujjain homestay",
+    "phrase": "ujjain homestay price"
+   },
+   {
+    "seed": "ujjain homestay",
+    "phrase": "aapka ujjain homestay"
+   },
+   {
+    "seed": "ujjain homestay",
+    "phrase": "ujjain heritage homestay"
+   },
+   {
+    "seed": "ujjain homestay",
+    "phrase": "ujjain mahakal homestay"
+   },
+   {
+    "seed": "ujjain villa",
+    "phrase": "ujjain village"
+   },
+   {
+    "seed": "ujjain villa",
+    "phrase": "ujjain village name"
+   },
+   {
+    "seed": "ujjain villa",
+    "phrase": "ujjain village map"
+   },
+   {
+    "seed": "ujjain villa",
+    "phrase": "ujjain village list"
+   },
+   {
+    "seed": "ujjain villa",
+    "phrase": "ujjain villa"
+   },
+   {
+    "seed": "ujjain villa",
+    "phrase": "ujjain villa booking"
+   },
+   {
+    "seed": "ujjain villa",
+    "phrase": "ujjain villain"
+   },
+   {
+    "seed": "ujjain villa",
+    "phrase": "ujjain villa house"
+   },
+   {
+    "seed": "ujjain villa",
+    "phrase": "ujjain village indore"
+   },
+   {
+    "seed": "ujjain villa",
+    "phrase": "ujjain village bihar"
+   }
+  ]
+ },
+ "search_demand": {
+  "index": 1.4480118266099575,
+  "rising": 0.72,
+  "parts": {
+   "stay": {
+    "index": 1.53104707871063,
+    "rising": 0.7181203118105604,
+    "keywords": {
+     "hotels in ujjain": 2.05,
+     "ujjain hotel": 1.44,
+     "hotel in ujjain": 1.6,
+     "ujjain hotels": 1.47
+    }
+   },
+   "pilgrim": {
+    "index": 1.3544973544973544,
+    "rising": 0.9479166666666666,
+    "keywords": {
+     "mahakaleshwar": 1.35,
+     "ujjain": 1.39,
+     "उज्जैन": 1.24
+    }
+   },
+   "wiki": {
+    "index": 1.2717282717282719,
+    "rising": 1.0355805243445693,
+    "keywords": {}
+   }
+  }
+ },
+ "news": [
+  {
+   "title": "काशी में 8km तक जाम, अयोध्या के होटल फुल:महाकाल में रोज 3 लाख दर्शन कर रहे; नए साल से पहले मंदिरों में लाखों की भीड़",
+   "source": "Dainik Bhaskar",
+   "date": "2026-12-29",
+   "url": "https://www.bhaskar.com/g/national/news/ayodhya-kashi-mathura-ujjain-tirupati-new-year-crowd-hotel-booking-140140485.html",
+   "category": "safety",
+   "impact": "medium"
+  },
+  {
+   "title": "Indore Development Authority Approves ₹190.77 Crore Tenders For 7 Projects, Including MR-12 Railway Overbridge, Aero City & Flyover",
+   "source": "Free Press Journal",
+   "date": "2026-12-30",
+   "url": "https://www.freepressjournal.in/indore/indore-development-authority-approves-19077-crore-tenders-for-7-projects-including-mr-12-railway-overbridge-aero-city-flyover",
+   "category": "travel",
+   "impact": "medium"
+  },
+  {
+   "title": "Bhopal Metro: MP Alok Sharma Demands Probe Into Alleged Engineering Negligence Causing ₹14 Crore Loss; 10 Pillars Being Rebuilt",
+   "source": "Free Press Journal",
+   "date": "2026-12-30",
+   "url": "https://www.freepressjournal.in/bhopal/bhopal-metro-mp-alok-sharma-demands-probe-into-alleged-engineering-negligence-causing-14-crore-loss-10-pillars-being-rebuilt",
+   "category": "travel",
+   "impact": "medium"
+  },
+  {
+   "title": "Drunk-Driving Challans Surge 87% In Indore In 2026; Over 35,000 Motorists Penalised Amid Intensified Traffic Police Crackdown",
+   "source": "Free Press Journal",
+   "date": "2026-12-30",
+   "url": "https://www.freepressjournal.in/indore/drunk-driving-challans-surge-87-in-indore-in-2026-over-35000-motorists-penalised-amid-intensified-traffic-police-crackdown",
+   "category": "safety",
+   "impact": "medium"
+  },
+  {
+   "title": "MP Train Timetable Update: Arrival, Departure Timings Of 19 Trains To Change From January 1, 2027; Check Details",
+   "source": "Free Press Journal",
+   "date": "2026-12-30",
+   "url": "https://www.freepressjournal.in/bhopal/mp-train-timetable-update-arrival-departure-timings-of-19-trains-to-change-from-january-1-2027-check-details",
+   "category": "travel",
+   "impact": "medium"
+  },
+  {
+   "title": "MP Weather Update: Fog Alert In 26 Districts As Day Temperatures Plunge In Bhopal, Indore; Cold Wave Likely",
+   "source": "Free Press Journal",
+   "date": "2026-12-30",
+   "url": "https://www.freepressjournal.in/bhopal/mp-weather-update-fog-alert-in-26-districts-as-day-temperatures-plunge-in-bhopal-indore-cold-wave-likely",
+   "category": "weather",
+   "impact": "low"
+  }
+ ],
+ "blog_posts": [
+  {
+   "title": "Ranchi to Ujjain: Direct Train, Flights via Indore and Road",
+   "cluster": "how-to-reach",
+   "keyword": "ranchi to ujjain",
+   "url": "blog/ranchi-to-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Aurangabad (Chhatrapati Sambhajinagar) to Ujjain: Train, Road",
+   "cluster": "how-to-reach",
+   "keyword": "aurangabad to ujjain",
+   "url": "blog/chhatrapati-sambhajinagar-to-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Bhavnagar to Ujjain: Trains via Vadodara, Road and Bus",
+   "cluster": "how-to-reach",
+   "keyword": "bhavnagar to ujjain",
+   "url": "blog/bhavnagar-to-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Ajmer to Ujjain: Daily Trains, Road, Bus and Pushkar",
+   "cluster": "how-to-reach",
+   "keyword": "ajmer to ujjain",
+   "url": "blog/ajmer-to-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Kanpur to Ujjain: Mahakal Express, Daily Trains and Fog Tips",
+   "cluster": "how-to-reach",
+   "keyword": "kanpur to ujjain",
+   "url": "blog/kanpur-to-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Garadu in Ujjain: Malwa's Winter Yam Snack and Other Treats",
+   "cluster": "food",
+   "keyword": "garadu in ujjain",
+   "url": "blog/garadu-ujjain-winter-food.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Ujjain Trip for NRI Families: Winter Visit Guide 2027",
+   "cluster": "family-travel",
+   "keyword": "ujjain trip for nri",
+   "url": "blog/ujjain-trip-for-nri-families.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Educational Tour to Ujjain: School and College Trip Guide",
+   "cluster": "family-travel",
+   "keyword": "educational tour to ujjain",
+   "url": "blog/educational-trip-to-ujjain-for-students.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Madhya Pradesh Winter Festivals 2027 to Pair With Ujjain",
+   "cluster": "seasonal-planning",
+   "keyword": "madhya pradesh winter festivals 2027",
+   "url": "blog/mp-winter-festivals-near-ujjain-2027.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Train Late Due to Fog? Planning a Winter Trip to Ujjain",
+   "cluster": "getting-there",
+   "keyword": "train late due to fog",
+   "url": "blog/winter-fog-train-delays-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Ujjain Night Stay from Indore: Day Trip or Overnight?",
+   "cluster": "where-to-stay",
+   "keyword": "ujjain night stay from indore",
+   "url": "blog/ujjain-overnight-stay-from-indore.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "How Many Days Are Enough for Ujjain? 1, 2 or 3 Nights",
+   "cluster": "planning",
+   "keyword": "how many days are enough for ujjain",
+   "url": "blog/how-many-days-for-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Magh Snan 2027: Dates and a Winter Shipra Snan in Ujjain",
+   "cluster": "festivals",
+   "keyword": "magh snan 2027",
+   "url": "blog/magh-snan-2027-ujjain-shipra.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Sakat Chauth 2027: Date, Moonrise and a Day in Ujjain",
+   "cluster": "festivals",
+   "keyword": "sakat chauth 2027",
+   "url": "blog/sakat-chauth-2027-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Kharmas 2027 End Date: When It Ends and an Ujjain Puja Plan",
+   "cluster": "puja",
+   "keyword": "kharmas 2027 end date",
+   "url": "blog/kharmas-2027-end-date-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Wedding Guest Accommodation in Ujjain: January 2027 Guide",
+   "cluster": "where-to-stay",
+   "keyword": "wedding guest accommodation in ujjain",
+   "url": "blog/wedding-guest-stay-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Last Minute Hotel Booking in Ujjain: January 2027 Guide",
+   "cluster": "where-to-stay",
+   "keyword": "last minute hotel booking in ujjain",
+   "url": "blog/last-minute-stay-in-ujjain.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Bhasma Aarti in Winter: Cold, Clothing and Timing Tips",
+   "cluster": "aarti-darshan",
+   "keyword": "bhasma aarti in winter",
+   "url": "blog/bhasma-aarti-in-winter.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Uttarayan Holiday Trip from Gujarat to Ujjain: January 2027",
+   "cluster": "seasonal-planning",
+   "keyword": "uttarayan holiday trip from gujarat",
+   "url": "blog/uttarayan-2027-gujarat-to-ujjain-trip.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Republic Day Long Weekend Trip 2027: Ujjain and Omkareshwar Plan",
+   "cluster": "itineraries",
+   "keyword": "republic day long weekend trip 2027",
+   "url": "blog/republic-day-long-weekend-trip-ujjain-2027.html",
+   "date": "2026-12-26"
+  },
+  {
+   "title": "Jodhpur to Ujjain: Daily Trains, Bus, Road and Flight",
+   "cluster": "how-to-reach",
+   "keyword": "jodhpur to ujjain",
+   "url": "blog/jodhpur-to-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Jabalpur to Ujjain: Narmada Express, Somnath Express, Bus",
+   "cluster": "how-to-reach",
+   "keyword": "jabalpur to ujjain",
+   "url": "blog/jabalpur-to-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Chandigarh to Ujjain: Train, Flight via Indore and Road",
+   "cluster": "how-to-reach",
+   "keyword": "chandigarh to ujjain",
+   "url": "blog/chandigarh-to-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Patna to Ujjain: Direct Trains, Flights via Indore and Road",
+   "cluster": "how-to-reach",
+   "keyword": "patna to ujjain",
+   "url": "blog/patna-to-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain to Mandsaur Pashupatinath: Distance, Trains, Day Trip",
+   "cluster": "day-trips",
+   "keyword": "ujjain to mandsaur pashupatinath",
+   "url": "blog/ujjain-to-mandsaur-pashupatinath.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain in Monsoon: Rain, Shravan, Sawari and Shipra Safety",
+   "cluster": "seasonal",
+   "keyword": "ujjain in monsoon",
+   "url": "blog/ujjain-in-monsoon.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Museums in Ujjain: Triveni, Vikram Kirti Mandir and More",
+   "cluster": "local-discovery",
+   "keyword": "museums in ujjain",
+   "url": "blog/museums-in-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain Solo Trip: Safety, Bhasma Aarti Alone and a 2-Day Plan",
+   "cluster": "itineraries",
+   "keyword": "ujjain solo trip",
+   "url": "blog/ujjain-solo-trip.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Vikramaditya Vedic Clock Ujjain: Where It Is, How It Works",
+   "cluster": "local-discovery",
+   "keyword": "vikramaditya vedic clock ujjain",
+   "url": "blog/vikramaditya-vedic-clock-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain Bus Stand to Mahakal Temple: Distance, Auto and E-Bus",
+   "cluster": "getting-there",
+   "keyword": "ujjain bus stand to mahakal temple",
+   "url": "blog/ujjain-bus-stand-to-mahakal.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Shipra River Ujjain: Ghats, Holy Dip, Water Quality and Simhastha",
+   "cluster": "city-guide",
+   "keyword": "shipra river ujjain",
+   "url": "blog/shipra-river-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain for Foreign Tourists: Visa, Temple Rules, Money, SIM",
+   "cluster": "planning",
+   "keyword": "ujjain for foreign tourists",
+   "url": "blog/ujjain-for-foreign-tourists.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Bade Ganesh Temple Ujjain: The Giant Idol Beside Mahakal",
+   "cluster": "temples",
+   "keyword": "bade ganesh temple ujjain",
+   "url": "blog/bade-ganesh-temple-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Hotels on Indore Road, Ujjain: Is It a Good Area to Stay?",
+   "cluster": "where-to-stay",
+   "keyword": "hotels on indore road ujjain",
+   "url": "blog/hotels-on-indore-road-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain in March 2027: Weather, Mahashivratri, Holi and Crowds",
+   "cluster": "seasonal",
+   "keyword": "ujjain in march",
+   "url": "blog/ujjain-in-march.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Mahakal Annakshetra: Free Bhojan Prasad, Timings and Donation",
+   "cluster": "mahakal-darshan",
+   "keyword": "mahakal annakshetra",
+   "url": "blog/mahakal-annakshetra.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain Ropeway: Station to Mahakal Route, Cost and Status",
+   "cluster": "getting-there",
+   "keyword": "ujjain ropeway",
+   "url": "blog/ujjain-ropeway.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Family Suite in Ujjain: What to Check for Three Generations",
+   "cluster": "where-to-stay",
+   "keyword": "family suite in ujjain",
+   "url": "blog/family-suite-in-ujjain.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Mahakal Garbhagriha Darshan: Can Devotees Enter the Sanctum?",
+   "cluster": "mahakal-darshan",
+   "keyword": "mahakal garbhagriha darshan",
+   "url": "blog/mahakal-garbhagriha-darshan.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Simhastha 2028 Accommodation: Where to Stay and When to Book",
+   "cluster": "simhastha-2028",
+   "keyword": "simhastha 2028 accommodation",
+   "url": "blog/simhastha-2028-accommodation.html",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "Ujjain to Jaipur: Distance, Train, Road and Flight Options",
+   "cluster": "how-to-reach",
+   "keyword": "ujjain to jaipur",
+   "url": "blog/ujjain-to-jaipur.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Resorts in Ujjain: Where They Are and How to Choose",
+   "cluster": "where-to-stay",
+   "keyword": "resorts in ujjain",
+   "url": "blog/resorts-in-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Dharamshala in Ujjain Near Mahakal: Booking, Rules, Tips",
+   "cluster": "where-to-stay",
+   "keyword": "dharamshala in ujjain near mahakal",
+   "url": "blog/dharamshala-in-ujjain-near-mahakal.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Hotels in Ujjain With Parking: A Self-Drive Family Guide",
+   "cluster": "where-to-stay",
+   "keyword": "hotels in ujjain with parking",
+   "url": "blog/ujjain-hotels-with-parking.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Best Time to Visit Ujjain: Month-by-Month 2027",
+   "cluster": "city-guide",
+   "keyword": "best time to visit ujjain",
+   "url": "blog/best-time-to-visit-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Mahakal Temple Entry Gate Guide: Darshan, Aarti, Exit",
+   "cluster": "mahakal-darshan",
+   "keyword": "mahakal temple entry gate",
+   "url": "blog/mahakal-temple-entry-gates.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Mahakal Darshan in a Wheelchair: Divyang Access Guide",
+   "cluster": "mahakal-darshan",
+   "keyword": "mahakal darshan wheelchair",
+   "url": "blog/mahakal-darshan-wheelchair.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Mahakaleshwar Jyotirlinga Story and Why Mahakal Faces South",
+   "cluster": "mahakal-darshan",
+   "keyword": "mahakaleshwar jyotirlinga story",
+   "url": "blog/mahakaleshwar-jyotirlinga-story.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Jyotirlinga in Madhya Pradesh: Mahakaleshwar and Omkareshwar",
+   "cluster": "omkareshwar-nearby",
+   "keyword": "jyotirlinga in madhya pradesh",
+   "url": "blog/jyotirlinga-in-madhya-pradesh.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Simhastha 2028 with Elderly Parents: Family Plan",
+   "cluster": "simhastha-2028",
+   "keyword": "simhastha 2028 with elderly parents",
+   "url": "blog/simhastha-2028-with-elderly-parents.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Vikramotsav Ujjain 2027: Dates, Events, Tips",
+   "cluster": "festivals",
+   "keyword": "vikramotsav ujjain",
+   "url": "blog/vikramotsav-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Panchkroshi Yatra Ujjain: Route, Dates, Tips",
+   "cluster": "festivals",
+   "keyword": "panchkroshi yatra ujjain",
+   "url": "blog/panchkroshi-yatra-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Mahakal Sawari Ujjain: Route, 2027 Dates and How to Watch",
+   "cluster": "festivals",
+   "keyword": "mahakal sawari",
+   "url": "blog/mahakal-sawari-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Nagchandreshwar Temple Ujjain: Nag Panchami 2027 Guide",
+   "cluster": "festivals",
+   "keyword": "nagchandreshwar temple ujjain",
+   "url": "blog/nagchandreshwar-temple-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "ISKCON Temple Ujjain: Timings, Aarti and Visit Guide",
+   "cluster": "city-guide",
+   "keyword": "iskcon temple ujjain",
+   "url": "blog/iskcon-temple-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Gopal Mandir Ujjain: Timings, Silver Doors and History",
+   "cluster": "city-guide",
+   "keyword": "gopal mandir ujjain",
+   "url": "blog/gopal-mandir-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Kaliadeh Palace Ujjain: History, Access and How to Visit",
+   "cluster": "city-guide",
+   "keyword": "kaliadeh palace ujjain",
+   "url": "blog/kaliadeh-palace-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Rajkot to Ujjain: Trains, Bus, Distance and a Mahakal Plan",
+   "cluster": "how-to-reach",
+   "keyword": "rajkot to ujjain",
+   "url": "blog/rajkot-to-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Agra to Ujjain: Malwa Express, Other Trains and Road Route",
+   "cluster": "how-to-reach",
+   "keyword": "agra to ujjain",
+   "url": "blog/agra-to-ujjain.html",
+   "date": "2026-12-23"
+  },
+  {
+   "title": "Prayagraj to Ujjain: Trains, Distance and a Mahakal Plan",
+   "cluster": "how-to-reach",
+   "keyword": "prayagraj to ujjain",
+   "url": "blog/prayagraj-to-ujjain.html",
+   "date": "2026-12-23"
+  }
+ ],
+ "our_recent_reels": [
+  {
+   "date": "2026-12-28",
+   "format": "pov_time",
+   "topic": "harsiddhi-evening-aarti",
+   "hook": "It's 7 PM in Ujjain / and you're at Harsiddhi",
+   "song": "own:cinematic:28",
+   "metrics": {
+    "age_hours": 58.8,
+    "read_at": "2026-12-30T04:14Z"
+   },
+   "score": {
+    "reach": 0,
+    "baseline": null,
+    "win": null,
+    "engagement": 0
+   }
+  }
+ ]
+}

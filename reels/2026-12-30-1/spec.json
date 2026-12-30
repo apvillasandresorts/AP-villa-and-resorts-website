@@ -1,0 +1,133 @@
+{
+ "hook": {
+  "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+  "lines": [
+   "First Bhasma Aarti in *winter*?",
+   "4 mistakes to skip"
+  ],
+  "label": null,
+  "credit": "Photo: Wikimedia Commons, CC0",
+  "particles": true
+ },
+ "shots": [
+  {
+   "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-temple-courtyard-ujjain.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "leak",
+   "credit": "Photo: Gyanendra Singh Chauhan (Panoramio) / Wikimedia Commons, CC BY 3.0",
+   "particles": true
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-01.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-02.jpg",
+   "layout": "frame",
+   "move": "pull",
+   "transition": "fade",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-07.jpg",
+   "layout": "full",
+   "move": "drift_right",
+   "transition": "cut",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-03.jpg",
+   "layout": "stack",
+   "move": "rise",
+   "transition": "cut",
+   "credit": null,
+   "particles": false,
+   "photos": [
+    "villas/rudrangan/rudrangan-2026-04.jpg",
+    "villas/rudrangan/rudrangan-2026-05.jpg"
+   ]
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-06.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "zoom",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "images/blog/navratri-in-ujjain/ujjain-shree-harsiddhi-mata-shaktipeeth-at-night-sep-2025.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "fade",
+   "credit": "Photo: Rajveer Bairagi / Wikimedia Commons, CC BY 4.0",
+   "particles": true
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-09.jpg",
+   "layout": "frame",
+   "move": "pull",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  }
+ ],
+ "captions": [
+  {
+   "text": "1. Dressing for the walk, not the *wait*",
+   "sub": "Thermal inners under the dress code",
+   "shots": [
+    0,
+    1
+   ]
+  },
+  {
+   "text": "2. Booking the *permit* late",
+   "sub": "Check the official portal early",
+   "shots": [
+    2,
+    3
+   ]
+  },
+  {
+   "text": "3. Staying *far* at 3 AM",
+   "sub": "Cold nights, misty roads",
+   "shots": [
+    4,
+    5
+   ]
+  },
+  {
+   "text": "4. Sightseeing right after. *Rest* first",
+   "sub": "Within 2 km of Mahakaleshwar",
+   "shots": [
+    6,
+    7
+   ]
+  }
+ ],
+ "beats_per_shot": [
+  4,
+  2,
+  2,
+  4,
+  2,
+  4
+ ],
+ "endcard": {
+  "tag": "Where devotion feels at home",
+  "cta": "Book direct on WhatsApp",
+  "seconds": 3.6
+ },
+ "music_style": "cinematic",
+ "drop_at": 2.308,
+ "music": "reels-data/reels/2026-12-30-1/music.wav",
+ "max_seconds": 21.7
+}
