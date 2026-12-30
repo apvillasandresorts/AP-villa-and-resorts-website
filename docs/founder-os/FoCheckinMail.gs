@@ -56,7 +56,7 @@ function foEcmBuild_(f, ref, c, folderUrl, saved) {
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const has = v => v != null && String(v).trim() !== '';
   const num = v => Number(String(v == null ? '' : v).replace(/[₹,\s]/g, '')) || 0;
-  const inr = v => '₹' + num(v).toLocaleString('en-IN');
+  const inr = v => '₹' + String(Math.round(num(v))).replace(/(\d)(?=(\d\d)+\d$)/g, '$1,');   // Indian grouping (12,34,567); Apps Script's toLocaleString has no en-IN
   const day = d => { if (!d) return ''; const t = new Date(String(d).slice(0, 10) + 'T00:00:00'); return isNaN(t) ? String(d) : Utilities.formatDate(t, 'Asia/Kolkata', 'EEE, d MMM yyyy'); };
   const shortDay = d => { if (!d) return ''; const t = new Date(String(d).slice(0, 10) + 'T00:00:00'); return isNaN(t) ? String(d) : Utilities.formatDate(t, 'Asia/Kolkata', 'd MMM'); };
   const fo = act => K.FOUNDER + '#/checkin/' + encodeURIComponent(ref) + '/' + act;
