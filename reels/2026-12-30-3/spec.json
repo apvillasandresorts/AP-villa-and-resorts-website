@@ -1,0 +1,149 @@
+{
+ "hook": {
+  "photo": "images/blog/mahakal-game/a-version-from-the-ravi-varma-press-shankar-c-1910-s.jpg",
+  "lines": [
+   "Which gate for Mahakal darshan?",
+   "Going this week? Read this"
+  ],
+  "label": null,
+  "credit": "Photo: Wikimedia Commons, public domain",
+  "particles": true
+ },
+ "shots": [
+  {
+   "photo": "images/blog/mahakal-quick-darshan-sheeghra-ticket/mahakaleshwar-mandir-in-ujjain.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "leak",
+   "credit": "Photo: Wikimedia Commons, public domain",
+   "particles": true
+  },
+  {
+   "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "whip",
+   "credit": "Photo: Wikimedia Commons, CC0",
+   "particles": true
+  },
+  {
+   "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-temple-courtyard-ujjain.jpg",
+   "layout": "full",
+   "move": "pull",
+   "transition": "fade",
+   "credit": "Photo: Gyanendra Singh Chauhan (Panoramio) / Wikimedia Commons, CC BY 3.0",
+   "particles": true
+  },
+  {
+   "photo": "images/blog/navratri-in-ujjain/ujjain-shree-harsiddhi-mata-shaktipeeth-at-night-sep-2025.jpg",
+   "layout": "full",
+   "move": "drift_right",
+   "transition": "cut",
+   "credit": "Photo: Rajveer Bairagi / Wikimedia Commons, CC BY 4.0",
+   "particles": true
+  },
+  {
+   "photo": "villas/rudrangan/IMG_3997.jpg",
+   "layout": "full",
+   "move": "rise",
+   "transition": "cut",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4011.jpg",
+   "layout": "frame",
+   "move": "drift_left",
+   "transition": "zoom",
+   "credit": null,
+   "particles": false,
+   "stand_in": true
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-07.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "fade",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4013.jpg",
+   "layout": "stack",
+   "move": "pull",
+   "transition": "whip",
+   "credit": null,
+   "particles": false,
+   "photos": [
+    "villas/rudrangan/IMG_4015.jpg",
+    "villas/rudrangan/IMG_4016.jpg"
+   ]
+  }
+ ],
+ "captions": [
+  {
+   "text": "Which *gate* for Mahakal darshan?",
+   "sub": "Going this week?",
+   "shots": [
+    0,
+    1
+   ],
+   "group": [
+    0,
+    2
+   ]
+  },
+  {
+   "text": "General darshan: follow the queue to *Nandi Dwar*",
+   "shots": [
+    2,
+    2
+   ],
+   "group": [
+    2,
+    3
+   ]
+  },
+  {
+   "text": "You exit near Bada Ganesh, *not* where you entered",
+   "sub": "Fix a meeting point first",
+   "shots": [
+    3,
+    4
+   ],
+   "group": [
+    3,
+    5
+   ]
+  },
+  {
+   "text": "Stay *within 2 km* of Mahakaleshwar",
+   "sub": "Routes change, so follow the signs",
+   "shots": [
+    5,
+    7
+   ],
+   "group": [
+    5,
+    8
+   ]
+  }
+ ],
+ "beats_per_shot": [
+  4,
+  2,
+  2,
+  4,
+  2,
+  4
+ ],
+ "endcard": {
+  "tag": "Where devotion feels at home",
+  "cta": "Book direct on WhatsApp",
+  "seconds": 3.6
+ },
+ "music_style": "cinematic",
+ "drop_at": 2.308,
+ "music": "reels-data/reels/2026-12-30-3/music.wav",
+ "max_seconds": 28.92
+}
