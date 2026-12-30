@@ -34,8 +34,8 @@
    "mode": "preview",
    "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0",
    "metrics": {
-    "age_hours": 61.7,
-    "read_at": "2026-12-30T07:13Z"
+    "age_hours": 66.8,
+    "read_at": "2026-12-30T12:15Z"
    },
    "score": {
     "reach": 0,
@@ -80,8 +80,8 @@
    "mode": "private",
    "files_sha": "abe98e99ced8e9604b99dcd77a9eb63455dd0f24",
    "metrics": {
-    "age_hours": 2.9,
-    "read_at": "2026-12-30T07:13Z"
+    "age_hours": 7.9,
+    "read_at": "2026-12-30T12:15Z"
    }
   },
   {
@@ -125,8 +125,8 @@
    "mode": "private",
    "files_sha": "c87e2cc9c368ae9a29bb19b46fb3ecd93ff6f863",
    "metrics": {
-    "age_hours": 2.6,
-    "read_at": "2026-12-30T07:13Z",
+    "age_hours": 7.6,
+    "read_at": "2026-12-30T12:15Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -174,12 +174,12 @@
    "mode": "public",
    "files_sha": "13325345789cc1cc36fde69dcee762acf8eced4f",
    "metrics": {
-    "age_hours": 2.3,
-    "read_at": "2026-12-30T07:13Z",
+    "age_hours": 7.4,
+    "read_at": "2026-12-30T12:15Z",
     "youtube": {
-     "views": 0,
-     "likes": 0,
-     "comments": 0
+     "views": 24,
+     "likes": 8,
+     "comments": 2
     }
    }
   },
@@ -221,8 +221,52 @@
    "youtube_status": "public",
    "youtube_publish_at": null,
    "mode": "public",
-   "files_sha": "0fb948175da905cdf309ea5f4d984e208ab33514"
+   "files_sha": "0fb948175da905cdf309ea5f4d984e208ab33514",
+   "metrics": {
+    "age_hours": 4.9,
+    "read_at": "2026-12-30T12:15Z",
+    "youtube": {
+     "views": 2,
+     "likes": 0,
+     "comments": 0
+    }
+   }
+  },
+  {
+   "id": "2026-12-30-5",
+   "date": "2026-12-30",
+   "slot": 5,
+   "made_at": "2026-12-30T12:24:46Z",
+   "format": "guide_tip",
+   "topic": "fake-hotel-booking-checklist",
+   "hook": "Booking an Ujjain stay online? / Read this before you pay",
+   "song": "own:cinematic:12305",
+   "music": "own:cinematic:12305",
+   "song_source": "own",
+   "length": "medium",
+   "hour": "21",
+   "idea": "Topic (3) our blog post blog/fake-hotel-booking-ujjain.html (published 30 Dec), with (2) rising search 'hotel near mahakal temple ujjain' (+97% vs 30-day avg) and (1) the viral 'what to know before you go' hook pattern of the 2027 visit guide Short (DRON KUMAR, 288K views, https://www.youtube.com/shorts/0sGXpw1eguQ). Dainik Bhaskar (29 Dec) reports Mahakal crowds and full hotels at New Year, when rushed online bookings are riskiest. Today's earlier reels were a Bhasma Aarti mistakes list, a 2-day itinerary, a gate tip and a Sankranti countdown; this 9 PM one is a calm booking-safety checklist at night, with a different hook, no temple place named, and rooftop/exterior/entrance photos instead of the usual bedroom shots.",
+   "photos": [
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+    "villas/rudrangan/IMG_3997.jpg",
+    "villas/rudrangan/IMG_4004.jpg",
+    "villas/rudrangan/IMG_4005.jpg",
+    "villas/rudrangan/IMG_4011.jpg",
+    "villas/rudrangan/IMG_4013.jpg",
+    "villas/rudrangan/IMG_4015.jpg",
+    "villas/rudrangan/IMG_4016.jpg",
+    "villas/rudrangan/IMG_4021.jpg",
+    "villas/rudrangan/IMG_4022.jpg",
+    "villas/rudrangan/rudrangan-2026-07.jpg",
+    "villas/rudrangan/rudrangan-2026-08.jpg"
+   ],
+   "sources": [
+    "https://www.apvillasandresorts.in/blog/fake-hotel-booking-ujjain.html"
+   ],
+   "youtube_title": "Booking an Ujjain stay online? Avoid fake bookings #Shorts",
+   "exploring": true,
+   "status": "made"
   }
  ],
- "updated_at": "2026-12-30T07:21:35Z"
+ "updated_at": "2026-12-30T12:24:46Z"
 }
