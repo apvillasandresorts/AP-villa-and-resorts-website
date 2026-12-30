@@ -1,0 +1,140 @@
+{
+ "hook": {
+  "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+  "lines": [
+   "2 days in Ujjain?",
+   "Save this plan"
+  ],
+  "label": null,
+  "credit": "Photo: Wikimedia Commons, CC0",
+  "particles": true
+ },
+ "shots": [
+  {
+   "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-temple-courtyard-ujjain.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "leak",
+   "credit": "Photo: Gyanendra Singh Chauhan (Panoramio) / Wikimedia Commons, CC BY 3.0",
+   "particles": true
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-08.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "images/blog/navratri-in-ujjain/ujjain-shree-harsiddhi-mata-shaktipeeth-at-night-sep-2025.jpg",
+   "layout": "full",
+   "move": "rise",
+   "transition": "fade",
+   "credit": "Photo: Rajveer Bairagi / Wikimedia Commons, CC BY 4.0",
+   "particles": true
+  },
+  {
+   "photo": "images/blog/ujjain-christmas-holidays-2026-family-trip/kal-bhairav-temple.jpg",
+   "layout": "full",
+   "move": "drift_right",
+   "transition": "cut",
+   "credit": "Photo: Wikimedia Commons, CC0",
+   "particles": true
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-10.jpg",
+   "layout": "frame",
+   "move": "pull",
+   "transition": "cut",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-11.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "zoom",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-12.jpg",
+   "layout": "stack",
+   "move": "drift_left",
+   "transition": "fade",
+   "credit": null,
+   "particles": false,
+   "photos": [
+    "villas/rudrangan/rudrangan-2026-13.jpg",
+    "villas/rudrangan/IMG_4011.jpg"
+   ]
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-07.jpg",
+   "layout": "full",
+   "move": "pull",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-14.jpg",
+   "layout": "frame",
+   "move": "rise",
+   "transition": "cut",
+   "credit": null,
+   "particles": false
+  }
+ ],
+ "captions": [
+  {
+   "text": "Day 1: *Mahakal* and the corridor",
+   "sub": "Darshan in the morning",
+   "shots": [
+    0,
+    1
+   ]
+  },
+  {
+   "text": "Dusk at *Harsiddhi*, lamps lit",
+   "sub": "Day 1 evening",
+   "shots": [
+    2,
+    3
+   ]
+  },
+  {
+   "text": "Day 2: Kal Bhairav, Sandipani, *Ram Ghat*",
+   "shots": [
+    3,
+    5
+   ]
+  },
+  {
+   "text": "Rest between, *2 km* from Mahakal",
+   "sub": "Rudrangan Suites",
+   "shots": [
+    6,
+    8
+   ]
+  }
+ ],
+ "beats_per_shot": [
+  4,
+  2,
+  2,
+  4,
+  2,
+  4
+ ],
+ "endcard": {
+  "tag": "Where devotion feels at home",
+  "cta": "Book direct on WhatsApp",
+  "seconds": 3.6
+ },
+ "music_style": "cinematic",
+ "drop_at": 2.308,
+ "music": "reels-data/reels/2026-12-30-2/music.wav",
+ "max_seconds": 24.360000000000003
+}

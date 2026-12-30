@@ -34,8 +34,8 @@
    "mode": "preview",
    "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0",
    "metrics": {
-    "age_hours": 58.8,
-    "read_at": "2026-12-30T04:14Z"
+    "age_hours": 59.0,
+    "read_at": "2026-12-30T04:27Z"
    },
    "score": {
     "reach": 0,
@@ -78,8 +78,47 @@
    "exploring": true,
    "status": "made",
    "mode": "private",
-   "files_sha": "abe98e99ced8e9604b99dcd77a9eb63455dd0f24"
+   "files_sha": "abe98e99ced8e9604b99dcd77a9eb63455dd0f24",
+   "metrics": {
+    "age_hours": 0.1,
+    "read_at": "2026-12-30T04:27Z"
+   }
+  },
+  {
+   "id": "2026-12-30-2",
+   "date": "2026-12-30",
+   "slot": 2,
+   "made_at": "2026-12-30T04:36:34Z",
+   "format": "itinerary_fast",
+   "topic": "ujjain-2-days-every-stop",
+   "hook": "2 days in Ujjain? / Save this plan",
+   "song": "own:cinematic:12302",
+   "music": "own:cinematic:12302",
+   "song_source": "own",
+   "length": "short",
+   "hour": "11",
+   "idea": "Learning step chose itinerary_fast. Topics: (3) our blog post blog/ujjain-2-day-itinerary.html, plus (2) search demand 'how many days are enough for ujjain' / 'ujjain trip' (brief.blog_posts, search_keywords), and (1) the viral travel-guide hook pattern of 'Complete Travel Guide' / '5 Mistake' Shorts (Travel With 36gariya, 386K views). Reel 1 today was a Bhasma Aarti mistakes list; this one is a calm save-worthy 2-day plan with different places (Harsiddhi, Kal Bhairav, Sandipani, Ram Ghat), hook style and photos. 11 AM suits planning content.",
+   "photos": [
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-temple-courtyard-ujjain.jpg",
+    "images/blog/navratri-in-ujjain/ujjain-shree-harsiddhi-mata-shaktipeeth-at-night-sep-2025.jpg",
+    "images/blog/ujjain-christmas-holidays-2026-family-trip/kal-bhairav-temple.jpg",
+    "villas/rudrangan/IMG_4011.jpg",
+    "villas/rudrangan/rudrangan-2026-07.jpg",
+    "villas/rudrangan/rudrangan-2026-08.jpg",
+    "villas/rudrangan/rudrangan-2026-10.jpg",
+    "villas/rudrangan/rudrangan-2026-11.jpg",
+    "villas/rudrangan/rudrangan-2026-12.jpg",
+    "villas/rudrangan/rudrangan-2026-13.jpg",
+    "villas/rudrangan/rudrangan-2026-14.jpg"
+   ],
+   "sources": [
+    "https://www.apvillasandresorts.in/blog/ujjain-2-day-itinerary.html"
+   ],
+   "youtube_title": "2 days in Ujjain, every stop: save this plan #Shorts",
+   "exploring": true,
+   "status": "made"
   }
  ],
- "updated_at": "2026-12-30T04:20:49Z"
+ "updated_at": "2026-12-30T04:36:34Z"
 }

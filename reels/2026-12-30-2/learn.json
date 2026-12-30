@@ -1,0 +1,44 @@
+{
+ "format": "itinerary_fast",
+ "format_idea": "'2 days in Ujjain, every stop': fast numbered itinerary people save",
+ "format_reason": {
+  "draw": 0.879,
+  "wins": 0,
+  "losses": 0,
+  "exploring": true
+ },
+ "post_hour_ist": "18",
+ "length": "short",
+ "length_seconds": [
+  15,
+  22
+ ],
+ "measured_reels": 1,
+ "leaderboard": {
+  "format": [],
+  "topic": [],
+  "song_source": [],
+  "length": [],
+  "hour": []
+ },
+ "best_reels": [
+  {
+   "date": "2026-12-28",
+   "format": "pov_time",
+   "topic": "harsiddhi-evening-aarti",
+   "hook": "It's 7 PM in Ujjain / and you're at Harsiddhi",
+   "song": "own:cinematic:28",
+   "reach": 0
+  }
+ ],
+ "worst_reels": [
+  {
+   "date": "2026-12-28",
+   "format": "pov_time",
+   "topic": "harsiddhi-evening-aarti",
+   "hook": "It's 7 PM in Ujjain / and you're at Harsiddhi",
+   "song": "own:cinematic:28",
+   "reach": 0
+  }
+ ]
+}

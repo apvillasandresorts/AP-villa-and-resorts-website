@@ -1,0 +1,130 @@
+{
+ "date": "2026-12-30",
+ "format": "itinerary_fast",
+ "topic": "ujjain-2-days-every-stop",
+ "idea": "Learning step chose itinerary_fast. Topics: (3) our blog post blog/ujjain-2-day-itinerary.html, plus (2) search demand 'how many days are enough for ujjain' / 'ujjain trip' (brief.blog_posts, search_keywords), and (1) the viral travel-guide hook pattern of 'Complete Travel Guide' / '5 Mistake' Shorts (Travel With 36gariya, 386K views). Reel 1 today was a Bhasma Aarti mistakes list; this one is a calm save-worthy 2-day plan with different places (Harsiddhi, Kal Bhairav, Sandipani, Ram Ghat), hook style and photos. 11 AM suits planning content.",
+ "hook": [
+  "2 days in Ujjain?",
+  "Save this plan"
+ ],
+ "hook_tags": [
+  "ujjain",
+  "mahakaleshwar"
+ ],
+ "villa": "rudrangan",
+ "shots": [
+  {
+   "tags": [
+    "mahakaleshwar"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "corridor"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "tags": [
+    "harsiddhi"
+   ],
+   "move": "rise"
+  },
+  {
+   "tags": [
+    "kal-bhairav"
+   ],
+   "move": "drift_right"
+  },
+  {
+   "tags": [
+    "sandipani"
+   ],
+   "move": "pull"
+  },
+  {
+   "tags": [
+    "ram-ghat"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "bedroom"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "tags": [
+    "living-room"
+   ],
+   "move": "pull"
+  },
+  {
+   "tags": [
+    "terrace"
+   ],
+   "move": "rise"
+  }
+ ],
+ "captions": [
+  {
+   "text": "Day 1: *Mahakal* and the corridor",
+   "sub": "Darshan in the morning",
+   "shots": [
+    0,
+    1
+   ]
+  },
+  {
+   "text": "Dusk at *Harsiddhi*, lamps lit",
+   "sub": "Day 1 evening",
+   "shots": [
+    2,
+    3
+   ]
+  },
+  {
+   "text": "Day 2: Kal Bhairav, Sandipani, *Ram Ghat*",
+   "shots": [
+    3,
+    5
+   ]
+  },
+  {
+   "text": "Rest between, *2 km* from Mahakal",
+   "sub": "Rudrangan Suites",
+   "shots": [
+    6,
+    8
+   ]
+  }
+ ],
+ "endcard_tag": "Where devotion feels at home",
+ "music": {
+  "style": "cinematic"
+ },
+ "youtube": {
+  "title": "2 days in Ujjain, every stop: save this plan #Shorts",
+  "description": "Two days in Ujjain: Mahakal darshan and Mahakal Lok, Harsiddhi at dusk, then Kal Bhairav, Sandipani Ashram and Ram Ghat. Temple timings change, so check the official site before you go.\nFull guide on our website: https://www.apvillasandresorts.in/blog/ujjain-2-day-itinerary.html\nStay within 2 km of Mahakaleshwar. Ask us on WhatsApp: https://wa.me/918999061598?text=Hi%20Apoorv%2C%20I%27d%20like%20to%20enquire%20about%20AP%20Villas.",
+  "tags": [
+   "ujjain",
+   "mahakal",
+   "ujjain itinerary",
+   "ujjain 2 day trip",
+   "ujjain travel guide",
+   "mahakaleshwar",
+   "ujjain tourism",
+   "harsiddhi",
+   "ram ghat"
+  ]
+ },
+ "instagram": {
+  "caption": "Two days in Ujjain, stop by stop: Mahakal, Mahakal Lok, Harsiddhi at dusk, Kal Bhairav, Sandipani Ashram and Ram Ghat. Save it for your trip. Who are you taking to Ujjain? Tag them.\n#ujjain #mahakal #mahakaleshwar #ujjaintourism #ujjaindiaries #mahadev #ujjaintrip",
+  "audio_id": ""
+ },
+ "sources": [
+  "https://www.apvillasandresorts.in/blog/ujjain-2-day-itinerary.html"
+ ]
+}
