@@ -1,0 +1,159 @@
+{
+ "hook": {
+  "photo": "images/blog/explore-ujjain/omkareshwar.jpg",
+  "lines": [
+   "Ujjain to *Omkareshwar*",
+   "in one day? Save this plan"
+  ],
+  "label": null,
+  "credit": "Photo: Wikimedia Commons, public domain",
+  "particles": true
+ },
+ "shots": [
+  {
+   "photo": "images/blog/omkareshwar-darshan-booking-crowd/omkareshwar-pilgrim-boats-narmada-mandhata-temple.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "leak",
+   "credit": "Photo: Arian Zwegers / Wikimedia Commons, CC BY 2.0",
+   "particles": true
+  },
+  {
+   "photo": "images/blog/omkareshwar-darshan-booking-crowd/omkareshwar-temple-narmada-hanging-bridge-boats.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "whip",
+   "credit": "Photo: Jean-Pierre Dalb\u00e9ra / Wikimedia Commons, CC BY 2.0",
+   "particles": true
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-14.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "fade",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "images/blog/ujjain-to-omkareshwar-day-trip/shaam-vali-aarti.jpg",
+   "layout": "full",
+   "move": "drift_right",
+   "transition": "cut",
+   "credit": "Photo: Sannjuu / Wikimedia Commons, CC BY 4.0",
+   "particles": true
+  },
+  {
+   "photo": "villas/rudrangan/IMG_3997.jpg",
+   "layout": "frame",
+   "move": "pull",
+   "transition": "cut",
+   "credit": null,
+   "particles": false,
+   "stand_in": true
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4011.jpg",
+   "layout": "full",
+   "move": "rise",
+   "transition": "zoom",
+   "credit": null,
+   "particles": false,
+   "stand_in": true
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4013.jpg",
+   "layout": "stack",
+   "move": "push",
+   "transition": "fade",
+   "credit": null,
+   "particles": false,
+   "photos": [
+    "villas/rudrangan/IMG_4015.jpg",
+    "villas/rudrangan/IMG_4016.jpg"
+   ]
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4021.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4024.jpg",
+   "layout": "frame",
+   "move": "pull",
+   "transition": "cut",
+   "credit": null,
+   "particles": false
+  }
+ ],
+ "captions": [
+  {
+   "text": "*6 AM*: leave Ujjain, about 140 km",
+   "sub": "3.5 to 4 hours by road",
+   "shots": [
+    0,
+    2
+   ],
+   "group": [
+    0,
+    3
+   ]
+  },
+  {
+   "text": "Darshan first, then *Mamleshwar* across",
+   "sub": "Footbridge or boat",
+   "shots": [
+    3,
+    4
+   ],
+   "group": [
+    3,
+    5
+   ]
+  },
+  {
+   "text": "Parikrama is *optional* for elders",
+   "sub": "About 7 km, with steps",
+   "shots": [
+    5,
+    5
+   ],
+   "group": [
+    5,
+    6
+   ]
+  },
+  {
+   "text": "Back on the road by *mid-afternoon*",
+   "sub": "Home before dark",
+   "shots": [
+    6,
+    8
+   ],
+   "group": [
+    6,
+    9
+   ]
+  }
+ ],
+ "beats_per_shot": [
+  4,
+  2,
+  2,
+  4,
+  2,
+  4
+ ],
+ "endcard": {
+  "tag": "Where devotion feels at home",
+  "cta": "Book direct on WhatsApp",
+  "seconds": 3.6
+ },
+ "music_style": "cinematic",
+ "drop_at": 2.308,
+ "music": "reels-data/reels/2026-12-31-2/music.wav",
+ "max_seconds": 32.7
+}

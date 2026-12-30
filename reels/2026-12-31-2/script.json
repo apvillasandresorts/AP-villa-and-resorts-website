@@ -1,0 +1,137 @@
+{
+ "date": "2026-12-31",
+ "format": "itinerary_fast",
+ "topic": "ujjain-omkareshwar-day-trip",
+ "idea": "Learning step chose itinerary_fast. Topic (3) our blog post blog/ujjain-omkareshwar-3-day-itinerary.html (day 2 only) with (2) search demand 'ujjain to omkareshwar' (top 24h, 21) and 'omkareshwar to ujjain distance'. Viral pattern (1): practical 'what to know before you go' guides such as 'Complete Travel Guide' (Travel With 36gariya, 394K views, https://www.youtube.com/shorts/37xQx1DaYPs). Different from today's 7 AM Mahakal legend and from yesterday's 2-day Ujjain plan: this is one day trip outside the city, with Narmada photos and no Mahakal place named. 11 AM suits trip planning.",
+ "hook": [
+  "Ujjain to *Omkareshwar*",
+  "in one day? Save this plan"
+ ],
+ "hook_tags": [
+  "omkareshwar",
+  "temple"
+ ],
+ "villa": "rudrangan",
+ "shots": [
+  {
+   "tags": [
+    "omkareshwar",
+    "temple"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "omkareshwar",
+    "ghat"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "tags": [
+    "kitchenette"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "omkareshwar",
+    "narmada"
+   ],
+   "move": "drift_right"
+  },
+  {
+   "tags": [
+    "omkareshwar",
+    "boats"
+   ],
+   "move": "pull"
+  },
+  {
+   "tags": [
+    "omkareshwar",
+    "ghat"
+   ],
+   "move": "rise"
+  },
+  {
+   "tags": [
+    "bedroom"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "bedroom",
+    "amenities"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "tags": [
+    "dresser"
+   ],
+   "move": "pull"
+  }
+ ],
+ "captions": [
+  {
+   "text": "*6 AM*: leave Ujjain, about 140 km",
+   "sub": "3.5 to 4 hours by road",
+   "shots": [
+    0,
+    2
+   ]
+  },
+  {
+   "text": "Darshan first, then *Mamleshwar* across",
+   "sub": "Footbridge or boat",
+   "shots": [
+    3,
+    4
+   ]
+  },
+  {
+   "text": "Parikrama is *optional* for elders",
+   "sub": "About 7 km, with steps",
+   "shots": [
+    5,
+    5
+   ]
+  },
+  {
+   "text": "Back on the road by *mid-afternoon*",
+   "sub": "Home before dark",
+   "shots": [
+    6,
+    8
+   ]
+  }
+ ],
+ "endcard_tag": "Where devotion feels at home",
+ "music": {
+  "style": "cinematic"
+ },
+ "youtube": {
+  "title": "Ujjain to Omkareshwar in one day? Plan it right #Shorts",
+  "description": "One unhurried day trip from Ujjain to Omkareshwar: start around 6 AM, about 140 km and 3.5 to 4 hours by road, darshan, Mamleshwar across the river, back before dark. Timings change, so check the temple's official site before you go.\nFull guide on our website: https://www.apvillasandresorts.in/blog/ujjain-omkareshwar-3-day-itinerary.html\nStay within 2 km of Mahakaleshwar. WhatsApp: https://wa.me/918999061598?text=Hi%20Apoorv%2C%20I%27d%20like%20to%20enquire%20about%20AP%20Villas.\nSource: https://www.thomascook.in/blog/india-holidays/omkareshwar-jyotirlinga-temple-guide/",
+  "tags": [
+   "ujjain",
+   "omkareshwar",
+   "ujjain to omkareshwar",
+   "jyotirlinga",
+   "ujjain itinerary",
+   "ujjain trip",
+   "mahakal",
+   "madhya pradesh travel"
+  ]
+ },
+ "instagram": {
+  "caption": "Ujjain to Omkareshwar in one day: leave around 6 AM, darshan, Mamleshwar, and back before dark. Full plan on our website.\nWho are you taking to Omkareshwar? Tag them.\n#ujjain #omkareshwar #mahakal #jyotirlinga #ujjaintrip #mahadev #madhyapradesh",
+  "audio_id": ""
+ },
+ "sources": [
+  "https://www.apvillasandresorts.in/blog/ujjain-omkareshwar-3-day-itinerary.html",
+  "https://www.thomascook.in/blog/india-holidays/omkareshwar-jyotirlinga-temple-guide/"
+ ]
+}
