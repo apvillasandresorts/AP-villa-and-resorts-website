@@ -1472,6 +1472,166 @@
       "intent": "commercial",
       "cluster": "how-to-reach",
       "status": "published"
+    },
+    {
+      "slug": "best-day-to-visit-mahakal",
+      "title": "Best Day to Visit Mahakal: Weekday Crowd Guide, January 2027",
+      "keyword": "best day to visit mahakal",
+      "intent": "informational",
+      "cluster": "mahakal-darshan",
+      "status": "published"
+    },
+    {
+      "slug": "stay-near-mahakal-for-bhasma-aarti",
+      "title": "Hotel Near Mahakal for Bhasma Aarti: Where to Sleep for 4 AM",
+      "keyword": "hotel near mahakal for bhasma aarti",
+      "intent": "commercial",
+      "cluster": "where-to-stay",
+      "status": "published"
+    },
+    {
+      "slug": "masik-shivratri-january-2027-mahakal",
+      "title": "Masik Shivratri January 2027: Date, Pradosh and Mahakal Plan",
+      "keyword": "masik shivratri january 2027",
+      "intent": "informational",
+      "cluster": "festivals",
+      "status": "published"
+    },
+    {
+      "slug": "hotel-near-harsiddhi-temple-ujjain",
+      "title": "Hotel Near Harsiddhi Temple Ujjain: Old City or 2 km Out?",
+      "keyword": "hotel near harsiddhi temple ujjain",
+      "intent": "commercial",
+      "cluster": "where-to-stay",
+      "status": "published"
+    },
+    {
+      "slug": "early-morning-arrival-in-ujjain",
+      "title": "Arriving in Ujjain Early Morning: Retiring Room or Hotel?",
+      "keyword": "arriving in ujjain early morning",
+      "intent": "informational",
+      "cluster": "getting-there",
+      "status": "published"
+    },
+    {
+      "slug": "pure-veg-stay-in-ujjain",
+      "title": "Pure Veg Hotel in Ujjain: A Guide for Veg and Jain Families",
+      "keyword": "pure veg hotel in ujjain",
+      "intent": "commercial",
+      "cluster": "where-to-stay",
+      "status": "published"
+    },
+    {
+      "slug": "fake-hotel-booking-ujjain",
+      "title": "Fake Hotel Booking in Ujjain: How to Spot It and Stay Safe",
+      "keyword": "fake hotel booking ujjain",
+      "intent": "commercial",
+      "cluster": "where-to-stay",
+      "status": "published"
+    },
+    {
+      "slug": "book-ujjain-hotel-direct",
+      "title": "Book a Hotel in Ujjain Directly or on an App? A Fair Guide",
+      "keyword": "book hotel in ujjain directly",
+      "intent": "commercial",
+      "cluster": "where-to-stay",
+      "status": "published"
+    },
+    {
+      "slug": "wheelchair-accessible-stay-ujjain",
+      "title": "Wheelchair Accessible Hotel in Ujjain: A Family Checklist",
+      "keyword": "wheelchair accessible hotel in ujjain",
+      "intent": "commercial",
+      "cluster": "where-to-stay",
+      "status": "published"
+    },
+    {
+      "slug": "basant-panchami-2027-ujjain",
+      "title": "Basant Panchami 2027 in Ujjain: Date, Mahakal and Sandipani",
+      "keyword": "basant panchami 2027 ujjain",
+      "intent": "informational",
+      "cluster": "festivals",
+      "status": "published"
+    },
+    {
+      "slug": "magh-gupt-navratri-2027-ujjain",
+      "title": "Magh Gupt Navratri 2027: Dates and Ujjain's Devi Temples",
+      "keyword": "magh gupt navratri 2027",
+      "intent": "informational",
+      "cluster": "festivals",
+      "status": "published"
+    },
+    {
+      "slug": "chaubis-khamba-mata-mandir-ujjain",
+      "title": "Chaubis Khamba Mata Mandir Ujjain: History, Timings, Visit",
+      "keyword": "chaubis khamba mata mandir ujjain",
+      "intent": "informational",
+      "cluster": "city-guide",
+      "status": "published"
+    },
+    {
+      "slug": "jain-temples-in-ujjain",
+      "title": "Jain Temples in Ujjain: Avanti Parshwanath and More",
+      "keyword": "jain temple in ujjain",
+      "intent": "informational",
+      "cluster": "city-guide",
+      "status": "published"
+    },
+    {
+      "slug": "bhukhi-mata-temple-ujjain",
+      "title": "Bhukhi Mata Temple Ujjain: Legend, Location and How to Reach",
+      "keyword": "bhukhi mata temple ujjain",
+      "intent": "informational",
+      "cluster": "local-discovery",
+      "status": "published"
+    },
+    {
+      "slug": "gurudwara-in-ujjain",
+      "title": "Gurudwara in Ujjain: Guru Nanak Ghat and City Gurdwaras",
+      "keyword": "gurudwara in ujjain",
+      "intent": "informational",
+      "cluster": "city-guide",
+      "status": "published"
+    },
+    {
+      "slug": "jamnagar-to-ujjain",
+      "title": "Jamnagar to Ujjain: Direct Trains, Road and Flights",
+      "keyword": "jamnagar to ujjain",
+      "intent": "commercial",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "bhuj-to-ujjain",
+      "title": "Bhuj to Ujjain: Train, Road and Flights for Kutch Families",
+      "keyword": "bhuj to ujjain",
+      "intent": "commercial",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "jalgaon-to-ujjain",
+      "title": "Jalgaon to Ujjain: Train, Bus and Road Guide for Khandesh",
+      "keyword": "jalgaon to ujjain",
+      "intent": "commercial",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "chittorgarh-to-ujjain",
+      "title": "Chittorgarh to Ujjain: Distance, Trains, Bus and a Mandsaur Stop",
+      "keyword": "chittorgarh to ujjain",
+      "intent": "commercial",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "gorakhpur-to-ujjain",
+      "title": "Gorakhpur to Ujjain: Trains, Timings and a January Plan",
+      "keyword": "gorakhpur to ujjain",
+      "intent": "commercial",
+      "cluster": "how-to-reach",
+      "status": "published"
     }
   ]
 }
