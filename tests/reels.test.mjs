@@ -65,3 +65,35 @@ test('reels: brand line and end card take the number and site from the facts fil
   const w = readFileSync('.github/workflows/reels.yml', 'utf8');
   assert.match(w, /vars\.REELS_MODE \|\| 'private'/); assert.doesNotMatch(w, /secrets\.[A-Z_]+ *[:=] *['"][A-Za-z0-9]/);
 });
+
+test('reels: a caption naming a temple needs a shot of that temple', { skip: !py }, () => {
+  const s = structuredClone(good); s.captions = [{ text: 'Dusk at *Harsiddhi*, lamps lit', shots: [0, 2] }];
+  assert.match(check(s).out, /harsiddhi/);
+  s.shots[1].tags = ['harsiddhi']; assert.ok(check(s).ok, check(s).out);
+});
+
+test('reels: place shots only show that place, in any spelling, and never another temple', { skip: !py }, () => {
+  const code = `
+import sys, json; sys.path.insert(0, 'scripts/reels'); import plan
+f = lambda *t: [p['path'] for p in plan.pick_photos(list(t), 'rudrangan', 3, set(), place=True)]
+print(json.dumps([f('ram-ghat'), f('ram ghat'), f('sandipani'), f('kal-bhairav'), f('harsiddhi')]))`;
+  const [a, b, none, kb, h] = JSON.parse(execFileSync(py, ['-c', code], { encoding: 'utf8' }));
+  assert.deepEqual(a, b); assert.ok(a.length); assert.equal(none.length, 0);
+  assert.ok(kb.every((x) => /bhairav/.test(x))); assert.ok(h.every((x) => /harsiddhi/.test(x)));
+});
+
+const lib = py && spawnSync(py, ['-c', 'import librosa, fontTools'], { encoding: 'utf8' }).status === 0;
+test('reels: every caption fits and plays over its own shots', { skip: !lib }, () => {
+  const code = `
+import sys, json; sys.path.insert(0, 'scripts/reels'); import render_reel as r, make
+shots = [{'photo': str(i), **({'stand_in': True} if i == 1 else {})} for i in range(8)]
+caps = [{'text': 'one two three four five six', 'sub': 'x', 'shots': [2*i, 2*i+1], 'group': [2*i, 2*i+2]} for i in range(4)]
+spec = {'hook': {'lines': ['First time in Ujjain?', '4 mistakes']}, 'shots': shots, 'captions': caps, 'endcard': {'seconds': 3.6}}
+end = make.text_seconds(spec) - 3.6
+slots, times, _ = r.timeline(spec, [2.35 + i * .766 for i in range(60)], .766, 2.35, end)
+print(json.dumps([[(x['photo'], x['t0'], x['t1']) for x in slots], times, end]))`;
+  const [slots, times, end] = JSON.parse(execFileSync(py, ['-c', code], { encoding: 'utf8' }));
+  assert.equal(times.length, 4); assert.ok(times[3][1] < end);
+  assert.ok(!slots.some(([p]) => p === '1'));   // the stand-in is left out
+  for (const [p, t0, t1] of slots) { const k = Math.floor(Number(p) / 2); const mid = (t0 + t1) / 2; if (k) assert.ok(mid > times[k][0] - 0.2 && mid < times[k][1] + 0.3, `${p} ${mid} ${times[k]}`); }
+});

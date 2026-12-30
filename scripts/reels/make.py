@@ -18,6 +18,14 @@ def run(*args):
     subprocess.run([PY, *args], check=True)
 
 
+def text_seconds(spec):
+    """Shortest reel in which the hook and every caption can be read (same reading times as render_reel.py), end card included."""
+    hook = len(" ".join(spec["hook"].get("lines") or []).split())
+    caps = sum(max(3.0, 1.2 + 0.34 * len(c["text"].split()) + (0.4 if c.get("sub") else 0)) + 0.25 for c in spec.get("captions", []))
+    second = 3.2 if hook > 9 else 0   # a long hook is split over two titles
+    return max(5.0, 1.5 + 0.33 * hook) + second + caps + max(3.5, spec["endcard"].get("seconds", 3.5)) + 0.6
+
+
 def main(work, out, data=None):
     os.makedirs(out, exist_ok=True)
     script = os.path.join(work, "script.json")
@@ -26,7 +34,7 @@ def main(work, out, data=None):
     run(os.path.join(HERE, "plan.py"), script, spec_p, meta_p, *(["--data", data] if data else []))
     spec, meta = json.load(open(spec_p)), json.load(open(meta_p))
     lo, hi = learn.get("length_seconds", [22, 30])
-    seconds = (lo + hi) / 2 + 3.2   # + end card
+    seconds = max((lo + hi) / 2 + 3.2, text_seconds(spec))   # + end card; longer when the captions need it, so none is dropped
     music = os.path.join(out, "music.wav")
     licensed = pick_licensed(spec.get("music_style", "cinematic"), data)
     if licensed:

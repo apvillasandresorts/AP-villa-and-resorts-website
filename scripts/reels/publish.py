@@ -47,11 +47,19 @@ def youtube(video, meta, mode):
     desc = y.get("description", "")
     if FACTS["website"] not in desc: desc += "\n" + FACTS["website"]
     body = {"snippet": {"title": y["title"][:100], "description": desc[:4900], "tags": y.get("tags", [])[:15], "categoryId": "19",
-                        "defaultLanguage": "en", "defaultAudioLanguage": "zxx"}, "status": status}
+                        "defaultLanguage": "en"}, "status": status}
     size = os.path.getsize(video)
-    _, h = http("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
-                json.dumps(body).encode(), {"Authorization": "Bearer " + tok, "Content-Type": "application/json; charset=UTF-8",
-                                           "X-Upload-Content-Length": str(size), "X-Upload-Content-Type": "video/mp4"}, "POST")
+    def start(b):
+        return http("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+                    json.dumps(b).encode(), {"Authorization": "Bearer " + tok, "Content-Type": "application/json; charset=UTF-8",
+                                             "X-Upload-Content-Length": str(size), "X-Upload-Content-Type": "video/mp4"}, "POST")[1]
+    try: h = start(body)
+    except RuntimeError as e:   # YouTube refused an optional detail: send only the basics rather than lose the reel
+        if "HTTP 400" not in str(e): raise
+        print("YouTube refused the full details, retrying with the basics:", e, file=sys.stderr)
+        basic = {"snippet": {k: body["snippet"][k] for k in ("title", "description", "categoryId")},
+                 "status": {k: v for k, v in status.items() if k != "containsSyntheticMedia"}}
+        h = start(basic)
     loc = h.get("Location") or h.get("location")
     j, _ = http(loc, open(video, "rb").read(), {"Authorization": "Bearer " + tok, "Content-Type": "video/mp4"}, "PUT", timeout=600)
     return {"youtube_id": j["id"], "youtube_url": "https://www.youtube.com/shorts/" + j["id"], "youtube_status": status.get("publishAt") and "scheduled" or status["privacyStatus"],

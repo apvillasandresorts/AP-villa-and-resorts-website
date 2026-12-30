@@ -131,6 +131,9 @@ jobs:
         continue-on-error: true
         env:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           REELS_DATA_DIR: reels-data/reels
@@ -273,6 +276,12 @@ jobs:
           json.dump(log, open("reels-data/reels/log.json", "w"), indent=1, ensure_ascii=False)
           PY
           cd reels-data && git add -A && (git commit -qm "Reel ${{ steps.make.outputs.day }}: links" && git push -q origin reels-data || true)
+
+      - name: Fail the run when an upload failed (the reel itself is kept)
+        if: always() && (steps.yt.outcome == 'failure' || steps.ig.outcome == 'failure')
+        run: |
+          echo "::error::The reel was made but not uploaded: YouTube ${{ steps.yt.outcome }}, Instagram ${{ steps.ig.outcome }}. See those steps above."
+          exit 1
 
   playbook:
     # Sundays, after the first reel: Claude compares the best and worst reels and rewrites the playbook the writer follows (self-improving)

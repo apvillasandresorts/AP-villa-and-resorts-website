@@ -21,6 +21,14 @@ You write the plan only. The engine picks the photos, cuts to the beat, grades, 
    flowers, incense, lamp, night plus "mood": the engine fills them with licensed stock video. A caption over a mood shot
    must never name a specific temple or place (we cannot be sure where stock footage was filmed).
 
+## Choosing the topic (owner's order, 30 Dec 2026)
+Every reel's topic comes from at least one of these; name which one, with its number or link, in `idea`:
+1. A **viral idea**: a hook pattern or subject from the most-viewed Shorts in `brief.youtube_top_shorts`, remade for our
+   guests with our own words, photos and facts. Never copy a title, a script or a clip.
+2. A **highly searched guest question** from `brief.search_keywords` / `brief.search_demand`.
+3. One of **our blog posts** (`brief.blog_posts`).
+The strongest topics sit in two of these at once (people search it, and we have a guide on it).
+
 ## Formats
 - `pov_time`: "It's 7 PM in Ujjain and you're at Harsiddhi Mata Mandir" style. One real moment (a time, a place, a feeling),
   then the stay that makes it easy. Place shots use temple/ghat photos from the library (Commons, credited by the engine).
@@ -70,6 +78,11 @@ Up to 5 reels go out each day (07:00, 11:00, 14:00, 18:00, 21:00 IST). Your prom
   reels). Put its `audio_id` in `instagram.audio_id`. If Instagram is missing from the brief, leave it empty.
 - YouTube and the file itself always use the engine's licensed or own track (`music.style`: cinematic, devotional or
   upbeat). Never name a copyrighted song for YouTube.
+
+## Captions and photos must match
+A caption plays over its own shots: from its first shot up to the next caption's first shot. If it names a temple or ghat, tag one of
+those shots with that place (`harsiddhi`, `kal-bhairav`, `ram-ghat`, `mahakaleshwar`, `mangalnath`). Name at most two places in one
+caption. Check `content/photo-library.json` has a photo of a place before you build a caption around it (none yet for Sandipani or Mahakal Lok).
 
 ## Output: write exactly one file, `reels/work/script.json`
 ```json

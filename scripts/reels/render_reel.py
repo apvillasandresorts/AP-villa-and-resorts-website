@@ -468,6 +468,43 @@ def blend(a, b, p, kind):
     return a * (1 - e) + b * e
 
 
+# ------------------------------------------------------------------ timeline
+def reading(c): return max(MIN_TEXT, 1.2 + 0.34 * len(c["text"].split()) + (0.4 if c.get("sub") else 0))
+
+
+def timeline(spec, grid, beat, drop, end_t):
+    """Captions first, then the shots inside each caption's own time, cut on the beat: a caption always plays over its own photos.
+
+    Returns (slots, caption times, end of the hook title). Shots marked stand_in (no photo of that place) are left out when the caption has another."""
+    hl = spec["hook"].get("lines") or []
+    hook_end = max(drop + beat * 2, 0.3 + max(MIN_TEXT, 1.2 + 0.33 * len(" ".join(hl).split())))
+    first = hook_end + 0.25 + (MIN_TEXT + 0.15 if len(hl) > 1 and len((hl[0] + hl[1]).split()) > 9 else 0)
+    caps, shots = spec.get("captions", []), spec["shots"]
+    needs = [reading(c) for c in caps]
+    while caps and first + sum(needs) + 0.25 * (len(caps) - 1) > end_t - 0.1:
+        print(f"title skipped (no room to read it): {caps[-1]['text']!r}"); caps = caps[:-1]; needs = needs[:-1]
+    if not caps: caps, needs = [], []
+    slack = (end_t - 0.15 - first - sum(needs) - 0.25 * max(0, len(caps) - 1)) / max(1, len(caps))
+    times, t = [], first
+    for n in needs: times.append((t, t + n + slack)); t += n + slack + 0.25
+    groups = [c.get("group") or [c["shots"][0], len(shots)] for c in caps] or [[0, len(shots)]]
+    edges = [drop] + [a - 0.15 for a, _ in times[1:]] + [end_t]
+    slots = []
+    for (a, b), t0, t1 in zip(groups, edges, edges[1:]):
+        mine = [x for x in shots[a:b] if not x.get("stand_in")] or shots[a:b] or shots[-1:]
+        fit = max(1, int((t1 - t0) / max(1.4, beat * 2)))
+        mine = mine[:fit]
+        weights = [2 if x.get("layout") == "stack" else 1 for x in mine]
+        cuts = [t0]
+        for i in range(1, len(mine)):
+            want = t0 + (t1 - t0) * sum(weights[:i]) / sum(weights)
+            near = min(grid, key=lambda g: abs(g - want))
+            cuts.append(near if abs(near - want) <= beat / 2 + 0.01 and near - cuts[-1] > 0.8 and t1 - near > 0.8 else want)
+        cuts.append(t1)
+        slots += [dict(x, t0=c0, t1=c1) for x, c0, c1 in zip(mine, cuts, cuts[1:])]
+    return slots, times, hook_end
+
+
 # ------------------------------------------------------------------ main
 def render(spec, out, thumb=None, report=None):
     music = rp(spec["music"])
@@ -476,40 +513,18 @@ def render(spec, out, thumb=None, report=None):
     dur = min(dur, float(spec.get("max_seconds", 45)))
     ec = spec["endcard"]; end_t = dur - max(3.5, ec.get("seconds", 3.5))
 
-    bps = spec.get("beats_per_shot") or [4, 2, 2, 4, 2, 4]
-    slots, gi = [], 0
-    for si, s in enumerate(spec["shots"]):
-        if gi >= len(grid) - 1: break
-        n = bps[si % len(bps)]
-        if s.get("layout") == "stack": n = max(n, 4)
-        t0, t1 = grid[gi], grid[min(gi + n, len(grid) - 1)]
-        if t0 >= end_t - 0.4: break
-        t1 = min(t1, end_t)
-        if end_t - t1 < beat * 1.5: t1 = end_t
-        slots.append(dict(s, t0=t0, t1=t1)); gi += n
-        if t1 >= end_t: break
-    if slots[-1]["t1"] < end_t - 0.05: slots[-1]["t1"] = end_t
+    slots, times, hook_end = timeline(spec, grid, beat, drop, end_t)
     hook = spec["hook"]
     seq = [Shot(dict(photo=hook.get("photo"), video=hook.get("video"), layout="full", move="push", t0=0.0, t1=drop, particles=hook.get("particles", True), credit=hook.get("credit")))] + [Shot(s) for s in slots]
 
     # ---- text timeline: one title at a time, each fully readable >= MIN_TEXT s
     titles = []
     hl = hook.get("lines") or []
-    words = len(" ".join(hl).split())
-    hook_end = max(drop + beat * 2, 0.3 + max(MIN_TEXT, 1.2 + 0.33 * words))
     titles.append((Title(hl[0], hook.get("label"), size=96, top=TEXT_TOP) if hl else None, 0.0, hook_end))
     if len(hl) > 1:
         titles[-1] = (Title(hl[0] + " " + hl[1] if len((hl[0] + hl[1]).split()) <= 9 else hl[0], hook.get("label"), size=96), 0.0, hook_end)
         if len((hl[0] + hl[1]).split()) > 9: titles.append((Title(hl[1], None, size=80), hook_end + 0.15, None))
-    cursor = titles[-1][2] if titles[-1][2] else hook_end
-    for c in spec.get("captions", []):
-        a = c["shots"][0]
-        start = max(cursor + 0.25, slots[a]["t0"] + 0.2 if a < len(slots) else cursor + 0.25)
-        need = max(MIN_TEXT, 1.2 + 0.34 * len(c["text"].split()) + (0.4 if c.get("sub") else 0))
-        if start + need > end_t - 0.1:
-            print(f"title skipped (no room to read it): {c['text']!r}"); continue
-        titles.append((Title(c["text"], c.get("sub"), size=84), start, None)); cursor = start + need
-        titles[-1] = (titles[-1][0], start, cursor)
+    for c, (start, stop) in zip(spec.get("captions", []), times): titles.append((Title(c["text"], c.get("sub"), size=84), start, stop))
     # second hook line placed after the hook title, if it was split off
     fixed, prev_end = [], 0
     for ti, t0, t1 in titles:

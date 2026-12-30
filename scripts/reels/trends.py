@@ -3,7 +3,7 @@
 usage: python scripts/reels/trends.py OUT.json
 
 Sources (each is optional; a missing key just skips that source and the brief says so):
-  - YouTube Data API (YT_API_KEY): most-viewed Shorts of the last 14 days for Ujjain / Mahakal searches, with views and likes.
+  - YouTube Data API (YT_API_KEY, or the channel's own login; searched once a day): most-viewed Shorts of the last 14 days for Ujjain / Mahakal searches, with views and likes.
     About 500 of the free 10,000 daily quota units.
   - Instagram Graph API (IG_TOKEN + IG_USER_ID, Facebook Login): trending songs from Meta's Audio API (ig_audio), plus songs
     found for devotional and Ujjain searches, with is_ads_eligible; top posts for #ujjain #mahakal #mahakaleshwar #ujjainmahakal.
@@ -12,7 +12,7 @@ Sources (each is optional; a missing key just skips that source and the brief sa
   - The blog (content/published.json): titles and clusters to turn into reels.
   - Our own reels' results (REELS_DATA_DIR/log.json), for the learning step.
 """
-import json, os, sys, time, datetime as dt, urllib.parse, urllib.request
+import glob, json, os, sys, time, datetime as dt, urllib.parse, urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 YT_QUERIES = ["Ujjain Mahakal", "Mahakaleshwar Ujjain", "Ujjain trip", "Bhasma Aarti", "Ujjain hotel"]
@@ -21,27 +21,51 @@ IG_AUDIO_SEARCHES = ["mahakal", "shiv", "har har mahadev", "bhajan", "devotional
 GRAPH = "https://graph.facebook.com/v22.0/"
 
 
-def get(url, timeout=30):
-    req = urllib.request.Request(url, headers={"User-Agent": "APVillasReelsBot/1.0 (+https://www.apvillasandresorts.in)"})
+def get(url, timeout=30, token=None):
+    h = {"User-Agent": "APVillasReelsBot/1.0 (+https://www.apvillasandresorts.in)"}
+    if token: h["Authorization"] = "Bearer " + token
+    req = urllib.request.Request(url, headers=h)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode())
 
 
-def youtube(key):
+def youtube_auth():
+    """Query and token for YouTube reads: the API key when there is one, otherwise the channel's own login (youtube.readonly)."""
+    key = os.environ.get("YT_API_KEY", "").strip()
+    if key: return {"key": key}, None
+    need = {k: os.environ.get(k, "").strip() for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")}
+    if not all(need.values()): return None
+    data = urllib.parse.urlencode({"client_id": need["YT_CLIENT_ID"], "client_secret": need["YT_CLIENT_SECRET"],
+                                   "refresh_token": need["YT_REFRESH_TOKEN"], "grant_type": "refresh_token"}).encode()
+    with urllib.request.urlopen("https://oauth2.googleapis.com/token", data, timeout=30) as r:
+        return {}, json.loads(r.read().decode())["access_token"]
+
+
+def todays_shorts(data_dir):
+    """Top Shorts already fetched for an earlier reel today: uploads share the free daily quota, so search once a day."""
+    day = (dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=30)).date().isoformat()
+    for p in sorted(glob.glob(os.path.join(data_dir, day + "-*", "brief.json"))) if data_dir else []:
+        try: found = json.load(open(p)).get("youtube_top_shorts")
+        except Exception: continue
+        if found: return found
+    return None
+
+
+def youtube(auth, token):
     since = (dt.datetime.utcnow() - dt.timedelta(days=14)).strftime("%Y-%m-%dT%H:%M:%SZ")
     ids = {}
     for q in YT_QUERIES:
         u = "https://www.googleapis.com/youtube/v3/search?" + urllib.parse.urlencode(dict(
             part="snippet", q=q, type="video", videoDuration="short", order="viewCount", publishedAfter=since,
-            regionCode="IN", maxResults=15, key=key))
-        for it in get(u).get("items", []):
+            regionCode="IN", maxResults=15, **auth))
+        for it in get(u, token=token).get("items", []):
             ids[it["id"]["videoId"]] = q
     if not ids: return []
     out = []
     idl = list(ids)
     for i in range(0, len(idl), 50):
-        u = "https://www.googleapis.com/youtube/v3/videos?" + urllib.parse.urlencode(dict(part="snippet,statistics,contentDetails", id=",".join(idl[i:i + 50]), key=key))
-        for v in get(u).get("items", []):
+        u = "https://www.googleapis.com/youtube/v3/videos?" + urllib.parse.urlencode(dict(part="snippet,statistics,contentDetails", id=",".join(idl[i:i + 50]), **auth))
+        for v in get(u, token=token).get("items", []):
             s, st = v["snippet"], v.get("statistics", {})
             out.append(dict(title=s["title"], channel=s["channelTitle"], published=s["publishedAt"][:10], query=ids[v["id"]],
                             views=int(st.get("viewCount", 0)), likes=int(st.get("likeCount", 0)), comments=int(st.get("commentCount", 0)),
@@ -89,11 +113,13 @@ def local(path, pick):
 
 def main(out):
     brief = {"made_at": dt.datetime.utcnow().isoformat(timespec="seconds") + "Z", "missing": []}
-    k = os.environ.get("YT_API_KEY", "").strip()
-    if k:
-        try: brief["youtube_top_shorts"] = youtube(k)
-        except Exception as e: brief["missing"].append(f"YouTube search failed: {e}")
-    else: brief["missing"].append("YouTube trend search: no YT_API_KEY secret yet")
+    try:
+        shorts = todays_shorts(os.environ.get("REELS_DATA_DIR", ""))
+        auth = None if shorts else youtube_auth()
+        if shorts: brief["youtube_top_shorts"] = shorts
+        elif auth: brief["youtube_top_shorts"] = youtube(*auth)
+        else: brief["missing"].append("YouTube trend search: YouTube not connected yet")
+    except Exception as e: brief["missing"].append(f"YouTube search failed: {e}")
     tok, uid = os.environ.get("IG_TOKEN", "").strip(), os.environ.get("IG_USER_ID", "").strip()
     if tok and uid:
         try: brief["instagram"] = instagram(tok, uid)

@@ -59,6 +59,10 @@ def check(s):
         a, b = (c.get("shots") or [0, 0])[:2]
         if not (0 <= a <= b < len(s.get("shots", []))): errs.append(f"caption shots out of range: {c.get('text')!r}")
     if not 6 <= len(s.get("shots", [])) <= 14: errs.append("use 6-14 shots")
+    for c, g in zip(s.get("captions", []), caption_groups(s)):   # a caption naming a temple or ghat needs a shot of it on screen
+        named = {tag for name, tag in PLACE_NAMES.items() if name in c.get("text", "").replace("*", "").replace("-", " ").lower()}
+        seen = norm(t for i in g if i < len(s.get("shots", [])) for t in s["shots"][i].get("tags") or [])
+        if named and not named & seen: errs.append(f"caption {c['text']!r} names {sorted(named)}: tag one of its own shots (from its first shot up to the next caption's first shot) with that place")
     yt, ig = s.get("youtube") or {}, s.get("instagram") or {}
     if len(yt.get("title", "")) > 100: errs.append("YouTube title over 100 characters")
     allt = " ".join(texts + [yt.get("title", ""), yt.get("description", ""), ig.get("caption", "")])
@@ -74,20 +78,56 @@ def check(s):
     return errs
 
 
+# Tags that describe a scene, not one place. Any other tag on a place shot names a place, and only a photo of that place may show.
+GENERIC = {"temple", "night", "ghat", "aarti", "ujjain", "festival", "deity", "painting", "devotees", "people", "crowd", "darshan", "street", "road", "day",
+           "morning", "evening", "winter", "shikhar", "shikhara", "temple courtyard", "mood", "diya", "bells", "river", "flowers", "incense", "lamp"}
+ALIAS = {"mahakal": "mahakaleshwar", "kshipra": "shipra", "kaal bhairav": "kal bhairav", "harsiddhi marg": "harsiddhi road", "vedhshala": "vedh shala"}
+UJJAIN = {"ujjain", "mahakaleshwar", "harsiddhi", "kal bhairav", "ram ghat", "shipra", "mangalnath", "vedh shala", "deity"}
+PLACE_NAMES = {"harsiddhi": "harsiddhi", "kal bhairav": "kal bhairav", "ram ghat": "ram ghat", "mangalnath": "mangalnath", "omkareshwar": "omkareshwar", "maheshwar": "maheshwar"}
+VILLA_TAGS = {t.lower() for p in LIB if p["path"].startswith("villas/") for t in p["tags"]} - {"night"}
+
+
+def norm(tags):
+    out = set()
+    for t in tags:
+        t = t.lower().replace("-", " ").strip(); out.add(ALIAS.get(t, t))
+    return out
+
+
+def is_place(tags):
+    """A shot of a temple, ghat or town (not of our rooms)."""
+    t = norm(tags)
+    return bool(t) and not t & norm(VILLA_TAGS) and "exterior" not in t and "mood" not in t
+
+
+def shows(p, tags):
+    """True when this place photo really shows what the tags ask for."""
+    have, want = norm(p["tags"]), norm(tags)
+    named = want - GENERIC
+    return bool(have & named) if named else bool(have & want) and bool(have & UJJAIN)
+
+
+def caption_groups(s):
+    """Which shots play under each caption: from its first shot up to the next caption's first shot."""
+    n, caps = len(s.get("shots", [])), s.get("captions", [])[:4]
+    starts = [min(max(0, (c.get("shots") or [0])[0]), max(0, n - 1)) for c in caps]
+    return [range(a, max(a + 1, starts[i + 1] if i + 1 < len(starts) else n)) for i, a in enumerate(starts)]
+
+
 def pick_photos(tags, villa, n, used, place=False):
     pool = [p for p in LIB if reusable(p) and os.path.exists(os.path.join(ROOT, p["path"]))]
-    if place: pool = [p for p in pool if not p["path"].startswith("villas/")]
+    if place: pool = [p for p in pool if not p["path"].startswith("villas/") and shows(p, tags)]
     else: pool = [p for p in pool if p["path"].startswith(f"villas/{villa}/")] or [p for p in pool if p["path"].startswith("villas/")]
     def size_ok(p):
         try:
             w, h = Image.open(os.path.join(ROOT, p["path"])).size
             return min(w, h) >= 700
         except Exception: return False
-    tagset = set(t.lower() for t in tags)
+    tagset = norm(tags)
     if not tagset & {"devotees", "people", "crowd"}:   # strangers posing in a photo make a reel look like someone's album
         pool = [p for p in pool if not re.search(r"\b(men|man|women|woman|devotees|people|crowd|visitors|boy|girl|family|pilgrims)\b", (p.get("alt") or "").lower())]
     plain = {"bathroom", "wardrobe", "hallway", "entrance"} - tagset   # unglamorous unless asked for
-    scored = sorted(pool, key=lambda p: (-len(tagset & set(t.lower() for t in p["tags"])), bool(plain & set(p["tags"])), p["path"] in used, p["path"]))
+    scored = sorted(pool, key=lambda p: (-len(tagset & norm(p["tags"])), bool(plain & set(p["tags"])), p["path"] in used, p["path"]))
     return [p for p in scored if size_ok(p)][:n]
 
 
@@ -110,11 +150,11 @@ def build(s, data_dir=None, footage=None):
             used.update(r.get("photos", []))
     villa = s.get("villa") or "rudrangan"
     hook_p = pick_photos(s.get("hook_tags") or ["mahakaleshwar", "night"], villa, 1, used, place=s.get("format") != "stay_tour")
+    if not hook_p and s.get("format") != "stay_tour": hook_p = pick_photos(["mahakaleshwar"], villa, 1, used, place=True)
     if not hook_p: hook_p = pick_photos(["exterior", "night"], villa, 1, used)
     taken = {hook_p[0]["path"]}
     shots = []
     LAYOUTS = ["full", "frame", "full", "stack", "full", "frame", "full", "split", "full", "frame"]
-    PLACE = {"temple", "ghat", "ram ghat", "mahakaleshwar", "harsiddhi", "kal-bhairav", "shipra", "kshipra", "ujjain", "deity", "shiva", "painting", "night", "aarti"}
     vi = 0
     for i, sh in enumerate(s["shots"]):
         tags = sh.get("tags") or []
@@ -125,8 +165,11 @@ def build(s, data_dir=None, footage=None):
             shots.append({"video": clip["path"], "photo": None, "layout": "video", "transition": sh.get("transition") or TRANSITIONS[i % len(TRANSITIONS)],
                           "credit": clip.get("credit") if clip.get("source") != "own" else None, "particles": True})
             continue
-        place = bool(set(t.lower() for t in tags) & PLACE - {"night"}) or ("night" in tags and len(tags) == 1)
+        place = is_place(tags)
         cands = [p for p in pick_photos(tags, villa, 14, used | taken, place=place) if p["path"] not in taken]
+        # no free photo of that place: show a room, marked so the edit leaves it out when the caption has a better shot
+        missing = not cands and place
+        if missing: place = False
         if not cands: cands = [p for p in pick_photos([], villa, 30, used | taken) if p["path"] not in taken]
         if not cands: break
         p = cands[0]; taken.add(p["path"])
@@ -134,6 +177,7 @@ def build(s, data_dir=None, footage=None):
         if not place: vi += 1
         item = {"photo": p["path"], "layout": layout, "move": sh.get("move") or MOVES[i % len(MOVES)],
                 "transition": sh.get("transition") or TRANSITIONS[i % len(TRANSITIONS)], "credit": credit(p), "particles": place}
+        if missing: item["stand_in"] = True
         if layout in ("stack", "split"):
             extra = [q for q in cands[1:] if q["path"] not in taken][: 2 if layout == "stack" else 1]
             if len(extra) < (2 if layout == "stack" else 1): item["layout"] = "frame"
@@ -144,7 +188,7 @@ def build(s, data_dir=None, footage=None):
     style = (s.get("music") or {}).get("style", "cinematic")
     spec = {"hook": {"photo": hook_p[0]["path"], "lines": hook[:2], "label": s.get("hook_label"), "credit": credit(hook_p[0]),
                      "particles": s.get("format") != "stay_tour"},
-            "shots": shots, "captions": s["captions"][:4], "beats_per_shot": [4, 2, 2, 4, 2, 4],
+            "shots": shots, "captions": [dict(c, group=[g.start, g.stop]) for c, g in zip(s["captions"][:4], caption_groups(s))], "beats_per_shot": [4, 2, 2, 4, 2, 4],
             "endcard": {"tag": s.get("endcard_tag") or "Where devotion feels at home", "cta": "Book direct on WhatsApp", "seconds": 3.6},
             "music_style": style}
     return spec, sorted(taken)
