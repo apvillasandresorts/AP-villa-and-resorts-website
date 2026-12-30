@@ -1,0 +1,123 @@
+{
+ "date": "2026-12-30",
+ "format": "festival_countdown",
+ "topic": "makar-sankranti-2027-countdown",
+ "idea": "Learning step chose festival_countdown. Topic (3) our blog post blog/makar-sankranti-2027-ujjain.html (Makar Sankranti falls on Friday 15 January 2027; biggest Ujjain crowds 14 to 17 January; calmer 6 to 12 January), with (1) the viral 'what to know before you go' hook pattern of the 2027 visit guide Short (DRON KUMAR, 288K views, https://www.youtube.com/shorts/0sGXpw1eguQ). Today's earlier reels were a Bhasma Aarti mistakes list, a 2-day itinerary and a Mahakal gate tip; this evening one looks ahead to the Shipra snan at Ram Ghat, a different place, hook and photos. 18:00 suits Ram Ghat evening and trip planning.",
+ "hook": [
+  "Sankranti is *16 days* away",
+  "Planning Ujjain for 15 January?"
+ ],
+ "hook_tags": [
+  "ram-ghat",
+  "river"
+ ],
+ "villa": "rudrangan",
+ "shots": [
+  {
+   "tags": [
+    "ram-ghat"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "river"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "tags": [
+    "ram-ghat",
+    "night"
+   ],
+   "move": "pull"
+  },
+  {
+   "tags": [
+    "mahakaleshwar"
+   ],
+   "move": "rise"
+  },
+  {
+   "tags": [
+    "bedroom"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "garden"
+   ],
+   "move": "drift_right"
+  },
+  {
+   "tags": [
+    "living"
+   ],
+   "move": "pull"
+  },
+  {
+   "tags": [
+    "bedroom"
+   ],
+   "move": "drift_left"
+  }
+ ],
+ "captions": [
+  {
+   "text": "Makar Sankranti: Friday, *15* January",
+   "sub": "Shipra snan at Ram Ghat",
+   "shots": [
+    0,
+    1
+   ]
+  },
+  {
+   "text": "Biggest crowds: *14 to 17* January",
+   "shots": [
+    2,
+    3
+   ]
+  },
+  {
+   "text": "Calmer week: *6 to 12* January",
+   "sub": "Our own reading, not official",
+   "shots": [
+    4,
+    5
+   ]
+  },
+  {
+   "text": "A calm base, *2 km* from Mahakal",
+   "sub": "Within 2 km of Mahakaleshwar",
+   "shots": [
+    6,
+    7
+   ]
+  }
+ ],
+ "endcard_tag": "Where devotion feels at home",
+ "music": {
+  "style": "devotional"
+ },
+ "youtube": {
+  "title": "Makar Sankranti 2027 in Ujjain: 15 Jan dates and crowds #Shorts",
+  "description": "Makar Sankranti 2027 falls on Friday 15 January. Expect the biggest Ujjain crowds 14 to 17 January; 6 to 12 January is usually calmer (our own reading, not an official forecast).\nStay within 2 km of Mahakaleshwar at AP Villas & Resorts. Full guide on our website.\nWhatsApp: https://wa.me/918999061598?text=Hi%20Apoorv%2C%20I%27d%20like%20to%20enquire%20about%20AP%20Villas.\nSource: https://www.apvillasandresorts.in/blog/makar-sankranti-2027-ujjain.html",
+  "tags": [
+   "ujjain",
+   "mahakal",
+   "makar sankranti 2027",
+   "shipra snan",
+   "ram ghat",
+   "ujjain trip",
+   "mahakaleshwar"
+  ]
+ },
+ "instagram": {
+  "caption": "Makar Sankranti 2027 is Friday, 15 January. Crowds peak 14 to 17 Jan; 6 to 12 Jan is usually calmer. Full guide on our website, link in bio.\nWho are you taking to the Shipra this Sankranti? Tag them.\n#ujjain #mahakal #mahakaleshwar #makarsankranti #shipra #ramghat #ujjaindiaries #mahadev",
+  "audio_id": ""
+ },
+ "sources": [
+  "https://www.apvillasandresorts.in/blog/makar-sankranti-2027-ujjain.html"
+ ]
+}

@@ -34,8 +34,8 @@
    "mode": "preview",
    "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0",
    "metrics": {
-    "age_hours": 59.3,
-    "read_at": "2026-12-30T04:44Z"
+    "age_hours": 61.7,
+    "read_at": "2026-12-30T07:13Z"
    },
    "score": {
     "reach": 0,
@@ -80,8 +80,8 @@
    "mode": "private",
    "files_sha": "abe98e99ced8e9604b99dcd77a9eb63455dd0f24",
    "metrics": {
-    "age_hours": 0.4,
-    "read_at": "2026-12-30T04:44Z"
+    "age_hours": 2.9,
+    "read_at": "2026-12-30T07:13Z"
    }
   },
   {
@@ -125,8 +125,8 @@
    "mode": "private",
    "files_sha": "c87e2cc9c368ae9a29bb19b46fb3ecd93ff6f863",
    "metrics": {
-    "age_hours": 0.1,
-    "read_at": "2026-12-30T04:44Z",
+    "age_hours": 2.6,
+    "read_at": "2026-12-30T07:13Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -172,8 +172,51 @@
    "youtube_status": "public",
    "youtube_publish_at": null,
    "mode": "public",
-   "files_sha": "13325345789cc1cc36fde69dcee762acf8eced4f"
+   "files_sha": "13325345789cc1cc36fde69dcee762acf8eced4f",
+   "metrics": {
+    "age_hours": 2.3,
+    "read_at": "2026-12-30T07:13Z",
+    "youtube": {
+     "views": 0,
+     "likes": 0,
+     "comments": 0
+    }
+   }
+  },
+  {
+   "id": "2026-12-30-4",
+   "date": "2026-12-30",
+   "slot": 4,
+   "made_at": "2026-12-30T07:21:35Z",
+   "format": "festival_countdown",
+   "topic": "makar-sankranti-2027-countdown",
+   "hook": "Sankranti is *16 days* away / Planning Ujjain for 15 January?",
+   "song": "own:devotional:12304",
+   "music": "own:devotional:12304",
+   "song_source": "own",
+   "length": "short",
+   "hour": "18",
+   "idea": "Learning step chose festival_countdown. Topic (3) our blog post blog/makar-sankranti-2027-ujjain.html (Makar Sankranti falls on Friday 15 January 2027; biggest Ujjain crowds 14 to 17 January; calmer 6 to 12 January), with (1) the viral 'what to know before you go' hook pattern of the 2027 visit guide Short (DRON KUMAR, 288K views, https://www.youtube.com/shorts/0sGXpw1eguQ). Today's earlier reels were a Bhasma Aarti mistakes list, a 2-day itinerary and a Mahakal gate tip; this evening one looks ahead to the Shipra snan at Ram Ghat, a different place, hook and photos. 18:00 suits Ram Ghat evening and trip planning.",
+   "photos": [
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+    "images/blog/ujjain-omkareshwar-3-day-itinerary/ujjain-ram-ghat-9840921865.jpg",
+    "villas/rudrangan/IMG_3997.jpg",
+    "villas/rudrangan/IMG_4011.jpg",
+    "villas/rudrangan/IMG_4013.jpg",
+    "villas/rudrangan/IMG_4015.jpg",
+    "villas/rudrangan/IMG_4016.jpg",
+    "villas/rudrangan/IMG_4021.jpg",
+    "villas/rudrangan/IMG_4022.jpg",
+    "villas/rudrangan/IMG_4024.jpg",
+    "villas/rudrangan/IMG_4027.jpg"
+   ],
+   "sources": [
+    "https://www.apvillasandresorts.in/blog/makar-sankranti-2027-ujjain.html"
+   ],
+   "youtube_title": "Makar Sankranti 2027 in Ujjain: 15 Jan dates and crowds #Shorts",
+   "exploring": true,
+   "status": "made"
   }
  ],
- "updated_at": "2026-12-30T04:53:27Z"
+ "updated_at": "2026-12-30T07:21:35Z"
 }

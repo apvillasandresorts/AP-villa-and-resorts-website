@@ -1,0 +1,153 @@
+{
+ "hook": {
+  "photo": "images/blog/ujjain-omkareshwar-3-day-itinerary/ujjain-ram-ghat-9840921865.jpg",
+  "lines": [
+   "Sankranti is *16 days* away",
+   "Planning Ujjain for 15 January?"
+  ],
+  "label": null,
+  "credit": "Photo: Arian Zwegers from Brussels, Belgium / Wikimedia Commons, CC BY 2.0",
+  "particles": true
+ },
+ "shots": [
+  {
+   "photo": "villas/rudrangan/IMG_3997.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "leak",
+   "credit": null,
+   "particles": false,
+   "stand_in": true
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4011.jpg",
+   "layout": "frame",
+   "move": "drift_left",
+   "transition": "whip",
+   "credit": null,
+   "particles": false,
+   "stand_in": true
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4013.jpg",
+   "layout": "full",
+   "move": "pull",
+   "transition": "fade",
+   "credit": null,
+   "particles": false,
+   "stand_in": true
+  },
+  {
+   "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+   "layout": "full",
+   "move": "rise",
+   "transition": "cut",
+   "credit": "Photo: Wikimedia Commons, CC0",
+   "particles": true
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4015.jpg",
+   "layout": "stack",
+   "move": "push",
+   "transition": "cut",
+   "credit": null,
+   "particles": false,
+   "photos": [
+    "villas/rudrangan/IMG_4016.jpg",
+    "villas/rudrangan/IMG_4021.jpg"
+   ]
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4022.jpg",
+   "layout": "full",
+   "move": "drift_right",
+   "transition": "zoom",
+   "credit": null,
+   "particles": false,
+   "stand_in": true
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4024.jpg",
+   "layout": "frame",
+   "move": "pull",
+   "transition": "fade",
+   "credit": null,
+   "particles": false,
+   "stand_in": true
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4027.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  }
+ ],
+ "captions": [
+  {
+   "text": "Makar Sankranti: Friday, *15* January",
+   "sub": "Shipra snan at Ram Ghat",
+   "shots": [
+    0,
+    1
+   ],
+   "group": [
+    0,
+    2
+   ]
+  },
+  {
+   "text": "Biggest crowds: *14 to 17* January",
+   "shots": [
+    2,
+    3
+   ],
+   "group": [
+    2,
+    4
+   ]
+  },
+  {
+   "text": "Calmer week: *6 to 12* January",
+   "sub": "Our own reading, not official",
+   "shots": [
+    4,
+    5
+   ],
+   "group": [
+    4,
+    6
+   ]
+  },
+  {
+   "text": "A calm base, *2 km* from Mahakal",
+   "sub": "Within 2 km of Mahakaleshwar",
+   "shots": [
+    6,
+    7
+   ],
+   "group": [
+    6,
+    8
+   ]
+  }
+ ],
+ "beats_per_shot": [
+  4,
+  2,
+  2,
+  4,
+  2,
+  4
+ ],
+ "endcard": {
+  "tag": "Where devotion feels at home",
+  "cta": "Book direct on WhatsApp",
+  "seconds": 3.6
+ },
+ "music_style": "devotional",
+ "drop_at": 2.609,
+ "music": "reels-data/reels/2026-12-30-4/music.wav",
+ "max_seconds": 27.560000000000002
+}
