@@ -1,0 +1,157 @@
+{
+ "hook": {
+  "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+  "lines": [
+   "Why does Mahakal face *south*?",
+   "The legend, in 20 seconds"
+  ],
+  "label": null,
+  "credit": "Photo: Wikimedia Commons, CC0",
+  "particles": true
+ },
+ "shots": [
+  {
+   "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-temple-courtyard-ujjain.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "leak",
+   "credit": "Photo: Gyanendra Singh Chauhan (Panoramio) / Wikimedia Commons, CC BY 3.0",
+   "particles": true
+  },
+  {
+   "photo": "images/blog/mahakal-game/a-version-from-the-ravi-varma-press-shankar-c-1910-s.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "whip",
+   "credit": "Photo: Wikimedia Commons, public domain",
+   "particles": true
+  },
+  {
+   "photo": "images/blog/mahakal-quick-darshan-sheeghra-ticket/mahakaleshwar-mandir-in-ujjain.jpg",
+   "layout": "full",
+   "move": "rise",
+   "transition": "fade",
+   "credit": "Photo: Wikimedia Commons, public domain",
+   "particles": true
+  },
+  {
+   "photo": "villas/rudrangan/IMG_3997.jpg",
+   "layout": "full",
+   "move": "pull",
+   "transition": "cut",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4011.jpg",
+   "layout": "frame",
+   "move": "drift_right",
+   "transition": "cut",
+   "credit": null,
+   "particles": false,
+   "stand_in": true
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4013.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "zoom",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4015.jpg",
+   "layout": "stack",
+   "move": "pull",
+   "transition": "fade",
+   "credit": null,
+   "particles": false,
+   "photos": [
+    "villas/rudrangan/IMG_4016.jpg",
+    "villas/rudrangan/IMG_4021.jpg"
+   ]
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4022.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4024.jpg",
+   "layout": "frame",
+   "move": "push",
+   "transition": "cut",
+   "credit": null,
+   "particles": false,
+   "stand_in": true
+  }
+ ],
+ "captions": [
+  {
+   "text": "Legend says *Shiva* rose to protect Avanti",
+   "sub": "According to the Shiva Purana",
+   "shots": [
+    0,
+    1
+   ],
+   "group": [
+    0,
+    2
+   ]
+  },
+  {
+   "text": "Of twelve jyotirlingas, only Mahakal faces *south*",
+   "shots": [
+    2,
+    3
+   ],
+   "group": [
+    2,
+    4
+   ]
+  },
+  {
+   "text": "South is Yama's direction: Shiva over *death*",
+   "shots": [
+    4,
+    5
+   ],
+   "group": [
+    4,
+    6
+   ]
+  },
+  {
+   "text": "Stay *within 2 km* of Mahakaleshwar",
+   "sub": "About 6 minutes by car",
+   "shots": [
+    6,
+    8
+   ],
+   "group": [
+    6,
+    9
+   ]
+  }
+ ],
+ "beats_per_shot": [
+  4,
+  2,
+  2,
+  4,
+  2,
+  4
+ ],
+ "endcard": {
+  "tag": "Where devotion feels at home",
+  "cta": "Book direct on WhatsApp",
+  "seconds": 3.6
+ },
+ "music_style": "devotional",
+ "drop_at": 2.609,
+ "music": "reels-data/reels/2026-12-31-1/music.wav",
+ "max_seconds": 28.180000000000003
+}
