@@ -1472,6 +1472,78 @@
       "intent": "commercial",
       "cluster": "how-to-reach",
       "status": "published"
+    },
+    {
+      "slug": "stay-near-mahakal-for-bhasma-aarti",
+      "title": "Hotel Near Mahakal for Bhasma Aarti: Where to Sleep for 4 AM",
+      "keyword": "hotel near mahakal for bhasma aarti",
+      "intent": "commercial",
+      "cluster": "where-to-stay",
+      "status": "published"
+    },
+    {
+      "slug": "hotel-near-harsiddhi-temple-ujjain",
+      "title": "Hotel Near Harsiddhi Temple Ujjain: Old City or 2 km Out?",
+      "keyword": "hotel near harsiddhi temple ujjain",
+      "intent": "commercial",
+      "cluster": "where-to-stay",
+      "status": "published"
+    },
+    {
+      "slug": "fake-hotel-booking-ujjain",
+      "title": "Fake Hotel Booking in Ujjain: How to Spot It and Stay Safe",
+      "keyword": "fake hotel booking ujjain",
+      "intent": "commercial",
+      "cluster": "where-to-stay",
+      "status": "published"
+    },
+    {
+      "slug": "basant-panchami-2027-ujjain",
+      "title": "Basant Panchami 2027 in Ujjain: Date, Mahakal and Sandipani",
+      "keyword": "basant panchami 2027 ujjain",
+      "intent": "informational",
+      "cluster": "festivals",
+      "status": "published"
+    },
+    {
+      "slug": "magh-gupt-navratri-2027-ujjain",
+      "title": "Magh Gupt Navratri 2027: Dates and Ujjain's Devi Temples",
+      "keyword": "magh gupt navratri 2027",
+      "intent": "informational",
+      "cluster": "festivals",
+      "status": "published"
+    },
+    {
+      "slug": "chaubis-khamba-mata-mandir-ujjain",
+      "title": "Chaubis Khamba Mata Mandir Ujjain: History, Timings, Visit",
+      "keyword": "chaubis khamba mata mandir ujjain",
+      "intent": "informational",
+      "cluster": "city-guide",
+      "status": "published"
+    },
+    {
+      "slug": "bhuj-to-ujjain",
+      "title": "Bhuj to Ujjain: Train, Road and Flights for Kutch Families",
+      "keyword": "bhuj to ujjain",
+      "intent": "commercial",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "jalgaon-to-ujjain",
+      "title": "Jalgaon to Ujjain: Train, Bus and Road Guide for Khandesh",
+      "keyword": "jalgaon to ujjain",
+      "intent": "commercial",
+      "cluster": "how-to-reach",
+      "status": "published"
+    },
+    {
+      "slug": "chittorgarh-to-ujjain",
+      "title": "Chittorgarh to Ujjain: Distance, Trains, Bus and a Mandsaur Stop",
+      "keyword": "chittorgarh to ujjain",
+      "intent": "commercial",
+      "cluster": "how-to-reach",
+      "status": "published"
     }
   ]
 }
