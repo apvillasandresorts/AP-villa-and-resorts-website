@@ -15,7 +15,8 @@
   var W = {
     hi: {
       line_none: 'पहचान पत्र (ID): ई-चेक-इन नहीं हुआ · जाँचें', line_eci: 'पहचान पत्र (ID): ई-चेक-इन से आए · जाँच बाकी', line_ok: 'पहचान पत्र (ID): सब मिल गए ✓', line_missing: 'पहचान पत्र (ID): अभी बाकी हैं',
-      line_bad: '{n} ID साफ़ नहीं', title: 'मेहमानों के पहचान पत्र', loading: 'खुल रहा है…', eci_h: 'ई-चेक-इन में भरा', no_eci: 'इस बुकिंग का ई-चेक-इन नहीं मिला। सभी वयस्कों के ID की फोटो नीचे से जोड़ें।',
+      line_bad: '{n} ID साफ़ नहीं', line_left: 'पहचान पत्र (ID): {got}/{need} मिले · {left} चेक-इन पर लें', line_all: 'पहचान पत्र (ID): सभी {need} मिले · जाँचें',
+      to_collect: '{left} वयस्कों के ID अभी नहीं आए ({got}/{need} मिले)। चेक-इन के समय हर एक के ID की फोटो नीचे से जोड़ें।', title: 'मेहमानों के पहचान पत्र', loading: 'खुल रहा है…', eci_h: 'ई-चेक-इन में भरा', no_eci: 'इस बुकिंग का ई-चेक-इन नहीं मिला। सभी वयस्कों के ID की फोटो नीचे से जोड़ें।',
       main: 'मुख्य मेहमान', adults: '{n} वयस्क', kids: '{n} बच्चे', others: 'बाकी मेहमान', id_of: '{type}, आखिरी 4 अंक {last4}',
       files_h: 'ID फाइलें ({n})', no_files: 'अभी कोई ID फाइल नहीं।', from_guest: 'मेहमान ने भेजी', from_staff: '{by} ने जोड़ी', open: 'देखें', hide: 'छिपाएं', open_pdf: 'PDF खोलें', preview_note: 'यह छोटा प्रीव्यू है।',
       ok: 'साफ़ है', bad: 'ठीक नहीं', is_ok: 'साफ़ ✓', is_bad: 'ठीक नहीं ✗', bad_q: 'क्या गलत है? (धुंधली, कटी हुई, किसी और की, पुरानी)', save: 'सेव करें', cancel: 'रद्द करें',
@@ -28,7 +29,8 @@
     },
     en: {
       line_none: 'Guest IDs: no e-check-in · check', line_eci: 'Guest IDs: sent through e-check-in · to check', line_ok: 'Guest IDs: all received ✓', line_missing: 'Guest IDs: some missing',
-      line_bad: '{n} ID not clear', title: 'Guest IDs', loading: 'Opening…', eci_h: 'Filled in at e-check-in', no_eci: 'No e-check-in found for this booking. Add a photo of every adult\'s ID below.',
+      line_bad: '{n} ID not clear', line_left: 'Guest IDs: {got} of {need} received · collect {left} at check-in', line_all: 'Guest IDs: all {need} received · check them',
+      to_collect: '{left} adults\' IDs have not come yet ({got} of {need} received). At check-in, add a photo of each one below.', title: 'Guest IDs', loading: 'Opening…', eci_h: 'Filled in at e-check-in', no_eci: 'No e-check-in found for this booking. Add a photo of every adult\'s ID below.',
       main: 'Main guest', adults: '{n} adults', kids: '{n} children', others: 'Other guests', id_of: '{type}, last 4: {last4}',
       files_h: 'ID files ({n})', no_files: 'No ID files yet.', from_guest: 'sent by the guest', from_staff: 'added by {by}', open: 'View', hide: 'Hide', open_pdf: 'Open PDF', preview_note: 'This is a small preview.',
       ok: 'Clear', bad: 'Not clear', is_ok: 'Clear ✓', is_bad: 'Not clear ✗', bad_q: 'What is wrong? (blurred, cut off, someone else\'s, expired)', save: 'Save', cancel: 'Cancel',
@@ -54,6 +56,7 @@
   function line(b) {
     var x = b.ids; if (!x) return '';
     var c = x.check, cls = c && c.result === 'complete' && !x.bad ? 'ok' : '', txt = c ? (c.result === 'complete' ? w('line_ok') : w('line_missing')) : x.eci ? w('line_eci') : w('line_none');
+    if (x.need && !(c && c.result === 'complete')) txt = x.left ? w('line_left', { got: x.got, need: x.need, left: x.left }) : w('line_all', { need: x.need });   // expected vs received (FoCheckinMail.gs)
     if (x.bad) txt += ' · ' + w('line_bad', { n: x.bad });
     return '<button class="st-photo-line gid-line ' + cls + '" data-ids="' + H.esc(b.id) + '">' + ic(ID) + H.esc(txt) + '</button>';
   }
@@ -107,6 +110,7 @@
     });
     if (!whoOpts.length && b.guest) whoOpts.push(b.guest);
     body.innerHTML =
+      (j.count && j.count.left ? '<p class="st-warnline">' + H.esc(w('to_collect', j.count)) + '</p>' : '') +
       '<h3 class="gid-h">' + H.esc(w('eci_h')) + '</h3>' + eci +
       '<h3 class="gid-h">' + H.esc(w('files_h', { n: (j.files || []).length })) + '</h3>' + (files || '<p class="st-empty">' + H.esc(w('no_files')) + '</p>') +
       '<div class="gid-add"><h3 class="gid-h">' + H.esc(w('add_h')) + '</h3><p class="st-muted st-small">' + H.esc(w('add_help')) + '</p>' +
@@ -176,7 +180,7 @@
       H.api('f.st.ids.upload', { booking_id: b.id, who: who, side: side, id_type: $('#gid-type', p).value, image: img, client_id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) }).then(function (r) {
         go.disabled = false;
         if (!r.ok) { e.textContent = errOf(r); return; }
-        if (b.ids) b.ids.staff = (b.ids.staff || 0) + 1;
+        if (b.ids) { b.ids.staff = (b.ids.staff || 0) + 1; if (side !== 'back' && b.ids.need) { b.ids.got = (b.ids.got || 0) + 1; b.ids.left = Math.max(0, (b.ids.left || 0) - 1); } }
         H.toast(w('added')); reload(p, b);
       });
     };

@@ -267,6 +267,8 @@
   function render() {
     if (!S.token) return renderLogin();
     if (!S.data) return load();
+    var ck = location.hash.match(/^#\/?checkin\/([A-Za-z0-9-]{4,30})(?:\/(open|edit|pay|fix|ids))?/);   // links in the "New e-check-in" email (FoCheckinMail.gs)
+    if (ck) { history.replaceState(null, '', location.pathname + location.search + '#/bookings/list'); setTimeout(function () { openCheckin(ck[1], ck[2] || 'open', false); }, 0); }
     var h = location.hash.replace(/^#\/?/, '').split('/');
     S.view = MODULES.some(function (m) { return m.id === h[0] && (!m.founderOnly || (S.user && S.user.role === 'founder')); }) ? h[0] : 'overview';
     if (h[1]) S.tab[S.view] = h[1];
@@ -741,6 +743,27 @@
     var td = S.data.today, list = (S.data.breakfast_orders || []).filter(function (o) { return o.booking_id === b.booking_id; }); if (!list.length) return '';
     var open = list.filter(function (o) { return o.date >= td && o.status !== 'served'; });
     return '<br><span class="fo-badge ' + (open.length ? 'fo-badge--gold' : 'fo-badge--muted') + '" title="' + esc(list.map(function (o) { return o.date + ': ' + o.members + ' members, ' + o.status; }).join('\n')) + '">Breakfast · ' + list.length + (open.length ? ' (' + open.length + ' to serve)' : '') + '</span>';
+  }
+  /** Opens the booking an e-check-in became (reference ECI-…), straight at what the email button asked for. Syncs the sheet first if it is not in yet. */
+  function bookingOfCheckin(ref) {
+    var b = S.data.bookings.filter(function (x) { return x.origin === 'echeckin' && x.origin_ref === ref; })[0];
+    if (b) return b;
+    var e = (S.data.exceptions || []).filter(function (x) { return x.booking_id && String(x.origin_ref || '').split('#')[0] === ref; })[0];
+    return e ? S.data.bookings.filter(function (x) { return x.booking_id === e.booking_id; })[0] : null;
+  }
+  function openCheckin(ref, act, synced) {
+    var b = bookingOfCheckin(ref);
+    if (!b) {
+      if (synced || !S.user || S.user.role === 'viewer') return toast('Check-in ' + ref + ' is not in the bookings yet. Bookings → Import → Sync now brings it in.', true);
+      toast('Bringing in check-in ' + ref + '…');
+      return api('f.sync').then(function (j) { if (!j.ok) return toast(j.error, true); return load(true).then(function () { openCheckin(ref, act, true); }); });
+    }
+    if (act === 'edit') return bookingForm(b);
+    if (act === 'fix' && window.FoPayEdit && S.user && S.user.role !== 'viewer') return FoPayEdit.open(b);
+    openBooking(b.booking_id);
+    var ds = document.querySelectorAll('.fo-drawer'), p = ds.length ? ds[ds.length - 1] : null; if (!p) return;
+    if (act === 'pay' && $('#bd-pay', p)) $('#bd-pay', p).click();
+    if (act === 'ids' && $('#bd-ids', p)) setTimeout(function () { $('#bd-ids', p).scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
   }
   function openBooking(id) {
     var b = S.data.bookings.filter(function (x) { return x.booking_id === id; })[0]; if (!b) return toast('Booking not found', true);

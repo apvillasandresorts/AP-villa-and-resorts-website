@@ -84,8 +84,10 @@ function doPost(e) {
       sheet.appendRow(row);
     } finally { if (locked) lock.releaseLock(); }
 
-    // email the owner
-    try {
+    // email the owner: the branded email with Founder OS buttons and the ID count (docs/founder-os/FoCheckinMail.gs), else plain text
+    let ownerMailed = false;
+    try { if (typeof foEcmOwnerMail_ === 'function') { foEcmOwnerMail_(f, ref, body.files || [], links.length ? sub.getUrl() : '', links.length); ownerMailed = true; } } catch (htmlErr) { /* fall back to the plain email */ }
+    if (!ownerMailed) try {
       const to = NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
       MailApp.sendEmail(to, `New e-check-in: ${f.guest_name} · ${f.villa} · ${f.checkin_date}`,
         `${f.guest_name} (${f.phone})\n${f.villa}: ${f.checkin_date} → ${f.checkout_date}, ${f.adults} adults, ${f.children || 0} children\n` +

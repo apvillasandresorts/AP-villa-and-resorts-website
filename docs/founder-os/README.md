@@ -111,6 +111,13 @@ add a language by copying the `en` block). `/staff/?demo=1` shows every screen w
   with price and on/off). Settings key `bf_menu`. Owner rule for guest wording: "breakfast orders taken 7 AM to 9 AM", not "free"/"complimentary".
 - **Install:** add script file `FoBreakfast` = `docs/founder-os/FoBreakfast.gs` (after FoStaff), then deploy a new version. It hooks into FoCore, FoData and FoStaff itself when the project loads, so no other file changes.
 
+### New e-check-in email · `docs/founder-os/FoCheckinMail.gs` (28 Dec 2026)
+- Each e-check-in emails the owner in the AP Villas style (green, gold, cream): guest, stay, payment, ID documents, other guests, special requests.
+- Buttons open Founder OS at that booking by check-in reference: `/founder/#/checkin/<ECI-ref>/open|edit|fix|pay|ids` (a new check-in is synced in first).
+- IDs expected = one photo ID per adult (rule on checkin.html). Received = main guest's front (or passport page) + each "other adults" file + caretaker photos (not back sides).
+  The staff app shows "3 of 10 received · collect 7 at check-in" on the stay and in Guest IDs; Founder OS shows the same count in the drawer.
+- Install: add script file `FoCheckinMail` LAST; in `Code.gs` `doPost` replace the "email the owner" block with the one in `docs/echeckin-apps-script.gs` (falls back to the old plain email if the file is missing). Test: run `testOwnerCheckinEmail()`.
+
 ### Guest ID check by the caretaker · `staff/ids.js` + `docs/founder-os/FoGuestIds.gs` + `founder/guest-ids.js` (25 Dec 2026)
 - E-check-in saves guests' ID photos in the private Drive folder **AP Villas E-Check-in IDs** (one sub-folder per check-in; the E-Check-in sheet's
   "ID files (Drive)" column points to it). A booking is linked to its check-in by origin (`echeckin` + reference), a later matching check-in

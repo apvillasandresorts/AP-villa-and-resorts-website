@@ -16,6 +16,9 @@
     var head = last ? (last.result === 'complete' ? '<span class="fo-badge fo-badge--ok">All IDs received</span>' : '<span class="fo-badge fo-badge--bad">IDs missing</span>') + ' <small class="fo-hint">checked by ' + esc(last.by) + ' · ' + when(last.at) + (last.note ? ' · ' + esc(last.note) : '') + '</small>'
       : '<span class="fo-badge fo-badge--warn">Not checked by the caretaker yet</span>';
     if (bad) head += ' <span class="fo-badge fo-badge--bad">' + bad + ' not clear</span>';
+    // expected vs received: one photo ID per adult; the main guest's front (or passport page), each "other adult" file, each caretaker photo (a back side is not another person)
+    var need = Math.max(1, Math.round(Number(b.adults) || 0)), got = (g.files || []).filter(function (f) { return f.source === 'staff' ? f.side !== 'back' : ['id_front', 'passport_page', 'other_ids'].indexOf(f.label) >= 0; }).length;
+    head = '<div style="margin-bottom:6px"><b>' + got + ' of ' + need + '</b> adult photo IDs received' + (got < need ? ' · <b style="color:#8A5A00">' + (need - got) + ' to collect at check-in</b> <small class="fo-hint">(the caretaker photographs them in the staff app → Guest IDs)</small>' : '') + '</div>' + head;
     var eci = (g.checkins || []).length ? g.checkins.map(function (c) {
       return '<div class="fo-note" style="margin:8px 0"><b>E-check-in ' + esc(c.ref) + '</b>: ' + esc(c.guest) + ' · ' + esc(c.adults || '?') + ' adults' + (Number(c.children) ? ', ' + esc(c.children) + ' children' : '') +
         (c.id_type ? ' · ' + esc(TYPES[c.id_type] || c.id_type) + ' ending ' + esc(c.id_last4 || '—') : '') + (c.members ? '<br><small class="fo-hint">Other guests: ' + esc(c.members) + '</small>' : '') +

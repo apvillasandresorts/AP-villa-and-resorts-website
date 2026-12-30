@@ -40,7 +40,8 @@ async function ready() {
 test('caretaker sees the e-check-in IDs of his booking, opens and marks them; payment screenshots are not listed', async () => {
   const { env, ft, st, bk } = await ready();
   const b = bk('Sample Guest One');
-  assert.deepEqual(b.ids, { eci: 1, staff: 0, bad: 0, check: null }, 'home card gets the ID summary');
+  assert.deepEqual(b.ids, { eci: 1, staff: 0, bad: 0, check: null, need: 3, got: 2, left: 1 }, 'home card gets the ID summary, with IDs expected vs received (FoCheckinMail.gs)');
+  assert.deepEqual(env.api({ action: 'f.st.ids.list', token: st, booking_id: b.id }).count, { need: 3, got: 2, left: 1 });
   assert.equal(bk('Sample Guest Two').ids.eci, 1);
   const l = env.api({ action: 'f.st.ids.list', token: st, booking_id: b.id });
   assert.equal(l.ok, true, l.error);
