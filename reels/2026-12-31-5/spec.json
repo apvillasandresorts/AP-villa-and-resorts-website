@@ -1,0 +1,149 @@
+{
+ "hook": {
+  "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+  "lines": [
+   "Bhasma Aarti *tomorrow*?",
+   "3 room mistakes at 2 AM"
+  ],
+  "label": null,
+  "credit": "Photo: Wikimedia Commons, CC0",
+  "particles": true
+ },
+ "shots": [
+  {
+   "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-temple-courtyard-ujjain.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "leak",
+   "credit": "Photo: Gyanendra Singh Chauhan (Panoramio) / Wikimedia Commons, CC BY 3.0",
+   "particles": true
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-10.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-11.jpg",
+   "layout": "frame",
+   "move": "pull",
+   "transition": "fade",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-15.jpg",
+   "layout": "full",
+   "move": "drift_right",
+   "transition": "cut",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-12.jpg",
+   "layout": "stack",
+   "move": "rise",
+   "transition": "cut",
+   "credit": null,
+   "particles": false,
+   "photos": [
+    "villas/rudrangan/rudrangan-2026-13.jpg",
+    "villas/rudrangan/IMG_3997.jpg"
+   ]
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4011.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "zoom",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4013.jpg",
+   "layout": "frame",
+   "move": "drift_left",
+   "transition": "fade",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4015.jpg",
+   "layout": "full",
+   "move": "pull",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  }
+ ],
+ "captions": [
+  {
+   "text": "1. No ride *planned* for 2:30 AM",
+   "sub": "Ask the host the evening before",
+   "shots": [
+    0,
+    1
+   ],
+   "group": [
+    0,
+    2
+   ]
+  },
+  {
+   "text": "2. A locked *gate* at night",
+   "sub": "Ask who opens it, going and coming",
+   "shots": [
+    2,
+    3
+   ],
+   "group": [
+    2,
+    4
+   ]
+  },
+  {
+   "text": "3. No hot *water* at 2 AM",
+   "sub": "And a kettle for tea",
+   "shots": [
+    4,
+    5
+   ],
+   "group": [
+    4,
+    6
+   ]
+  },
+  {
+   "text": "Within 2 km, *sleep* easy",
+   "sub": "Shuttle for in-house guests",
+   "shots": [
+    6,
+    7
+   ],
+   "group": [
+    6,
+    8
+   ]
+  }
+ ],
+ "beats_per_shot": [
+  4,
+  2,
+  2,
+  4,
+  2,
+  4
+ ],
+ "endcard": {
+  "tag": "Where devotion feels at home",
+  "cta": "Book direct on WhatsApp",
+  "seconds": 3.6
+ },
+ "music_style": "cinematic",
+ "drop_at": 2.308,
+ "music": "reels-data/reels/2026-12-31-5/music.wav",
+ "max_seconds": 32.7
+}

@@ -1,0 +1,126 @@
+{
+ "date": "2026-12-31",
+ "format": "mistakes_list",
+ "topic": "bhasma-aarti-room-mistakes",
+ "idea": "Topic 3 (our blog post blog/stay-near-mahakal-for-bhasma-aarti.html, 30 Dec) and topic 2 (search_demand stay keywords 'hotels in ujjain' index 2.16, 'hotel in ujjain' 1.68), with the hook pattern of the viral 'Year End at Mahakal? Stop' / '2027 Visit Guide & New Rules' Shorts (brief.youtube_top_shorts). Learning step chose mistakes_list. Reel 5 of today at 9 PM: a night-before-the-aarti reel about the room, not the permit. Today's earlier reels were a south-facing legend, Omkareshwar day trip, Kal Bhairav gate tip and Ram Ghat POV, so this one is a new topic, no ghat, and a different hook style.",
+ "hook": [
+  "Bhasma Aarti *tomorrow*?",
+  "3 room mistakes at 2 AM"
+ ],
+ "hook_tags": [
+  "mahakaleshwar",
+  "night"
+ ],
+ "villa": "rudrangan",
+ "shots": [
+  {
+   "tags": [
+    "mahakaleshwar",
+    "night"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "bedroom"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "tags": [
+    "lamp",
+    "mood"
+   ],
+   "move": "pull"
+  },
+  {
+   "tags": [
+    "bathroom"
+   ],
+   "move": "drift_right"
+  },
+  {
+   "tags": [
+    "night",
+    "mood"
+   ],
+   "move": "rise"
+  },
+  {
+   "tags": [
+    "entrance"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "kitchen"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "tags": [
+    "bedroom"
+   ],
+   "move": "pull"
+  }
+ ],
+ "captions": [
+  {
+   "text": "1. No ride *planned* for 2:30 AM",
+   "sub": "Ask the host the evening before",
+   "shots": [
+    0,
+    1
+   ]
+  },
+  {
+   "text": "2. A locked *gate* at night",
+   "sub": "Ask who opens it, going and coming",
+   "shots": [
+    2,
+    3
+   ]
+  },
+  {
+   "text": "3. No hot *water* at 2 AM",
+   "sub": "And a kettle for tea",
+   "shots": [
+    4,
+    5
+   ]
+  },
+  {
+   "text": "Within 2 km, *sleep* easy",
+   "sub": "Shuttle for in-house guests",
+   "shots": [
+    6,
+    7
+   ]
+  }
+ ],
+ "endcard_tag": "Where devotion feels at home",
+ "music": {
+  "style": "cinematic"
+ },
+ "youtube": {
+  "title": "Bhasma Aarti tomorrow? 3 room mistakes at 2 AM, Ujjain #Shorts",
+  "description": "Staying near Mahakal for Bhasma Aarti? Plan the ride, check who opens the gate, and ask about hot water at 2 AM.\nFull guide on our website: https://www.apvillasandresorts.in/blog/stay-near-mahakal-for-bhasma-aarti.html\nAll our villas are within 2 km of Mahakaleshwar; the shuttle is for in-house guests. Ask us on WhatsApp: https://wa.me/918999061598?text=Hi%20Apoorv%2C%20I%27d%20like%20to%20enquire%20about%20AP%20Villas.\nSource: https://www.apvillasandresorts.in/blog/stay-near-mahakal-for-bhasma-aarti.html",
+  "tags": [
+   "ujjain",
+   "mahakal",
+   "bhasma aarti",
+   "mahakaleshwar",
+   "hotel near mahakal",
+   "ujjain stay",
+   "shorts"
+  ]
+ },
+ "instagram": {
+  "caption": "Bhasma Aarti starts at 4 AM, so the room decides how the night goes: a planned ride, a gate someone opens, hot water at 2 AM.\nWho is going to Mahakal with you? Tag them.\n#ujjain #mahakal #mahakaleshwar #bhasmaaarti #ujjaindiaries #mahakalujjain #harharmahadev",
+  "audio_id": ""
+ },
+ "sources": [
+  "https://www.apvillasandresorts.in/blog/stay-near-mahakal-for-bhasma-aarti.html"
+ ]
+}

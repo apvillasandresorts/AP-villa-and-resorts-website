@@ -34,8 +34,8 @@
    "mode": "preview",
    "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0",
    "metrics": {
-    "age_hours": 91.2,
-    "read_at": "2026-12-31T12:43Z"
+    "age_hours": 94.3,
+    "read_at": "2026-12-31T15:46Z"
    },
    "score": {
     "reach": 0,
@@ -80,8 +80,8 @@
    "mode": "private",
    "files_sha": "abe98e99ced8e9604b99dcd77a9eb63455dd0f24",
    "metrics": {
-    "age_hours": 32.4,
-    "read_at": "2026-12-31T12:43Z"
+    "age_hours": 35.4,
+    "read_at": "2026-12-31T15:46Z"
    }
   },
   {
@@ -125,8 +125,8 @@
    "mode": "private",
    "files_sha": "c87e2cc9c368ae9a29bb19b46fb3ecd93ff6f863",
    "metrics": {
-    "age_hours": 32.1,
-    "read_at": "2026-12-31T12:43Z",
+    "age_hours": 35.2,
+    "read_at": "2026-12-31T15:46Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -174,8 +174,8 @@
    "mode": "public",
    "files_sha": "13325345789cc1cc36fde69dcee762acf8eced4f",
    "metrics": {
-    "age_hours": 31.8,
-    "read_at": "2026-12-31T12:43Z",
+    "age_hours": 34.9,
+    "read_at": "2026-12-31T15:46Z",
     "youtube": {
      "views": 38,
      "likes": 8,
@@ -223,10 +223,10 @@
    "mode": "public",
    "files_sha": "0fb948175da905cdf309ea5f4d984e208ab33514",
    "metrics": {
-    "age_hours": 29.4,
-    "read_at": "2026-12-31T12:43Z",
+    "age_hours": 32.4,
+    "read_at": "2026-12-31T15:46Z",
     "youtube": {
-     "views": 9,
+     "views": 11,
      "likes": 0,
      "comments": 0
     }
@@ -273,10 +273,10 @@
    "mode": "public",
    "files_sha": "c720595086b07551e2ee19477ab7313ff053bf33",
    "metrics": {
-    "age_hours": 24.3,
-    "read_at": "2026-12-31T12:43Z",
+    "age_hours": 27.4,
+    "read_at": "2026-12-31T15:46Z",
     "youtube": {
-     "views": 17,
+     "views": 19,
      "likes": 0,
      "comments": 0
     }
@@ -323,8 +323,8 @@
    "mode": "public",
    "files_sha": "b7e4f91d28506b1a4043db8d53ac9a2b19357160",
    "metrics": {
-    "age_hours": 17.8,
-    "read_at": "2026-12-31T12:43Z",
+    "age_hours": 20.9,
+    "read_at": "2026-12-31T15:46Z",
     "youtube": {
      "views": 5,
      "likes": 0,
@@ -375,8 +375,8 @@
    "mode": "public",
    "files_sha": "cf1ddb0acce417f2dd1328f957f8a2c646a83b86",
    "metrics": {
-    "age_hours": 15.7,
-    "read_at": "2026-12-31T12:43Z",
+    "age_hours": 18.7,
+    "read_at": "2026-12-31T15:46Z",
     "youtube": {
      "views": 5,
      "likes": 0,
@@ -425,8 +425,8 @@
    "mode": "public",
    "files_sha": "c4281b44b930c84a2ed0303097e900846b4eb297",
    "metrics": {
-    "age_hours": 5.3,
-    "read_at": "2026-12-31T12:43Z",
+    "age_hours": 8.3,
+    "read_at": "2026-12-31T15:46Z",
     "youtube": {
      "views": 4,
      "likes": 0,
@@ -474,8 +474,51 @@
    "youtube_status": "public",
    "youtube_publish_at": null,
    "mode": "public",
-   "files_sha": "e1c3f0f5e160c62c1b7a12cf3c3f97f31e7146f7"
+   "files_sha": "e1c3f0f5e160c62c1b7a12cf3c3f97f31e7146f7",
+   "metrics": {
+    "age_hours": 2.9,
+    "read_at": "2026-12-31T15:46Z",
+    "youtube": {
+     "views": 0,
+     "likes": 0,
+     "comments": 0
+    }
+   }
+  },
+  {
+   "id": "2026-12-31-5",
+   "date": "2026-12-31",
+   "slot": 5,
+   "made_at": "2026-12-31T15:55:40Z",
+   "format": "mistakes_list",
+   "topic": "bhasma-aarti-room-mistakes",
+   "hook": "Bhasma Aarti *tomorrow*? / 3 room mistakes at 2 AM",
+   "song": "own:cinematic:12315",
+   "music": "own:cinematic:12315",
+   "song_source": "own",
+   "length": "medium",
+   "hour": "21",
+   "idea": "Topic 3 (our blog post blog/stay-near-mahakal-for-bhasma-aarti.html, 30 Dec) and topic 2 (search_demand stay keywords 'hotels in ujjain' index 2.16, 'hotel in ujjain' 1.68), with the hook pattern of the viral 'Year End at Mahakal? Stop' / '2027 Visit Guide & New Rules' Shorts (brief.youtube_top_shorts). Learning step chose mistakes_list. Reel 5 of today at 9 PM: a night-before-the-aarti reel about the room, not the permit. Today's earlier reels were a south-facing legend, Omkareshwar day trip, Kal Bhairav gate tip and Ram Ghat POV, so this one is a new topic, no ghat, and a different hook style.",
+   "photos": [
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-temple-courtyard-ujjain.jpg",
+    "villas/rudrangan/IMG_3997.jpg",
+    "villas/rudrangan/IMG_4011.jpg",
+    "villas/rudrangan/IMG_4013.jpg",
+    "villas/rudrangan/IMG_4015.jpg",
+    "villas/rudrangan/rudrangan-2026-10.jpg",
+    "villas/rudrangan/rudrangan-2026-11.jpg",
+    "villas/rudrangan/rudrangan-2026-12.jpg",
+    "villas/rudrangan/rudrangan-2026-13.jpg",
+    "villas/rudrangan/rudrangan-2026-15.jpg"
+   ],
+   "sources": [
+    "https://www.apvillasandresorts.in/blog/stay-near-mahakal-for-bhasma-aarti.html"
+   ],
+   "youtube_title": "Bhasma Aarti tomorrow? 3 room mistakes at 2 AM, Ujjain #Shorts",
+   "exploring": true,
+   "status": "made"
   }
  ],
- "updated_at": "2026-12-31T12:52:16Z"
+ "updated_at": "2026-12-31T15:55:40Z"
 }
