@@ -34,8 +34,8 @@
    "mode": "preview",
    "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0",
    "metrics": {
-    "age_hours": 94.3,
-    "read_at": "2026-12-31T15:46Z"
+    "age_hours": 97.5,
+    "read_at": "2026-12-31T18:59Z"
    },
    "score": {
     "reach": 0,
@@ -80,8 +80,8 @@
    "mode": "private",
    "files_sha": "abe98e99ced8e9604b99dcd77a9eb63455dd0f24",
    "metrics": {
-    "age_hours": 35.4,
-    "read_at": "2026-12-31T15:46Z"
+    "age_hours": 38.7,
+    "read_at": "2026-12-31T18:59Z"
    }
   },
   {
@@ -125,8 +125,8 @@
    "mode": "private",
    "files_sha": "c87e2cc9c368ae9a29bb19b46fb3ecd93ff6f863",
    "metrics": {
-    "age_hours": 35.2,
-    "read_at": "2026-12-31T15:46Z",
+    "age_hours": 38.4,
+    "read_at": "2026-12-31T18:59Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -174,10 +174,10 @@
    "mode": "public",
    "files_sha": "13325345789cc1cc36fde69dcee762acf8eced4f",
    "metrics": {
-    "age_hours": 34.9,
-    "read_at": "2026-12-31T15:46Z",
+    "age_hours": 38.1,
+    "read_at": "2026-12-31T18:59Z",
     "youtube": {
-     "views": 38,
+     "views": 39,
      "likes": 8,
      "comments": 2
     }
@@ -223,10 +223,10 @@
    "mode": "public",
    "files_sha": "0fb948175da905cdf309ea5f4d984e208ab33514",
    "metrics": {
-    "age_hours": 32.4,
-    "read_at": "2026-12-31T15:46Z",
+    "age_hours": 35.6,
+    "read_at": "2026-12-31T18:59Z",
     "youtube": {
-     "views": 11,
+     "views": 12,
      "likes": 0,
      "comments": 0
     }
@@ -273,8 +273,8 @@
    "mode": "public",
    "files_sha": "c720595086b07551e2ee19477ab7313ff053bf33",
    "metrics": {
-    "age_hours": 27.4,
-    "read_at": "2026-12-31T15:46Z",
+    "age_hours": 30.6,
+    "read_at": "2026-12-31T18:59Z",
     "youtube": {
      "views": 19,
      "likes": 0,
@@ -323,8 +323,8 @@
    "mode": "public",
    "files_sha": "b7e4f91d28506b1a4043db8d53ac9a2b19357160",
    "metrics": {
-    "age_hours": 20.9,
-    "read_at": "2026-12-31T15:46Z",
+    "age_hours": 24.1,
+    "read_at": "2026-12-31T18:59Z",
     "youtube": {
      "views": 5,
      "likes": 0,
@@ -375,10 +375,10 @@
    "mode": "public",
    "files_sha": "cf1ddb0acce417f2dd1328f957f8a2c646a83b86",
    "metrics": {
-    "age_hours": 18.7,
-    "read_at": "2026-12-31T15:46Z",
+    "age_hours": 22.0,
+    "read_at": "2026-12-31T18:59Z",
     "youtube": {
-     "views": 5,
+     "views": 6,
      "likes": 0,
      "comments": 0
     }
@@ -425,8 +425,8 @@
    "mode": "public",
    "files_sha": "c4281b44b930c84a2ed0303097e900846b4eb297",
    "metrics": {
-    "age_hours": 8.3,
-    "read_at": "2026-12-31T15:46Z",
+    "age_hours": 11.6,
+    "read_at": "2026-12-31T18:59Z",
     "youtube": {
      "views": 4,
      "likes": 0,
@@ -476,8 +476,8 @@
    "mode": "public",
    "files_sha": "e1c3f0f5e160c62c1b7a12cf3c3f97f31e7146f7",
    "metrics": {
-    "age_hours": 2.9,
-    "read_at": "2026-12-31T15:46Z",
+    "age_hours": 6.1,
+    "read_at": "2026-12-31T18:59Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -523,8 +523,52 @@
    "youtube_status": "public",
    "youtube_publish_at": null,
    "mode": "public",
-   "files_sha": "d84462beef19bb30d98e9b7cd910b864e287ec12"
+   "files_sha": "d84462beef19bb30d98e9b7cd910b864e287ec12",
+   "metrics": {
+    "age_hours": 3.1,
+    "read_at": "2026-12-31T18:59Z",
+    "youtube": {
+     "views": 0,
+     "likes": 0,
+     "comments": 0
+    }
+   }
+  },
+  {
+   "id": "2027-01-01-1",
+   "date": "2027-01-01",
+   "slot": 1,
+   "made_at": "2026-12-31T19:09:44Z",
+   "format": "guide_tip",
+   "topic": "ujjain-vedic-clock-new-year",
+   "hook": "It's *1 January*. Ujjain's day began at sunrise / A clock here counts 30 muhurtas, not 24 hours",
+   "song": "own:cinematic:1011",
+   "music": "own:cinematic:1011",
+   "song_source": "own",
+   "length": "medium",
+   "hour": "07",
+   "idea": "Topic (3) our blog post blog/vikramaditya-vedic-clock-ujjain.html (the Vedic Clock tower beside the Vedh Shala), with (1) the viral 'time + place' hook pattern of the 7 PM Harsiddhi POV and the 2027 Visit Guide Short (DRON KUMAR, https://www.youtube.com/shorts/0sGXpw1eguQ). The learning step chose ujjain_update, but the only fresh news item (Dainik Bhaskar, 29 Dec) could not be opened here, so no news claim is made and guide_tip is used instead. 7 AM on 1 January: a calm morning reel about Ujjain's relationship with time. No reel today yet; new topic and place versus all of yesterday's legend, Omkareshwar, Kal Bhairav, Ram Ghat and room-mistakes reels.",
+   "photos": [
+    "images/blog/ujjain-jantar-mantar-vedh-shala/sun-dial-ved-shala-ujjain.jpg",
+    "villas/rudrangan/IMG_3997.jpg",
+    "villas/rudrangan/IMG_4011.jpg",
+    "villas/rudrangan/IMG_4013.jpg",
+    "villas/rudrangan/IMG_4015.jpg",
+    "villas/rudrangan/IMG_4016.jpg",
+    "villas/rudrangan/IMG_4021.jpg",
+    "villas/rudrangan/IMG_4022.jpg",
+    "villas/rudrangan/IMG_4024.jpg",
+    "villas/rudrangan/IMG_4027.jpg",
+    "villas/rudrangan/rudrangan-2026-01.jpg",
+    "villas/rudrangan/rudrangan-2026-02.jpg"
+   ],
+   "sources": [
+    "https://www.apvillasandresorts.in/blog/vikramaditya-vedic-clock-ujjain.html"
+   ],
+   "youtube_title": "1 January in Ujjain: a clock that counts 30 muhurtas #Shorts",
+   "exploring": true,
+   "status": "made"
   }
  ],
- "updated_at": "2026-12-31T15:55:40Z"
+ "updated_at": "2026-12-31T19:09:44Z"
 }
