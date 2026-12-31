@@ -1,0 +1,122 @@
+{
+ "date": "2027-01-01",
+ "format": "stay_tour",
+ "topic": "rudrangan-room-2km-from-mahakal",
+ "idea": "Topic (2) highly searched guest question: stay searches are the strongest part of brief.search_demand (index 1.55: 'hotels in ujjain' 2.29, 'hotel in ujjain' 1.65), plus (3) our blog post blog/stay-near-mahakal-for-bhasma-aarti.html. Hook pattern (1) is the 'POV + place' style of the 7 PM Harsiddhi reel. Learning step chose stay_tour. Reel 1 today was the Vedic clock guide tip; this 11 AM reel is a calm daytime room tour with no temple on screen, different from yesterday's Bhasma Aarti room-mistakes list (different hook, photos and angle: space and distance, not the 2 AM routine).",
+ "hook": [
+  "POV: your room is *2 km* from Mahakal",
+  "Rudrangan Suites, Ujjain"
+ ],
+ "hook_tags": [
+  "bedroom"
+ ],
+ "villa": "rudrangan",
+ "shots": [
+  {
+   "tags": [
+    "bedroom"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "living-room"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "tags": [
+    "bedroom"
+   ],
+   "move": "rise"
+  },
+  {
+   "tags": [
+    "rooftop"
+   ],
+   "move": "drift_right"
+  },
+  {
+   "tags": [
+    "bathroom"
+   ],
+   "move": "pull"
+  },
+  {
+   "tags": [
+    "living-room"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "bedroom"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "tags": [
+    "exterior"
+   ],
+   "move": "pull"
+  }
+ ],
+ "captions": [
+  {
+   "text": "A calm *room* after a long darshan day",
+   "shots": [
+    0,
+    2
+   ]
+  },
+  {
+   "text": "Within 2 km, about 6 minutes by *car*",
+   "sub": "12 minutes on foot",
+   "shots": [
+    3,
+    4
+   ]
+  },
+  {
+   "text": "Shuttle for in-house *guests*",
+   "sub": "Breakfast orders taken 7 AM to 9 AM",
+   "shots": [
+    5,
+    6
+   ]
+  },
+  {
+   "text": "Message us, we'll help you *plan*",
+   "sub": "Aarti booking help on arrival evening",
+   "shots": [
+    7,
+    7
+   ]
+  }
+ ],
+ "endcard_tag": "Where devotion feels at home",
+ "music": {
+  "style": "cinematic"
+ },
+ "youtube": {
+  "title": "POV: your room is 2 km from Mahakal, Ujjain stay #Shorts",
+  "description": "A calm look at Rudrangan Suites, one of five owner-operated AP Villas within 2 km of Mahakaleshwar Jyotirlinga, about 6 minutes by car.\nShuttle for in-house guests. Breakfast orders taken 7 AM to 9 AM.\nWhere to stay for Bhasma Aarti: https://www.apvillasandresorts.in/blog/stay-near-mahakal-for-bhasma-aarti.html\nEnquire on WhatsApp: https://wa.me/918999061598?text=Hi%20Apoorv%2C%20I%27d%20like%20to%20enquire%20about%20AP%20Villas.",
+  "tags": [
+   "ujjain",
+   "mahakal",
+   "ujjain hotel",
+   "stay in ujjain",
+   "hotel near mahakal",
+   "rudrangan suites",
+   "ap villas",
+   "ujjain trip"
+  ]
+ },
+ "instagram": {
+  "caption": "POV: your room is 2 km from Mahakal. A quiet place to rest between darshans, Rudrangan Suites, Ujjain.\nWhere do you usually stay on a pilgrimage, close to the temple or a little away? Tell us, and tag who you're taking to Ujjain.\n#ujjain #mahakal #mahakaleshwar #ujjaintrip #mahadev #ujjainhotel #apvillas",
+  "audio_id": ""
+ },
+ "sources": [
+  "https://www.apvillasandresorts.in/blog/stay-near-mahakal-for-bhasma-aarti.html"
+ ]
+}

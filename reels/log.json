@@ -34,8 +34,8 @@
    "mode": "preview",
    "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0",
    "metrics": {
-    "age_hours": 97.5,
-    "read_at": "2026-12-31T18:59Z"
+    "age_hours": 99.5,
+    "read_at": "2026-12-31T21:01Z"
    },
    "score": {
     "reach": 0,
@@ -80,8 +80,8 @@
    "mode": "private",
    "files_sha": "abe98e99ced8e9604b99dcd77a9eb63455dd0f24",
    "metrics": {
-    "age_hours": 38.7,
-    "read_at": "2026-12-31T18:59Z"
+    "age_hours": 40.7,
+    "read_at": "2026-12-31T21:01Z"
    }
   },
   {
@@ -125,8 +125,8 @@
    "mode": "private",
    "files_sha": "c87e2cc9c368ae9a29bb19b46fb3ecd93ff6f863",
    "metrics": {
-    "age_hours": 38.4,
-    "read_at": "2026-12-31T18:59Z",
+    "age_hours": 40.4,
+    "read_at": "2026-12-31T21:01Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -174,8 +174,8 @@
    "mode": "public",
    "files_sha": "13325345789cc1cc36fde69dcee762acf8eced4f",
    "metrics": {
-    "age_hours": 38.1,
-    "read_at": "2026-12-31T18:59Z",
+    "age_hours": 40.1,
+    "read_at": "2026-12-31T21:01Z",
     "youtube": {
      "views": 39,
      "likes": 8,
@@ -223,8 +223,8 @@
    "mode": "public",
    "files_sha": "0fb948175da905cdf309ea5f4d984e208ab33514",
    "metrics": {
-    "age_hours": 35.6,
-    "read_at": "2026-12-31T18:59Z",
+    "age_hours": 37.7,
+    "read_at": "2026-12-31T21:01Z",
     "youtube": {
      "views": 12,
      "likes": 0,
@@ -273,10 +273,10 @@
    "mode": "public",
    "files_sha": "c720595086b07551e2ee19477ab7313ff053bf33",
    "metrics": {
-    "age_hours": 30.6,
-    "read_at": "2026-12-31T18:59Z",
+    "age_hours": 32.6,
+    "read_at": "2026-12-31T21:01Z",
     "youtube": {
-     "views": 19,
+     "views": 23,
      "likes": 0,
      "comments": 0
     }
@@ -323,8 +323,8 @@
    "mode": "public",
    "files_sha": "b7e4f91d28506b1a4043db8d53ac9a2b19357160",
    "metrics": {
-    "age_hours": 24.1,
-    "read_at": "2026-12-31T18:59Z",
+    "age_hours": 26.1,
+    "read_at": "2026-12-31T21:01Z",
     "youtube": {
      "views": 5,
      "likes": 0,
@@ -375,8 +375,8 @@
    "mode": "public",
    "files_sha": "cf1ddb0acce417f2dd1328f957f8a2c646a83b86",
    "metrics": {
-    "age_hours": 22.0,
-    "read_at": "2026-12-31T18:59Z",
+    "age_hours": 24.0,
+    "read_at": "2026-12-31T21:01Z",
     "youtube": {
      "views": 6,
      "likes": 0,
@@ -425,10 +425,10 @@
    "mode": "public",
    "files_sha": "c4281b44b930c84a2ed0303097e900846b4eb297",
    "metrics": {
-    "age_hours": 11.6,
-    "read_at": "2026-12-31T18:59Z",
+    "age_hours": 13.6,
+    "read_at": "2026-12-31T21:01Z",
     "youtube": {
-     "views": 4,
+     "views": 5,
      "likes": 0,
      "comments": 0
     }
@@ -476,10 +476,10 @@
    "mode": "public",
    "files_sha": "e1c3f0f5e160c62c1b7a12cf3c3f97f31e7146f7",
    "metrics": {
-    "age_hours": 6.1,
-    "read_at": "2026-12-31T18:59Z",
+    "age_hours": 8.2,
+    "read_at": "2026-12-31T21:01Z",
     "youtube": {
-     "views": 0,
+     "views": 1,
      "likes": 0,
      "comments": 0
     }
@@ -525,8 +525,8 @@
    "mode": "public",
    "files_sha": "d84462beef19bb30d98e9b7cd910b864e287ec12",
    "metrics": {
-    "age_hours": 3.1,
-    "read_at": "2026-12-31T18:59Z",
+    "age_hours": 5.1,
+    "read_at": "2026-12-31T21:01Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -573,8 +573,53 @@
    "youtube_status": "public",
    "youtube_publish_at": null,
    "mode": "public",
-   "files_sha": "92feb6d483019637c53857be2fb71227ae97263f"
+   "files_sha": "92feb6d483019637c53857be2fb71227ae97263f",
+   "metrics": {
+    "age_hours": 1.9,
+    "read_at": "2026-12-31T21:01Z",
+    "youtube": {
+     "views": 0,
+     "likes": 0,
+     "comments": 0
+    },
+    "youtube_error": "HTTP 412 from https://youtubeanalytics.googleapis.com/v2/reports: {\n  \"error\": {\n    \"code\": 412,\n    \"message\": \"'start-date' must be before or the same as the 'end-date'.\",\n    \"errors\": [\n      {\n "
+   }
+  },
+  {
+   "id": "2027-01-01-2",
+   "date": "2027-01-01",
+   "slot": 2,
+   "made_at": "2026-12-31T21:10:41Z",
+   "format": "stay_tour",
+   "topic": "rudrangan-room-2km-from-mahakal",
+   "hook": "POV: your room is *2 km* from Mahakal / Rudrangan Suites, Ujjain",
+   "song": "own:cinematic:1012",
+   "music": "own:cinematic:1012",
+   "song_source": "own",
+   "length": "short",
+   "hour": "11",
+   "idea": "Topic (2) highly searched guest question: stay searches are the strongest part of brief.search_demand (index 1.55: 'hotels in ujjain' 2.29, 'hotel in ujjain' 1.65), plus (3) our blog post blog/stay-near-mahakal-for-bhasma-aarti.html. Hook pattern (1) is the 'POV + place' style of the 7 PM Harsiddhi reel. Learning step chose stay_tour. Reel 1 today was the Vedic clock guide tip; this 11 AM reel is a calm daytime room tour with no temple on screen, different from yesterday's Bhasma Aarti room-mistakes list (different hook, photos and angle: space and distance, not the 2 AM routine).",
+   "photos": [
+    "villas/rudrangan/IMG_3997.jpg",
+    "villas/rudrangan/IMG_4011.jpg",
+    "villas/rudrangan/IMG_4013.jpg",
+    "villas/rudrangan/IMG_4015.jpg",
+    "villas/rudrangan/IMG_4016.jpg",
+    "villas/rudrangan/IMG_4021.jpg",
+    "villas/rudrangan/IMG_4022.jpg",
+    "villas/rudrangan/IMG_4024.jpg",
+    "villas/rudrangan/IMG_4027.jpg",
+    "villas/rudrangan/rudrangan-2026-07.jpg",
+    "villas/rudrangan/rudrangan-2026-08.jpg",
+    "villas/rudrangan/rudrangan-2026-16.jpg"
+   ],
+   "sources": [
+    "https://www.apvillasandresorts.in/blog/stay-near-mahakal-for-bhasma-aarti.html"
+   ],
+   "youtube_title": "POV: your room is 2 km from Mahakal, Ujjain stay #Shorts",
+   "exploring": true,
+   "status": "made"
   }
  ],
- "updated_at": "2026-12-31T19:09:44Z"
+ "updated_at": "2026-12-31T21:10:41Z"
 }

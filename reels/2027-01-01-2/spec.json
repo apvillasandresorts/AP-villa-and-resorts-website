@@ -1,0 +1,152 @@
+{
+ "hook": {
+  "photo": "villas/rudrangan/IMG_4011.jpg",
+  "lines": [
+   "POV: your room is *2 km* from Mahakal",
+   "Rudrangan Suites, Ujjain"
+  ],
+  "label": null,
+  "credit": null,
+  "particles": false
+ },
+ "shots": [
+  {
+   "photo": "villas/rudrangan/IMG_4013.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "leak",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-07.jpg",
+   "layout": "frame",
+   "move": "drift_left",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4015.jpg",
+   "layout": "full",
+   "move": "rise",
+   "transition": "fade",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_3997.jpg",
+   "layout": "stack",
+   "move": "drift_right",
+   "transition": "cut",
+   "credit": null,
+   "particles": false,
+   "stand_in": true,
+   "photos": [
+    "villas/rudrangan/IMG_4016.jpg",
+    "villas/rudrangan/IMG_4021.jpg"
+   ]
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-16.jpg",
+   "layout": "full",
+   "move": "pull",
+   "transition": "cut",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-08.jpg",
+   "layout": "frame",
+   "move": "push",
+   "transition": "zoom",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4022.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "fade",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4024.jpg",
+   "layout": "split",
+   "move": "pull",
+   "transition": "whip",
+   "credit": null,
+   "particles": false,
+   "photos": [
+    "villas/rudrangan/IMG_4027.jpg"
+   ]
+  }
+ ],
+ "captions": [
+  {
+   "text": "A calm *room* after a long darshan day",
+   "shots": [
+    0,
+    2
+   ],
+   "group": [
+    0,
+    3
+   ]
+  },
+  {
+   "text": "Within 2 km, about 6 minutes by *car*",
+   "sub": "12 minutes on foot",
+   "shots": [
+    3,
+    4
+   ],
+   "group": [
+    3,
+    5
+   ]
+  },
+  {
+   "text": "Shuttle for in-house *guests*",
+   "sub": "Breakfast orders taken 7 AM to 9 AM",
+   "shots": [
+    5,
+    6
+   ],
+   "group": [
+    5,
+    7
+   ]
+  },
+  {
+   "text": "Message us, we'll help you *plan*",
+   "sub": "Aarti booking help on arrival evening",
+   "shots": [
+    7,
+    7
+   ],
+   "group": [
+    7,
+    8
+   ]
+  }
+ ],
+ "beats_per_shot": [
+  4,
+  2,
+  2,
+  4,
+  2,
+  4
+ ],
+ "endcard": {
+  "tag": "Where devotion feels at home",
+  "cta": "Book direct on WhatsApp",
+  "seconds": 3.6
+ },
+ "music_style": "cinematic",
+ "drop_at": 2.308,
+ "music": "reels-data/reels/2027-01-01-2/music.wav",
+ "max_seconds": 28.410000000000004
+}
