@@ -34,8 +34,8 @@
    "mode": "preview",
    "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0",
    "metrics": {
-    "age_hours": 85.8,
-    "read_at": "2026-12-31T07:17Z"
+    "age_hours": 91.2,
+    "read_at": "2026-12-31T12:43Z"
    },
    "score": {
     "reach": 0,
@@ -80,8 +80,8 @@
    "mode": "private",
    "files_sha": "abe98e99ced8e9604b99dcd77a9eb63455dd0f24",
    "metrics": {
-    "age_hours": 26.9,
-    "read_at": "2026-12-31T07:17Z"
+    "age_hours": 32.4,
+    "read_at": "2026-12-31T12:43Z"
    }
   },
   {
@@ -125,8 +125,8 @@
    "mode": "private",
    "files_sha": "c87e2cc9c368ae9a29bb19b46fb3ecd93ff6f863",
    "metrics": {
-    "age_hours": 26.7,
-    "read_at": "2026-12-31T07:17Z",
+    "age_hours": 32.1,
+    "read_at": "2026-12-31T12:43Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -174,8 +174,8 @@
    "mode": "public",
    "files_sha": "13325345789cc1cc36fde69dcee762acf8eced4f",
    "metrics": {
-    "age_hours": 26.4,
-    "read_at": "2026-12-31T07:17Z",
+    "age_hours": 31.8,
+    "read_at": "2026-12-31T12:43Z",
     "youtube": {
      "views": 38,
      "likes": 8,
@@ -223,8 +223,8 @@
    "mode": "public",
    "files_sha": "0fb948175da905cdf309ea5f4d984e208ab33514",
    "metrics": {
-    "age_hours": 23.9,
-    "read_at": "2026-12-31T07:17Z",
+    "age_hours": 29.4,
+    "read_at": "2026-12-31T12:43Z",
     "youtube": {
      "views": 9,
      "likes": 0,
@@ -273,10 +273,10 @@
    "mode": "public",
    "files_sha": "c720595086b07551e2ee19477ab7313ff053bf33",
    "metrics": {
-    "age_hours": 18.9,
-    "read_at": "2026-12-31T07:17Z",
+    "age_hours": 24.3,
+    "read_at": "2026-12-31T12:43Z",
     "youtube": {
-     "views": 13,
+     "views": 17,
      "likes": 0,
      "comments": 0
     }
@@ -323,10 +323,10 @@
    "mode": "public",
    "files_sha": "b7e4f91d28506b1a4043db8d53ac9a2b19357160",
    "metrics": {
-    "age_hours": 12.4,
-    "read_at": "2026-12-31T07:17Z",
+    "age_hours": 17.8,
+    "read_at": "2026-12-31T12:43Z",
     "youtube": {
-     "views": 3,
+     "views": 5,
      "likes": 0,
      "comments": 0
     },
@@ -375,10 +375,10 @@
    "mode": "public",
    "files_sha": "cf1ddb0acce417f2dd1328f957f8a2c646a83b86",
    "metrics": {
-    "age_hours": 10.2,
-    "read_at": "2026-12-31T07:17Z",
+    "age_hours": 15.7,
+    "read_at": "2026-12-31T12:43Z",
     "youtube": {
-     "views": 4,
+     "views": 5,
      "likes": 0,
      "comments": 0
     }
@@ -423,8 +423,53 @@
    "youtube_status": "public",
    "youtube_publish_at": null,
    "mode": "public",
-   "files_sha": "c4281b44b930c84a2ed0303097e900846b4eb297"
+   "files_sha": "c4281b44b930c84a2ed0303097e900846b4eb297",
+   "metrics": {
+    "age_hours": 5.3,
+    "read_at": "2026-12-31T12:43Z",
+    "youtube": {
+     "views": 4,
+     "likes": 0,
+     "comments": 0
+    }
+   }
+  },
+  {
+   "id": "2026-12-31-4",
+   "date": "2026-12-31",
+   "slot": 4,
+   "made_at": "2026-12-31T12:52:16Z",
+   "format": "pov_time",
+   "topic": "new-years-eve-ram-ghat-aarti",
+   "hook": "It's 6 PM on the last day of 2026 / and you're at Ram Ghat",
+   "song": "own:devotional:12314",
+   "music": "own:devotional:12314",
+   "song_source": "own",
+   "length": "medium",
+   "hour": "18",
+   "idea": "Learning step chose pov_time (exploring). Topic (3) our blog post blog/ram-ghat-ujjain-aarti-time.html, with (1) the viral 'time + place + feeling' and 'Year End at Mahakal?' hook patterns (Ashwini Patil, 270K views, https://www.youtube.com/shorts/mKHOBsTbOxc) and the Ram Ghat Shipra aarti tag on the 2027 Complete Travel Guide Short (Travel With 36gariya, 395K, https://www.youtube.com/shorts/37xQx1DaYPs). Today's earlier reels were the Mahakal-faces-south legend (7 AM), the Omkareshwar day trip (11 AM) and a Kal Bhairav tip (2 PM); this 6 PM one is a calm New Year's Eve evening at Ram Ghat, a different place, hook style and photos. 18:00 matches the winter sunset aarti window.",
+   "photos": [
+    "images/blog/ujjain-omkareshwar-3-day-itinerary/ujjain-ram-ghat-9840921865.jpg",
+    "villas/rudrangan/IMG_3997.jpg",
+    "villas/rudrangan/IMG_4011.jpg",
+    "villas/rudrangan/IMG_4013.jpg",
+    "villas/rudrangan/IMG_4015.jpg",
+    "villas/rudrangan/IMG_4016.jpg",
+    "villas/rudrangan/IMG_4021.jpg",
+    "villas/rudrangan/rudrangan-2026-03.jpg",
+    "villas/rudrangan/rudrangan-2026-04.jpg",
+    "villas/rudrangan/rudrangan-2026-05.jpg",
+    "villas/rudrangan/rudrangan-2026-06.jpg",
+    "villas/rudrangan/rudrangan-2026-07.jpg",
+    "villas/rudrangan/rudrangan-2026-09.jpg"
+   ],
+   "sources": [
+    "https://www.apvillasandresorts.in/blog/ram-ghat-ujjain-aarti-time.html"
+   ],
+   "youtube_title": "6 PM on New Year's Eve at Ram Ghat, Ujjain #Shorts",
+   "exploring": true,
+   "status": "made"
   }
  ],
- "updated_at": "2026-12-31T07:25:23Z"
+ "updated_at": "2026-12-31T12:52:16Z"
 }

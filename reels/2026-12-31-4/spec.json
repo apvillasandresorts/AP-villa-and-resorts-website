@@ -1,0 +1,163 @@
+{
+ "hook": {
+  "photo": "images/blog/ujjain-omkareshwar-3-day-itinerary/ujjain-ram-ghat-9840921865.jpg",
+  "lines": [
+   "It's 6 PM on the last day of 2026",
+   "and you're at Ram Ghat"
+  ],
+  "label": null,
+  "credit": "Photo: Arian Zwegers from Brussels, Belgium / Wikimedia Commons, CC BY 2.0",
+  "particles": true
+ },
+ "shots": [
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-03.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "leak",
+   "credit": null,
+   "particles": false,
+   "stand_in": true
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-04.jpg",
+   "layout": "frame",
+   "move": "drift_left",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-05.jpg",
+   "layout": "full",
+   "move": "pull",
+   "transition": "fade",
+   "credit": null,
+   "particles": false,
+   "stand_in": true
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-06.jpg",
+   "layout": "stack",
+   "move": "drift_right",
+   "transition": "cut",
+   "credit": null,
+   "particles": false,
+   "photos": [
+    "villas/rudrangan/rudrangan-2026-09.jpg",
+    "villas/rudrangan/IMG_3997.jpg"
+   ]
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4011.jpg",
+   "layout": "full",
+   "move": "rise",
+   "transition": "cut",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4013.jpg",
+   "layout": "frame",
+   "move": "push",
+   "transition": "zoom",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-07.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "fade",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4015.jpg",
+   "layout": "split",
+   "move": "pull",
+   "transition": "whip",
+   "credit": null,
+   "particles": false,
+   "photos": [
+    "villas/rudrangan/IMG_4016.jpg"
+   ]
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4021.jpg",
+   "layout": "full",
+   "move": "drift_right",
+   "transition": "cut",
+   "credit": null,
+   "particles": false,
+   "stand_in": true
+  }
+ ],
+ "captions": [
+  {
+   "text": "Shipra *aarti*, at sunset",
+   "sub": "Ram Ghat, about 6 to 7 PM",
+   "shots": [
+    0,
+    1
+   ],
+   "group": [
+    0,
+    2
+   ]
+  },
+  {
+   "text": "Be on the steps by *6* PM",
+   "sub": "winter sunsets come early",
+   "shots": [
+    2,
+    3
+   ],
+   "group": [
+    2,
+    4
+   ]
+  },
+  {
+   "text": "Carry a *shawl*, river breeze",
+   "sub": "e-rickshaw back after dark",
+   "shots": [
+    4,
+    5
+   ],
+   "group": [
+    4,
+    6
+   ]
+  },
+  {
+   "text": "Then come home to a *quiet* room",
+   "sub": "Within 2 km of Mahakaleshwar",
+   "shots": [
+    6,
+    8
+   ],
+   "group": [
+    6,
+    9
+   ]
+  }
+ ],
+ "beats_per_shot": [
+  4,
+  2,
+  2,
+  4,
+  2,
+  4
+ ],
+ "endcard": {
+  "tag": "Where devotion feels at home",
+  "cta": "Book direct on WhatsApp",
+  "seconds": 3.6
+ },
+ "music_style": "devotional",
+ "drop_at": 2.609,
+ "music": "reels-data/reels/2026-12-31-4/music.wav",
+ "max_seconds": 32.7
+}
