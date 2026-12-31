@@ -618,7 +618,13 @@
    ],
    "youtube_title": "POV: your room is 2 km from Mahakal, Ujjain stay #Shorts",
    "exploring": true,
-   "status": "made"
+   "status": "uploaded",
+   "youtube_id": "V0F3HZUBeGE",
+   "youtube_url": "https://www.youtube.com/shorts/V0F3HZUBeGE",
+   "youtube_status": "public",
+   "youtube_publish_at": null,
+   "mode": "public",
+   "files_sha": "7fe656d669321c6e27528dbefa04b81fcf92dcde"
   }
  ],
  "updated_at": "2026-12-31T21:10:41Z"
