@@ -34,8 +34,8 @@
    "mode": "preview",
    "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0",
    "metrics": {
-    "age_hours": 75.4,
-    "read_at": "2026-12-30T20:53Z"
+    "age_hours": 85.8,
+    "read_at": "2026-12-31T07:17Z"
    },
    "score": {
     "reach": 0,
@@ -80,8 +80,8 @@
    "mode": "private",
    "files_sha": "abe98e99ced8e9604b99dcd77a9eb63455dd0f24",
    "metrics": {
-    "age_hours": 16.5,
-    "read_at": "2026-12-30T20:53Z"
+    "age_hours": 26.9,
+    "read_at": "2026-12-31T07:17Z"
    }
   },
   {
@@ -125,8 +125,8 @@
    "mode": "private",
    "files_sha": "c87e2cc9c368ae9a29bb19b46fb3ecd93ff6f863",
    "metrics": {
-    "age_hours": 16.3,
-    "read_at": "2026-12-30T20:53Z",
+    "age_hours": 26.7,
+    "read_at": "2026-12-31T07:17Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -174,10 +174,10 @@
    "mode": "public",
    "files_sha": "13325345789cc1cc36fde69dcee762acf8eced4f",
    "metrics": {
-    "age_hours": 16.0,
-    "read_at": "2026-12-30T20:53Z",
+    "age_hours": 26.4,
+    "read_at": "2026-12-31T07:17Z",
     "youtube": {
-     "views": 35,
+     "views": 38,
      "likes": 8,
      "comments": 2
     }
@@ -223,10 +223,10 @@
    "mode": "public",
    "files_sha": "0fb948175da905cdf309ea5f4d984e208ab33514",
    "metrics": {
-    "age_hours": 13.5,
-    "read_at": "2026-12-30T20:53Z",
+    "age_hours": 23.9,
+    "read_at": "2026-12-31T07:17Z",
     "youtube": {
-     "views": 8,
+     "views": 9,
      "likes": 0,
      "comments": 0
     }
@@ -273,10 +273,10 @@
    "mode": "public",
    "files_sha": "c720595086b07551e2ee19477ab7313ff053bf33",
    "metrics": {
-    "age_hours": 8.5,
-    "read_at": "2026-12-30T20:53Z",
+    "age_hours": 18.9,
+    "read_at": "2026-12-31T07:17Z",
     "youtube": {
-     "views": 4,
+     "views": 13,
      "likes": 0,
      "comments": 0
     }
@@ -323,10 +323,10 @@
    "mode": "public",
    "files_sha": "b7e4f91d28506b1a4043db8d53ac9a2b19357160",
    "metrics": {
-    "age_hours": 2.0,
-    "read_at": "2026-12-30T20:53Z",
+    "age_hours": 12.4,
+    "read_at": "2026-12-31T07:17Z",
     "youtube": {
-     "views": 0,
+     "views": 3,
      "likes": 0,
      "comments": 0
     },
@@ -373,8 +373,52 @@
    "youtube_status": "public",
    "youtube_publish_at": null,
    "mode": "public",
-   "files_sha": "cf1ddb0acce417f2dd1328f957f8a2c646a83b86"
+   "files_sha": "cf1ddb0acce417f2dd1328f957f8a2c646a83b86",
+   "metrics": {
+    "age_hours": 10.2,
+    "read_at": "2026-12-31T07:17Z",
+    "youtube": {
+     "views": 4,
+     "likes": 0,
+     "comments": 0
+    }
+   }
+  },
+  {
+   "id": "2026-12-31-3",
+   "date": "2026-12-31",
+   "slot": 3,
+   "made_at": "2026-12-31T07:25:23Z",
+   "format": "guide_tip",
+   "topic": "kal-bhairav-darshan-tip",
+   "hook": "Going to *Kal Bhairav*? / Know this before you queue",
+   "song": "own:devotional:12313",
+   "music": "own:devotional:12313",
+   "song_source": "own",
+   "length": "short",
+   "hour": "14",
+   "idea": "Viral idea (1): Kal Bhairav Shorts are rising, e.g. the Marathi Kal Bhairav offering Short (459K views, https://www.youtube.com/shorts/EDsJspHUQ8I), plus the 'Complete Travel Guide' and '5 Mistake' hook pattern (Travelnath, 154K). Topic (3): our blog post blog/kal-bhairav-temple-guide.html. Today's earlier reels were the Mahakal-faces-south legend (7 AM) and the Omkareshwar day trip (11 AM); this 2 PM one is a practical Kal Bhairav tip with the temple's own photo, a different place, hook and photos. No place other than Kal Bhairav is named.",
+   "photos": [
+    "images/blog/ujjain-christmas-holidays-2026-family-trip/kal-bhairav-temple.jpg",
+    "villas/rudrangan/IMG_3997.jpg",
+    "villas/rudrangan/IMG_4011.jpg",
+    "villas/rudrangan/IMG_4013.jpg",
+    "villas/rudrangan/IMG_4015.jpg",
+    "villas/rudrangan/IMG_4016.jpg",
+    "villas/rudrangan/IMG_4021.jpg",
+    "villas/rudrangan/IMG_4022.jpg",
+    "villas/rudrangan/IMG_4024.jpg",
+    "villas/rudrangan/IMG_4027.jpg",
+    "villas/rudrangan/rudrangan-2026-01.jpg",
+    "villas/rudrangan/rudrangan-2026-02.jpg"
+   ],
+   "sources": [
+    "https://www.apvillasandresorts.in/blog/kal-bhairav-temple-guide.html"
+   ],
+   "youtube_title": "Going to Kal Bhairav, Ujjain? Know this first #Shorts",
+   "exploring": true,
+   "status": "made"
   }
  ],
- "updated_at": "2026-12-30T21:02:17Z"
+ "updated_at": "2026-12-31T07:25:23Z"
 }
