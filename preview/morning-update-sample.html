@@ -26,11 +26,12 @@
   var BAL = { S1: 4500, S2: 0, S3: 2000, S4: 0 };
   window.FoUI = {
     S: { user: { role: 'founder' }, data: {
+      settings: {},
       properties: [{ property_id: 'rudrangan-suites' }, { property_id: 'ap-suite' }],
       guests: [{ guest_id: 'G1', phone: '9000012345' }, { guest_id: 'G2', phone: '9000067890' }, { guest_id: 'G3', phone: '9000011111' }, { guest_id: 'G4', phone: '9000022222' }],
       bookings: [
-        { booking_id: 'S1', guest_id: 'G1', guest_name: 'Sample Guest Asha', property_id: 'rudrangan-suites', unit: 'classic', checkin: t, checkout: addDays(t, 2), status: 'confirmed' },
-        { booking_id: 'S2', guest_id: 'G2', guest_name: 'Sample Guest Ravi', property_id: 'rudrangan-suites', unit: 'deluxe', checkin: t, checkout: addDays(t, 1), status: 'confirmed' },
+        { booking_id: 'S1', guest_id: 'G1', guest_name: 'Sample Guest Asha', property_id: 'rudrangan-suites', unit: 'classic', adults: 6, children: 1, checkin: t, checkout: addDays(t, 2), status: 'confirmed' },
+        { booking_id: 'S2', guest_id: 'G2', guest_name: 'Sample Guest Ravi', property_id: 'rudrangan-suites', unit: 'deluxe', adults: 9, checkin: t, checkout: addDays(t, 1), status: 'confirmed' },
         { booking_id: 'S3', guest_id: 'G3', guest_name: 'Sample Guest Meena', property_id: 'rudrangan-suites', unit: 'supreme', checkin: addDays(t, -2), checkout: t, status: 'confirmed' },
         { booking_id: 'S4', guest_id: 'G4', guest_name: 'Sample Guest Kiran', property_id: 'ap-suite', checkin: addDays(t, 1), checkout: addDays(t, 3), status: 'confirmed' }
       ] } },
