@@ -1,0 +1,123 @@
+{
+ "date": "2027-01-02",
+ "format": "guide_tip",
+ "topic": "winter-fog-train-late-ujjain",
+ "idea": "Learning step chose guide_tip (best format so far). Topic = our blog post 'Train Late Due to Fog? Planning a Winter Trip to Ujjain' (brief.blog_posts) and a travel-planning hook like the 419K-view Short 'Ujjain Mahakal Yatra 2027 Complete Travel Guide' (brief.youtube_top_shorts); ujjain searches are up 34% on the 30-day index. Morning 7 AM slot suits trip planning. Different from today's earlier reels (none yet) and from the last 14 days: no fog/train reel before.",
+ "hook": [
+  "Train late in *fog*?",
+  "Going to Ujjain this week? Read this"
+ ],
+ "hook_tags": [
+  "ram-ghat",
+  "day"
+ ],
+ "villa": "rudrangan",
+ "shots": [
+  {
+   "tags": [
+    "ram-ghat"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "entrance"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "tags": [
+    "ram-ghat"
+   ],
+   "move": "drift_right"
+  },
+  {
+   "tags": [
+    "mahakaleshwar"
+   ],
+   "move": "rise"
+  },
+  {
+   "tags": [
+    "bedroom"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "living-room"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "tags": [
+    "exterior"
+   ],
+   "move": "pull"
+  },
+  {
+   "tags": [
+    "bedroom"
+   ],
+   "move": "drift_right"
+  }
+ ],
+ "captions": [
+  {
+   "text": "Check *NTES* or call 139",
+   "sub": "the evening before, and again at night",
+   "shots": [
+    0,
+    1
+   ]
+  },
+  {
+   "text": "Arrive a *day early*",
+   "sub": "never the night before your aarti",
+   "shots": [
+    2,
+    3
+   ]
+  },
+  {
+   "text": "Running late? Send your *train number*",
+   "sub": "on WhatsApp, we will plan around it",
+   "shots": [
+    4,
+    5
+   ]
+  },
+  {
+   "text": "Within *2 km* of Mahakaleshwar",
+   "sub": "about 6 minutes by car",
+   "shots": [
+    6,
+    7
+   ]
+  }
+ ],
+ "endcard_tag": "Where devotion feels at home",
+ "music": {
+  "style": "cinematic"
+ },
+ "youtube": {
+  "title": "Train late due to fog? Ujjain winter trip tips #Shorts",
+  "description": "Winter fog can delay trains to Ujjain. Check NTES or call 139, arrive a day before your Bhasma Aarti, and WhatsApp us your train number if you run late.\nFull guide on our website: https://www.apvillasandresorts.in/blog/winter-fog-train-delays-ujjain.html\nWhatsApp: https://wa.me/918999061598?text=Hi%20Apoorv%2C%20I%27d%20like%20to%20enquire%20about%20AP%20Villas.",
+  "tags": [
+   "ujjain",
+   "mahakal",
+   "ujjain trip",
+   "train late fog",
+   "bhasma aarti",
+   "ujjain winter",
+   "ujjain travel guide"
+  ]
+ },
+ "instagram": {
+  "caption": "Fog can delay trains to Ujjain in winter. Check NTES or call 139, and arrive a day before your aarti.\nWho is travelling to Mahakal this month? Tag them.\n#ujjain #mahakal #mahakaleshwar #ujjaintrip #bhasmaaarti #ujjaindiaries #mahadev",
+  "audio_id": ""
+ },
+ "sources": [
+  "https://www.apvillasandresorts.in/blog/winter-fog-train-delays-ujjain.html"
+ ]
+}

@@ -1,0 +1,221 @@
+{
+ "format": "guide_tip",
+ "format_idea": "One practical tip from a blog post (booking, timings, what to carry)",
+ "format_reason": {
+  "draw": 0.777,
+  "wins": 2,
+  "losses": 0,
+  "exploring": true
+ },
+ "post_hour_ist": "18",
+ "length": "short",
+ "length_seconds": [
+  15,
+  22
+ ],
+ "measured_reels": 7,
+ "leaderboard": {
+  "format": [
+   {
+    "value": "guide_tip",
+    "wins": 2,
+    "losses": 0,
+    "rate": 0.75
+   },
+   {
+    "value": "festival_countdown",
+    "wins": 1,
+    "losses": 0,
+    "rate": 0.67
+   },
+   {
+    "value": "mistakes_list",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   },
+   {
+    "value": "itinerary_fast",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   },
+   {
+    "value": "mahakal_story",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   }
+  ],
+  "topic": [
+   {
+    "value": "mahakal-entry-gate-exit",
+    "wins": 1,
+    "losses": 0,
+    "rate": 0.67
+   },
+   {
+    "value": "makar-sankranti-2027-countdown",
+    "wins": 1,
+    "losses": 0,
+    "rate": 0.67
+   },
+   {
+    "value": "fake-hotel-booking-checklist",
+    "wins": 1,
+    "losses": 0,
+    "rate": 0.67
+   },
+   {
+    "value": "winter-bhasma-aarti-mistakes",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   },
+   {
+    "value": "ujjain-2-days-every-stop",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   },
+   {
+    "value": "why-mahakal-faces-south",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   }
+  ],
+  "song_source": [
+   {
+    "value": "own",
+    "wins": 3,
+    "losses": 3,
+    "rate": 0.5
+   }
+  ],
+  "length": [
+   {
+    "value": "medium",
+    "wins": 1,
+    "losses": 0,
+    "rate": 0.67
+   },
+   {
+    "value": "short",
+    "wins": 2,
+    "losses": 3,
+    "rate": 0.43
+   }
+  ],
+  "hour": [
+   {
+    "value": "18",
+    "wins": 1,
+    "losses": 0,
+    "rate": 0.67
+   },
+   {
+    "value": "21",
+    "wins": 1,
+    "losses": 0,
+    "rate": 0.67
+   },
+   {
+    "value": "11",
+    "wins": 1,
+    "losses": 2,
+    "rate": 0.4
+   },
+   {
+    "value": "07",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   }
+  ]
+ },
+ "best_reels": [
+  {
+   "date": "2026-12-30",
+   "format": "guide_tip",
+   "topic": "mahakal-entry-gate-exit",
+   "hook": "Which gate for Mahakal darshan? / Going this week? Read this",
+   "song": "own:cinematic:12303",
+   "reach": 40
+  },
+  {
+   "date": "2026-12-30",
+   "format": "guide_tip",
+   "topic": "fake-hotel-booking-checklist",
+   "hook": "Booking an Ujjain stay online? / Read this before you pay",
+   "song": "own:cinematic:12305",
+   "reach": 37
+  },
+  {
+   "date": "2026-12-30",
+   "format": "festival_countdown",
+   "topic": "makar-sankranti-2027-countdown",
+   "hook": "Sankranti is *16 days* away / Planning Ujjain for 15 January?",
+   "song": "own:devotional:12304",
+   "reach": 23
+  },
+  {
+   "date": "2026-12-31",
+   "format": "mahakal_story",
+   "topic": "why-mahakal-faces-south",
+   "hook": "Why does Mahakal face *south*? / The legend, in 20 seconds",
+   "song": "own:devotional:12311",
+   "reach": 5
+  },
+  {
+   "date": "2026-12-28",
+   "format": "pov_time",
+   "topic": "harsiddhi-evening-aarti",
+   "hook": "It's 7 PM in Ujjain / and you're at Harsiddhi",
+   "song": "own:cinematic:28",
+   "reach": 0
+  }
+ ],
+ "worst_reels": [
+  {
+   "date": "2026-12-28",
+   "format": "pov_time",
+   "topic": "harsiddhi-evening-aarti",
+   "hook": "It's 7 PM in Ujjain / and you're at Harsiddhi",
+   "song": "own:cinematic:28",
+   "reach": 0
+  },
+  {
+   "date": "2026-12-30",
+   "format": "mistakes_list",
+   "topic": "winter-bhasma-aarti-mistakes",
+   "hook": "First Bhasma Aarti in *winter*? / 4 mistakes to skip",
+   "song": "own:cinematic:12301",
+   "reach": 0
+  },
+  {
+   "date": "2026-12-30",
+   "format": "itinerary_fast",
+   "topic": "ujjain-2-days-every-stop",
+   "hook": "2 days in Ujjain? / Save this plan",
+   "song": "own:cinematic:12302",
+   "reach": 0
+  },
+  {
+   "date": "2026-12-31",
+   "format": "mahakal_story",
+   "topic": "why-mahakal-faces-south",
+   "hook": "Why does Mahakal face *south*? / The legend, in 20 seconds",
+   "song": "own:devotional:12311",
+   "reach": 5
+  },
+  {
+   "date": "2026-12-30",
+   "format": "festival_countdown",
+   "topic": "makar-sankranti-2027-countdown",
+   "hook": "Sankranti is *16 days* away / Planning Ujjain for 15 January?",
+   "song": "own:devotional:12304",
+   "reach": 23
+  }
+ ]
+}

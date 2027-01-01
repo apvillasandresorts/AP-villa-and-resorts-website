@@ -34,8 +34,8 @@
    "mode": "preview",
    "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0",
    "metrics": {
-    "age_hours": 118.6,
-    "read_at": "2027-01-01T16:05Z"
+    "age_hours": 121.5,
+    "read_at": "2027-01-01T19:01Z"
    },
    "score": {
     "reach": 0,
@@ -80,8 +80,8 @@
    "mode": "private",
    "files_sha": "abe98e99ced8e9604b99dcd77a9eb63455dd0f24",
    "metrics": {
-    "age_hours": 59.7,
-    "read_at": "2027-01-01T16:05Z"
+    "age_hours": 62.7,
+    "read_at": "2027-01-01T19:01Z"
    },
    "score": {
     "reach": 0,
@@ -131,8 +131,8 @@
    "mode": "private",
    "files_sha": "c87e2cc9c368ae9a29bb19b46fb3ecd93ff6f863",
    "metrics": {
-    "age_hours": 59.5,
-    "read_at": "2027-01-01T16:05Z",
+    "age_hours": 62.4,
+    "read_at": "2027-01-01T19:01Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -186,8 +186,8 @@
    "mode": "public",
    "files_sha": "13325345789cc1cc36fde69dcee762acf8eced4f",
    "metrics": {
-    "age_hours": 59.2,
-    "read_at": "2027-01-01T16:05Z",
+    "age_hours": 62.1,
+    "read_at": "2027-01-01T19:01Z",
     "youtube": {
      "views": 40,
      "likes": 8,
@@ -241,16 +241,16 @@
    "mode": "public",
    "files_sha": "0fb948175da905cdf309ea5f4d984e208ab33514",
    "metrics": {
-    "age_hours": 56.7,
-    "read_at": "2027-01-01T16:05Z",
+    "age_hours": 59.7,
+    "read_at": "2027-01-01T19:01Z",
     "youtube": {
-     "views": 22,
+     "views": 23,
      "likes": 0,
      "comments": 0
     }
    },
    "score": {
-    "reach": 22,
+    "reach": 23,
     "baseline": 0.0,
     "win": true,
     "engagement": 0
@@ -297,16 +297,16 @@
    "mode": "public",
    "files_sha": "c720595086b07551e2ee19477ab7313ff053bf33",
    "metrics": {
-    "age_hours": 51.7,
-    "read_at": "2027-01-01T16:05Z",
+    "age_hours": 54.6,
+    "read_at": "2027-01-01T19:01Z",
     "youtube": {
-     "views": 36,
+     "views": 37,
      "likes": 0,
      "comments": 0
     }
    },
    "score": {
-    "reach": 36,
+    "reach": 37,
     "baseline": 0,
     "win": true,
     "engagement": 0
@@ -353,14 +353,20 @@
    "mode": "public",
    "files_sha": "b7e4f91d28506b1a4043db8d53ac9a2b19357160",
    "metrics": {
-    "age_hours": 45.2,
-    "read_at": "2027-01-01T16:05Z",
+    "age_hours": 48.1,
+    "read_at": "2027-01-01T19:01Z",
     "youtube": {
      "views": 5,
      "likes": 0,
      "comments": 0
     },
     "youtube_error": "HTTP 412 from https://youtubeanalytics.googleapis.com/v2/reports: {\n  \"error\": {\n    \"code\": 412,\n    \"message\": \"'start-date' must be before or the same as the 'end-date'.\",\n    \"errors\": [\n      {\n "
+   },
+   "score": {
+    "reach": 5,
+    "baseline": 11.5,
+    "win": false,
+    "engagement": 0
    }
   },
   {
@@ -405,10 +411,10 @@
    "mode": "public",
    "files_sha": "cf1ddb0acce417f2dd1328f957f8a2c646a83b86",
    "metrics": {
-    "age_hours": 43.1,
-    "read_at": "2027-01-01T16:05Z",
+    "age_hours": 46.0,
+    "read_at": "2027-01-01T19:01Z",
     "youtube": {
-     "views": 7,
+     "views": 8,
      "likes": 0,
      "comments": 0
     }
@@ -455,10 +461,10 @@
    "mode": "public",
    "files_sha": "c4281b44b930c84a2ed0303097e900846b4eb297",
    "metrics": {
-    "age_hours": 32.7,
-    "read_at": "2027-01-01T16:05Z",
+    "age_hours": 35.6,
+    "read_at": "2027-01-01T19:01Z",
     "youtube": {
-     "views": 6,
+     "views": 5,
      "likes": 0,
      "comments": 0
     }
@@ -506,8 +512,8 @@
    "mode": "public",
    "files_sha": "e1c3f0f5e160c62c1b7a12cf3c3f97f31e7146f7",
    "metrics": {
-    "age_hours": 27.2,
-    "read_at": "2027-01-01T16:05Z",
+    "age_hours": 30.2,
+    "read_at": "2027-01-01T19:01Z",
     "youtube": {
      "views": 2,
      "likes": 0,
@@ -555,10 +561,10 @@
    "mode": "public",
    "files_sha": "d84462beef19bb30d98e9b7cd910b864e287ec12",
    "metrics": {
-    "age_hours": 24.2,
-    "read_at": "2027-01-01T16:05Z",
+    "age_hours": 27.1,
+    "read_at": "2027-01-01T19:01Z",
     "youtube": {
-     "views": 4,
+     "views": 5,
      "likes": 0,
      "comments": 0
     }
@@ -605,10 +611,10 @@
    "mode": "public",
    "files_sha": "92feb6d483019637c53857be2fb71227ae97263f",
    "metrics": {
-    "age_hours": 20.9,
-    "read_at": "2027-01-01T16:05Z",
+    "age_hours": 23.9,
+    "read_at": "2027-01-01T19:01Z",
     "youtube": {
-     "views": 2,
+     "views": 1,
      "likes": 0,
      "comments": 0
     },
@@ -656,8 +662,8 @@
    "mode": "public",
    "files_sha": "7fe656d669321c6e27528dbefa04b81fcf92dcde",
    "metrics": {
-    "age_hours": 18.9,
-    "read_at": "2027-01-01T16:05Z",
+    "age_hours": 21.8,
+    "read_at": "2027-01-01T19:01Z",
     "youtube": {
      "views": 2,
      "likes": 0,
@@ -707,10 +713,10 @@
    "mode": "public",
    "files_sha": "65e63807d3255cf358f8b3607dca97e09d6edc47",
    "metrics": {
-    "age_hours": 8.3,
-    "read_at": "2027-01-01T16:05Z",
+    "age_hours": 11.3,
+    "read_at": "2027-01-01T19:01Z",
     "youtube": {
-     "views": 4,
+     "views": 5,
      "likes": 0,
      "comments": 0
     }
@@ -757,8 +763,8 @@
    "mode": "public",
    "files_sha": "e52de7d45f834c00518dd9b69e3a406ae28ec0b6",
    "metrics": {
-    "age_hours": 2.8,
-    "read_at": "2027-01-01T16:05Z",
+    "age_hours": 5.7,
+    "read_at": "2027-01-01T19:01Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -805,8 +811,51 @@
    "youtube_status": "public",
    "youtube_publish_at": null,
    "mode": "public",
-   "files_sha": "93bce3cca497b87676707d25051e36b18a37e7cf"
+   "files_sha": "93bce3cca497b87676707d25051e36b18a37e7cf",
+   "metrics": {
+    "age_hours": 2.8,
+    "read_at": "2027-01-01T19:01Z",
+    "youtube": {
+     "views": 0,
+     "likes": 0,
+     "comments": 0
+    }
+   }
+  },
+  {
+   "id": "2027-01-02-1",
+   "date": "2027-01-02",
+   "slot": 1,
+   "made_at": "2027-01-01T19:08:50Z",
+   "format": "guide_tip",
+   "topic": "winter-fog-train-late-ujjain",
+   "hook": "Train late in *fog*? / Going to Ujjain this week? Read this",
+   "song": "own:cinematic:1021",
+   "music": "own:cinematic:1021",
+   "song_source": "own",
+   "length": "short",
+   "hour": "07",
+   "idea": "Learning step chose guide_tip (best format so far). Topic = our blog post 'Train Late Due to Fog? Planning a Winter Trip to Ujjain' (brief.blog_posts) and a travel-planning hook like the 419K-view Short 'Ujjain Mahakal Yatra 2027 Complete Travel Guide' (brief.youtube_top_shorts); ujjain searches are up 34% on the 30-day index. Morning 7 AM slot suits trip planning. Different from today's earlier reels (none yet) and from the last 14 days: no fog/train reel before.",
+   "photos": [
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+    "images/blog/ujjain-omkareshwar-3-day-itinerary/ujjain-ram-ghat-9840921865.jpg",
+    "villas/rudrangan/IMG_3997.jpg",
+    "villas/rudrangan/IMG_4011.jpg",
+    "villas/rudrangan/IMG_4013.jpg",
+    "villas/rudrangan/IMG_4015.jpg",
+    "villas/rudrangan/IMG_4016.jpg",
+    "villas/rudrangan/IMG_4021.jpg",
+    "villas/rudrangan/IMG_4022.jpg",
+    "villas/rudrangan/IMG_4027.jpg",
+    "villas/rudrangan/rudrangan-2026-07.jpg"
+   ],
+   "sources": [
+    "https://www.apvillasandresorts.in/blog/winter-fog-train-delays-ujjain.html"
+   ],
+   "youtube_title": "Train late due to fog? Ujjain winter trip tips #Shorts",
+   "exploring": true,
+   "status": "made"
   }
  ],
- "updated_at": "2027-01-01T16:13:34Z"
+ "updated_at": "2027-01-01T19:08:50Z"
 }
