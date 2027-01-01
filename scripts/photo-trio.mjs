@@ -32,13 +32,24 @@ for (const file of files) {
     .map(p => ({ p, n: uses.get(base(p.path)) || 0 }))
     .sort((a, b) => a.n - b.n || score(a.p) - score(b.p) || a.p.path.localeCompare(b.p.path));
   const villaPhotos = lib.filter(p => /^villas\/[^/]+\//.test(p.path) && p.villa && p.villa !== 'none');
-  const rud = rank(villaPhotos.filter(p => p.path.startsWith('villas/rudrangan/')))[0];
+  const rudList = rank(villaPhotos.filter(p => p.path.startsWith('villas/rudrangan/')));
+  // a good room photo over a bathroom or wall detail when it is shown at most once more than the least-shown one
+  const rud = rudList.find(o => score(o.p) === 0 && o.n <= rudList[0].n + 1) || rudList[0];
   const others = rank(villaPhotos.filter(p => !p.path.startsWith('villas/rudrangan/') && !p.path.startsWith('villas/Rudrangan')));
-  const big = others.find(o => o.n === 0 && score(o.p) === 0) || others[0];
-  const second = others.find(o => o.p.villa !== big.p.villa && o.n <= big.n) || others.find(o => o.p !== big.p);
-  if (!rud || !big || !second) { console.log(file, ': not enough villa photos'); continue; }
+  // only photos no other post shows yet (owner rule); once our other villas' photos are all used, the section keeps one photo
+  const fresh = others.filter(o => o.n === 0);
+  const big = fresh.find(o => score(o.p) === 0) || fresh[0];
+  const second = big && fresh.find(o => o.p.villa !== big.p.villa && o.p !== big.p);
   const SZ = ' sizes="(max-width: 900px) 40vw, 300px"';
   const img = (p, small) => `<img${small ? SZ : ''} src="../${p.path}" alt="${p.alt}" loading="lazy">`;
+  if (rud && (!big || !second)) {
+    // single least-shown Rudrangan Suites photo (photo-unique.mjs allows one repeat once every Rudrangan photo is shown)
+    html = html.replace(m[0], `<figure class="post-figure">${img(rud.p)}<figcaption>${plain(rud.p)} at Rudrangan Suites, our newest villa.</figcaption></figure>`);
+    fs.writeFileSync(file, html);
+    console.log(file, '→ single photo (no unused photos of our other villas left):', `${rud.p.path} (shown in ${rud.n} other posts)`);
+    continue;
+  }
+  if (!rud) { console.log(file, ': not enough villa photos'); continue; }
   const caption = `${plain(big.p)} at ${big.p.villa_name}; ${lower(plain(second.p))} at ${second.p.villa_name}; and ${lower(plain(rud.p))} at Rudrangan Suites, our newest villa.`;
   const trio = `<figure class="post-figure post-figure--trio"><div class="trio">${img(big.p)}${img(second.p, true)}${img(rud.p, true)}</div><figcaption>${caption}</figcaption></figure>`;
   html = html.replace(m[0], trio);

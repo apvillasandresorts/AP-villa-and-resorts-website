@@ -47,8 +47,18 @@ for (const f of posts.filter(f => f !== `${slug}.html`))
   for (const s of shown(f)) if (fs.existsSync(fromRoot(s))) others.push({ f, s, h: await hash(s), src: libOf(s)?.source_page });
 
 const rudUsed = new Set(others.filter(o => isRudrangan(o.s)).map(o => stem(o.s)));
-const rudAll = lib.filter(p => p.path.startsWith('villas/rudrangan/')).map(p => p.path.replace(/\.(jpe?g|png|webp)$/i, ''));
-const rudExhausted = rudAll.every(r => rudUsed.has(r));
+const rudAll = lib.filter(p => p.path.startsWith('villas/rudrangan/'));
+// a Rudrangan photo counts as already shown when its file is shown, or a copy that looks the same (same test as a REPEAT
+// below): otherwise a near-copy saved under a new name kept this exception from ever applying and blocked every post (Dec 2026)
+const rudShown = async p => {
+  const r = p.path.replace(/\.(jpe?g|png|webp)$/i, '');
+  if (rudUsed.has(r)) return true;
+  const f = ['', '-960.webp'].map(x => (x ? r + x : p.path)).find(x => fs.existsSync(x)); if (!f) return true;
+  const h = await hash('../' + f);
+  return others.some(o => o.h.filter((v, i) => v !== h[i]).length <= 30);
+};
+let rudExhausted = true;
+for (const p of rudAll) if (!(await rudShown(p))) { rudExhausted = false; break; }
 
 let bad = 0, rudRepeat = 0; const mine = [];
 for (const s of shown(`${slug}.html`)) {
