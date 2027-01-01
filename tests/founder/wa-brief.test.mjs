@@ -71,3 +71,13 @@ test('room prep follows the founder\'s own checklist when saved', () => {
   assert.match(m, /▪️ Check lock/);
   assert.doesNotMatch(m, /Paani bottle/);
 });
+
+test('setup saved in Founder OS: beds, words, cleaning and daily lines', () => {
+  const settings = { wa_morning: JSON.stringify({ lines: 'Saved line', clean: '🧹 Saaf safai', beds: { 'ap-suite': [2, 3] }, words: { water: '🥤 Bottle' } }) };
+  const b = base({ prep: true, settings, lines: undefined }); delete b.lines;
+  b.bookings[2].adults = 7;   // AP Suite: 2 bed places, at most 3 mattresses
+  const m = W.build(b);
+  assert.match(m, /Sample Guest Three[^\n]*\n👥 Adults - 7\n🛏️ Extra gadda - 3\n🥤 Bottle - 14/);
+  assert.match(m, /Guest aane se pehle -\*\n\n🧹 Saaf safai\n🗑️/);
+  assert.ok(m.endsWith('Saved line'));
+});
