@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>PREVIEW ONLY · Morning update button (made-up guests)</title>
+<link rel="stylesheet" href="/founder/founder.css">
+<style>body{background:var(--bg);margin:0;font-family:system-ui,sans-serif}.wrap{padding:16px;max-width:1100px;margin:0 auto}.note{font-size:12px;color:#8A5A00;background:#FFF6DD;border:1px solid #E2C27A;border-radius:10px;padding:8px 10px;margin-bottom:12px}</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="note">Preview only, with made-up guests. In Founder OS this card sits at the top of the front screen and uses your real bookings.</div>
+  <div class="fo-hello"><div><h1>Welcome back, Apoorv.</h1><p>Front screen</p></div></div>
+  <div id="page"></div>
+</div>
+<script src="/founder/wa-brief.js"></script>
+<script>
+(function () {
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(s, el) { return (el || document).querySelector(s); }
+  function addDays(d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
+  var t = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+  var UNITS = { 'rudrangan-suites': [['classic', 'Classic'], ['deluxe', 'Deluxe'], ['supreme', 'Supreme']] };
+  var NAMES = { 'rudrangan-suites': 'Rudrangan suites', 'ap-suite': 'AP Suite' };
+  var BAL = { S1: 4500, S2: 0, S3: 2000, S4: 0 };
+  window.FoUI = {
+    S: { user: { role: 'founder' }, data: {
+      properties: [{ property_id: 'rudrangan-suites' }, { property_id: 'ap-suite' }],
+      guests: [{ guest_id: 'G1', phone: '9000012345' }, { guest_id: 'G2', phone: '9000067890' }, { guest_id: 'G3', phone: '9000011111' }, { guest_id: 'G4', phone: '9000022222' }],
+      bookings: [
+        { booking_id: 'S1', guest_id: 'G1', guest_name: 'Sample Guest Asha', property_id: 'rudrangan-suites', unit: 'classic', checkin: t, checkout: addDays(t, 2), status: 'confirmed' },
+        { booking_id: 'S2', guest_id: 'G2', guest_name: 'Sample Guest Ravi', property_id: 'rudrangan-suites', unit: 'deluxe', checkin: t, checkout: addDays(t, 1), status: 'confirmed' },
+        { booking_id: 'S3', guest_id: 'G3', guest_name: 'Sample Guest Meena', property_id: 'rudrangan-suites', unit: 'supreme', checkin: addDays(t, -2), checkout: t, status: 'confirmed' },
+        { booking_id: 'S4', guest_id: 'G4', guest_name: 'Sample Guest Kiran', property_id: 'ap-suite', checkin: addDays(t, 1), checkout: addDays(t, 3), status: 'confirmed' }
+      ] } },
+    M: { addDays: addDays },
+    esc: esc, $: $, today: function () { return t; },
+    dmy: function (d) { return new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); },
+    unitsOf: function (pid) { return UNITS[pid] || []; }, propName: function (pid) { return NAMES[pid] || pid; },
+    balanceOf: function (b) { return { balance: BAL[b.booking_id] }; },
+    toast: function (msg, bad) { var x = document.createElement('div'); x.className = 'fo-toast' + (bad ? ' bad' : ''); x.textContent = msg; document.body.appendChild(x); setTimeout(function () { x.remove(); }, 3200); },
+    drawer: function (html) {
+      var d = document.createElement('div'); d.className = 'fo-drawer'; d.innerHTML = '<div class="fo-drawer__panel" role="dialog" aria-modal="true">' + html + '</div>';
+      document.body.appendChild(d);
+      d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-close]')) d.remove(); });
+      return d.firstChild;
+    }
+  };
+  var page = document.getElementById('page');
+  page.innerHTML = window.FoWaBrief.card();
+  window.FoWaBrief.wire(page);
+  if (/[?&]open=1/.test(location.search)) window.FoWaBrief.open();
+})();
+</script>
+</body>
+</html>
