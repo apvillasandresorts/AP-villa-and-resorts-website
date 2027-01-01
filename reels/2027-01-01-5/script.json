@@ -1,0 +1,125 @@
+{
+ "date": "2027-01-01",
+ "format": "festival_countdown",
+ "topic": "mahashivratri-2027-64-days",
+ "idea": "Learning step chose festival_countdown. Topic (3) our blog posts blog/ujjain-in-march.html and blog/mahashivratri-2027-ujjain-date-crowd-stay.html, with (1) the viral 'Year End at Mahakal? Stop' / plan-ahead hook pattern (https://www.youtube.com/shorts/mKHOBsTbOxc) and (2) rising temple-planning searches. Mahashivratri is Saturday 6 March 2027 (Drik Panchang via our guide; Wikipedia Maha Shivaratri page checked), 64 days from today. Reel 5 of today at 9 PM: a night, new-year look-ahead. Earlier reels today were Vedic clock, Rudrangan tour, Mangalnath 2 PM and Harsiddhi mistakes; Sankranti countdown was 30 Dec, so the festival, hook and photos are new.",
+ "hook": [
+  "Mahashivratri is *64 days* away",
+  "Planning Ujjain for 6 March?"
+ ],
+ "hook_tags": [
+  "mahakaleshwar",
+  "night"
+ ],
+ "villa": "rudrangan",
+ "shots": [
+  {
+   "tags": [
+    "mahakaleshwar",
+    "night"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "mahakaleshwar"
+   ],
+   "move": "rise"
+  },
+  {
+   "tags": [
+    "night"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "tags": [
+    "ram-ghat"
+   ],
+   "move": "pull"
+  },
+  {
+   "tags": [
+    "bedroom"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "living"
+   ],
+   "move": "drift_right"
+  },
+  {
+   "tags": [
+    "garden"
+   ],
+   "move": "pull"
+  },
+  {
+   "tags": [
+    "bedroom"
+   ],
+   "move": "drift_left"
+  }
+ ],
+ "captions": [
+  {
+   "text": "Mahashivratri: Saturday, *6* March",
+   "sub": "Mahakaleshwar, Ujjain",
+   "shots": [
+    0,
+    1
+   ]
+  },
+  {
+   "text": "Festival dates fill *early*",
+   "sub": "Plan the stay before the darshan",
+   "shots": [
+    2,
+    3
+   ]
+  },
+  {
+   "text": "Festival stays are *full advance*",
+   "sub": "Exact terms on WhatsApp",
+   "shots": [
+    4,
+    5
+   ]
+  },
+  {
+   "text": "A calm base, *2 km* from Mahakal",
+   "sub": "Within 2 km of Mahakaleshwar",
+   "shots": [
+    6,
+    7
+   ]
+  }
+ ],
+ "endcard_tag": "Where devotion feels at home",
+ "music": {
+  "style": "devotional"
+ },
+ "youtube": {
+  "title": "Mahashivratri 2027 in Ujjain: 6 March, plan ahead #Shorts",
+  "description": "Mahashivratri 2027 falls on Saturday 6 March (Drik Panchang). Festival dates at AP Villas are full advance, non-refundable; exact terms on WhatsApp.\nStay within 2 km of Mahakaleshwar at AP Villas & Resorts. Full guide on our website.\nWhatsApp: https://wa.me/918999061598?text=Hi%20Apoorv%2C%20I%27d%20like%20to%20enquire%20about%20AP%20Villas.\nSource: https://www.apvillasandresorts.in/blog/ujjain-in-march.html",
+  "tags": [
+   "ujjain",
+   "mahakal",
+   "mahashivratri 2027",
+   "mahashivratri",
+   "ujjain trip",
+   "mahakaleshwar",
+   "shiv"
+  ]
+ },
+ "instagram": {
+  "caption": "Mahashivratri 2027 is Saturday, 6 March. Festival dates fill early, so plan the stay before the darshan. Full guide on our website, link in bio.\nWho are you taking to Mahakal this Shivratri? Tag them.\n#ujjain #mahakal #mahakaleshwar #mahashivratri #mahadev #shiv #ujjaindiaries #harharmahadev",
+  "audio_id": ""
+ },
+ "sources": [
+  "https://en.wikipedia.org/wiki/Maha_Shivaratri",
+  "https://www.apvillasandresorts.in/blog/ujjain-in-march.html"
+ ]
+}
