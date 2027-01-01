@@ -8,13 +8,31 @@
  */
 (function () {
   'use strict';
-  var KEY_LINES = 'fo_wa_lines', KEY_GROUP = 'fo_wa_group', KEY_CO = 'fo_wa_checkouts';
+  var KEY_LINES = 'fo_wa_lines', KEY_GROUP = 'fo_wa_group', KEY_CO = 'fo_wa_checkouts', KEY_PREP = 'fo_wa_prep';
   var DEFAULT_LINES = 'Aajke saare checkout food payment k baad hi krwana complete.\nAnd food bill bhejdo sbko\nOr aajwale guest se bhi subh se khane ka or gaadi ka poochlena';
 
+  // Room prep: same list and counts as the caretaker app (docs/founder-os/FoStaff.gs FO_STAFF_CHECKLIST / FO_STAFF_AREAS);
+  // the founder's own list (Staff & Housekeeping → Room checklist, Settings staff_checklist) wins when saved.
+  var CHECKLIST = [
+    { id: 'water', en: 'Drinking water bottles', rule: 'guest', n: 2 }, { id: 'towels', en: 'Fresh towels', rule: 'guest', n: 1 },
+    { id: 'linen', en: 'Fresh bedsheets and pillow covers', rule: 'room', n: 1 }, { id: 'soap', en: 'Soap', rule: 'bathroom', n: 1 },
+    { id: 'dispensers', en: 'Shampoo, body wash, hand wash filled', rule: 'bathroom', n: 1 }, { id: 'toiletries', en: 'Toiletries kit (toothpaste, comb)', rule: 'guest', n: 1 },
+    { id: 'tissue', en: 'Toilet paper / tissues', rule: 'bathroom', n: 1 }, { id: 'dustbin', en: 'Empty dustbins with new bags', rule: 'check', n: 0 },
+    { id: 'geyser', en: 'Hot water, lights, fans, AC and TV remote work', rule: 'check', n: 0 }, { id: 'wifi_card', en: 'Wi-Fi and house rules card in the room', rule: 'check', n: 0 }];
+  var AREAS = { 'divinestay': { room: 3, bathroom: 1 }, 'ap-suite': { room: 2, bathroom: 1 }, 'om-shanti-stay': { room: 2, bathroom: 1 }, 'villa-aranya': { room: 3, bathroom: 1 },
+    'rudrangan-suites|classic': { room: 2, bathroom: 2 }, 'rudrangan-suites|deluxe': { room: 2, bathroom: 2 }, 'rudrangan-suites|supreme': { room: 2, bathroom: 2 } };
+  // Sleeping places on beds (2 per king bed, 1 per single) and the most extra mattresses, from the owner's bed list (business-facts.json, 21 Dec 2026).
+  // Villas whose beds are not recorded yet get a blank for him to fill.
+  var BEDS = { 'rudrangan-suites|classic': [4, 4], 'rudrangan-suites|deluxe': [5, 10], 'rudrangan-suites|supreme': [8, 10] };
+  // Short Hinglish words with a picture, one job per line, so the team can read it at a glance.
+  var SAY = { water: ['💧', 'Paani bottle'], towels: ['🧺', 'Towel'], linen: ['🛏️', 'Nayi chadar + takiya cover'], soap: ['🧼', 'Sabun'], dispensers: ['🧴', 'Shampoo, handwash bharna'],
+    toiletries: ['🪥', 'Toothpaste kit'], tissue: ['🧻', 'Tissue / toilet paper'], dustbin: ['🗑️', 'Dustbin khali, nayi thaili'], geyser: ['💡', 'Geyser, light, pankha, AC, TV check'], wifi_card: ['📶', 'WiFi card room me rakhna'] };
+  var CLEAN = [['🧹', 'Jhadu pocha'], ['🚽', 'Bathroom dhona'], ['🍳', 'Kitchen saaf']];
+  function parse(v, d) { if (v && typeof v === 'object') return v; try { var x = JSON.parse(v || 'null'); return x == null ? d : x; } catch (e) { return d; } }
   function amt(v) { return String(Math.round(v)); }   // his style: "4500/-"
   function dayLabel(d) { var t = new Date(String(d).slice(0, 10) + 'T00:00:00Z'); return isNaN(t) ? d : t.getUTCDate() + ' ' + t.toLocaleDateString('en-IN', { month: 'short', timeZone: 'UTC' }).toLowerCase(); }
   function payLine(x) {
-    if (!x || x.balance == null) return 'amount not set';
+    if (!x || x.balance == null) return 'amount - ?';
     return x.balance > 0.5 ? 'pending - ' + amt(x.balance) + '/-' : 'payment complete ✅';
   }
 
@@ -29,9 +47,29 @@
     var order = (o.properties || []).map(function (p) { return p.property_id; });
     function pidRank(pid) { var i = order.indexOf(pid); return i < 0 ? 999 : i; }
     var byProp = {}; arr.forEach(function (b) { (byProp[b.property_id] = byProp[b.property_id] || []).push(b); });
+    var set = o.settings || {}, list = parse(set.staff_checklist, null), areas = parse(set.staff_areas, {}) || {};
+    if (!Array.isArray(list) || !list.length) list = CHECKLIST;
+    function need(b) {
+      var key = b.property_id + (b.unit ? '|' + b.unit : ''), base = AREAS[key] || { room: 1, bathroom: 1 }, ov = areas[key] || {};
+      return { room: isFinite(Number(ov.room)) && ov.room !== '' && ov.room != null ? Number(ov.room) : base.room, bathroom: isFinite(Number(ov.bathroom)) && ov.bathroom !== '' && ov.bathroom != null ? Number(ov.bathroom) : base.bathroom };
+    }
     function guestLine(b) {
       var g = guests[b.guest_id] || {}, phone = String(g.phone || b.guest_phone || '').replace(/[^\d+]/g, '');
-      return [b.guest_name || 'Guest', phone || 'no number', payLine(o.balanceOf(b))].join(' - ') + (b.status === 'tentative' ? ' (not confirmed yet)' : '');
+      var head = [b.guest_name || 'Guest', phone || 'number - ?', payLine(o.balanceOf(b))].join(' - ') + (b.status === 'tentative' ? ' (abhi pakka nahi)' : '');
+      if (!o.prep) return head;
+      var ad = Math.round(Number(b.adults) || 0), ch = Math.round(Number(b.children) || 0), rows = [head];
+      rows.push('👥 Adults - ' + (ad ? ad : '?') + (ch ? ' + ' + ch + (ch === 1 ? ' bachcha' : ' bachche') : ''));
+      var bed = BEDS[b.property_id + '|' + b.unit];
+      rows.push('🛏️ Extra gadda - ' + (bed && ad ? Math.min(bed[1], Math.max(0, ad - bed[0])) : '?'));
+      var people = Math.max(1, ad + ch), nd = need(b);
+      list.forEach(function (it) {
+        if (it.rule === 'check') return;
+        var n = Number(it.n) || 0, q = it.rule === 'guest' ? n * people : it.rule === 'room' ? n * Math.max(1, nd.room || 1) : it.rule === 'bathroom' ? n * Math.max(1, nd.bathroom || 1) : it.rule === 'fixed' ? n : 0;
+        if (!q) return;
+        var w = SAY[it.id] || ['▪️', it.en || it.id];
+        rows.push(w[0] + ' ' + w[1] + ' - ' + q);
+      });
+      return rows.join('\n');
     }
     var out = [];
     Object.keys(byProp).sort(function (a, b) { return pidRank(a) - pidRank(b); }).forEach(function (pid) {
@@ -41,17 +79,23 @@
         units.forEach(function (u) {
           var inU = list.filter(function (b) { return b.unit === u[0]; }); if (!inU.length) return;
           out.push('', '*' + u[1] + ' unit -*', '');
-          inU.forEach(function (b) { out.push(guestLine(b)); });
+          inU.forEach(function (b, i) { if (i && o.prep) out.push(''); out.push(guestLine(b)); });
         });
         var none = list.filter(function (b) { return !units.some(function (u) { return u[0] === b.unit; }); });
-        if (none.length) { out.push('', '*Unit abhi tay nahi -*', ''); none.forEach(function (b) { out.push(guestLine(b)); }); }
+        if (none.length) { out.push('', '*Unit abhi tay nahi -*', ''); none.forEach(function (b, i) { if (i && o.prep) out.push(''); out.push(guestLine(b)); }); }
       } else {
         out.push('');
-        list.forEach(function (b) { out.push(guestLine(b)); });
+        list.forEach(function (b, i) { if (i && o.prep) out.push(''); out.push(guestLine(b)); });
       }
       out.push('');
     });
     if (!arr.length) out.push(dayLabel(o.date) + ' · aaj koi check-in nahi hai', '');
+    if (arr.length && o.prep) {
+      out.push('*Guest aane se pehle -*', '');
+      CLEAN.forEach(function (c) { out.push(c[0] + ' ' + c[1]); });
+      list.filter(function (it) { return it.rule === 'check'; }).forEach(function (it) { var w = SAY[it.id] || ['▪️', it.en || it.id]; out.push(w[0] + ' ' + w[1]); });
+      out.push('');
+    }
     if (o.checkouts && dep.length) {
       out.push('*Aaj checkout -*', '');
       dep.sort(function (a, b) { return pidRank(a.property_id) - pidRank(b.property_id); }).forEach(function (b) {
@@ -93,13 +137,13 @@
   /** The sheet: pick the day, edit the message, then send. */
   function open() {
     var U = window.FoUI, esc = U.esc, $ = U.$, S = U.S;
-    var st = { date: U.today(), checkouts: store('get', KEY_CO) !== 'off', edited: false };
+    var st = { date: U.today(), checkouts: store('get', KEY_CO) !== 'off', prep: store('get', KEY_PREP) !== 'off', edited: false };
     var lines = store('get', KEY_LINES); if (lines == null) lines = DEFAULT_LINES;
     var p = U.drawer('<div class="fo-drawer__head"><div><h2>Morning update</h2><p class="fo-hint">For the AP villas management group. Check it, add notes, then send.</p></div><button class="fo-iconbtn" data-close aria-label="Close">✕</button></div>' +
       '<div class="fo-wa__sheet">' +
       '<div class="fo-wa__row"><div class="fo-wa__seg" role="group" aria-label="Day"><button type="button" data-day="0" class="is-on">Today</button><button type="button" data-day="1">Tomorrow</button></div>' +
-      '<label class="fo-wa__chk"><input type="checkbox" id="wa-co"' + (st.checkouts ? ' checked' : '') + '> Add checkouts</label></div>' +
-      '<label class="fo-field"><span>Message <small class="fo-hint" id="wa-edited"></small></span><textarea id="wa-msg" rows="14" spellcheck="false"></textarea></label>' +
+      '<span class="fo-wa__chks"><label class="fo-wa__chk"><input type="checkbox" id="wa-prep"' + (st.prep ? ' checked' : '') + '> Adults, mattresses &amp; room prep</label><label class="fo-wa__chk"><input type="checkbox" id="wa-co"' + (st.checkouts ? ' checked' : '') + '> Checkouts</label></span></div>' +
+      '<label class="fo-field"><span>Message <small class="fo-hint" id="wa-edited"></small></span><textarea id="wa-msg" rows="18" spellcheck="false"></textarea></label>' +
       '<div class="fo-wa__actions">' +
       '<a class="btn fo-wa__btn fo-wa__send" id="wa-send" href="#" target="_blank" rel="noopener">' + waIcon() + '<span>Send on WhatsApp</span></a>' +
       '<a class="btn" id="wa-group" href="#" target="_blank" rel="noopener">Copy &amp; open group</a>' +
@@ -113,7 +157,7 @@
       '</div>');
     var msg = $('#wa-msg', p);
     function generate() {
-      msg.value = build({ date: st.date, bookings: S.data.bookings, guests: S.data.guests, properties: S.data.properties, unitsOf: U.unitsOf, balanceOf: U.balanceOf, propName: U.propName, checkouts: st.checkouts, lines: $('#wa-lines', p).value });
+      msg.value = build({ date: st.date, bookings: S.data.bookings, guests: S.data.guests, properties: S.data.properties, unitsOf: U.unitsOf, balanceOf: U.balanceOf, propName: U.propName, checkouts: st.checkouts, prep: st.prep, settings: S.data.settings, lines: $('#wa-lines', p).value });
       st.edited = false; $('#wa-edited', p).textContent = '· from bookings for ' + U.dmy(st.date); links();
     }
     function links() {
@@ -132,6 +176,7 @@
         p.querySelectorAll('[data-day]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
       };
     });
+    $('#wa-prep', p).onchange = function () { var c = this; st.prep = c.checked; store('set', KEY_PREP, c.checked ? 'on' : 'off'); if (!regen()) { c.checked = !c.checked; st.prep = c.checked; } };
     $('#wa-co', p).onchange = function () { var c = this; st.checkouts = c.checked; store('set', KEY_CO, c.checked ? 'on' : 'off'); if (!regen()) { c.checked = !c.checked; st.checkouts = c.checked; } };
     msg.oninput = function () { st.edited = true; $('#wa-edited', p).textContent = '· edited'; links(); };
     $('#wa-send', p).onclick = function () { copy(msg.value); U.toast('Opening WhatsApp · pick AP villas management and tap send'); };

@@ -30,7 +30,7 @@ function base(extra) {
 test('groups check-ins by villa and suite, in suite order, with phone and what is due', () => {
   const m = W.build(base());
   assert.match(m, /^Rudrangan suites 1 jan\n\n\*Classic unit -\*\n\nSample Guest One - 9000000001 - pending - 4500\/-\n\n\*Deluxe unit -\*\n\nSample Guest Two - 9000000002 - payment complete ✅/);
-  assert.match(m, /AP Suite 1 jan\n\nSample Guest Three - no number - amount not set \(not confirmed yet\)/);
+  assert.match(m, /AP Suite 1 jan\n\nSample Guest Three - number - ? - amount - ? \(abhi pakka nahi\)/);
   assert.ok(m.indexOf('Rudrangan') < m.indexOf('AP Suite'));
   assert.doesNotMatch(m, /Cancelled Guest/);
 });
@@ -51,4 +51,23 @@ test('a day with no check-ins says so; no triple blank lines', () => {
 test('a suite stay with no suite allotted still shows up', () => {
   const b = base(); b.bookings[0].unit = '';
   assert.match(W.build(b), /\*Unit abhi tay nahi -\*\n\nSample Guest Two/);
+});
+
+test('room prep: adults, extra mattresses from the suite beds, supplies per guest/room/bathroom, one cleaning block', () => {
+  const b = base({ prep: true, checkouts: false, lines: '' });
+  b.bookings[1].adults = 6; b.bookings[1].children = 1;   // Classic: 4 on beds, up to 4 mattresses
+  b.bookings[0].adults = 20;                               // Deluxe: 5 on beds, capped at 10 mattresses
+  const m = W.build(b);
+  assert.match(m, /Sample Guest One - 9000000001 - pending - 4500\/-\n👥 Adults - 6 \+ 1 bachcha\n🛏️ Extra gadda - 2\n💧 Paani bottle - 14\n🧺 Towel - 7\n/);
+  assert.match(m, /Sample Guest Two[^\n]*\n👥 Adults - 20\n🛏️ Extra gadda - 10\n/);
+  assert.match(m, /Sample Guest Three[^\n]*\n👥 Adults - \?\n🛏️ Extra gadda - \?\n/);   // not recorded: blank to fill
+  assert.equal((m.match(/Guest aane se pehle/g) || []).length, 1);
+  assert.match(m, /🧹 Jhadu pocha\n🚽 Bathroom dhona/);
+});
+
+test('room prep follows the founder\'s own checklist when saved', () => {
+  const m = W.build(base({ prep: true, settings: { staff_checklist: JSON.stringify([{ id: 'x1', en: 'Slippers', rule: 'guest', n: 1 }, { id: 'x2', en: 'Check lock', rule: 'check', n: 0 }]) } }));
+  assert.match(m, /▪️ Slippers - 1/);
+  assert.match(m, /▪️ Check lock/);
+  assert.doesNotMatch(m, /Paani bottle/);
 });

@@ -713,6 +713,7 @@ table.fo-table { width: 100%; border-collapse: collapse; font-size: 13px; backgr
 .fo-wa__seg button { padding: 8px 14px; border: 0; background: var(--card); color: inherit; font: inherit; cursor: pointer; }
 .fo-wa__seg button.is-on { background: var(--em-2); color: #fff; }
 .fo-wa__chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.fo-wa__chks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .fo-wa__sheet textarea#wa-msg { font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 280px; resize: vertical; }
 .fo-wa__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .fo-wa__actions a { text-decoration: none; }
