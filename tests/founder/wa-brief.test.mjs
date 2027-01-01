@@ -30,7 +30,7 @@ function base(extra) {
 test('groups check-ins by villa and suite, in suite order, with phone and what is due', () => {
   const m = W.build(base());
   assert.match(m, /^Rudrangan suites 1 jan\n\n\*Classic unit -\*\n\nSample Guest One - 9000000001 - pending - 4500\/-\n\n\*Deluxe unit -\*\n\nSample Guest Two - 9000000002 - payment complete ✅/);
-  assert.match(m, /AP Suite 1 jan\n\nSample Guest Three - number - ? - amount - ? \(abhi pakka nahi\)/);
+  assert.match(m, /AP Suite 1 jan\n\nSample Guest Three - number - \? - amount - \? \(abhi pakka nahi\)/);
   assert.ok(m.indexOf('Rudrangan') < m.indexOf('AP Suite'));
   assert.doesNotMatch(m, /Cancelled Guest/);
 });
