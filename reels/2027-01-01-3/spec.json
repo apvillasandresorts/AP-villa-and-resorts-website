@@ -1,0 +1,161 @@
+{
+ "hook": {
+  "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+  "lines": [
+   "It's 2 PM in Ujjain",
+   "and Mangalnath's pooja window is closing"
+  ],
+  "label": null,
+  "credit": "Photo: Wikimedia Commons, CC0",
+  "particles": true
+ },
+ "shots": [
+  {
+   "photo": "villas/rudrangan/IMG_3997.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "leak",
+   "credit": null,
+   "particles": false,
+   "stand_in": true
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4011.jpg",
+   "layout": "frame",
+   "move": "drift_left",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4013.jpg",
+   "layout": "full",
+   "move": "rise",
+   "transition": "fade",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4015.jpg",
+   "layout": "stack",
+   "move": "drift_right",
+   "transition": "cut",
+   "credit": null,
+   "particles": false,
+   "photos": [
+    "villas/rudrangan/IMG_4016.jpg",
+    "villas/rudrangan/IMG_4021.jpg"
+   ]
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4022.jpg",
+   "layout": "full",
+   "move": "pull",
+   "transition": "cut",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4027.jpg",
+   "layout": "frame",
+   "move": "push",
+   "transition": "zoom",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-07.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "fade",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4004.jpg",
+   "layout": "split",
+   "move": "rise",
+   "transition": "whip",
+   "credit": null,
+   "particles": false,
+   "photos": [
+    "villas/rudrangan/IMG_4005.jpg"
+   ]
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-01.jpg",
+   "layout": "full",
+   "move": "pull",
+   "transition": "cut",
+   "credit": null,
+   "particles": false
+  }
+ ],
+ "captions": [
+  {
+   "text": "Bhat Pooja runs about 7 AM to *3 PM*",
+   "sub": "Hours differ by listing, confirm at the temple",
+   "shots": [
+    0,
+    2
+   ],
+   "group": [
+    0,
+    3
+   ]
+  },
+  {
+   "text": "Ask the *displayed* rate. Keep the receipt",
+   "sub": "Tickets are bought at the temple counter",
+   "shots": [
+    3,
+    4
+   ],
+   "group": [
+    3,
+    5
+   ]
+  },
+  {
+   "text": "Tuesday is busiest: reach by *6 AM*",
+   "sub": "Any other weekday is calmer",
+   "shots": [
+    5,
+    6
+   ],
+   "group": [
+    5,
+    7
+   ]
+  },
+  {
+   "text": "Rest after, *within 2 km* of Mahakaleshwar",
+   "sub": "Rudrangan Suites, AP Villas",
+   "shots": [
+    7,
+    8
+   ],
+   "group": [
+    7,
+    9
+   ]
+  }
+ ],
+ "beats_per_shot": [
+  4,
+  2,
+  2,
+  4,
+  2,
+  4
+ ],
+ "endcard": {
+  "tag": "Where devotion feels at home",
+  "cta": "Book direct on WhatsApp",
+  "seconds": 3.6
+ },
+ "music_style": "devotional",
+ "drop_at": 2.609,
+ "music": "reels-data/reels/2027-01-01-3/music.wav",
+ "max_seconds": 30.130000000000006
+}

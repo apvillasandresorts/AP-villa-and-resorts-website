@@ -34,8 +34,8 @@
    "mode": "preview",
    "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0",
    "metrics": {
-    "age_hours": 99.5,
-    "read_at": "2026-12-31T21:01Z"
+    "age_hours": 110.1,
+    "read_at": "2027-01-01T07:37Z"
    },
    "score": {
     "reach": 0,
@@ -80,8 +80,14 @@
    "mode": "private",
    "files_sha": "abe98e99ced8e9604b99dcd77a9eb63455dd0f24",
    "metrics": {
-    "age_hours": 40.7,
-    "read_at": "2026-12-31T21:01Z"
+    "age_hours": 51.3,
+    "read_at": "2027-01-01T07:37Z"
+   },
+   "score": {
+    "reach": 0,
+    "baseline": 0,
+    "win": false,
+    "engagement": 0
    }
   },
   {
@@ -125,13 +131,19 @@
    "mode": "private",
    "files_sha": "c87e2cc9c368ae9a29bb19b46fb3ecd93ff6f863",
    "metrics": {
-    "age_hours": 40.4,
-    "read_at": "2026-12-31T21:01Z",
+    "age_hours": 51.0,
+    "read_at": "2027-01-01T07:37Z",
     "youtube": {
      "views": 0,
      "likes": 0,
      "comments": 0
     }
+   },
+   "score": {
+    "reach": 0,
+    "baseline": 0.0,
+    "win": false,
+    "engagement": 0
    }
   },
   {
@@ -174,13 +186,19 @@
    "mode": "public",
    "files_sha": "13325345789cc1cc36fde69dcee762acf8eced4f",
    "metrics": {
-    "age_hours": 40.1,
-    "read_at": "2026-12-31T21:01Z",
+    "age_hours": 50.7,
+    "read_at": "2027-01-01T07:37Z",
     "youtube": {
      "views": 39,
      "likes": 8,
      "comments": 2
     }
+   },
+   "score": {
+    "reach": 39,
+    "baseline": 0,
+    "win": true,
+    "engagement": 10
    }
   },
   {
@@ -223,13 +241,19 @@
    "mode": "public",
    "files_sha": "0fb948175da905cdf309ea5f4d984e208ab33514",
    "metrics": {
-    "age_hours": 37.7,
-    "read_at": "2026-12-31T21:01Z",
+    "age_hours": 48.3,
+    "read_at": "2027-01-01T07:37Z",
     "youtube": {
-     "views": 12,
+     "views": 15,
      "likes": 0,
      "comments": 0
     }
+   },
+   "score": {
+    "reach": 15,
+    "baseline": 0.0,
+    "win": true,
+    "engagement": 0
    }
   },
   {
@@ -273,10 +297,10 @@
    "mode": "public",
    "files_sha": "c720595086b07551e2ee19477ab7313ff053bf33",
    "metrics": {
-    "age_hours": 32.6,
-    "read_at": "2026-12-31T21:01Z",
+    "age_hours": 43.2,
+    "read_at": "2027-01-01T07:37Z",
     "youtube": {
-     "views": 23,
+     "views": 27,
      "likes": 0,
      "comments": 0
     }
@@ -323,8 +347,8 @@
    "mode": "public",
    "files_sha": "b7e4f91d28506b1a4043db8d53ac9a2b19357160",
    "metrics": {
-    "age_hours": 26.1,
-    "read_at": "2026-12-31T21:01Z",
+    "age_hours": 36.7,
+    "read_at": "2027-01-01T07:37Z",
     "youtube": {
      "views": 5,
      "likes": 0,
@@ -375,8 +399,8 @@
    "mode": "public",
    "files_sha": "cf1ddb0acce417f2dd1328f957f8a2c646a83b86",
    "metrics": {
-    "age_hours": 24.0,
-    "read_at": "2026-12-31T21:01Z",
+    "age_hours": 34.6,
+    "read_at": "2027-01-01T07:37Z",
     "youtube": {
      "views": 6,
      "likes": 0,
@@ -425,10 +449,10 @@
    "mode": "public",
    "files_sha": "c4281b44b930c84a2ed0303097e900846b4eb297",
    "metrics": {
-    "age_hours": 13.6,
-    "read_at": "2026-12-31T21:01Z",
+    "age_hours": 24.2,
+    "read_at": "2027-01-01T07:37Z",
     "youtube": {
-     "views": 5,
+     "views": 6,
      "likes": 0,
      "comments": 0
     }
@@ -476,8 +500,8 @@
    "mode": "public",
    "files_sha": "e1c3f0f5e160c62c1b7a12cf3c3f97f31e7146f7",
    "metrics": {
-    "age_hours": 8.2,
-    "read_at": "2026-12-31T21:01Z",
+    "age_hours": 18.7,
+    "read_at": "2027-01-01T07:37Z",
     "youtube": {
      "views": 1,
      "likes": 0,
@@ -525,10 +549,10 @@
    "mode": "public",
    "files_sha": "d84462beef19bb30d98e9b7cd910b864e287ec12",
    "metrics": {
-    "age_hours": 5.1,
-    "read_at": "2026-12-31T21:01Z",
+    "age_hours": 15.7,
+    "read_at": "2027-01-01T07:37Z",
     "youtube": {
-     "views": 0,
+     "views": 4,
      "likes": 0,
      "comments": 0
     }
@@ -575,10 +599,10 @@
    "mode": "public",
    "files_sha": "92feb6d483019637c53857be2fb71227ae97263f",
    "metrics": {
-    "age_hours": 1.9,
-    "read_at": "2026-12-31T21:01Z",
+    "age_hours": 12.5,
+    "read_at": "2027-01-01T07:37Z",
     "youtube": {
-     "views": 0,
+     "views": 1,
      "likes": 0,
      "comments": 0
     },
@@ -624,8 +648,53 @@
    "youtube_status": "public",
    "youtube_publish_at": null,
    "mode": "public",
-   "files_sha": "7fe656d669321c6e27528dbefa04b81fcf92dcde"
+   "files_sha": "7fe656d669321c6e27528dbefa04b81fcf92dcde",
+   "metrics": {
+    "age_hours": 10.4,
+    "read_at": "2027-01-01T07:37Z",
+    "youtube": {
+     "views": 1,
+     "likes": 0,
+     "comments": 0
+    }
+   }
+  },
+  {
+   "id": "2027-01-01-3",
+   "date": "2027-01-01",
+   "slot": 3,
+   "made_at": "2027-01-01T07:45:33Z",
+   "format": "pov_time",
+   "topic": "mangalnath-2pm-bhat-pooja",
+   "hook": "It's 2 PM in Ujjain / and Mangalnath's pooja window is closing",
+   "song": "own:devotional:1013",
+   "music": "own:devotional:1013",
+   "song_source": "own",
+   "length": "short",
+   "hour": "14",
+   "idea": "Learning step chose pov_time. Topic (3) our blog post blog/mangalnath-temple-bhat-pooja.html (Mangalnath Temple and Bhat Pooja: Timings, Cost, Booking), with (2) the rising guest searches around temple planning in brief.search_keywords ('ujjain mandir' +28%, 'ujjain temple' +14% vs 30-day average) and (1) the viral 'time + place' hook of the 7 PM Harsiddhi POV and the 'Year End at Mahakal? Stop' Short (Ashwini Patil, https://www.youtube.com/shorts/mKHOBsTbOxc). Reel 3 of today at 2 PM, when the Bhat Pooja window (about 7 AM to 3 PM per our guide) is closing: a clock-and-place hook. Today's earlier reels were the Vedic clock tip and the Rudrangan room tour; Mangalnath has not been used in any reel so far, so place, hook style, tips and photos are new.",
+   "photos": [
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+    "villas/rudrangan/IMG_3997.jpg",
+    "villas/rudrangan/IMG_4004.jpg",
+    "villas/rudrangan/IMG_4005.jpg",
+    "villas/rudrangan/IMG_4011.jpg",
+    "villas/rudrangan/IMG_4013.jpg",
+    "villas/rudrangan/IMG_4015.jpg",
+    "villas/rudrangan/IMG_4016.jpg",
+    "villas/rudrangan/IMG_4021.jpg",
+    "villas/rudrangan/IMG_4022.jpg",
+    "villas/rudrangan/IMG_4027.jpg",
+    "villas/rudrangan/rudrangan-2026-01.jpg",
+    "villas/rudrangan/rudrangan-2026-07.jpg"
+   ],
+   "sources": [
+    "https://www.apvillasandresorts.in/blog/mangalnath-temple-bhat-pooja.html"
+   ],
+   "youtube_title": "2 PM at Mangalnath, Ujjain: Bhat Pooja timing and tips #Shorts",
+   "exploring": true,
+   "status": "made"
   }
  ],
- "updated_at": "2026-12-31T21:10:41Z"
+ "updated_at": "2027-01-01T07:45:33Z"
 }
