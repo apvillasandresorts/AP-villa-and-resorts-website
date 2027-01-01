@@ -451,6 +451,7 @@
       cards.push(kpiCard('contribution_margin', 'Contribution margin', fin.contribution, 'inr', 'stay', {}, { drill: '', note: fin.status === 'complete' ? '' : fin.status_note }));
     }
     page.innerHTML = hello('Welcome back, ' + ((S.user.name || 'Apoorv').split(' ')[0]) + '.', esc(dmy(r.from)) + ' – ' + esc(dmy(r.to)) + (S.property !== 'all' ? ' · ' + esc(propName(S.property)) : ' · all villas') + ' · compared with ' + esc(dmy(pr.from)) + ' – ' + esc(dmy(pr.to)) + ' and the same dates last year') +
+      (window.FoWaBrief ? window.FoWaBrief.card() : '') +   // one-tap morning update to the caretakers' WhatsApp group (wa-brief.js)
       '<div class="fo-grid fo-grid--kpi">' + cards.join('') + '</div>' +
       '<p class="fo-hint" style="margin:8px 2px 18px">“booked” cards count bookings by the date they were made; “stay” cards count the nights guests stay. Booking value is not revenue, and neither is cash: see Financial figures below. Hover a card for its formula; click it for the bookings behind it.</p>' +
       '<div class="fo-grid fo-grid--2">' + briefing() + '<div class="fo-card"><h3>Money in this period <small>payment dates</small></h3>' +
@@ -467,6 +468,7 @@
     $('[data-x=svg]', page).onclick = function () { C.exportSvg($('#ov-chart'), 'revenue-occupancy-' + r.from + '-' + r.to); };
     $('[data-x=csv]', page).onclick = function () { csvDownload('revenue-occupancy-' + r.from + '-' + r.to, ['period', 'revenue', 'occupied_nights', 'available_nights', 'occupancy', 'adr'], s.map(function (x) { return [x.key, x.revenue.toFixed(2), x.occupied, x.available, x.occupancy == null ? '' : x.occupancy.toFixed(4), x.adr == null ? '' : x.adr.toFixed(2)]; })); };
     $$('[data-drill]', page).forEach(function (el) { if (el.dataset.drill) el.onclick = function () { drill(el.dataset.drill, r.from, r.to); }; });
+    if (window.FoWaBrief) window.FoWaBrief.wire(page);
     var gaTo = r.to > t ? t : r.to;   // GA4 has no future data
     if (r.from <= t) api('f.ga4', { from: r.from, to: gaTo }).then(function (j) {
       var box = $('#ov-conv'); if (!box || !j.ok) return;
@@ -1431,7 +1433,7 @@
   window.FoUI = {
     S: S, M: M, C: C, api: api, load: load, render: render, renderPage: renderPage, hello: hello, tabs: tabs, wireTabs: wireTabs, chartCard: chartCard, kv: kv,
     esc: esc, $: $, $$: $$, inr: inr, pct: pct, n1: n1, dmy: dmy, dm: dm, when: when, ago: ago, toast: toast, sel: sel, uniq: uniq, drill: drill, bucketRange: bucketRange,
-    currentRange: currentRange, filt: filt, propName: propName, unitsOf: unitsOf, unitName: unitName, unitBadge: unitBadge, today: today, csvDownload: csvDownload, drawer: drawer, icon: icon, openBooking: openBooking, bookingForm: bookingForm,
+    currentRange: currentRange, filt: filt, propName: propName, balanceOf: balanceOf, unitsOf: unitsOf, unitName: unitName, unitBadge: unitBadge, today: today, csvDownload: csvDownload, drawer: drawer, icon: icon, openBooking: openBooking, bookingForm: bookingForm,
     channelTable: channelTable, openEx: openEx, MODULES: MODULES, VIEWS: VIEWS, PLANNED: PLANNED, settingsExtra: {}, bookingsExtra: {}, savePrefs: savePrefs, moveSheet: moveSheet, unitWord: unitWord, liveStay: liveStay, isFounder: isFounder,
     start: function () { render(); },
   };

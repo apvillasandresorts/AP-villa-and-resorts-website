@@ -700,3 +700,24 @@ table.fo-table { width: 100%; border-collapse: collapse; font-size: 13px; backgr
 .pe-save { position: sticky; bottom: -22px; background: var(--card); padding: 10px 0; margin-bottom: 0; }
 .pe-frame { width: 100%; height: 70vh; border: 1px solid var(--line); border-radius: 12px; background: #F6F1E7; }
 @media (max-width: 560px) { .pe-sum__c b { font-size: 15px; } .pe-row__form { grid-template-columns: 1fr 1fr; } }
+
+/* Morning update for the team on WhatsApp (front screen), 1 Jan 2027 */
+.fo-wa { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; border-left: 4px solid var(--gold-2); }
+.fo-wa__txt { display: grid; gap: 3px; min-width: 0; flex: 1 1 260px; }
+.fo-wa__txt b { font-size: 15px; }
+.fo-wa__btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #1DA851; border-color: #1DA851; color: #fff; font-weight: 700; padding: 11px 18px; text-decoration: none; }
+.fo-wa__btn:hover { background: #178A43; border-color: #178A43; color: #fff; }
+.fo-wa__sheet { display: grid; gap: 10px; }
+.fo-wa__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.fo-wa__seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.fo-wa__seg button { padding: 8px 14px; border: 0; background: var(--card); color: inherit; font: inherit; cursor: pointer; }
+.fo-wa__seg button.is-on { background: var(--em-2); color: #fff; }
+.fo-wa__chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.fo-wa__sheet textarea#wa-msg { font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 280px; resize: vertical; }
+.fo-wa__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.fo-wa__more { border-top: 1px solid var(--line); padding-top: 10px; }
+.fo-wa__more summary { cursor: pointer; font-weight: 600; font-size: 13px; margin-bottom: 10px; }
+@media (max-width: 600px) {
+  .fo-wa .fo-wa__btn { width: 100%; padding: 14px 18px; font-size: 16px; }
+  .fo-wa__send { flex: 1 1 100%; padding: 14px 18px; font-size: 16px; }
+}
