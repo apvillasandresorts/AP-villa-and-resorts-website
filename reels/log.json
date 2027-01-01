@@ -34,8 +34,8 @@
    "mode": "preview",
    "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0",
    "metrics": {
-    "age_hours": 121.5,
-    "read_at": "2027-01-01T19:01Z"
+    "age_hours": 124.0,
+    "read_at": "2027-01-01T21:28Z"
    },
    "score": {
     "reach": 0,
@@ -80,8 +80,8 @@
    "mode": "private",
    "files_sha": "abe98e99ced8e9604b99dcd77a9eb63455dd0f24",
    "metrics": {
-    "age_hours": 62.7,
-    "read_at": "2027-01-01T19:01Z"
+    "age_hours": 65.1,
+    "read_at": "2027-01-01T21:28Z"
    },
    "score": {
     "reach": 0,
@@ -131,12 +131,15 @@
    "mode": "private",
    "files_sha": "c87e2cc9c368ae9a29bb19b46fb3ecd93ff6f863",
    "metrics": {
-    "age_hours": 62.4,
-    "read_at": "2027-01-01T19:01Z",
+    "age_hours": 64.9,
+    "read_at": "2027-01-01T21:28Z",
     "youtube": {
      "views": 0,
      "likes": 0,
-     "comments": 0
+     "comments": 0,
+     "avg_view_pct": 0,
+     "shares": 0,
+     "subs_gained": 0
     }
    },
    "score": {
@@ -186,12 +189,15 @@
    "mode": "public",
    "files_sha": "13325345789cc1cc36fde69dcee762acf8eced4f",
    "metrics": {
-    "age_hours": 62.1,
-    "read_at": "2027-01-01T19:01Z",
+    "age_hours": 64.6,
+    "read_at": "2027-01-01T21:28Z",
     "youtube": {
      "views": 40,
      "likes": 8,
-     "comments": 2
+     "comments": 2,
+     "avg_view_pct": 140.01,
+     "shares": 0,
+     "subs_gained": 0
     }
    },
    "score": {
@@ -241,12 +247,15 @@
    "mode": "public",
    "files_sha": "0fb948175da905cdf309ea5f4d984e208ab33514",
    "metrics": {
-    "age_hours": 59.7,
-    "read_at": "2027-01-01T19:01Z",
+    "age_hours": 62.1,
+    "read_at": "2027-01-01T21:28Z",
     "youtube": {
      "views": 23,
      "likes": 0,
-     "comments": 0
+     "comments": 0,
+     "avg_view_pct": 78.78,
+     "shares": 0,
+     "subs_gained": 0
     }
    },
    "score": {
@@ -297,12 +306,15 @@
    "mode": "public",
    "files_sha": "c720595086b07551e2ee19477ab7313ff053bf33",
    "metrics": {
-    "age_hours": 54.6,
-    "read_at": "2027-01-01T19:01Z",
+    "age_hours": 57.1,
+    "read_at": "2027-01-01T21:28Z",
     "youtube": {
      "views": 37,
      "likes": 0,
-     "comments": 0
+     "comments": 0,
+     "avg_view_pct": 79.76,
+     "shares": 0,
+     "subs_gained": 0
     }
    },
    "score": {
@@ -353,8 +365,8 @@
    "mode": "public",
    "files_sha": "b7e4f91d28506b1a4043db8d53ac9a2b19357160",
    "metrics": {
-    "age_hours": 48.1,
-    "read_at": "2027-01-01T19:01Z",
+    "age_hours": 50.6,
+    "read_at": "2027-01-01T21:28Z",
     "youtube": {
      "views": 5,
      "likes": 0,
@@ -411,13 +423,19 @@
    "mode": "public",
    "files_sha": "cf1ddb0acce417f2dd1328f957f8a2c646a83b86",
    "metrics": {
-    "age_hours": 46.0,
-    "read_at": "2027-01-01T19:01Z",
+    "age_hours": 48.4,
+    "read_at": "2027-01-01T21:28Z",
     "youtube": {
      "views": 8,
      "likes": 0,
      "comments": 0
     }
+   },
+   "score": {
+    "reach": 8,
+    "baseline": 5,
+    "win": true,
+    "engagement": 0
    }
   },
   {
@@ -461,8 +479,8 @@
    "mode": "public",
    "files_sha": "c4281b44b930c84a2ed0303097e900846b4eb297",
    "metrics": {
-    "age_hours": 35.6,
-    "read_at": "2027-01-01T19:01Z",
+    "age_hours": 38.1,
+    "read_at": "2027-01-01T21:28Z",
     "youtube": {
      "views": 5,
      "likes": 0,
@@ -512,8 +530,8 @@
    "mode": "public",
    "files_sha": "e1c3f0f5e160c62c1b7a12cf3c3f97f31e7146f7",
    "metrics": {
-    "age_hours": 30.2,
-    "read_at": "2027-01-01T19:01Z",
+    "age_hours": 32.6,
+    "read_at": "2027-01-01T21:28Z",
     "youtube": {
      "views": 2,
      "likes": 0,
@@ -561,8 +579,8 @@
    "mode": "public",
    "files_sha": "d84462beef19bb30d98e9b7cd910b864e287ec12",
    "metrics": {
-    "age_hours": 27.1,
-    "read_at": "2027-01-01T19:01Z",
+    "age_hours": 29.5,
+    "read_at": "2027-01-01T21:28Z",
     "youtube": {
      "views": 5,
      "likes": 0,
@@ -611,8 +629,8 @@
    "mode": "public",
    "files_sha": "92feb6d483019637c53857be2fb71227ae97263f",
    "metrics": {
-    "age_hours": 23.9,
-    "read_at": "2027-01-01T19:01Z",
+    "age_hours": 26.3,
+    "read_at": "2027-01-01T21:28Z",
     "youtube": {
      "views": 1,
      "likes": 0,
@@ -662,8 +680,8 @@
    "mode": "public",
    "files_sha": "7fe656d669321c6e27528dbefa04b81fcf92dcde",
    "metrics": {
-    "age_hours": 21.8,
-    "read_at": "2027-01-01T19:01Z",
+    "age_hours": 24.3,
+    "read_at": "2027-01-01T21:28Z",
     "youtube": {
      "views": 2,
      "likes": 0,
@@ -713,8 +731,8 @@
    "mode": "public",
    "files_sha": "65e63807d3255cf358f8b3607dca97e09d6edc47",
    "metrics": {
-    "age_hours": 11.3,
-    "read_at": "2027-01-01T19:01Z",
+    "age_hours": 13.7,
+    "read_at": "2027-01-01T21:28Z",
     "youtube": {
      "views": 5,
      "likes": 0,
@@ -763,8 +781,8 @@
    "mode": "public",
    "files_sha": "e52de7d45f834c00518dd9b69e3a406ae28ec0b6",
    "metrics": {
-    "age_hours": 5.7,
-    "read_at": "2027-01-01T19:01Z",
+    "age_hours": 8.1,
+    "read_at": "2027-01-01T21:28Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -813,8 +831,8 @@
    "mode": "public",
    "files_sha": "93bce3cca497b87676707d25051e36b18a37e7cf",
    "metrics": {
-    "age_hours": 2.8,
-    "read_at": "2027-01-01T19:01Z",
+    "age_hours": 5.3,
+    "read_at": "2027-01-01T21:28Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -860,8 +878,53 @@
    "youtube_status": "public",
    "youtube_publish_at": null,
    "mode": "public",
-   "files_sha": "895a890a931caf3df370047295de7a9249ca355e"
+   "files_sha": "895a890a931caf3df370047295de7a9249ca355e",
+   "metrics": {
+    "age_hours": 2.3,
+    "read_at": "2027-01-01T21:28Z",
+    "youtube": {
+     "views": 0,
+     "likes": 0,
+     "comments": 0
+    },
+    "youtube_error": "HTTP 412 from https://youtubeanalytics.googleapis.com/v2/reports: {\n  \"error\": {\n    \"code\": 412,\n    \"message\": \"'start-date' must be before or the same as the 'end-date'.\",\n    \"errors\": [\n      {\n "
+   }
+  },
+  {
+   "id": "2027-01-02-2",
+   "date": "2027-01-02",
+   "slot": 2,
+   "made_at": "2027-01-01T21:37:00Z",
+   "format": "guide_tip",
+   "topic": "ujjain-bus-stand-nanakheda",
+   "hook": "Bus to Ujjain this week? / Your stand is *Nanakheda*",
+   "song": "own:cinematic:1022",
+   "music": "own:cinematic:1022",
+   "song_source": "own",
+   "length": "medium",
+   "hour": "11",
+   "idea": "Topic (3) our blog post blog/ujjain-bus-stand-to-mahakal.html (Dewas Gate stand shut 12 Oct 2026, buses now at Nanakheda, about 5 km from Mahakaleshwar), with (1) the viral 'what to know before you go' hook of the 2027 Complete Travel Guide Short (Travel With 36gariya, 419K views, https://www.youtube.com/shorts/37xQx1DaYPs) and the 2027 Visit Guide & New Rules Short (DRON KUMAR, https://www.youtube.com/shorts/0sGXpw1eguQ). Learning step chose stay_tour, but that ran at 11 AM yesterday; guide_tip is our best format so far (2 wins, 0 losses) so I use it for a practical tip. Reel 1 today was the fog and late-train tip for rail travellers; this 11 AM one is for families arriving by overnight bus: a different mode, stand, hook and photos (sitting area, dresser, kitchenette, bath; no Harsiddhi, Mangalnath or Ram Ghat).",
+   "photos": [
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-temple-courtyard-ujjain.jpg",
+    "villas/rudrangan/IMG_3997.jpg",
+    "villas/rudrangan/IMG_4024.jpg",
+    "villas/rudrangan/rudrangan-2026-03.jpg",
+    "villas/rudrangan/rudrangan-2026-04.jpg",
+    "villas/rudrangan/rudrangan-2026-05.jpg",
+    "villas/rudrangan/rudrangan-2026-06.jpg",
+    "villas/rudrangan/rudrangan-2026-07.jpg",
+    "villas/rudrangan/rudrangan-2026-14.jpg",
+    "villas/rudrangan/rudrangan-2026-17.jpg"
+   ],
+   "sources": [
+    "https://www.apvillasandresorts.in/blog/ujjain-bus-stand-to-mahakal.html",
+    "https://www.ujjaindarshan.com/?p=83"
+   ],
+   "youtube_title": "Bus to Ujjain? Which stand and how to reach Mahakal #Shorts",
+   "exploring": true,
+   "status": "made"
   }
  ],
- "updated_at": "2027-01-01T19:08:50Z"
+ "updated_at": "2027-01-01T21:37:00Z"
 }
