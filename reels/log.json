@@ -34,8 +34,8 @@
    "mode": "preview",
    "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0",
    "metrics": {
-    "age_hours": 110.1,
-    "read_at": "2027-01-01T07:37Z"
+    "age_hours": 115.7,
+    "read_at": "2027-01-01T13:11Z"
    },
    "score": {
     "reach": 0,
@@ -80,8 +80,8 @@
    "mode": "private",
    "files_sha": "abe98e99ced8e9604b99dcd77a9eb63455dd0f24",
    "metrics": {
-    "age_hours": 51.3,
-    "read_at": "2027-01-01T07:37Z"
+    "age_hours": 56.8,
+    "read_at": "2027-01-01T13:11Z"
    },
    "score": {
     "reach": 0,
@@ -131,8 +131,8 @@
    "mode": "private",
    "files_sha": "c87e2cc9c368ae9a29bb19b46fb3ecd93ff6f863",
    "metrics": {
-    "age_hours": 51.0,
-    "read_at": "2027-01-01T07:37Z",
+    "age_hours": 56.6,
+    "read_at": "2027-01-01T13:11Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -186,8 +186,8 @@
    "mode": "public",
    "files_sha": "13325345789cc1cc36fde69dcee762acf8eced4f",
    "metrics": {
-    "age_hours": 50.7,
-    "read_at": "2027-01-01T07:37Z",
+    "age_hours": 56.3,
+    "read_at": "2027-01-01T13:11Z",
     "youtube": {
      "views": 39,
      "likes": 8,
@@ -241,16 +241,16 @@
    "mode": "public",
    "files_sha": "0fb948175da905cdf309ea5f4d984e208ab33514",
    "metrics": {
-    "age_hours": 48.3,
-    "read_at": "2027-01-01T07:37Z",
+    "age_hours": 53.8,
+    "read_at": "2027-01-01T13:11Z",
     "youtube": {
-     "views": 15,
+     "views": 19,
      "likes": 0,
      "comments": 0
     }
    },
    "score": {
-    "reach": 15,
+    "reach": 19,
     "baseline": 0.0,
     "win": true,
     "engagement": 0
@@ -297,13 +297,19 @@
    "mode": "public",
    "files_sha": "c720595086b07551e2ee19477ab7313ff053bf33",
    "metrics": {
-    "age_hours": 43.2,
-    "read_at": "2027-01-01T07:37Z",
+    "age_hours": 48.8,
+    "read_at": "2027-01-01T13:11Z",
     "youtube": {
-     "views": 27,
+     "views": 35,
      "likes": 0,
      "comments": 0
     }
+   },
+   "score": {
+    "reach": 35,
+    "baseline": 0,
+    "win": true,
+    "engagement": 0
    }
   },
   {
@@ -347,8 +353,8 @@
    "mode": "public",
    "files_sha": "b7e4f91d28506b1a4043db8d53ac9a2b19357160",
    "metrics": {
-    "age_hours": 36.7,
-    "read_at": "2027-01-01T07:37Z",
+    "age_hours": 42.3,
+    "read_at": "2027-01-01T13:11Z",
     "youtube": {
      "views": 5,
      "likes": 0,
@@ -399,10 +405,10 @@
    "mode": "public",
    "files_sha": "cf1ddb0acce417f2dd1328f957f8a2c646a83b86",
    "metrics": {
-    "age_hours": 34.6,
-    "read_at": "2027-01-01T07:37Z",
+    "age_hours": 40.1,
+    "read_at": "2027-01-01T13:11Z",
     "youtube": {
-     "views": 6,
+     "views": 7,
      "likes": 0,
      "comments": 0
     }
@@ -449,8 +455,8 @@
    "mode": "public",
    "files_sha": "c4281b44b930c84a2ed0303097e900846b4eb297",
    "metrics": {
-    "age_hours": 24.2,
-    "read_at": "2027-01-01T07:37Z",
+    "age_hours": 29.8,
+    "read_at": "2027-01-01T13:11Z",
     "youtube": {
      "views": 6,
      "likes": 0,
@@ -500,8 +506,8 @@
    "mode": "public",
    "files_sha": "e1c3f0f5e160c62c1b7a12cf3c3f97f31e7146f7",
    "metrics": {
-    "age_hours": 18.7,
-    "read_at": "2027-01-01T07:37Z",
+    "age_hours": 24.3,
+    "read_at": "2027-01-01T13:11Z",
     "youtube": {
      "views": 1,
      "likes": 0,
@@ -549,8 +555,8 @@
    "mode": "public",
    "files_sha": "d84462beef19bb30d98e9b7cd910b864e287ec12",
    "metrics": {
-    "age_hours": 15.7,
-    "read_at": "2027-01-01T07:37Z",
+    "age_hours": 21.3,
+    "read_at": "2027-01-01T13:11Z",
     "youtube": {
      "views": 4,
      "likes": 0,
@@ -599,8 +605,8 @@
    "mode": "public",
    "files_sha": "92feb6d483019637c53857be2fb71227ae97263f",
    "metrics": {
-    "age_hours": 12.5,
-    "read_at": "2027-01-01T07:37Z",
+    "age_hours": 18.0,
+    "read_at": "2027-01-01T13:11Z",
     "youtube": {
      "views": 1,
      "likes": 0,
@@ -650,10 +656,10 @@
    "mode": "public",
    "files_sha": "7fe656d669321c6e27528dbefa04b81fcf92dcde",
    "metrics": {
-    "age_hours": 10.4,
-    "read_at": "2027-01-01T07:37Z",
+    "age_hours": 16.0,
+    "read_at": "2027-01-01T13:11Z",
     "youtube": {
-     "views": 1,
+     "views": 2,
      "likes": 0,
      "comments": 0
     }
@@ -699,8 +705,52 @@
    "youtube_status": "public",
    "youtube_publish_at": null,
    "mode": "public",
-   "files_sha": "65e63807d3255cf358f8b3607dca97e09d6edc47"
+   "files_sha": "65e63807d3255cf358f8b3607dca97e09d6edc47",
+   "metrics": {
+    "age_hours": 5.4,
+    "read_at": "2027-01-01T13:11Z",
+    "youtube": {
+     "views": 4,
+     "likes": 0,
+     "comments": 0
+    }
+   }
+  },
+  {
+   "id": "2027-01-01-4",
+   "date": "2027-01-01",
+   "slot": 4,
+   "made_at": "2027-01-01T13:20:05Z",
+   "format": "mistakes_list",
+   "topic": "harsiddhi-evening-aarti-mistakes",
+   "hook": "Harsiddhi aarti *tonight*? / 3 mistakes to skip",
+   "song": "own:devotional:1014",
+   "music": "own:devotional:1014",
+   "song_source": "own",
+   "length": "medium",
+   "hour": "18",
+   "idea": "Learning step chose mistakes_list. Topic (3) our blog post blog/harsiddhi-mata-temple-guide.html (every point comes from it), with (1) the viral 'Year End at Mahakal? Stop' and '4-5 mistakes you must not make' hook patterns (Ashwini Patil, https://www.youtube.com/shorts/mKHOBsTbOxc; Hemnandan Yadav, https://www.youtube.com/shorts/oFbduBfvirc) and (2) rising temple-planning searches. Reel 4 of today at 6 PM, just before the 7 PM evening aarti. Earlier today: Vedic clock tip, Rudrangan room tour, Mangalnath 2 PM POV; Harsiddhi is new today, and the hook is a numbered warning, not the 28 Dec 'It's 7 PM' POV.",
+   "photos": [
+    "images/blog/navratri-in-ujjain/ujjain-shree-harsiddhi-mata-shaktipeeth-at-night-sep-2025.jpg",
+    "villas/rudrangan/IMG_3997.jpg",
+    "villas/rudrangan/IMG_4011.jpg",
+    "villas/rudrangan/IMG_4013.jpg",
+    "villas/rudrangan/IMG_4015.jpg",
+    "villas/rudrangan/IMG_4016.jpg",
+    "villas/rudrangan/IMG_4021.jpg",
+    "villas/rudrangan/IMG_4022.jpg",
+    "villas/rudrangan/IMG_4024.jpg",
+    "villas/rudrangan/IMG_4027.jpg",
+    "villas/rudrangan/rudrangan-2026-01.jpg",
+    "villas/rudrangan/rudrangan-2026-02.jpg"
+   ],
+   "sources": [
+    "https://www.apvillasandresorts.in/blog/harsiddhi-mata-temple-guide.html"
+   ],
+   "youtube_title": "Harsiddhi aarti tonight? 3 mistakes to skip, Ujjain #Shorts",
+   "exploring": true,
+   "status": "made"
   }
  ],
- "updated_at": "2027-01-01T07:45:33Z"
+ "updated_at": "2027-01-01T13:20:05Z"
 }
