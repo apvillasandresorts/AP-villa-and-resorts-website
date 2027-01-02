@@ -270,10 +270,10 @@ function journalEmail_(post, more, r, welcome) {
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(post.description)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3EEE3"><tr><td align="center" style="padding:24px 12px">
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;border-radius:18px;overflow:hidden;border:1px solid #E6DCC8">
-    <tr><td align="center" style="background:#FAF6EE;padding:22px 24px 16px;border-bottom:3px solid #B88A2C">
+    ${typeof foGuestHeader_ === 'function' ? `<tr><td style="padding:0">${foGuestHeader_({ site: SITE, kicker: 'THE AP VILLAS JOURNAL', href: utm(SITE) })}</td></tr>` : `<tr><td align="center" style="background:#FAF6EE;padding:22px 24px 16px;border-bottom:3px solid #B88A2C">
       <a href="${esc(utm(SITE))}"><img src="${MAIL_LOGO}" width="210" alt="AP Villas &amp; Resorts" style="display:block;width:210px;max-width:70%;height:auto;border:0"></a>
       <div style="font:600 11px/1 ${sans};letter-spacing:3px;color:#8C6512;margin-top:12px">THE AP VILLAS JOURNAL</div>
-    </td></tr>
+    </td></tr>`}
     <tr><td style="padding:26px 30px 6px">
       <div style="font:15px/1.6 ${sans};color:#1A1A1A">${hello}</div>
       <div style="font:15px/1.6 ${sans};color:#4A453D;margin-top:6px">${welcome ? 'Welcome to the AP Villas Journal, and thank you for joining. Here is our newest guide for pilgrim families planning a visit to Mahakal, with two more below. Each new guide will reach you the day it is published.' : 'A new guide is up on our Journal, written for pilgrim families planning their next visit to Mahakal.'}</div>

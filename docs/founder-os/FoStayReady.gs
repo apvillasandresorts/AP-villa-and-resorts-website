@@ -17,6 +17,8 @@
  *   - Every send or skip is one row in the StayReadyMails tab, and a sent mail goes on the booking's history.
  *   - Stop it any time: Script property FO_SR_OFF = 1 (or delete the foSrTick trigger).
  *
+ *   - foGuestHeader_() is the shared header of every guest email (see below); Code.gs, FoPayEdit.gs and BlogMailer use it when present.
+ *
  * Run testStayReadyEmail() from the editor to send yourself a [SAMPLE] (made-up guest).
  */
 const FO_SR = {
@@ -185,11 +187,7 @@ function foSrBuild_(f, opt) {
 <div style="display:none;max-height:0;overflow:hidden">We are getting ${esc(villa)} ready for you. Arriving ${esc(when)}, around ${time12(plan.time)}.</div>
 <div style="background-color:${K.CREAM};background-image:linear-gradient(180deg,#EADFC6 0%,${K.CREAM} 260px);padding:22px 10px;font-family:Arial,Helvetica,sans-serif">
   <div style="max-width:620px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid ${K.LINE};box-shadow:0 8px 28px rgba(31,77,58,.12)">
-    <div style="background-color:${K.GREEN};background-image:linear-gradient(135deg,#163A2B 0%,${K.GREEN} 45%,#2C6A50 100%);padding:26px 26px 24px;text-align:center">
-      <img src="${esc(site)}/assets/brand/logo-full-1200.png" alt="AP Villas &amp; Resorts" width="220" style="max-width:220px;background:#fff;border-radius:10px;padding:6px 10px">
-      <div style="color:${K.GOLD_L};font:italic 15px Georgia,serif;margin-top:10px">Where devotion feels at home</div>
-    </div>
-    <div style="height:4px;background-color:${K.GOLD};background-image:linear-gradient(90deg,#8C6420 0%,${K.GOLD_L} 50%,#8C6420 100%);font-size:0;line-height:0">&nbsp;</div>
+    ${foGuestHeader_({ site })}
     <div style="padding:24px 26px 30px;color:${K.INK};line-height:1.55">
       <div style="font:bold 11px Arial,Helvetica,sans-serif;letter-spacing:.16em;color:${K.GOLD}">YOUR STAY IS READY</div>
       <p style="font:600 22px Georgia,serif;color:${K.GREEN};margin:6px 0 8px">Namaste ${esc(first)} 🙏 welcome to Ujjain</p>
@@ -231,6 +229,41 @@ function foSrBuild_(f, opt) {
     section('Getting here', reach) + section('Ujjain: good to know', aware) + section('Getting around', around) + section('At your villa', villaBits) +
     `\nWho to call\n${care ? '- Caretaker: ' + care.phone + '\n' : ''}- Owner: ${owner.phone}\n\nHar Har Mahadev!\n${owner.name}\nAP Villas & Resorts, Ujjain\n${site}`;
   return { subject: `Your stay is ready, ${first} 🙏 ${villa === 'your villa' ? '' : villa + ', '}${Utilities.formatDate(new Date(f.checkin_date + 'T12:00:00+05:30'), FO.TZ, 'd MMM')} · AP Villas & Resorts`, html, text };
+}
+
+// ---------------------------------------------------------------- the guest mail header (every guest email) ----------------
+/**
+ * One header for every email that goes to guests: this stay-ready email, the e-check-in welcome (Code.gs guestEmail_),
+ * the updated booking email (FoPayEdit.gs) and the Journal emails (BlogMailer). Deep green with a soft light, the owner's logo
+ * (unchanged) on an ivory plate inside a gold gradient frame, a fine gold outline around the whole header, a gold ornament
+ * and the tagline, with gold gradient bars above and below. Colour fallbacks are set for mail apps that ignore gradients.
+ * opt.site: site root; opt.kicker: an optional small line under the tagline (e.g. THE AP VILLAS JOURNAL); opt.href: logo link.
+ */
+function foGuestHeader_(opt) {
+  opt = opt || {};
+  const site = opt.site || (typeof SITE !== 'undefined' ? SITE : FO_SR.SITE);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const goldBar = h => `<div style="height:${h}px;background-color:#B88A2C;background-image:linear-gradient(90deg,#6E4C14 0%,#B88A2C 18%,#F5E3A8 50%,#B88A2C 82%,#6E4C14 100%);font-size:0;line-height:0">&nbsp;</div>`;
+  const rule = dir => `<td width="64" style="width:64px;height:1px;background-color:#B88A2C;background-image:linear-gradient(${dir},rgba(232,199,122,0) 0%,#E8C77A 100%);font-size:0;line-height:0">&nbsp;</td>`;
+  const logo = `<img src="${esc(site)}/assets/brand/logo-full-1200.png" alt="AP Villas &amp; Resorts" width="232" style="display:block;width:232px;max-width:100%;height:auto;border:0">`;
+  return `<div style="background-color:#1F4D3A;background-image:radial-gradient(120% 90% at 50% 0%,#2E6E53 0%,#1F4D3A 52%,#11301F 100%);text-align:center">
+      ${goldBar(3)}
+      <div style="padding:14px">
+        <div style="border:1px solid #B88A2C;border-color:rgba(232,199,122,.55);border-radius:14px;padding:22px 16px 18px">
+          <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto;border-collapse:separate"><tr>
+            <td style="background-color:#B88A2C;background-image:linear-gradient(135deg,#7A5518 0%,#E8C77A 26%,#B88A2C 50%,#F5E3A8 74%,#8C6420 100%);border-radius:16px;padding:2px">
+              <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr>
+                <td style="background-color:#FFFDF7;background-image:linear-gradient(180deg,#FFFFFF 0%,#F7EEDA 100%);border-radius:14px;padding:12px 22px">${opt.href ? `<a href="${esc(opt.href)}">${logo}</a>` : logo}</td>
+              </tr></table>
+            </td>
+          </tr></table>
+          <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:16px auto 0"><tr>${rule('90deg')}<td style="padding:0 10px;color:#E8C77A;font:13px Georgia,serif;line-height:1">&#10022;</td>${rule('270deg')}</tr></table>
+          <div style="color:#F3DFA2;font:italic 16px Georgia,serif;margin-top:9px;letter-spacing:.3px">Where devotion feels at home</div>
+          ${opt.kicker ? `<div style="font:600 10.5px Arial,Helvetica,sans-serif;letter-spacing:.28em;color:#E8C77A;margin-top:10px">${esc(opt.kicker)}</div>` : ''}
+        </div>
+      </div>
+      ${goldBar(4)}
+    </div>`;
 }
 
 // ---------------------------------------------------------------- editor helpers ----------------

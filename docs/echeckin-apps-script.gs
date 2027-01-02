@@ -125,10 +125,10 @@ function guestEmail_(f, ref) {
   const pay = [f.payment_status, f.amount_paid ? inr(f.amount_paid) + ' paid' : '', f.balance_due ? 'balance ' + inr(f.balance_due) : ''].filter(Boolean).join(' · ');
   const html = `<div style="background:#F6F1E7;padding:24px 12px;font-family:Arial,Helvetica,sans-serif">
   <div style="max-width:620px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #E6DCC6">
-    <div style="background:${green};padding:22px 26px;text-align:center">
+    ${typeof foGuestHeader_ === 'function' ? foGuestHeader_({ site: SITE }) : `<div style="background:${green};padding:22px 26px;text-align:center">
       <img src="${SITE}/assets/brand/logo-full-1200.png" alt="AP Villas &amp; Resorts" width="220" style="max-width:220px;background:#fff;border-radius:10px;padding:6px 10px">
       <div style="color:#E8C77A;font:italic 15px Georgia,serif;margin-top:10px">Where devotion feels at home</div>
-    </div>
+    </div>`}
     <div style="padding:24px 26px 30px;color:#1E1B16;line-height:1.55">
       <p style="font-size:17px;margin:0 0 6px">Namaste ${esc(first)} 🙏</p>
       <p style="margin:0 0 4px">Your e-check-in is complete. Thank you! Everything you need for your stay is below.</p>

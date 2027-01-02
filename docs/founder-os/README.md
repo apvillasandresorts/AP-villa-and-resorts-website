@@ -457,4 +457,5 @@ Founder OS → **Cameras** (founder and Founder OS managers): Live view, Events 
 - `foSrTick` (every 15 minutes, created by `foSrSetup()`) sends each guest one "Your stay is ready" email 6 hours before that time: stay summary, getting here (by the guest's "Coming by" answer), Ujjain good-to-know, getting around, villa basics, who to call. Night rule: 10 PM to 7 AM moves it to 7 AM, or to 9 PM the evening before when 7 AM is under 3 hours before arrival. No time given = 10:30 AM.
 - Skips: no email, TEST guest, booking cancelled / no-show in Founder OS, arrival passed, already sent for that email and date. Log: StayReadyMails tab; sent mails go on the booking history.
 - Stop: Script property `FO_SR_OFF` = `1`. Sample to yourself: `testStayReadyEmail()`.
-- Install: paste as a NEW file LAST (after FoWaBrief), deploy, run `foSrSetup()` once. Nothing else changes.
+- `foGuestHeader_()` in the same file is the one header of every guest email (gold-framed logo plate, gold outline and bars): the stay-ready email, the e-check-in welcome (Code.gs guestEmail_), the updated booking email (FoPayEdit.gs) and the Journal emails (BlogMailer). Each falls back to its old header when the file is missing.
+- Install: paste as a NEW file LAST (after FoWaBrief); in live Code.gs and BlogMailer change only the header line; deploy; run `foSrSetup()` once.

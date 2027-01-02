@@ -98,6 +98,8 @@ test('email: AP Villas template, personal to how they come, Ujjain tips, house r
   const base = { ref: 'ECI-S', guest_name: '<b>Sam</b> Guest', email: 'g@example.com', villa: 'Rudrangan Suites', checkin_date: '2027-01-15', checkout_date: '2027-01-17', arrival_time: '09:00', adults: '2', children: '0' };
   const train = env.fo.foSrBuild_(Object.assign({}, base, { arrival_mode: 'Train' }), { now: IST('2027-01-14', '21:00') });
   assert.ok(train.html.includes('#1F4D3A') && train.html.includes('#B88A2C') && train.html.includes('logo-full-1200.png'), 'green, gold, logo');
+  assert.ok(train.html.includes('Where devotion feels at home') && train.html.includes('&#10022;') && /linear-gradient\(135deg,#7A5518/.test(train.html), 'shared guest header with the gold frame');
+  assert.match(env.fo.foGuestHeader_({ site: 'https://x.test', kicker: 'THE AP VILLAS JOURNAL' }), /THE AP VILLAS JOURNAL/);
   assert.ok(train.html.includes('&lt;b&gt;Sam&lt;/b&gt;') && !train.html.includes('<b>Sam'), 'escaped');
   assert.match(train.html, /tomorrow, Friday, 15 January/); assert.match(train.html, /9:00 AM/);
   assert.match(train.html, /Ujjain Junction/); assert.doesNotMatch(train.html, /Indore airport/);

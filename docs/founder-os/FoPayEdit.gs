@@ -205,10 +205,10 @@ function foPeBuild_(bk, pays, opt) {
   const payRows = list.map(p => `<tr><td style="padding:5px 0;font-size:14px;border-bottom:1px dotted #E6DCC6">${esc(short(p.date))}</td><td style="padding:5px 8px;font-size:14px;border-bottom:1px dotted #E6DCC6">${esc(p.type === 'refund' ? 'Refund' : 'Payment')}${p.method ? ' · ' + esc(p.method) : ''}</td><td style="padding:5px 0;font-size:14px;text-align:right;border-bottom:1px dotted #E6DCC6">${p.type === 'refund' ? '−' : ''}${inr(p.amount)}</td></tr>`).join('');
   const html = `<div style="background:#F6F1E7;padding:24px 12px;font-family:Arial,Helvetica,sans-serif">
   <div style="max-width:620px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #E6DCC6">
-    <div style="background:${green};padding:22px 26px;text-align:center">
+    ${typeof foGuestHeader_ === 'function' ? foGuestHeader_({ site: site }) : `<div style="background:${green};padding:22px 26px;text-align:center">
       <img src="${site}/assets/brand/logo-full-1200.png" alt="AP Villas &amp; Resorts" width="220" style="max-width:220px;background:#fff;border-radius:10px;padding:6px 10px">
       <div style="color:#E8C77A;font:italic 15px Georgia,serif;margin-top:10px">Where devotion feels at home</div>
-    </div>
+    </div>`}
     <div style="padding:24px 26px 30px;color:#1E1B16;line-height:1.55">
       <p style="font-size:17px;margin:0 0 6px">Namaste ${esc(first)} 🙏</p>
       <p style="margin:0 0 4px">We have updated the details of your booking. This summary replaces the payment details in our earlier email.</p>
