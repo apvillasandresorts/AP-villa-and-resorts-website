@@ -138,67 +138,68 @@ function foSrBuild_(f, opt) {
   const mode = String(f.arrival_mode || '');
   const tel = p => 'tel:' + String(p).replace(/[^\d+]/g, '');
 
-  const h2 = t => `<h2 style="font:600 19px Georgia,serif;color:${K.GREEN};margin:28px 0 10px">${t}</h2>`;
+  const h2 = t => `<h2 style="font:600 19px Georgia,serif;color:${K.GREEN};margin:28px 0 10px;padding-bottom:6px;border-bottom:2px solid ${K.GOLD_L};border-image:linear-gradient(90deg,${K.GOLD} 0%,${K.GOLD_L} 40%,rgba(232,199,122,0) 100%) 1">${t}</h2>`;
   const li = (title, text) => `<li style="margin:0 0 9px">${title ? `<b>${title}</b> ` : ''}${text}</li>`;
   const ul = items => `<ul style="padding-left:18px;margin:0;font-size:14.5px">${items.join('')}</ul>`;
   const row = (k, val) => val ? `<tr><td style="padding:5px 14px 5px 0;color:${K.MUTED};font-size:13px;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:5px 0;font-size:15px;color:${K.INK}"><b>${val}</b></td></tr>` : '';
-  const btn = (href, label, solid) => `<a href="${esc(href)}" style="display:inline-block;${solid ? `background:${K.GREEN};color:#fff` : `background:#fff;color:${K.GREEN}`};border:1px solid ${K.GREEN};border-radius:999px;padding:10px 16px;margin:0 6px 8px 0;font:600 14px Arial,Helvetica,sans-serif;text-decoration:none;white-space:nowrap">${label}</a>`;
+  const btn = (href, label, solid) => `<a href="${esc(href)}" style="display:inline-block;${solid ? `background-color:${K.GREEN};background-image:linear-gradient(135deg,#2C6A50 0%,#163A2B 100%);color:#fff` : `background-color:#fff;background-image:linear-gradient(180deg,#FFFFFF 0%,#F6F1E7 100%);color:${K.GREEN}`};border:1px solid ${K.GREEN};border-radius:999px;padding:10px 16px;margin:0 6px 8px 0;font:600 14px Arial,Helvetica,sans-serif;text-decoration:none;white-space:nowrap">${label}</a>`;
 
   // getting here, by how they said they are coming
   const reach = [];
-  if (/flight/i.test(mode)) reach.push(li('From Indore airport:', 'Indore is the nearest airport, about an hour and a half from Ujjain by road. If you would like us to send a car, WhatsApp ' + esc(owner.name) + ' (sedan from ₹2,500, one way; we confirm the exact fare on WhatsApp).'));
+  if (/flight/i.test(mode)) reach.push(li('From Indore airport:', 'Indore is the nearest airport, about an hour and a half from Ujjain by road. If you would like us to send a car, WhatsApp us (sedan from ₹2,500, one way; we confirm the exact fare on WhatsApp).'));
   else if (/train/i.test(mode)) reach.push(li('From Ujjain Junction:', 'autos and e-rickshaws wait outside the station. Agree the fare before you sit, or book a cab on an app.'));
   else if (/own car/i.test(mode)) reach.push(li('Coming by car:', 'private parking is ready for you' + (f.vehicle_number ? ' (we have your vehicle number, ' + esc(f.vehicle_number) + ')' : '') + '. Set your map to the villa, not the temple: the roads around Mahakal get very crowded.'));
   else if (/bus/i.test(mode)) reach.push(li('Coming by bus:', 'autos and e-rickshaws are easy to find at the bus stand. Agree the fare before you sit, or book a cab on an app.'));
   else if (/taxi/i.test(mode)) reach.push(li('Coming by taxi:', 'please give your driver the villa location (below), not the temple. The roads around Mahakal get very crowded.'));
   if (maps || address) reach.push(li('Location:', (address ? esc(address) + '. ' : '') + (maps ? `<a href="${esc(maps)}" style="color:${K.LINK}">Open in Google Maps</a>` : '')));
-  else reach.push(li('Location:', 'WhatsApp ' + (care ? esc(care.name) : 'us') + ' and we will send you the villa pin.'));
-  reach.push(li('About 30 minutes away?', 'Share your live location with ' + (care ? esc(care.name) + ' on WhatsApp' : 'us on WhatsApp') + ', so we can be ready to welcome you at the gate.'));
+  else reach.push(li('Location:', 'WhatsApp our caretaker and we will send you the villa pin.'));
+  reach.push(li('About 30 minutes away?', 'Share your live location with our caretaker on WhatsApp, so we can be ready to welcome you at the gate.'));
   if (early) reach.push(li('Arriving before 10:30 AM?', 'Check-in is from 10:30 AM. WhatsApp us and we will do our best to have the villa ready earlier, if no guest is staying in it before you.'));
 
   const weather = month >= 11 || month <= 2 ? 'Winter mornings and nights in Ujjain are cold, especially before dawn if you go for Bhasma Aarti. A shawl or jacket helps.'
     : month <= 6 ? 'Afternoons in Ujjain get very hot. Carry water, and plan temple visits for early morning or evening.'
     : month <= 9 ? 'It is the rainy season. Carry an umbrella and expect wet, busy roads.' : 'Days are pleasant and evenings cool. Early mornings can be chilly for Bhasma Aarti.';
   const aware = [
-    li('Book temple services only through official channels.', 'Bhasma Aarti, darshan and puja are booked on the Mahakaleshwar temple\'s official website or at the temple counters. People near the temple may offer "VIP" or quick darshan for money: please say no politely. Ujjain police have shut down fake booking websites and caught fake VIP passes. ' + (care ? esc(care.name) : 'Your caretaker') + ' will show you the right way.'),
+    li('Book temple services only through official channels.', 'Bhasma Aarti, darshan and puja are booked on the Mahakaleshwar temple\'s official website or at the temple counters. People near the temple may offer "VIP" or quick darshan for money: please say no politely. Ujjain police have shut down fake booking websites and caught fake VIP passes. Our caretaker will show you the right way.'),
     li('Phones stay outside.', 'Mobile phones are not allowed inside the Mahakal temple. Leave phones, leather items and big bags at the villa.'),
     li('For Bhasma Aarti,', 'men usually wear a dhoti and women a saree or other traditional clothes. Carry the same photo ID you used to book.'),
     li('Crowds:', 'Mondays, weekends and festival days are the busiest. Keep wallets, phones and children close in the queues and markets.'),
     li('Weather:', weather),
   ];
   const around = [
-    li('Mahakal shuttle:', 'available for in-house guests. Ask ' + (care ? esc(care.name) : 'your caretaker') + ' for the timing.'),
+    li('Mahakal shuttle:', 'available for in-house guests. Ask our caretaker for the timing.'),
     li('Autos and e-rickshaws', 'are the easiest way to hop between temples, ghats and markets. Agree the fare before you sit.'),
     li('A car for the day:', 'for Kal Bhairav, Mangalnath, Harsiddhi, Ram Ghat and more, we can arrange a car (half-day temple tour from ₹2,500, full day from ₹3,500; we confirm the exact fare on WhatsApp). <a href="' + esc(site) + '/travel.html" style="color:' + K.LINK + '">See trips</a>'),
   ];
   const villaBits = [
     li('Breakfast:', 'orders are taken from 7 AM to 9 AM: poha, samosa, jalebi, bread toast, with tea or coffee.'),
     li('Drinking water:', 'bottled pure RO water with added minerals, UV and carbon filtered.'),
-    li('Wi-Fi:', wifi && wifi.name ? 'network <b>' + esc(wifi.name) + '</b>, password <b>' + esc(wifi.password) + '</b>.' : (care ? esc(care.name) : 'your caretaker') + ' will share the network and password when you arrive.'),
+    li('Wi-Fi:', wifi && wifi.name ? 'network <b>' + esc(wifi.name) + '</b>, password <b>' + esc(wifi.password) + '</b>.' : 'Our caretaker will share the network and password when you arrive.'),
     li('House rules:', 'no smoking and no alcohol at the villas, so every family can stay in peace. Check-out is by 9:30 AM.'),
   ];
-  const who = (name, role, phone, wa, note, bg) => `<tr><td style="padding:11px 12px;background:${bg};border-radius:10px;vertical-align:top">
-      <b style="color:${K.GREEN}">${esc(name)} · ${role}</b><br><a href="${esc(tel(phone))}" style="color:${K.LINK};font-size:16px;font-weight:bold;text-decoration:none">${esc(phone)}</a> · <a href="https://wa.me/${esc(wa)}" style="color:${K.WA}">WhatsApp</a><br>
+  const who = (role, phone, wa, note, bg, bg2) => `<tr><td style="padding:13px 14px;background-color:${bg};background-image:linear-gradient(135deg,${bg} 0%,${bg2} 100%);border-radius:12px;border:1px solid ${K.LINE};vertical-align:top">
+      <b style="color:${K.GREEN};font:600 16px Georgia,serif">${role}</b><br><a href="${esc(tel(phone))}" style="color:${K.LINK};font-size:16px;font-weight:bold;text-decoration:none">${esc(phone)}</a> · <a href="https://wa.me/${esc(wa)}" style="color:${K.WA}">WhatsApp</a><br>
       <span style="font-size:13px;color:${K.MUTED}">${note}</span></td></tr>`;
 
   const html = `<!doctype html><html><body style="margin:0;padding:0;background:${K.CREAM}">
 <div style="display:none;max-height:0;overflow:hidden">We are getting ${esc(villa)} ready for you. Arriving ${esc(when)}, around ${time12(plan.time)}.</div>
-<div style="background:${K.CREAM};padding:22px 10px;font-family:Arial,Helvetica,sans-serif">
-  <div style="max-width:620px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid ${K.LINE}">
-    <div style="background:${K.GREEN};padding:22px 26px;text-align:center">
+<div style="background-color:${K.CREAM};background-image:linear-gradient(180deg,#EADFC6 0%,${K.CREAM} 260px);padding:22px 10px;font-family:Arial,Helvetica,sans-serif">
+  <div style="max-width:620px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid ${K.LINE};box-shadow:0 8px 28px rgba(31,77,58,.12)">
+    <div style="background-color:${K.GREEN};background-image:linear-gradient(135deg,#163A2B 0%,${K.GREEN} 45%,#2C6A50 100%);padding:26px 26px 24px;text-align:center">
       <img src="${esc(site)}/assets/brand/logo-full-1200.png" alt="AP Villas &amp; Resorts" width="220" style="max-width:220px;background:#fff;border-radius:10px;padding:6px 10px">
       <div style="color:${K.GOLD_L};font:italic 15px Georgia,serif;margin-top:10px">Where devotion feels at home</div>
     </div>
+    <div style="height:4px;background-color:${K.GOLD};background-image:linear-gradient(90deg,#8C6420 0%,${K.GOLD_L} 50%,#8C6420 100%);font-size:0;line-height:0">&nbsp;</div>
     <div style="padding:24px 26px 30px;color:${K.INK};line-height:1.55">
       <div style="font:bold 11px Arial,Helvetica,sans-serif;letter-spacing:.16em;color:${K.GOLD}">YOUR STAY IS READY</div>
       <p style="font:600 22px Georgia,serif;color:${K.GREEN};margin:6px 0 8px">Namaste ${esc(first)} 🙏 welcome to Ujjain</p>
       <p style="margin:0 0 6px">We are getting <b>${esc(villa)}</b> ready for you, and we look forward to welcoming your family ${esc(when)}, around <b>${time12(plan.time)}</b>.</p>
       <p style="margin:0;color:${K.MUTED};font-size:14px">A few things below will make your arrival and your darshan easy. If your plans change, just reply or WhatsApp us.</p>
 
-      <table style="border-collapse:collapse;margin:16px 0 4px;background:${K.CREAM2};border-radius:12px;width:100%"><tr><td style="padding:12px 14px">
+      <table style="border-collapse:separate;margin:16px 0 4px;background-color:${K.CREAM2};background-image:linear-gradient(135deg,#FFFCF5 0%,#F7EDD6 100%);border:1px solid ${K.LINE};border-left:4px solid ${K.GOLD};border-radius:12px;width:100%"><tr><td style="padding:12px 14px">
         <table style="border-collapse:collapse">${row('Villa', esc(villa))}${row('Arriving', esc(dayName(f.checkin_date)) + ', around ' + time12(plan.time))}${row('Check-out', f.checkout_date ? esc(dayName(f.checkout_date)) + ', by 9:30 AM' : '')}${row('Guests', esc(guests))}${row('Reference', esc(f.ref))}</table>
       </td></tr></table>
-      <p style="margin:14px 0 0">${maps ? btn(maps, 'Open villa in Maps', true) : ''}${care ? btn('https://wa.me/' + care.wa, 'WhatsApp ' + esc(care.name), !maps) : ''}${btn('https://wa.me/' + owner.wa, 'WhatsApp ' + esc(owner.name), !maps && !care)}</p>
+      <p style="margin:14px 0 0">${maps ? btn(maps, 'Open villa in Maps', true) : ''}${care ? btn('https://wa.me/' + care.wa, 'WhatsApp caretaker', !maps) : ''}${btn('https://wa.me/' + owner.wa, 'WhatsApp owner', !maps && !care)}</p>
 
       ${h2('Getting here')}
       ${ul(reach)}
@@ -214,8 +215,8 @@ function foSrBuild_(f, opt) {
 
       ${h2('Who to call')}
       <table style="border-collapse:collapse;width:100%">
-        ${care ? who(care.name, 'Caretaker', care.phone, care.wa, 'At the villa: arrival and keys, Wi-Fi, housekeeping, shuttle and Bhasma Aarti help.', K.CREAM2) + '<tr><td style="height:8px"></td></tr>' : ''}
-        ${who(owner.name, 'Owner', owner.phone, owner.wa, 'Food orders, cars and trips, payments, and any change to your stay.', K.MINT)}
+        ${care ? who('Caretaker', care.phone, care.wa, 'At the villa: arrival and keys, Wi-Fi, housekeeping, shuttle and Bhasma Aarti help.', '#FFFDF8', '#F5EBD3') + '<tr><td style="height:8px"></td></tr>' : ''}
+        ${who('Owner', owner.phone, owner.wa, 'Food orders, cars and trips, payments, and any change to your stay.', '#FBFDFC', '#E3EEE8')}
       </table>
 
       <p style="margin:28px 0 0">May Baba Mahakal bless your family with a peaceful darshan. See you soon! Har Har Mahadev 🙏</p>
@@ -228,7 +229,7 @@ function foSrBuild_(f, opt) {
   const section = (t, items) => '\n' + t + '\n' + items.map(x => '- ' + plain(x).trim()).join('\n') + '\n';
   const text = `Namaste ${first}, welcome to Ujjain.\n\nWe are getting ${villa} ready for you, and we look forward to welcoming your family ${when}, around ${time12(plan.time)}.\nReference: ${f.ref}\n` +
     section('Getting here', reach) + section('Ujjain: good to know', aware) + section('Getting around', around) + section('At your villa', villaBits) +
-    `\nWho to call\n${care ? '- ' + care.name + ' (caretaker): ' + care.phone + '\n' : ''}- ${owner.name} (owner): ${owner.phone}\n\nHar Har Mahadev!\n${owner.name}\nAP Villas & Resorts, Ujjain\n${site}`;
+    `\nWho to call\n${care ? '- Caretaker: ' + care.phone + '\n' : ''}- Owner: ${owner.phone}\n\nHar Har Mahadev!\n${owner.name}\nAP Villas & Resorts, Ujjain\n${site}`;
   return { subject: `Your stay is ready, ${first} 🙏 ${villa === 'your villa' ? '' : villa + ', '}${Utilities.formatDate(new Date(f.checkin_date + 'T12:00:00+05:30'), FO.TZ, 'd MMM')} · AP Villas & Resorts`, html, text };
 }
 
