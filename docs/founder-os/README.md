@@ -451,3 +451,10 @@ Founder OS → **Cameras** (founder and Founder OS managers): Live view, Events 
   are not built (recording is EZVIZ CloudPlay, a paid EZVIZ plan, only if the owner chooses it). Keep cameras out of guest rooms and bathrooms.
 - **Go live:** paste `FoStaffManager.gs` and `FoCameras.gs` as new files (after FoStaff), update `FoCore.gs` (StaffLogins `role` column, CameraLog tab, the
   camera route and hourly hooks) and `FoStaff.gs` (role, manager routes hook, manager email), then deploy a new version on the same deployment.
+
+## Stay-ready guest email · `docs/founder-os/FoStayReady.gs` (Jan 2027)
+- checkin.html asks "Expected arrival time at the villa" (required, starts empty); Code.gs stores it in the "Arrival time" column as before.
+- `foSrTick` (every 15 minutes, created by `foSrSetup()`) sends each guest one "Your stay is ready" email 6 hours before that time: stay summary, getting here (by the guest's "Coming by" answer), Ujjain good-to-know, getting around, villa basics, who to call. Night rule: 10 PM to 7 AM moves it to 7 AM, or to 9 PM the evening before when 7 AM is under 3 hours before arrival. No time given = 10:30 AM.
+- Skips: no email, TEST guest, booking cancelled / no-show in Founder OS, arrival passed, already sent for that email and date. Log: StayReadyMails tab; sent mails go on the booking history.
+- Stop: Script property `FO_SR_OFF` = `1`. Sample to yourself: `testStayReadyEmail()`.
+- Install: paste as a NEW file LAST (after FoWaBrief), deploy, run `foSrSetup()` once. Nothing else changes.

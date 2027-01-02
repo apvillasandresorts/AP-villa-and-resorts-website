@@ -64,6 +64,7 @@
 .ci-balance { margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--navy); }
 .ci-balance b { color: var(--saffron); }
 .ci-hint { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+.ci-fieldhint { display: block; font-size: 12px; line-height: 1.35; color: var(--muted); margin-top: 5px; font-weight: 400; }
 .ci-foreign { margin-top: 18px; }
 .ci-member { display: grid; grid-template-columns: 2fr 0.9fr 1fr 1.4fr; gap: 8px 10px; align-items: end; margin-bottom: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #FDFBF6; }
 .ci-member__head { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--navy); }
@@ -189,8 +190,9 @@ body.ci-page.has-m-bar { padding-bottom: 0 !important; }
             </select></label>
           <label><span class="ci-l">Check-in date <b>*</b></span>
             <input enterkeyhint="next" name="checkin_date" type="date" required></label>
-          <label><span class="ci-l">Expected arrival time</span>
-            <input enterkeyhint="next" name="arrival_time" type="time" value="10:30"></label>
+          <label><span class="ci-l">Expected arrival time at the villa <b>*</b></span>
+            <input enterkeyhint="next" name="arrival_time" type="time" required>
+            <small class="ci-fieldhint">Check-in is from 10:30 AM. We send your stay-ready note with directions about 6 hours before you arrive.</small></label>
           <label><span class="ci-l">Check-out date <b>*</b></span>
             <input enterkeyhint="next" name="checkout_date" type="date" required></label>
           <label><span class="ci-l">Adults (18+) <b>*</b></span>
