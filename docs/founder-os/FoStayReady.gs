@@ -214,7 +214,7 @@ function foSrBuild_(f, opt) {
       ${ul(villaBits)}
 
       ${h2('Who to call')}
-      <table style="border-collapse:collapse;width:100%">
+      <table style="border-collapse:separate;border-spacing:0;width:100%">
         ${care ? who('Caretaker', care.phone, care.wa, 'At the villa: arrival and keys, Wi-Fi, housekeeping, shuttle and Bhasma Aarti help.', '#FFFDF8', '#F5EBD3') + '<tr><td style="height:8px"></td></tr>' : ''}
         ${who('Owner', owner.phone, owner.wa, 'Food orders, cars and trips, payments, and any change to your stay.', '#FBFDFC', '#E3EEE8')}
       </table>
