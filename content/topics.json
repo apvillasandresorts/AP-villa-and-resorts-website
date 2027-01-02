@@ -911,7 +911,7 @@
       "keyword": "ujjain to sanchi",
       "intent": "travel",
       "cluster": "day-trips",
-      "status": "queued"
+      "status": "published"
     },
     {
       "slug": "ujjain-to-sanchi",
@@ -1551,6 +1551,14 @@
       "keyword": "magh purnima 2027",
       "intent": "informational",
       "cluster": "festivals",
+      "status": "published"
+    },
+    {
+      "slug": "haridwar-to-ujjain",
+      "title": "Haridwar to Ujjain: Direct Trains, Distance and Road Plan",
+      "keyword": "haridwar to ujjain",
+      "intent": "informational",
+      "cluster": "how-to-reach",
       "status": "published"
     }
   ]
