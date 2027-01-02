@@ -1027,7 +1027,13 @@
    ],
    "youtube_title": "Winter in Ujjain? Try garadu after aarti #Shorts",
    "exploring": true,
-   "status": "made"
+   "status": "uploaded",
+   "youtube_id": "6GU8erL2H30",
+   "youtube_url": "https://www.youtube.com/shorts/6GU8erL2H30",
+   "youtube_status": "public",
+   "youtube_publish_at": null,
+   "mode": "public",
+   "files_sha": "bc3409d8a6660e47f328ecf69c00bdd8bd39f465"
   }
  ],
  "updated_at": "2027-01-02T11:55:47Z"
