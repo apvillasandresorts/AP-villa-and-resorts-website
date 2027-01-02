@@ -7598,6 +7598,62 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "credit": "Photo: Diego Delso / Wikimedia Commons, CC BY-SA 3.0"
+    },
+    {
+      "path": "images/blog/magh-purnima-2027-ujjain/kumbh-mela-2019-india-46354081375.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "magh purnima",
+        "snan",
+        "prayagraj",
+        "river bathing"
+      ],
+      "alt": "Pilgrims bathing in the river Ganges at the Kumbh Mela, Prayagraj, February 2019",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Kumbh_Mela_2019,_India_(46354081375).jpg",
+      "author": "Ninara from Helsinki, Finland",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "credit": "Photo: Ninara from Helsinki, Finland / Wikimedia Commons, CC BY 2.0"
+    },
+    {
+      "path": "images/blog/magh-purnima-2027-ujjain/kumbh-mela-2019-india-46354090245.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "magh purnima",
+        "snan",
+        "prayagraj",
+        "river bathing"
+      ],
+      "alt": "Devotees taking a holy dip in the Ganges during the Kumbh Mela at Prayagraj, February 2019",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Kumbh_Mela_2019,_India_(46354090245).jpg",
+      "author": "Ninara from Helsinki, Finland",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "credit": "Photo: Ninara from Helsinki, Finland / Wikimedia Commons, CC BY 2.0"
+    },
+    {
+      "path": "images/blog/magh-purnima-2027-ujjain/kumbh-mela-2019-india-46354084885.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "magh purnima",
+        "prayagraj",
+        "river bathing"
+      ],
+      "alt": "Crowds of pilgrims and stalls on the sandy riverbank at the Kumbh Mela, Prayagraj, February 2019",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Kumbh_Mela_2019,_India_(46354084885).jpg",
+      "author": "Ninara from Helsinki, Finland",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "credit": "Photo: Ninara from Helsinki, Finland / Wikimedia Commons, CC BY 2.0"
     }
   ]
 }
