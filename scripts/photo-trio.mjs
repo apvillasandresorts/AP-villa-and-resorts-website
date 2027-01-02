@@ -34,7 +34,9 @@ for (const file of files) {
   const villaPhotos = lib.filter(p => /^villas\/[^/]+\//.test(p.path) && p.villa && p.villa !== 'none');
   const rudList = rank(villaPhotos.filter(p => p.path.startsWith('villas/rudrangan/')));
   // a good room photo over a bathroom or wall detail when it is shown at most once more than the least-shown one
-  const rud = rudList.find(o => score(o.p) === 0 && o.n <= rudList[0].n + 1) || rudList[0];
+  // the section sells the stay: a bed or living space, never a close-up of a fitting (an air conditioner, a basin)
+  const showy = o => /\bbed\b|living|lounge|garden|pool|facade|terrace|balcony/i.test(o.p.alt) && !/^(split )?air conditioner|washbasin|toilet|shower/i.test(o.p.alt);
+  const rud = rudList.find(showy) || rudList[0];   // least-shown photo that shows a bed or living space
   const others = rank(villaPhotos.filter(p => !p.path.startsWith('villas/rudrangan/') && !p.path.startsWith('villas/Rudrangan')));
   // only photos no other post shows yet (owner rule); once our other villas' photos are all used, the section keeps one photo
   const fresh = others.filter(o => o.n === 0);
