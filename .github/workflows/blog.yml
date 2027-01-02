@@ -83,6 +83,9 @@ jobs:
           published=$(node -e "const p=require('./content/published.json').posts;console.log(p.filter(x=>String(x.source).startsWith('ai-pipeline')&&String(x.date).startsWith('$month')).length)")
           pending_slugs=$(gh pr list --state open --search "head:blog/" --json headRefName --jq '[.[].headRefName | sub("^blog/";"")] | join(",")')
           pending=$(gh pr list --state open --search "head:blog/" --json number --jq 'length')
+          # only drafts from the last 3 days stop the autopilot: older failed drafts stay open for the owner but no longer
+          # block every later run (3 drafts from 23 Dec 2026 stopped all posting until 2 Jan 2027)
+          recent=$(gh pr list --state open --search "head:blog/" --json createdAt --jq '[.[] | select(.createdAt > (now - 259200 | todate))] | length')
           echo "Published by pipeline this month: $published, open blog PRs: $pending, cap: $MAX_POSTS_PER_MONTH"
           echo "pending_slugs=$pending_slugs" >> "$GITHUB_OUTPUT"
           pending_titles=$(gh pr list --state open --search "head:blog/" --json title --jq '[.[].title | sub("^New post: ";"")] | join(" | ")' | tr -d '"')
@@ -101,8 +104,8 @@ jobs:
           elif [ "$EVENT" = "schedule" ] && [ "$done_today" -ge "$DAILY_POSTS" ]; then
             echo "::notice::Already $done_today posts today. Skipping."
             skip=true
-          elif [ "$EVENT" = "schedule" ] && [ "$pending" -ge 3 ]; then
-            echo "::notice::$pending blog PRs failed their checks and wait for fixes ($pending_slugs). Skipping so they don't pile up."
+          elif [ "$EVENT" = "schedule" ] && [ "$recent" -ge 3 ]; then
+            echo "::notice::$recent blog PRs from the last 3 days failed their checks and wait for fixes ($pending_slugs). Skipping so they don't pile up."
             skip=true
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
@@ -354,6 +357,9 @@ jobs:
             major Indian news) and link it inline and in the Sources list, or soften/remove the detail.
             For a villa claim not in content/business-facts.json: remove it or reword it to what the file supports.
             For a REPEAT photo in validate.txt: replace it with one no other post shows (see `node scripts/photo-unique.mjs --used`; new Commons photos via node scripts/commons-photo.mjs), keep captions true and credited.
+            Then read the whole post once more and treat every other specific claim the same way (dates, rituals and customs,
+            "most" or "best-known" claims, weather, crowds): link a reliable source or soften it to what a source supports.
+            The review runs again on the whole post and flags any new claim it finds, not only the ones listed here.
             Keep the FAQ JSON-LD identical to the visible FAQ. Keep the post 1,400-2,200 words.
             If you change the post text, update blog/narration/${{ needs.write.outputs.slug }}.hi.json to match (same block count).
             Only edit blog/${{ needs.write.outputs.slug }}.html, its narration file (and content/published.json "sources" if you add sources;
@@ -435,6 +441,9 @@ jobs:
             major Indian news) and link it inline and in the Sources list, or soften/remove the detail.
             For a villa claim not in content/business-facts.json: remove it or reword it to what the file supports.
             For a REPEAT photo in validate.txt: replace it with one no other post shows (see `node scripts/photo-unique.mjs --used`; new Commons photos via node scripts/commons-photo.mjs), keep captions true and credited.
+            Then read the whole post once more and treat every other specific claim the same way (dates, rituals and customs,
+            "most" or "best-known" claims, weather, crowds): link a reliable source or soften it to what a source supports.
+            The review runs again on the whole post and flags any new claim it finds, not only the ones listed here.
             Keep the FAQ JSON-LD identical to the visible FAQ. Keep the post 1,400-2,200 words.
             If you change the post text, update blog/narration/${{ needs.write.outputs.slug }}.hi.json to match (same block count).
             Only edit blog/${{ needs.write.outputs.slug }}.html, its narration file (and content/published.json "sources" if you add sources;
