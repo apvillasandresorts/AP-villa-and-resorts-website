@@ -1,0 +1,149 @@
+{
+ "hook": {
+  "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+  "lines": [
+   "Mahakal *tonight*? Be inside by 10",
+   "The Shayan aarti plan"
+  ],
+  "label": null,
+  "credit": "Photo: Wikimedia Commons, CC0",
+  "particles": true
+ },
+ "shots": [
+  {
+   "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-temple-courtyard-ujjain.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "leak",
+   "credit": "Photo: Gyanendra Singh Chauhan (Panoramio) / Wikimedia Commons, CC BY 3.0",
+   "particles": true
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4011.jpg",
+   "layout": "full",
+   "move": "drift_right",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "images/blog/mahakal-game/a-version-from-the-ravi-varma-press-shankar-c-1910-s.jpg",
+   "layout": "full",
+   "move": "rise",
+   "transition": "fade",
+   "credit": "Photo: Wikimedia Commons, public domain",
+   "particles": true
+  },
+  {
+   "photo": "villas/rudrangan/IMG_3997.jpg",
+   "layout": "frame",
+   "move": "pull",
+   "transition": "cut",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "images/blog/ujjain-omkareshwar-3-day-itinerary/ujjain-ram-ghat-9840921865.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "cut",
+   "credit": "Photo: Arian Zwegers from Brussels, Belgium / Wikimedia Commons, CC BY 2.0",
+   "particles": true
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-15.jpg",
+   "layout": "full",
+   "move": "drift_right",
+   "transition": "zoom",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-07.jpg",
+   "layout": "stack",
+   "move": "drift_left",
+   "transition": "fade",
+   "credit": null,
+   "particles": false,
+   "photos": [
+    "villas/rudrangan/rudrangan-2026-08.jpg",
+    "villas/rudrangan/IMG_4013.jpg"
+   ]
+  },
+  {
+   "photo": "villas/rudrangan/IMG_4015.jpg",
+   "layout": "full",
+   "move": "pull",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  }
+ ],
+ "captions": [
+  {
+   "text": "Shayan *aarti*, about 10:30 PM",
+   "sub": "Sources differ, confirm on the day",
+   "shots": [
+    0,
+    1
+   ],
+   "group": [
+    0,
+    2
+   ]
+  },
+  {
+   "text": "Last Mahakal Lok entry: *10 PM*",
+   "sub": "Join the queue by 9 to 9:30",
+   "shots": [
+    2,
+    3
+   ],
+   "group": [
+    2,
+    4
+   ]
+  },
+  {
+   "text": "Do *Ram Ghat* before, not after",
+   "sub": "Keep children off the edge in the dark",
+   "shots": [
+    4,
+    5
+   ],
+   "group": [
+    4,
+    6
+   ]
+  },
+  {
+   "text": "Home in *minutes*, not a long ride",
+   "sub": "Rudrangan Suites, within 2 km of Mahakaleshwar",
+   "shots": [
+    6,
+    7
+   ],
+   "group": [
+    6,
+    8
+   ]
+  }
+ ],
+ "beats_per_shot": [
+  4,
+  2,
+  2,
+  4,
+  2,
+  4
+ ],
+ "endcard": {
+  "tag": "Where devotion feels at home",
+  "cta": "Book direct on WhatsApp",
+  "seconds": 3.6
+ },
+ "music_style": "devotional",
+ "drop_at": 2.609,
+ "music": "reels-data/reels/2027-01-02-5/music.wav",
+ "max_seconds": 32.7
+}

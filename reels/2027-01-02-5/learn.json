@@ -1,0 +1,251 @@
+{
+ "format": "festival_countdown",
+ "format_idea": "Countdown to the next big date (New Year, Mahashivratri, Simhastha 2028)",
+ "format_reason": {
+  "draw": 0.823,
+  "wins": 1,
+  "losses": 0,
+  "exploring": true
+ },
+ "post_hour_ist": "12",
+ "length": "medium",
+ "length_seconds": [
+  24,
+  35
+ ],
+ "measured_reels": 10,
+ "leaderboard": {
+  "format": [
+   {
+    "value": "festival_countdown",
+    "wins": 1,
+    "losses": 0,
+    "rate": 0.67
+   },
+   {
+    "value": "guide_tip",
+    "wins": 2,
+    "losses": 1,
+    "rate": 0.6
+   },
+   {
+    "value": "itinerary_fast",
+    "wins": 1,
+    "losses": 1,
+    "rate": 0.5
+   },
+   {
+    "value": "mistakes_list",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   },
+   {
+    "value": "mahakal_story",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   },
+   {
+    "value": "pov_time",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   }
+  ],
+  "topic": [
+   {
+    "value": "mahakal-entry-gate-exit",
+    "wins": 1,
+    "losses": 0,
+    "rate": 0.67
+   },
+   {
+    "value": "makar-sankranti-2027-countdown",
+    "wins": 1,
+    "losses": 0,
+    "rate": 0.67
+   },
+   {
+    "value": "fake-hotel-booking-checklist",
+    "wins": 1,
+    "losses": 0,
+    "rate": 0.67
+   },
+   {
+    "value": "ujjain-omkareshwar-day-trip",
+    "wins": 1,
+    "losses": 0,
+    "rate": 0.67
+   },
+   {
+    "value": "winter-bhasma-aarti-mistakes",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   },
+   {
+    "value": "ujjain-2-days-every-stop",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   },
+   {
+    "value": "why-mahakal-faces-south",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   },
+   {
+    "value": "kal-bhairav-darshan-tip",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   },
+   {
+    "value": "new-years-eve-ram-ghat-aarti",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   }
+  ],
+  "song_source": [
+   {
+    "value": "own",
+    "wins": 4,
+    "losses": 5,
+    "rate": 0.45
+   }
+  ],
+  "length": [
+   {
+    "value": "medium",
+    "wins": 2,
+    "losses": 1,
+    "rate": 0.6
+   },
+   {
+    "value": "short",
+    "wins": 2,
+    "losses": 4,
+    "rate": 0.38
+   }
+  ],
+  "hour": [
+   {
+    "value": "21",
+    "wins": 1,
+    "losses": 0,
+    "rate": 0.67
+   },
+   {
+    "value": "11",
+    "wins": 2,
+    "losses": 2,
+    "rate": 0.5
+   },
+   {
+    "value": "18",
+    "wins": 1,
+    "losses": 1,
+    "rate": 0.5
+   },
+   {
+    "value": "07",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   },
+   {
+    "value": "14",
+    "wins": 0,
+    "losses": 1,
+    "rate": 0.33
+   }
+  ]
+ },
+ "best_reels": [
+  {
+   "date": "2026-12-30",
+   "format": "guide_tip",
+   "topic": "mahakal-entry-gate-exit",
+   "hook": "Which gate for Mahakal darshan? / Going this week? Read this",
+   "song": "own:cinematic:12303",
+   "reach": 42
+  },
+  {
+   "date": "2026-12-30",
+   "format": "guide_tip",
+   "topic": "fake-hotel-booking-checklist",
+   "hook": "Booking an Ujjain stay online? / Read this before you pay",
+   "song": "own:cinematic:12305",
+   "reach": 40
+  },
+  {
+   "date": "2026-12-30",
+   "format": "festival_countdown",
+   "topic": "makar-sankranti-2027-countdown",
+   "hook": "Sankranti is *16 days* away / Planning Ujjain for 15 January?",
+   "song": "own:devotional:12304",
+   "reach": 32
+  },
+  {
+   "date": "2026-12-31",
+   "format": "itinerary_fast",
+   "topic": "ujjain-omkareshwar-day-trip",
+   "hook": "Ujjain to *Omkareshwar* / in one day? Save this plan",
+   "song": "own:cinematic:12312",
+   "reach": 8
+  },
+  {
+   "date": "2026-12-31",
+   "format": "guide_tip",
+   "topic": "kal-bhairav-darshan-tip",
+   "hook": "Going to *Kal Bhairav*? / Know this before you queue",
+   "song": "own:devotional:12313",
+   "reach": 6
+  }
+ ],
+ "worst_reels": [
+  {
+   "date": "2026-12-28",
+   "format": "pov_time",
+   "topic": "harsiddhi-evening-aarti",
+   "hook": "It's 7 PM in Ujjain / and you're at Harsiddhi",
+   "song": "own:cinematic:28",
+   "reach": 0
+  },
+  {
+   "date": "2026-12-30",
+   "format": "mistakes_list",
+   "topic": "winter-bhasma-aarti-mistakes",
+   "hook": "First Bhasma Aarti in *winter*? / 4 mistakes to skip",
+   "song": "own:cinematic:12301",
+   "reach": 0
+  },
+  {
+   "date": "2026-12-30",
+   "format": "itinerary_fast",
+   "topic": "ujjain-2-days-every-stop",
+   "hook": "2 days in Ujjain? / Save this plan",
+   "song": "own:cinematic:12302",
+   "reach": 0
+  },
+  {
+   "date": "2026-12-31",
+   "format": "pov_time",
+   "topic": "new-years-eve-ram-ghat-aarti",
+   "hook": "It's 6 PM on the last day of 2026 / and you're at Ram Ghat",
+   "song": "own:devotional:12314",
+   "reach": 3
+  },
+  {
+   "date": "2026-12-31",
+   "format": "mahakal_story",
+   "topic": "why-mahakal-faces-south",
+   "hook": "Why does Mahakal face *south*? / The legend, in 20 seconds",
+   "song": "own:devotional:12311",
+   "reach": 5
+  }
+ ]
+}
