@@ -972,7 +972,13 @@
    ],
    "youtube_title": "A boy's prayer brought Mahakal to Ujjain: the legend #Shorts",
    "exploring": true,
-   "status": "made"
+   "status": "uploaded",
+   "youtube_id": "ljsoWZO2VnQ",
+   "youtube_url": "https://www.youtube.com/shorts/ljsoWZO2VnQ",
+   "youtube_status": "public",
+   "youtube_publish_at": null,
+   "mode": "public",
+   "files_sha": "9760ef21326f4e4d39bd518ba280a6b1ea858561"
   }
  ],
  "updated_at": "2027-01-02T07:12:27Z"
