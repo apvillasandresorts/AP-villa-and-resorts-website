@@ -7654,6 +7654,75 @@
       "license": "CC BY 2.0",
       "license_url": "https://creativecommons.org/licenses/by/2.0",
       "credit": "Photo: Ninara from Helsinki, Finland / Wikimedia Commons, CC BY 2.0"
+    },
+    {
+      "path": "images/blog/haridwar-to-ujjain/sunrise-view-of-har-ki-pauri-haridwar.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "haridwar",
+        "har ki pauri",
+        "ganga",
+        "ghat"
+      ],
+      "alt": "Sunrise over the ghat at Har-ki-Pauri on the Ganga, Haridwar",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sunrise_view_of_Har-ki-pauri,_Haridwar.jpg",
+      "author": "Wolfgang Maehr from Oslo, Norway",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "credit": "Photo: Wolfgang Maehr from Oslo, Norway / Wikimedia Commons, CC BY 2.0"
+    },
+    {
+      "path": "images/blog/haridwar-to-ujjain/roorkee-railway-station.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "roorkee",
+        "railway station",
+        "train"
+      ],
+      "alt": "Platform and station building of Roorkee Railway Station, Uttarakhand",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Roorkee_Railway_Station.JPG",
+      "author": "Sanyam Bahga",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "credit": "Photo: Sanyam Bahga / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "path": "images/blog/haridwar-to-ujjain/temple-at-har-ki-pauri-haridwar.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [
+        "haridwar",
+        "har ki pauri",
+        "temple"
+      ],
+      "alt": "Old temples on the bank of the Ganga at Har Ki Pauri, Haridwar",
+      "shows_temple": true,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Temple_at_Har_Ki_Pauri,_Haridwar.jpg",
+      "author": "Rishabh Mathur from Bangalore, India",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "credit": "Photo: Rishabh Mathur from Bangalore, India / Wikimedia Commons, CC BY 2.0"
+    },
+    {
+      "path": "images/blog/haridwar-to-ujjain/trains-at-haridwar-railway-station.jpg",
+      "villa": "none",
+      "villa_name": "Not an AP Villas property",
+      "tags": [],
+      "alt": "Trains standing at the platforms of Haridwar Railway Station",
+      "shows_temple": false,
+      "source": "wikimedia-commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Trains_at_Haridwar_Railway_Station.jpg",
+      "author": "taylorandayumi",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "credit": "Photo: taylorandayumi / Wikimedia Commons, CC BY 2.0"
     }
   ]
 }
