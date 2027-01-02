@@ -34,8 +34,8 @@
    "mode": "preview",
    "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0",
    "metrics": {
-    "age_hours": 133.6,
-    "read_at": "2027-01-02T07:02Z"
+    "age_hours": 138.3,
+    "read_at": "2027-01-02T11:46Z"
    },
    "score": {
     "reach": 0,
@@ -80,8 +80,8 @@
    "mode": "private",
    "files_sha": "abe98e99ced8e9604b99dcd77a9eb63455dd0f24",
    "metrics": {
-    "age_hours": 74.7,
-    "read_at": "2027-01-02T07:02Z"
+    "age_hours": 79.4,
+    "read_at": "2027-01-02T11:46Z"
    },
    "score": {
     "reach": 0,
@@ -131,8 +131,8 @@
    "mode": "private",
    "files_sha": "c87e2cc9c368ae9a29bb19b46fb3ecd93ff6f863",
    "metrics": {
-    "age_hours": 74.4,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 79.2,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -189,8 +189,8 @@
    "mode": "public",
    "files_sha": "13325345789cc1cc36fde69dcee762acf8eced4f",
    "metrics": {
-    "age_hours": 74.2,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 78.9,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
      "views": 42,
      "likes": 8,
@@ -247,10 +247,10 @@
    "mode": "public",
    "files_sha": "0fb948175da905cdf309ea5f4d984e208ab33514",
    "metrics": {
-    "age_hours": 71.7,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 76.4,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
-     "views": 27,
+     "views": 32,
      "likes": 1,
      "comments": 0,
      "avg_view_pct": 78.78,
@@ -259,7 +259,7 @@
     }
    },
    "score": {
-    "reach": 27,
+    "reach": 32,
     "baseline": 0.0,
     "win": true,
     "engagement": 1
@@ -306,10 +306,10 @@
    "mode": "public",
    "files_sha": "c720595086b07551e2ee19477ab7313ff053bf33",
    "metrics": {
-    "age_hours": 66.6,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 71.4,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
-     "views": 39,
+     "views": 40,
      "likes": 0,
      "comments": 0,
      "avg_view_pct": 79.76,
@@ -318,7 +318,7 @@
     }
    },
    "score": {
-    "reach": 39,
+    "reach": 40,
     "baseline": 0,
     "win": true,
     "engagement": 0
@@ -365,8 +365,8 @@
    "mode": "public",
    "files_sha": "b7e4f91d28506b1a4043db8d53ac9a2b19357160",
    "metrics": {
-    "age_hours": 60.1,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 64.9,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
      "views": 5,
      "likes": 0,
@@ -376,7 +376,7 @@
    },
    "score": {
     "reach": 5,
-    "baseline": 13.5,
+    "baseline": 16.0,
     "win": false,
     "engagement": 0
    }
@@ -423,8 +423,8 @@
    "mode": "public",
    "files_sha": "cf1ddb0acce417f2dd1328f957f8a2c646a83b86",
    "metrics": {
-    "age_hours": 58.0,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 62.7,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
      "views": 8,
      "likes": 0,
@@ -479,13 +479,19 @@
    "mode": "public",
    "files_sha": "c4281b44b930c84a2ed0303097e900846b4eb297",
    "metrics": {
-    "age_hours": 47.6,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 52.3,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
-     "views": 5,
+     "views": 6,
      "likes": 0,
      "comments": 0
     }
+   },
+   "score": {
+    "reach": 6,
+    "baseline": 6.5,
+    "win": false,
+    "engagement": 0
    }
   },
   {
@@ -530,8 +536,8 @@
    "mode": "public",
    "files_sha": "e1c3f0f5e160c62c1b7a12cf3c3f97f31e7146f7",
    "metrics": {
-    "age_hours": 42.2,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 46.9,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
      "views": 3,
      "likes": 0,
@@ -579,8 +585,8 @@
    "mode": "public",
    "files_sha": "d84462beef19bb30d98e9b7cd910b864e287ec12",
    "metrics": {
-    "age_hours": 39.1,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 43.8,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
      "views": 6,
      "likes": 0,
@@ -629,8 +635,8 @@
    "mode": "public",
    "files_sha": "92feb6d483019637c53857be2fb71227ae97263f",
    "metrics": {
-    "age_hours": 35.9,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 40.6,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
      "views": 2,
      "likes": 0,
@@ -680,8 +686,8 @@
    "mode": "public",
    "files_sha": "7fe656d669321c6e27528dbefa04b81fcf92dcde",
    "metrics": {
-    "age_hours": 33.9,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 38.6,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
      "views": 4,
      "likes": 0,
@@ -731,8 +737,8 @@
    "mode": "public",
    "files_sha": "65e63807d3255cf358f8b3607dca97e09d6edc47",
    "metrics": {
-    "age_hours": 23.3,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 28.0,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
      "views": 5,
      "likes": 0,
@@ -781,8 +787,8 @@
    "mode": "public",
    "files_sha": "e52de7d45f834c00518dd9b69e3a406ae28ec0b6",
    "metrics": {
-    "age_hours": 17.7,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 22.4,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
      "views": 3,
      "likes": 1,
@@ -831,10 +837,10 @@
    "mode": "public",
    "files_sha": "93bce3cca497b87676707d25051e36b18a37e7cf",
    "metrics": {
-    "age_hours": 14.8,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 19.5,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
-     "views": 5,
+     "views": 7,
      "likes": 0,
      "comments": 0
     }
@@ -880,10 +886,10 @@
    "mode": "public",
    "files_sha": "895a890a931caf3df370047295de7a9249ca355e",
    "metrics": {
-    "age_hours": 11.9,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 16.6,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
-     "views": 1,
+     "views": 5,
      "likes": 0,
      "comments": 0
     },
@@ -931,8 +937,8 @@
    "mode": "public",
    "files_sha": "bfa545cec3282d255cc1c998499e483c4f67fd52",
    "metrics": {
-    "age_hours": 9.4,
-    "read_at": "2027-01-02T07:02Z",
+    "age_hours": 14.2,
+    "read_at": "2027-01-02T11:46Z",
     "youtube": {
      "views": 4,
      "likes": 1,
@@ -978,8 +984,51 @@
    "youtube_status": "public",
    "youtube_publish_at": null,
    "mode": "public",
-   "files_sha": "9760ef21326f4e4d39bd518ba280a6b1ea858561"
+   "files_sha": "9760ef21326f4e4d39bd518ba280a6b1ea858561",
+   "metrics": {
+    "age_hours": 4.6,
+    "read_at": "2027-01-02T11:46Z",
+    "youtube": {
+     "views": 3,
+     "likes": 0,
+     "comments": 0
+    }
+   }
+  },
+  {
+   "id": "2027-01-02-4",
+   "date": "2027-01-02",
+   "slot": 4,
+   "made_at": "2027-01-02T11:55:47Z",
+   "format": "guide_tip",
+   "topic": "garadu-winter-food-ujjain",
+   "hook": "Winter in Ujjain? / Try *garadu* after aarti",
+   "song": "own:cinematic:1024",
+   "music": "own:cinematic:1024",
+   "song_source": "own",
+   "length": "medium",
+   "hour": "18",
+   "idea": "Topic (3) our blog post blog/garadu-ujjain-winter-food.html, with (2) Ujjain search demand up (brief.search_keywords, 'ujjain' +10%) and (1) the 'what to know before you go' hook style of the top travel-guide Shorts in brief.youtube_top_shorts. Learning step chose stay_tour, but a room tour already ran at 11 AM yesterday and guide_tip is our best format (2 wins, 0 losses), so a practical food tip. Earlier reels today: fog-train tip, bus stand tip, Shrikar legend; this 6 PM one is food for the evening after aarti, with rooftop/night, dining and kitchen photos and no temple-ghat shots other than one Mahakal exterior.",
+   "photos": [
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-temple-courtyard-ujjain.jpg",
+    "villas/rudrangan/IMG_3997.jpg",
+    "villas/rudrangan/IMG_4011.jpg",
+    "villas/rudrangan/IMG_4013.jpg",
+    "villas/rudrangan/IMG_4015.jpg",
+    "villas/rudrangan/IMG_4016.jpg",
+    "villas/rudrangan/IMG_4021.jpg",
+    "villas/rudrangan/rudrangan-2026-07.jpg",
+    "villas/rudrangan/rudrangan-2026-08.jpg",
+    "villas/rudrangan/rudrangan-2026-14.jpg"
+   ],
+   "sources": [
+    "https://www.apvillasandresorts.in/blog/garadu-ujjain-winter-food.html"
+   ],
+   "youtube_title": "Winter in Ujjain? Try garadu after aarti #Shorts",
+   "exploring": true,
+   "status": "made"
   }
  ],
- "updated_at": "2027-01-02T07:12:27Z"
+ "updated_at": "2027-01-02T11:55:47Z"
 }

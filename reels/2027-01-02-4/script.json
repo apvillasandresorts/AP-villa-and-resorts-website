@@ -1,0 +1,126 @@
+{
+ "date": "2027-01-02",
+ "format": "guide_tip",
+ "topic": "garadu-winter-food-ujjain",
+ "idea": "Topic (3) our blog post blog/garadu-ujjain-winter-food.html, with (2) Ujjain search demand up (brief.search_keywords, 'ujjain' +10%) and (1) the 'what to know before you go' hook style of the top travel-guide Shorts in brief.youtube_top_shorts. Learning step chose stay_tour, but a room tour already ran at 11 AM yesterday and guide_tip is our best format (2 wins, 0 losses), so a practical food tip. Earlier reels today: fog-train tip, bus stand tip, Shrikar legend; this 6 PM one is food for the evening after aarti, with rooftop/night, dining and kitchen photos and no temple-ghat shots other than one Mahakal exterior.",
+ "hook": [
+  "Winter in Ujjain?",
+  "Try *garadu* after aarti"
+ ],
+ "hook_tags": [
+  "rooftop",
+  "night"
+ ],
+ "villa": "rudrangan",
+ "shots": [
+  {
+   "tags": [
+    "rooftop",
+    "night"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "kitchenette"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "tags": [
+    "dining"
+   ],
+   "move": "drift_right"
+  },
+  {
+   "tags": [
+    "living-room"
+   ],
+   "move": "pull"
+  },
+  {
+   "tags": [
+    "mahakaleshwar"
+   ],
+   "move": "rise"
+  },
+  {
+   "tags": [
+    "entrance"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "tags": [
+    "bedroom"
+   ],
+   "move": "push"
+  },
+  {
+   "tags": [
+    "rooftop",
+    "day"
+   ],
+   "move": "pull"
+  }
+ ],
+ "captions": [
+  {
+   "text": "Hot *garadu*, a Malwa winter yam",
+   "sub": "Fried, with hing and cumin masala",
+   "shots": [
+    0,
+    1
+   ]
+  },
+  {
+   "text": "Only in the *cold* months",
+   "sub": "Roughly November to February",
+   "shots": [
+    2,
+    3
+   ]
+  },
+  {
+   "text": "Look near *Mahakal* after evening aarti",
+   "sub": "Carts move, so ask locally that week",
+   "shots": [
+    4,
+    5
+   ]
+  },
+  {
+   "text": "Fried food: share one *plate*",
+   "sub": "Rudrangan Suites, within 2 km of Mahakaleshwar",
+   "shots": [
+    6,
+    7
+   ]
+  }
+ ],
+ "endcard_tag": "Where devotion feels at home",
+ "music": {
+  "style": "cinematic"
+ },
+ "youtube": {
+  "title": "Winter in Ujjain? Try garadu after aarti #Shorts",
+  "description": "Garadu is a winter yam from Malwa, fried and tossed in hing-cumin masala and lemon. It turns up on seasonal carts in Ujjain roughly November to February; carts move, so ask locally. Full guide on our website: https://www.apvillasandresorts.in/blog/garadu-ujjain-winter-food.html\nAP Villas, within 2 km of Mahakaleshwar Jyotirlinga. Message us on WhatsApp: https://wa.me/918999061598?text=Hi%20Apoorv%2C%20I%27d%20like%20to%20enquire%20about%20AP%20Villas.\nSource: our guide https://www.apvillasandresorts.in/blog/garadu-ujjain-winter-food.html",
+  "tags": [
+   "ujjain",
+   "garadu",
+   "ujjain food",
+   "ujjain winter",
+   "mahakal",
+   "ujjain street food",
+   "ujjain trip",
+   "ujjain hotel"
+  ]
+ },
+ "instagram": {
+  "caption": "Winter evening in Ujjain? After aarti, look for hot garadu, a Malwa yam fried with hing and cumin masala. Carts move, so ask locally. Full guide on our website, link in bio.\nWho would you share a plate with? Tag them.\n#ujjain #mahakal #mahakaleshwar #ujjaintrip #ujjainfood #ujjaindiaries #ujjaintravel",
+  "audio_id": ""
+ },
+ "sources": [
+  "https://www.apvillasandresorts.in/blog/garadu-ujjain-winter-food.html"
+ ]
+}
