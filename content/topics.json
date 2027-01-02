@@ -1560,6 +1560,14 @@
       "intent": "informational",
       "cluster": "how-to-reach",
       "status": "published"
+    },
+    {
+      "slug": "amritsar-to-ujjain",
+      "title": "Amritsar to Ujjain: Trains, Distance and Best Route to Mahakal",
+      "keyword": "amritsar to ujjain",
+      "intent": "informational",
+      "cluster": "how-to-reach",
+      "status": "published"
     }
   ]
 }
