@@ -244,7 +244,7 @@ function foGuestHeader_(opt) {
   const site = opt.site || (typeof SITE !== 'undefined' ? SITE : FO_SR.SITE);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const goldBar = h => `<div style="height:${h}px;background-color:#B88A2C;background-image:linear-gradient(90deg,#6E4C14 0%,#B88A2C 18%,#F5E3A8 50%,#B88A2C 82%,#6E4C14 100%);font-size:0;line-height:0">&nbsp;</div>`;
-  const rule = dir => `<td width="64" style="width:64px;height:1px;background-color:#B88A2C;background-image:linear-gradient(${dir},rgba(232,199,122,0) 0%,#E8C77A 100%);font-size:0;line-height:0">&nbsp;</td>`;
+  const rule = dir => `<td width="70" valign="middle" style="width:70px;vertical-align:middle"><div style="height:1px;background-color:#B88A2C;background-image:linear-gradient(${dir},rgba(232,199,122,0) 0%,#E8C77A 100%);font-size:0;line-height:0;overflow:hidden">&nbsp;</div></td>`;
   const logo = `<img src="${esc(site)}/assets/brand/logo-full-1200.png" alt="AP Villas &amp; Resorts" width="232" style="display:block;width:232px;max-width:100%;height:auto;border:0">`;
   return `<div style="background-color:#1F4D3A;background-image:radial-gradient(120% 90% at 50% 0%,#2E6E53 0%,#1F4D3A 52%,#11301F 100%);text-align:center">
       ${goldBar(3)}
