@@ -34,8 +34,8 @@
    "mode": "preview",
    "files_sha": "58d7cadc50123c5835381fad743dda8f500c37e0",
    "metrics": {
-    "age_hours": 124.0,
-    "read_at": "2027-01-01T21:28Z"
+    "age_hours": 133.6,
+    "read_at": "2027-01-02T07:02Z"
    },
    "score": {
     "reach": 0,
@@ -80,8 +80,8 @@
    "mode": "private",
    "files_sha": "abe98e99ced8e9604b99dcd77a9eb63455dd0f24",
    "metrics": {
-    "age_hours": 65.1,
-    "read_at": "2027-01-01T21:28Z"
+    "age_hours": 74.7,
+    "read_at": "2027-01-02T07:02Z"
    },
    "score": {
     "reach": 0,
@@ -131,8 +131,8 @@
    "mode": "private",
    "files_sha": "c87e2cc9c368ae9a29bb19b46fb3ecd93ff6f863",
    "metrics": {
-    "age_hours": 64.9,
-    "read_at": "2027-01-01T21:28Z",
+    "age_hours": 74.4,
+    "read_at": "2027-01-02T07:02Z",
     "youtube": {
      "views": 0,
      "likes": 0,
@@ -189,10 +189,10 @@
    "mode": "public",
    "files_sha": "13325345789cc1cc36fde69dcee762acf8eced4f",
    "metrics": {
-    "age_hours": 64.6,
-    "read_at": "2027-01-01T21:28Z",
+    "age_hours": 74.2,
+    "read_at": "2027-01-02T07:02Z",
     "youtube": {
-     "views": 40,
+     "views": 42,
      "likes": 8,
      "comments": 2,
      "avg_view_pct": 140.01,
@@ -201,7 +201,7 @@
     }
    },
    "score": {
-    "reach": 40,
+    "reach": 42,
     "baseline": 0,
     "win": true,
     "engagement": 10
@@ -247,11 +247,11 @@
    "mode": "public",
    "files_sha": "0fb948175da905cdf309ea5f4d984e208ab33514",
    "metrics": {
-    "age_hours": 62.1,
-    "read_at": "2027-01-01T21:28Z",
+    "age_hours": 71.7,
+    "read_at": "2027-01-02T07:02Z",
     "youtube": {
-     "views": 23,
-     "likes": 0,
+     "views": 27,
+     "likes": 1,
      "comments": 0,
      "avg_view_pct": 78.78,
      "shares": 0,
@@ -259,10 +259,10 @@
     }
    },
    "score": {
-    "reach": 23,
+    "reach": 27,
     "baseline": 0.0,
     "win": true,
-    "engagement": 0
+    "engagement": 1
    }
   },
   {
@@ -306,10 +306,10 @@
    "mode": "public",
    "files_sha": "c720595086b07551e2ee19477ab7313ff053bf33",
    "metrics": {
-    "age_hours": 57.1,
-    "read_at": "2027-01-01T21:28Z",
+    "age_hours": 66.6,
+    "read_at": "2027-01-02T07:02Z",
     "youtube": {
-     "views": 37,
+     "views": 39,
      "likes": 0,
      "comments": 0,
      "avg_view_pct": 79.76,
@@ -318,7 +318,7 @@
     }
    },
    "score": {
-    "reach": 37,
+    "reach": 39,
     "baseline": 0,
     "win": true,
     "engagement": 0
@@ -365,8 +365,8 @@
    "mode": "public",
    "files_sha": "b7e4f91d28506b1a4043db8d53ac9a2b19357160",
    "metrics": {
-    "age_hours": 50.6,
-    "read_at": "2027-01-01T21:28Z",
+    "age_hours": 60.1,
+    "read_at": "2027-01-02T07:02Z",
     "youtube": {
      "views": 5,
      "likes": 0,
@@ -376,7 +376,7 @@
    },
    "score": {
     "reach": 5,
-    "baseline": 11.5,
+    "baseline": 13.5,
     "win": false,
     "engagement": 0
    }
@@ -423,8 +423,8 @@
    "mode": "public",
    "files_sha": "cf1ddb0acce417f2dd1328f957f8a2c646a83b86",
    "metrics": {
-    "age_hours": 48.4,
-    "read_at": "2027-01-01T21:28Z",
+    "age_hours": 58.0,
+    "read_at": "2027-01-02T07:02Z",
     "youtube": {
      "views": 8,
      "likes": 0,
@@ -479,8 +479,8 @@
    "mode": "public",
    "files_sha": "c4281b44b930c84a2ed0303097e900846b4eb297",
    "metrics": {
-    "age_hours": 38.1,
-    "read_at": "2027-01-01T21:28Z",
+    "age_hours": 47.6,
+    "read_at": "2027-01-02T07:02Z",
     "youtube": {
      "views": 5,
      "likes": 0,
@@ -530,10 +530,10 @@
    "mode": "public",
    "files_sha": "e1c3f0f5e160c62c1b7a12cf3c3f97f31e7146f7",
    "metrics": {
-    "age_hours": 32.6,
-    "read_at": "2027-01-01T21:28Z",
+    "age_hours": 42.2,
+    "read_at": "2027-01-02T07:02Z",
     "youtube": {
-     "views": 2,
+     "views": 3,
      "likes": 0,
      "comments": 0
     }
@@ -579,10 +579,10 @@
    "mode": "public",
    "files_sha": "d84462beef19bb30d98e9b7cd910b864e287ec12",
    "metrics": {
-    "age_hours": 29.5,
-    "read_at": "2027-01-01T21:28Z",
+    "age_hours": 39.1,
+    "read_at": "2027-01-02T07:02Z",
     "youtube": {
-     "views": 5,
+     "views": 6,
      "likes": 0,
      "comments": 0
     }
@@ -629,10 +629,10 @@
    "mode": "public",
    "files_sha": "92feb6d483019637c53857be2fb71227ae97263f",
    "metrics": {
-    "age_hours": 26.3,
-    "read_at": "2027-01-01T21:28Z",
+    "age_hours": 35.9,
+    "read_at": "2027-01-02T07:02Z",
     "youtube": {
-     "views": 1,
+     "views": 2,
      "likes": 0,
      "comments": 0
     },
@@ -680,10 +680,10 @@
    "mode": "public",
    "files_sha": "7fe656d669321c6e27528dbefa04b81fcf92dcde",
    "metrics": {
-    "age_hours": 24.3,
-    "read_at": "2027-01-01T21:28Z",
+    "age_hours": 33.9,
+    "read_at": "2027-01-02T07:02Z",
     "youtube": {
-     "views": 2,
+     "views": 4,
      "likes": 0,
      "comments": 0
     }
@@ -731,8 +731,8 @@
    "mode": "public",
    "files_sha": "65e63807d3255cf358f8b3607dca97e09d6edc47",
    "metrics": {
-    "age_hours": 13.7,
-    "read_at": "2027-01-01T21:28Z",
+    "age_hours": 23.3,
+    "read_at": "2027-01-02T07:02Z",
     "youtube": {
      "views": 5,
      "likes": 0,
@@ -781,11 +781,11 @@
    "mode": "public",
    "files_sha": "e52de7d45f834c00518dd9b69e3a406ae28ec0b6",
    "metrics": {
-    "age_hours": 8.1,
-    "read_at": "2027-01-01T21:28Z",
+    "age_hours": 17.7,
+    "read_at": "2027-01-02T07:02Z",
     "youtube": {
-     "views": 0,
-     "likes": 0,
+     "views": 3,
+     "likes": 1,
      "comments": 0
     }
    }
@@ -831,10 +831,10 @@
    "mode": "public",
    "files_sha": "93bce3cca497b87676707d25051e36b18a37e7cf",
    "metrics": {
-    "age_hours": 5.3,
-    "read_at": "2027-01-01T21:28Z",
+    "age_hours": 14.8,
+    "read_at": "2027-01-02T07:02Z",
     "youtube": {
-     "views": 0,
+     "views": 5,
      "likes": 0,
      "comments": 0
     }
@@ -880,10 +880,10 @@
    "mode": "public",
    "files_sha": "895a890a931caf3df370047295de7a9249ca355e",
    "metrics": {
-    "age_hours": 2.3,
-    "read_at": "2027-01-01T21:28Z",
+    "age_hours": 11.9,
+    "read_at": "2027-01-02T07:02Z",
     "youtube": {
-     "views": 0,
+     "views": 1,
      "likes": 0,
      "comments": 0
     },
@@ -929,8 +929,51 @@
    "youtube_status": "public",
    "youtube_publish_at": null,
    "mode": "public",
-   "files_sha": "bfa545cec3282d255cc1c998499e483c4f67fd52"
+   "files_sha": "bfa545cec3282d255cc1c998499e483c4f67fd52",
+   "metrics": {
+    "age_hours": 9.4,
+    "read_at": "2027-01-02T07:02Z",
+    "youtube": {
+     "views": 4,
+     "likes": 1,
+     "comments": 0
+    }
+   }
+  },
+  {
+   "id": "2027-01-02-3",
+   "date": "2027-01-02",
+   "slot": 3,
+   "made_at": "2027-01-02T07:12:27Z",
+   "format": "mahakal_story",
+   "topic": "shrikar-chandrasena-mahakal-legend",
+   "hook": "A *boy* at the Kshipra / The legend of how Mahakal came to Ujjain",
+   "song": "own:devotional:1023",
+   "music": "own:devotional:1023",
+   "song_source": "own",
+   "length": "short",
+   "hour": "14",
+   "idea": "Learning step chose mahakal_story (exploring). Viral idea (1): the 255K-view Short 'The only Jyotirlinga where Aarti is performed with ashes' (THE SOHAAM, https://www.youtube.com/shorts/v_wjCuk5cAA) is tagged with the boy Shrikar story, and legend Shorts like 'Right Now, Mahakal Has Stopped Taking Cold Baths' (400K) do well. Different from today's earlier reels (fog-train tip, bus stand tip) and from the 31 Dec 'why Mahakal faces south' story: this is the Shrikar and Chandrasena legend. 2 PM slot: a calm story for the afternoon scroll, no Ram Ghat or Mangalnath shots.",
+   "photos": [
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+    "images/blog/bhasma-aarti-without-booking/mahakaleshwar-temple-courtyard-ujjain.jpg",
+    "images/blog/mahakal-game/a-version-from-the-ravi-varma-press-shankar-c-1910-s.jpg",
+    "villas/rudrangan/IMG_3997.jpg",
+    "villas/rudrangan/IMG_4011.jpg",
+    "villas/rudrangan/rudrangan-2026-07.jpg",
+    "villas/rudrangan/rudrangan-2026-09.jpg",
+    "villas/rudrangan/rudrangan-2026-10.jpg",
+    "villas/rudrangan/rudrangan-2026-11.jpg",
+    "villas/rudrangan/rudrangan-2026-12.jpg",
+    "villas/rudrangan/rudrangan-2026-13.jpg"
+   ],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Mahakaleshwar_Jyotirlinga"
+   ],
+   "youtube_title": "A boy's prayer brought Mahakal to Ujjain: the legend #Shorts",
+   "exploring": true,
+   "status": "made"
   }
  ],
- "updated_at": "2027-01-01T21:37:00Z"
+ "updated_at": "2027-01-02T07:12:27Z"
 }

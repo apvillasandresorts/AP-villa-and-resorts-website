@@ -1,0 +1,149 @@
+{
+ "hook": {
+  "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-shikhar-lit-at-night-ujjain.jpg",
+  "lines": [
+   "A *boy* at the Kshipra",
+   "The legend of how Mahakal came to Ujjain"
+  ],
+  "label": null,
+  "credit": "Photo: Wikimedia Commons, CC0",
+  "particles": true
+ },
+ "shots": [
+  {
+   "photo": "images/blog/bhasma-aarti-without-booking/mahakaleshwar-temple-courtyard-ujjain.jpg",
+   "layout": "full",
+   "move": "push",
+   "transition": "leak",
+   "credit": "Photo: Gyanendra Singh Chauhan (Panoramio) / Wikimedia Commons, CC BY 3.0",
+   "particles": true
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-09.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-10.jpg",
+   "layout": "frame",
+   "move": "push",
+   "transition": "fade",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "images/blog/mahakal-game/a-version-from-the-ravi-varma-press-shankar-c-1910-s.jpg",
+   "layout": "full",
+   "move": "rise",
+   "transition": "cut",
+   "credit": "Photo: Wikimedia Commons, public domain",
+   "particles": true
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-11.jpg",
+   "layout": "full",
+   "move": "drift_right",
+   "transition": "cut",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-12.jpg",
+   "layout": "stack",
+   "move": "push",
+   "transition": "zoom",
+   "credit": null,
+   "particles": false,
+   "photos": [
+    "villas/rudrangan/rudrangan-2026-13.jpg",
+    "villas/rudrangan/IMG_4011.jpg"
+   ]
+  },
+  {
+   "photo": "villas/rudrangan/rudrangan-2026-07.jpg",
+   "layout": "full",
+   "move": "drift_left",
+   "transition": "fade",
+   "credit": null,
+   "particles": false
+  },
+  {
+   "photo": "villas/rudrangan/IMG_3997.jpg",
+   "layout": "frame",
+   "move": "pull",
+   "transition": "whip",
+   "credit": null,
+   "particles": false
+  }
+ ],
+ "captions": [
+  {
+   "text": "Legend says a *boy*, Shrikar, prayed",
+   "sub": "outside King Chandrasena's city",
+   "shots": [
+    0,
+    1
+   ],
+   "group": [
+    0,
+    2
+   ]
+  },
+  {
+   "text": "Enemies attacked. *Shiva* appeared",
+   "sub": "as Mahakala, the Puranas tell",
+   "shots": [
+    2,
+    3
+   ],
+   "group": [
+    2,
+    4
+   ]
+  },
+  {
+   "text": "He stayed as the city's *protector*",
+   "sub": "at the devotees' request",
+   "shots": [
+    4,
+    5
+   ],
+   "group": [
+    4,
+    6
+   ]
+  },
+  {
+   "text": "Stay *within 2 km* of Mahakaleshwar",
+   "sub": "Rudrangan Suites, about 6 minutes by car",
+   "shots": [
+    6,
+    7
+   ],
+   "group": [
+    6,
+    8
+   ]
+  }
+ ],
+ "beats_per_shot": [
+  4,
+  2,
+  2,
+  4,
+  2,
+  4
+ ],
+ "endcard": {
+  "tag": "Where devotion feels at home",
+  "cta": "Book direct on WhatsApp",
+  "seconds": 3.6
+ },
+ "music_style": "devotional",
+ "drop_at": 2.609,
+ "music": "reels-data/reels/2027-01-02-3/music.wav",
+ "max_seconds": 28.110000000000007
+}
